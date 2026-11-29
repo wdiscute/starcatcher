@@ -99,7 +99,6 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
     @Override
     protected RenderShape getRenderShape(BlockState state)
     {
-        //rendered by TackleBoxRenderer for the open/close animation, json model is still used for the item and particles
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 

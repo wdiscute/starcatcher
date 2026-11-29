@@ -8,6 +8,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
 public class FishCaughtToast implements Toast
@@ -60,7 +60,7 @@ public class FishCaughtToast implements Toast
 
         if (this.old != lettersRevealed)
         {
-            Minecraft.getInstance().player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.4F, Utils.r.nextFloat(0.2F) + 1.3F);
+            Minecraft.getInstance().player.playSound(SCSounds.UI_CLICK.get(), 0.4F, Utils.r.nextFloat(0.2F) + 1.3F);
             this.old = lettersRevealed;
         }
 
@@ -79,7 +79,7 @@ public class FishCaughtToast implements Toast
             Minecraft.getInstance().getToasts().addToast(new FishCaughtToast(golden ? fp.withRarity(Rarity.GOLDEN) : fp));
 
         if(golden)
-            Minecraft.getInstance().player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.4f, 0.3f);
+            Minecraft.getInstance().player.playSound(SCSounds.GOLDEN_FISH_CAUGHT.get(), 0.4f, 0.3f);
 
         SizeAndWeight.Units units = SCConfig.UNIT.get();
 

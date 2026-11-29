@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.messageinabottle.letter;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.network.SBSetEditableMessagePayload;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,7 +11,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -29,7 +29,7 @@ public class EditableMessageScreen extends Screen
 
     public static void openEditableMessageScreen(EditableMessage message)
     {
-        Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN);
+        Minecraft.getInstance().player.playSound(SCSounds.PAGE_TURN.get());
         Minecraft.getInstance().setScreen(new EditableMessageScreen(message));
     }
 

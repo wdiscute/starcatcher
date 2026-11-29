@@ -7,13 +7,13 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.GlowingSweetSpotBehaviour;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.SculkSweetSpotBehaviour;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 
 import java.awt.*;
 
@@ -41,7 +41,7 @@ public class DeepDarkModifier extends AbstractMinigameModifier
             if (data instanceof Integer i)
                 instance.modifierData.put(getIdentifier(), i + 40);
 
-            Minecraft.getInstance().player.playSound(SoundEvents.SCULK_BLOCK_HIT, 1f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_DARKNESS.get(), 1f, 1f);
         }
 
         return super.onHit(instance, ass);

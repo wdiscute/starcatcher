@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.blocks.tacklebox;
 import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -12,7 +13,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -66,7 +66,6 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     private final DyeColor color;
     private Component name;
 
-    //client side open/close animation, same as the tackle box boat
     public final AnimationState openAnimationState = new AnimationState();
     public final AnimationState closeAnimationState = new AnimationState();
 
@@ -113,9 +112,9 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount == 1)
             {
                 this.level.gameEvent(player, GameEvent.CONTAINER_OPEN, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.4F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.4F);
             }
         }
     }
@@ -130,9 +129,9 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount <= 0)
             {
                 this.level.gameEvent(player, GameEvent.CONTAINER_CLOSE, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.4F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1.3F, this.level.random.nextFloat() * 0.1F + 0.4F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.4F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, this.level.random.nextFloat() * 0.1F + 0.4F);
             }
         }
     }
@@ -222,7 +221,6 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         super(SCBlockEntities.TACKLE_BOX.get(), pos, blockState);
         this.color = color;
-        //start fully closed instead of playing the close animation when loaded
         closeAnimationState.startIfStopped(-20);
     }
 

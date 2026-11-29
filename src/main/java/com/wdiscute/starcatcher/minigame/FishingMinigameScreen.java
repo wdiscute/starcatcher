@@ -24,7 +24,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -638,7 +637,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             consecutiveHits = 0;
 
             if (SCConfig.ENABLE_MISS_SOUND.get() && modifiers.stream().noneMatch(o -> o.skipMissSound(this)))
-                level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(pos.x, pos.y, pos.z, SCSounds.MINIGAME_MISS.get(), SoundSource.BLOCKS, 1, 1, false);
 
             activeSweetSpots.forEach(ass -> ass.behaviour.onMiss(this, ass));
 

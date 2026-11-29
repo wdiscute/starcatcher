@@ -9,6 +9,7 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxWorldlyContainerHelper
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.component.DataComponents;
@@ -17,7 +18,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -251,9 +251,9 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         TackleBoxWorldlyContainerHelper.super.stopOpen(player);
         entityData.set(OPEN_COUNTER, Math.max(entityData.get(OPEN_COUNTER) - 1, 0));
 
-        level().playSound(null, blockPosition(), SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
-        level().playSound(null, blockPosition(), SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1.3F, level().random.nextFloat() * 0.1F + 0.4F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, level().random.nextFloat() * 0.1F + 0.4F);
     }
 
     @Override
@@ -262,9 +262,9 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         TackleBoxWorldlyContainerHelper.super.startOpen(player);
         entityData.set(OPEN_COUNTER, entityData.get(OPEN_COUNTER) + 1);
 
-        level().playSound(null, blockPosition(), SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
     }
 
     @Override

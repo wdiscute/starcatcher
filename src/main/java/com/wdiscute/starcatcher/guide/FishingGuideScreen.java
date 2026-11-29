@@ -39,7 +39,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
@@ -370,7 +369,7 @@ public class FishingGuideScreen extends Screen
 
             case INDEX ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 if (page == 0)
                     menu = MenuEntry.COVER;
@@ -380,7 +379,7 @@ public class FishingGuideScreen extends Screen
 
             case HELP ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 if (page == 0)
                 {
@@ -393,7 +392,7 @@ public class FishingGuideScreen extends Screen
 
             case ENTRY ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 if (page == 0)
                 {
@@ -414,7 +413,7 @@ public class FishingGuideScreen extends Screen
 
             case LAST ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
                 page = entries.size() / 2 - 1;
                 menu = MenuEntry.ENTRY;
             }
@@ -428,14 +427,14 @@ public class FishingGuideScreen extends Screen
         {
             case COVER ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
                 menu = MenuEntry.INDEX;
                 page = 0;
             }
 
             case INDEX ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 int entriesOnCurrentAndPreviousPages = (page == 0) ? 49 : 49 + (page * 98);
 
@@ -457,7 +456,7 @@ public class FishingGuideScreen extends Screen
 
             case HELP ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
                 if (page == MAX_HELP_PAGES)
                 {
                     menu = MenuEntry.ENTRY;
@@ -471,7 +470,7 @@ public class FishingGuideScreen extends Screen
 
             case ENTRY ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 int entriesOnCurrentAndPreviousPages = (page + 1) * 2;
 
@@ -519,7 +518,7 @@ public class FishingGuideScreen extends Screen
         //index arrow
         if (!(menu.equals(MenuEntry.INDEX) && page == 0) && !menu.equals(MenuEntry.COVER) && x > 174 && x < 196 && y > 202 && y < 216)
         {
-            player.playSound(SoundEvents.BOOK_PAGE_TURN);
+            player.playSound(SCSounds.PAGE_TURN.get());
             menu = MenuEntry.INDEX;
             page = 0;
             return true;
@@ -532,8 +531,8 @@ public class FishingGuideScreen extends Screen
             ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fishProperties);
             if (key != null)
                 PacketDistributor.sendToServer(new SBTrackFishPayload(key));
-            player.playSound(SoundEvents.GLASS_HIT);
-            player.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.3f, 0.6f);
+            player.playSound(SCSounds.GUIDE_TRACK_FISH.get());
+            player.playSound(SCSounds.UI_AMETHYST_LAYER.get(), 0.3f, 0.6f);
         }
 
         //track fish right
@@ -543,8 +542,8 @@ public class FishingGuideScreen extends Screen
             ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fishProperties);
             if (key != null)
                 PacketDistributor.sendToServer(new SBTrackFishPayload(key));
-            player.playSound(SoundEvents.GLASS_HIT);
-            player.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.3f, 0.6f);
+            player.playSound(SCSounds.GUIDE_TRACK_FISH.get());
+            player.playSound(SCSounds.UI_AMETHYST_LAYER.get(), 0.3f, 0.6f);
         }
 
         if (button == 0)
@@ -616,14 +615,14 @@ public class FishingGuideScreen extends Screen
         {
             if (isCompassOpen)
             {
-                player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.1f, 1.2f + level.getRandom().nextFloat() / 10);
-                player.playSound(SoundEvents.GLASS_STEP, 0.4f, 1.2f);
+                player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.1f, 1.2f + level.getRandom().nextFloat() / 10);
+                player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.4f, 1.2f);
                 compassRotation += Utils.r.nextInt(40) - 20;
             }
             else
             {
-                player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 1.3f);
-                player.playSound(SoundEvents.GLASS_STEP, 0.8f, 1.2f);
+                player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.5f, 1.3f);
+                player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.8f, 1.2f);
                 isCompassOpen = true;
             }
         }
@@ -631,8 +630,8 @@ public class FishingGuideScreen extends Screen
         //compass top
         if (x > 40 && x < 76 && y > 1 && y < 39 && isCompassOpen)
         {
-            player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 0.6f);
-            player.playSound(SoundEvents.GLASS_STEP, 0.8f, 0.6f);
+            player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.5f, 0.6f);
+            player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.8f, 0.6f);
             isCompassOpen = false;
         }
 
@@ -1036,7 +1035,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll--;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
                 //if clicked on right arrow
@@ -1046,7 +1045,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll++;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
 
@@ -1179,7 +1178,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll--;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
                 //if clicked on right arrow
@@ -1189,7 +1188,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll++;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
 
@@ -1241,7 +1240,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked && mouseX > xx + (i * 20) - 2 && mouseX < xx + (i * 20) + 17 && mouseY > uiY + 47 - 2 && mouseY < uiY + 47 + 17)
                     {
                         clicked = false;
-                        player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                        player.playSound(SCSounds.PAGE_TURN.get());
                         menu = MenuEntry.HELP;
                         switch (i)
                         {
@@ -1269,7 +1268,7 @@ public class FishingGuideScreen extends Screen
                         if (clicked)
                         {
                             clicked = false;
-                            player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                            player.playSound(SCSounds.PAGE_TURN.get());
                             menu = MenuEntry.HELP;
                             switch (i)
                             {
@@ -1404,7 +1403,7 @@ public class FishingGuideScreen extends Screen
                     leftPageScroll--;
                 else
                     rightPageScroll--;
-                player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
             }
         }
         //if hovering on right arrow
@@ -1413,7 +1412,7 @@ public class FishingGuideScreen extends Screen
             ARROW_RIGHT_HIGHLIGHT.render(guiGraphics, uiX + 171 + offset, uiY + 170);
             if (clicked)
             {
-                player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                 if (isLeftPage)
                     leftPageScroll++;
                 else
@@ -1459,7 +1458,7 @@ public class FishingGuideScreen extends Screen
         //handle click
         if (clicked && mouseX > xOffset - 3 && mouseX < xOffset + 21 - 3 && mouseY > yOffset - 3 && mouseY < yOffset + 21 - 3)
         {
-            player.playSound(SoundEvents.BOOK_PAGE_TURN);
+            player.playSound(SCSounds.PAGE_TURN.get());
             menu = MenuEntry.ENTRY;
             page = entries.indexOf(fp) / 2;
 
@@ -1595,7 +1594,7 @@ public class FishingGuideScreen extends Screen
 
             //sound on clicking
             if (x > 124 + xOffset && x < 145 + xOffset && y > 44 && y < 64 && clicked)
-                Minecraft.getInstance().player.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.4f, 1.5f);
+                Minecraft.getInstance().player.playSound(SCSounds.UI_AMETHYST_LAYER.get(), 0.4f, 1.5f);
             //render golden spyglass if tracked
             int xxx = -1;
             int yyy = 111;

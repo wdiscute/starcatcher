@@ -9,12 +9,12 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import org.joml.Quaternionf;
 
 public class TeleportModifier extends AbstractMinigameModifier
@@ -48,7 +48,7 @@ public class TeleportModifier extends AbstractMinigameModifier
     @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
-        Minecraft.getInstance().player.playSound(SoundEvents.ENDERMAN_TELEPORT, 0.6f, 1f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_TELEPORT.get(), 0.6f, 1f);
         instance.addParticles(instance.handlePos, 20, 0x7935de);
         instance.handlePos = kimbePosition;
         kimbePosition = ass.pos;
@@ -77,7 +77,7 @@ public class TeleportModifier extends AbstractMinigameModifier
     public void onMiss(FishingMinigameScreen instance)
     {
         super.onMiss(instance);
-        Minecraft.getInstance().player.playSound(SoundEvents.SHULKER_AMBIENT, 0.6f, 1f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_TELEPORT_MISS.get(), 0.6f, 1f);
         instance.addParticles(instance.handlePos, 20, 0x7935de);
         instance.handlePos = Utils.r.nextFloat(360);
     }

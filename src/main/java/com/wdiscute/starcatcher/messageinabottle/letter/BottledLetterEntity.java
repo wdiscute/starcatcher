@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -121,7 +121,7 @@ public class BottledLetterEntity extends ThrowableItemProjectile
                 getX(),
                 getY(),
                 getZ(),
-                SoundEvents.GLASS_BREAK,
+                SCSounds.BOTTLE_SHATTER.get(),
                 SoundSource.NEUTRAL,
                 0.5F,
                 ((float) (1 + level().getRandom().nextFloat() * 0.3 + 0.15))
@@ -139,7 +139,7 @@ public class BottledLetterEntity extends ThrowableItemProjectile
                     getX(),
                     getY(),
                     getZ(),
-                    SoundEvents.GLASS_BREAK,
+                    SCSounds.BOTTLE_SHATTER.get(),
                     SoundSource.NEUTRAL,
                     0.5F,
                     ((float) (1 + level().getRandom().nextFloat() * 0.3 + 0.15))

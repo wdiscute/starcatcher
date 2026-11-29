@@ -4,6 +4,7 @@ import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -662,8 +662,8 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         //medal
         if (x > 349 && x < 396 && y > 48 && y < 95)
         {
-            minecraft.player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.1f, 1.2f);
-            minecraft.player.playSound(SoundEvents.GLASS_STEP, 0.4f, 1.2f);
+            minecraft.player.playSound(SCSounds.STAND_MEDAL.get(), 0.1f, 1.2f);
+            minecraft.player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.4f, 1.2f);
             return true;
         }
 

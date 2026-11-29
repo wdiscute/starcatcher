@@ -2,7 +2,7 @@ package com.wdiscute.starcatcher.messageinabottle.message;
 
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
-import net.minecraft.sounds.SoundEvents;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +29,7 @@ public class MessageInABottleItem extends Item
         SCDataComponents.set(is, SCDataComponents.MESSAGE, message);
         player.addItem(is);
 
-        player.playSound(SoundEvents.PLAYER_ATTACK_SWEEP);
+        player.playSound(SCSounds.BOTTLE_OPEN.get());
 
         //replace with broken bottle
         player.setItemInHand(usedHand, new ItemStack(SCItems.BROKEN_BOTTLE.get()));

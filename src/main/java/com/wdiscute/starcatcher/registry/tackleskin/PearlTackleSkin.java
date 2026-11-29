@@ -1,9 +1,9 @@
 package com.wdiscute.starcatcher.registry.tackleskin;
 
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -36,13 +36,13 @@ public class PearlTackleSkin extends AbstractTackleSkin
     public void onCast(Player player)
     {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.NEUTRAL, 1F, 1f);
+                SCSounds.PEARL_TACKLE_CAST.get(), SoundSource.NEUTRAL, 1F, 1f);
     }
 
     @Override
     public void onSuccessfulMinigame(Player player)
     {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 2F, 1f);
+                SCSounds.PEARL_TACKLE_CATCH.get(), SoundSource.NEUTRAL, 2F, 1f);
     }
 }
