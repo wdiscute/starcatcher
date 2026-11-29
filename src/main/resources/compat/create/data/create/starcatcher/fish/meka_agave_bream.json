@@ -7,6 +7,9 @@
   ],
   "base_chance": 8,
   "catch_info": {
+    "fish_bucket": {
+      "identifier": "starcatcher:starcaught_bucket"
+    },
     "item": {
       "identifier": "starcatcher:meka_agave_bream"
     }
