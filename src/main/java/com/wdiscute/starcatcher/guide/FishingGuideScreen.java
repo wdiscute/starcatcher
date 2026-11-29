@@ -223,14 +223,15 @@ public class FishingGuideScreen extends Screen
         uiX = (width - imageWidth) / 2;
         uiY = (height - imageHeight) / 2;
 
-        //editbox for cover
+        //editbox for cover, keep whatever was typed if the screen is rebuilt
+        String signedName = signedNameEditBox != null ? signedNameEditBox.getValue() : (signedGuide == null ? "" : signedGuide.signature());
         this.signedNameEditBox = new EditBox(this.font, uiX + 240, uiY + 102, 103, 12, translatable("container.repair"));
         this.signedNameEditBox.setTextColor(0xff937d70);
         this.signedNameEditBox.setBordered(false);
         this.signedNameEditBox.setMaxLength(20);
         this.signedNameEditBox.setTextShadow(false);
         this.signedNameEditBox.setCanLoseFocus(false);
-        this.signedNameEditBox.setValue(signedGuide == null ? "" : signedGuide.signature());
+        this.signedNameEditBox.setValue(signedName);
         this.addWidget(this.signedNameEditBox);
         this.signedNameEditBox.setEditable(signedGuide == null);
 
@@ -798,7 +799,7 @@ public class FishingGuideScreen extends Screen
 
                 renderEntry(g, mouseX, mouseY, 52, page * 2);
                 renderEntry(g, mouseX, mouseY, 212, page * 2 + 1);
-                ScreenUtils.text(g, this.font, page + 1 + "/" + ((entries.size() + 1) / 2), uiX + 213, uiY + 206, 0x9c897c, false);
+                ScreenUtils.text(g, this.font, page + 1 + "/" + ((entries.size() + 1) / 2), uiX + 213, uiY + 206, 0xff9c897c, false);
             }
 
             case LAST ->
@@ -921,7 +922,7 @@ public class FishingGuideScreen extends Screen
     private void renderTheBasics(GuiGraphics g, int mouseX, int mouseY)
     {
         //shitty workaround for signed guides
-        ScreenUtils.text(g, this.font, page + "/" + MAX_HELP_PAGES, uiX + 213, uiY + 206, 0x9c897c, false);
+        ScreenUtils.text(g, this.font, page + "/" + MAX_HELP_PAGES, uiX + 213, uiY + 206, 0xff9c897c, false);
 
         renderHelpText(g, page);
 
@@ -1297,7 +1298,7 @@ public class FishingGuideScreen extends Screen
         //[sort] text
         if (page == 0)
         {
-            ScreenUtils.centeredText(guiGraphics, this.font, translatable("gui.guide.sort"), uiX + 171, uiY + 88, 0x937d70, false);
+            ScreenUtils.centeredText(guiGraphics, this.font, translatable("gui.guide.sort"), uiX + 171, uiY + 88, 0xff937d70, false);
             if (mouseX > uiX + 145 && mouseX < uiX + 190 && mouseY > uiY + 86 && mouseY < uiY + 96)
             {
                 ScreenUtils.Tooltip.add(translatable(SCConfig.SORT.get().getTranslationKey()));
@@ -1474,7 +1475,7 @@ public class FishingGuideScreen extends Screen
         //glow color
         int color = switch (fp.rarity())
         {
-            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(50, 0x000000);
+            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(50, 0xff000000);
             case Rarity.UNCOMMON -> FastColor.ARGB32.color(255, 0xff92f28d);
             case Rarity.RARE -> FastColor.ARGB32.color(255, 0xff78c8ff);
             case Rarity.EPIC -> FastColor.ARGB32.color(255, 0xffc060ff);
@@ -2011,18 +2012,18 @@ public class FishingGuideScreen extends Screen
 
         //render caught:
         //caught:
-        ScreenUtils.text(g, font, translatable("gui.guide.caught"), x + 73, y + 64, 0x9c897c, false);
+        ScreenUtils.text(g, font, translatable("gui.guide.caught"), x + 73, y + 64, 0xff9c897c, false);
 
         //render caught count
         if (fcc == null)
         {
             //------
-            ScreenUtils.text(g, font, translatable("gui.guide.not_caught"), x + 73, y + 73, 0x9c897c, false);
+            ScreenUtils.text(g, font, translatable("gui.guide.not_caught"), x + 73, y + 73, 0xff9c897c, false);
         }
         else
         {
             //[324]
-            Component c = Component.literal("[" + fcc.count() + "]").withStyle(Style.EMPTY.withColor(0x635040));
+            Component c = Component.literal("[" + fcc.count() + "]").withStyle(Style.EMPTY.withColor(0xff635040));
             ScreenUtils.text(g, font, Component.empty().append(c), x + 73, y + 73, 0, false);
         }
 
@@ -2030,7 +2031,7 @@ public class FishingGuideScreen extends Screen
         //rarity:
         ScreenUtils.text(g,
                 font, translatable("gui.guide.rarity"),
-                x + 73, y + 84, 0x9c897c, false);
+                x + 73, y + 84, 0xff9c897c, false);
 
         //common
         ScreenUtils.text(g,
@@ -2073,10 +2074,10 @@ public class FishingGuideScreen extends Screen
 
         int color = switch (fp.rarity())
         {
-            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(60, 0x000000);
-            case Rarity.UNCOMMON -> FastColor.ARGB32.color(200, 0x92f28d);
-            case Rarity.RARE -> FastColor.ARGB32.color(200, 0x78c8ff);
-            case Rarity.EPIC -> FastColor.ARGB32.color(200, 0xc060ff);
+            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(60, 0xff000000);
+            case Rarity.UNCOMMON -> FastColor.ARGB32.color(200, 0xff92f28d);
+            case Rarity.RARE -> FastColor.ARGB32.color(200, 0xff78c8ff);
+            case Rarity.EPIC -> FastColor.ARGB32.color(200, 0xffc060ff);
             case Rarity.LEGENDARY, GOLDEN ->
                     FastColor.ARGB32.color(175, Color.HSBtoRGB((float) Util.getMillis() / 10000, 1, 1));
         };
@@ -2195,7 +2196,8 @@ public class FishingGuideScreen extends Screen
 
     public static void onStructuresReceived()
     {
+        //rebuildWidgets clears the old widgets first, calling init directly left a second invisible editbox stealing the clicks
         if(Minecraft.getInstance().screen instanceof FishingGuideScreen screen)
-            screen.init();
+            screen.rebuildWidgets();
     }
 }

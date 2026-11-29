@@ -3,7 +3,6 @@ package com.wdiscute.starcatcher.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
@@ -48,21 +47,20 @@ public record StarcatcherRodRecipe(Ingredient template, Ingredient rod, Ingredie
             resultRod.applyComponents(input.base().getComponentsPatch());
         }
 
-        //get data components already in the rod
-        List<Modifier> modifiers = new ArrayList<>((SCDataMaps.getOrDefault(resultRod, SCDataMaps.ITEM_MODIFIERS, List.of())));
-        //add default template modifiers from DataMap
-        modifiers.addAll(SCDataComponents.getOrDefault(input.template(), SCDataComponents.MODIFIERS, List.of()));
+        //keep modifiers already stored on the rod (from earlier templates like netherite)
+        //the rod's own data map modifiers are not stored, they're already read from the data map
+        List<Modifier> modifiers = new ArrayList<>(SCDataComponents.getOrDefault(input.base(), SCDataComponents.MODIFIERS, List.of()));
         //add data component modifiers from template itemstack
+        modifiers.addAll(SCDataComponents.getOrDefault(input.template(), SCDataComponents.MODIFIERS, List.of()));
+        //add default template modifiers from DataMap
         modifiers.addAll(SCDataMaps.getOrDefault(input.template(), SCDataMaps.ITEM_MODIFIERS, List.of()));
         //set modifiers
         SCDataComponents.set(resultRod, SCDataComponents.MODIFIERS, modifiers);
 
-        //set tackle skin
-        if (applySkin)
-        {
-            AbstractTackleSkin tackleSkin = SCDataMaps.getOrDefault(input.template(), SCDataMaps.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.get(Starcatcher.BASE));
+        //set tackle skin, only if the template has one, so rod skins dont reset the current tackle skin
+        AbstractTackleSkin tackleSkin = SCDataMaps.getOrDefault(input.template(), SCDataMaps.TACKLE_SKIN, null);
+        if (applySkin && tackleSkin != null)
             SCDataComponents.set(resultRod, SCDataComponents.TACKLE_SKIN, tackleSkin);
-        }
 
         //set netherite upgrade
         if (addText)
