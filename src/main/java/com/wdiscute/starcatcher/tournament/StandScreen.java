@@ -4,6 +4,7 @@ import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
+import com.wdiscute.starcatcher.guide.TapAnimation;
 import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import com.wdiscute.utils.Utils;
@@ -32,6 +33,8 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
 
     private EditBox nameEditBox;
     private boolean nameWasFocused;
+
+    private final TapAnimation medalTap = new TapAnimation();
 
     private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(Starcatcher.rl("textures/gui/tournament/stand/background.png"), 420, 260);
 
@@ -439,9 +442,18 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                     uiX + 220, uiY + 187, SCColors.GUIDE_TEXT_DARK, false);
         }
 
+        medalTap.render(g, SCColors.GUIDE_WHITE);
+
         //render tooltip
         ScreenUtils.Tooltip.set(tooltips);
         ScreenUtils.Tooltip.render(g, this.font, mouseX, mouseY);
+    }
+
+    @Override
+    protected void containerTick()
+    {
+        super.containerTick();
+        medalTap.tick();
     }
 
     public void onTournamentReceived()
@@ -662,6 +674,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         //medal
         if (x > 349 && x < 396 && y > 48 && y < 95)
         {
+            medalTap.start(mouseX, mouseY);
             minecraft.player.playSound(SCSounds.STAND_MEDAL.get(), 0.1f, 1.2f);
             minecraft.player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.4f, 1.2f);
             return true;

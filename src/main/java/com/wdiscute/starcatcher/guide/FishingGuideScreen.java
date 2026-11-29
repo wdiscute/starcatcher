@@ -208,6 +208,8 @@ public class FishingGuideScreen extends Screen
 
     EditBox signedNameEditBox;
 
+    final TapAnimation compassTap = new TapAnimation();
+
     FishProperties trackedFP;
     ResourceLocation trackedRL;
 
@@ -613,6 +615,8 @@ public class FishingGuideScreen extends Screen
         //compass bottom
         if (x > 17 && x < 46 && y > 37 && y < 63)
         {
+            compassTap.start(mouseX, mouseY);
+
             if (isCompassOpen)
             {
                 player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.1f, 1.2f + level.getRandom().nextFloat() / 10);
@@ -630,6 +634,7 @@ public class FishingGuideScreen extends Screen
         //compass top
         if (x > 40 && x < 76 && y > 1 && y < 39 && isCompassOpen)
         {
+            compassTap.start(mouseX, mouseY);
             player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.5f, 0.6f);
             player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.8f, 0.6f);
             isCompassOpen = false;
@@ -666,6 +671,7 @@ public class FishingGuideScreen extends Screen
     public void tick()
     {
         super.tick();
+        compassTap.tick();
         highlightLeftAlpha -= 0.025f;
         highlightRightAlpha -= 0.025f;
         arrowPressedFromScrollDecay--;
@@ -856,6 +862,8 @@ public class FishingGuideScreen extends Screen
         }
 
         clicked = false;
+
+        compassTap.render(g, SCColors.WHITE);
 
         ScreenUtils.Tooltip.render(g, font, mouseX, mouseY);
     }
