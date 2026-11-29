@@ -28,6 +28,18 @@
       "required": false
     },
     {
+      "id": "alexsmobs:maggot",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:mosquito_larva",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:mysterious_worm",
+      "required": false
+    },
+    {
       "id": "tfc:food/bluegill",
       "required": false
     },

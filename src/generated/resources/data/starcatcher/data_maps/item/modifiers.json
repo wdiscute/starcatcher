@@ -1,5 +1,53 @@
 {
   "values": {
+    "alexsmobs:maggot": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "alexsmobs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "type": "starcatcher:adjust_lure_time",
+          "chance_every_tick_multiplier": 1.3,
+          "max_ticks_multiplier": 0.8,
+          "min_ticks_multiplier": 0.7
+        }
+      ]
+    },
+    "alexsmobs:mosquito_larva": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "alexsmobs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "type": "starcatcher:adjust_lure_time",
+          "chance_every_tick_multiplier": 1.3,
+          "max_ticks_multiplier": 0.8,
+          "min_ticks_multiplier": 0.7
+        }
+      ]
+    },
+    "alexsmobs:mysterious_worm": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "alexsmobs"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "type": "starcatcher:adjust_lure_time",
+          "chance_every_tick_multiplier": 1.3,
+          "max_ticks_multiplier": 0.8,
+          "min_ticks_multiplier": 0.7
+        }
+      ]
+    },
     "minecraft:netherite_upgrade_smithing_template": [
       {
         "type": "starcatcher:survives_lava"

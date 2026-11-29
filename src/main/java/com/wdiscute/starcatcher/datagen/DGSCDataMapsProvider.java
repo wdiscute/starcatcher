@@ -23,6 +23,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.data.DataMapProvider;
 import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
@@ -303,6 +304,19 @@ public class DGSCDataMapsProvider extends DataMapProvider
                 new AdjustLureTimeModifier(0.7f, 0.8f, 1.3f, ""),
                 new NewCatchIncreaseModifier(5, "")
         ), false);
+
+        //alex's mobs worms
+        modifiers.add(Utils.rl("alexsmobs", "maggot"), List.of(
+                new AdjustLureTimeModifier(0.7f, 0.8f, 1.3f, "")
+        ), false, new ModLoadedCondition("alexsmobs"));
+
+        modifiers.add(Utils.rl("alexsmobs", "mosquito_larva"), List.of(
+                new AdjustLureTimeModifier(0.7f, 0.8f, 1.3f, "")
+        ), false, new ModLoadedCondition("alexsmobs"));
+
+        modifiers.add(Utils.rl("alexsmobs", "mysterious_worm"), List.of(
+                new AdjustLureTimeModifier(0.7f, 0.8f, 1.3f, "")
+        ), false, new ModLoadedCondition("alexsmobs"));
 
         //baits
         modifiers.add(SCItems.GUNPOWDER_BAIT, List.of(

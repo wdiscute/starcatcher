@@ -149,6 +149,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .addOptional(rl("fishofthieves", "grubs"))
                 .addOptional(rl("fishofthieves", "leeches"))
 
+                .addOptional(rl("alexsmobs", "maggot"))
+                .addOptional(rl("alexsmobs", "mosquito_larva"))
+                .addOptional(rl("alexsmobs", "mysterious_worm"))
+
                 .addOptional(rl("tfc", "food/bluegill"))
                 .addOptional(rl("tfc", "food/cod"))
                 .addOptional(rl("tfc", "food/salmon"))
