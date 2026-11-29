@@ -239,6 +239,9 @@
   "commands.starcatcher.nothing_there" : "There are no fishes available at the current location. Make sure you're standing inside the correct fluid.",
   "commands.starcatcher.item_empty" : "You must have an item in your hand to apply the modifier to",
 
+  "starcatcher.configuration.swap_slider.type": "Type",
+  "starcatcher.configuration.swap_slider.sliders": "Sliders",
+  "starcatcher.configuration.swap_slider.tooltip": "Swap between sliders and typing values in text fields.\nRight click a slider to reset it to default.",
   "starcatcher.configuration.ui_settings": "§3!!! [UI Moving & Scale] !!!",
 
   "starcatcher.configuration.minigame_x_offset": "Minigame X Offset",

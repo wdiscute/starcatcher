@@ -141,32 +141,32 @@ public class SCConfig
     public static final ModConfigSpec.DoubleValue VANISHING_RATE_MULTIPLIER = BUILDER_SERVER
             .comment("Adjusts the vanishing rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.vanishing_rate_multiplier")
-            .defineInRange("vanishing_rate_multiplier", 1d, 0d, 100d);
+            .defineInRange("vanishing_rate_multiplier", 1d, 0d, 10d);
 
     public static final ModConfigSpec.DoubleValue MOVING_SPEED_MULTIPLIER = BUILDER_SERVER
             .comment("Adjusts the moving sweet-spots speed, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.moving_speed_multiplier")
-            .defineInRange("moving_speed_multiplier", 1d, 0d, 100d);
+            .defineInRange("moving_speed_multiplier", 1d, 0d, 10d);
 
     public static final ModConfigSpec.DoubleValue PENALTY_MULTIPLIER = BUILDER_SERVER
             .comment("Adjusts the penalty for missing rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.penalty_multiplier")
-            .defineInRange("penalty_multiplier", 1d, 0d, 100d);
+            .defineInRange("penalty_multiplier", 1d, 0d, 10d);
 
     public static final ModConfigSpec.DoubleValue DECAY_RATE_MULTIPLIER = BUILDER_SERVER
             .comment("Adjusts the fish decay rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.decay_multiplier")
-            .defineInRange("decay_multiplier", 1d, 0d, 100d);
+            .defineInRange("decay_multiplier", 1d, 0d, 10d);
 
     public static final ModConfigSpec.DoubleValue HP_RATE_MULTIPLIER = BUILDER_SERVER
             .comment("Adjusts the fish's HP, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.hp_multiplier")
-            .defineInRange("hp_multiplier", 1d, 0d, 100d);
+            .defineInRange("hp_multiplier", 1d, 0d, 10d);
 
     public static final ModConfigSpec.DoubleValue HANDLE_SPEED_MULTIPLIER = BUILDER_SERVER
             .comment("Adjusts the handle speed, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.handle_speed_multiplier")
-            .defineInRange("handle_speed_multiplier", 1d, 0d, 100d);
+            .defineInRange("handle_speed_multiplier", 1d, 0d, 10d);
 
     public static final ModConfigSpec.BooleanValue HIDE_ENTRIES_UNTIL_FOUND = BUILDER_SERVER
             .comment("Hides entries in the guide book until one has been caught.")
