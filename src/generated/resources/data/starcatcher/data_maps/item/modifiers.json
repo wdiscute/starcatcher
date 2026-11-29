@@ -400,6 +400,10 @@
         "min_ticks_multiplier": 0.5
       },
       {
+        "type": "starcatcher:extra_golden_chance",
+        "weight": 0.05
+      },
+      {
         "type": "starcatcher:empty",
         "translation_override": "tooltip.modifier.starcatcher.legendary_bait"
       }

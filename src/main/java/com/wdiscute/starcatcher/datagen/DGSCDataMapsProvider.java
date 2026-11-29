@@ -337,6 +337,7 @@ public class DGSCDataMapsProvider extends DataMapProvider
 
         modifiers.add(SCItems.LEGENDARY_BAIT, List.of(
                 new AdjustLureTimeModifier(0.5f, 0.6f, 1.5f, ""),
+                new ExtraGoldenChanceModifier(0.05f, false, ""),
                 new EmptyModifier("tooltip.modifier.starcatcher.legendary_bait")
         ), false);
 
