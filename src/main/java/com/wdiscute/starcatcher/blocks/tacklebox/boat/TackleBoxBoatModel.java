@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.world.entity.AnimationState;
 
 public class TackleBoxBoatModel extends HierarchicalModel<TackleBoxBoatEntity>
 {
@@ -78,10 +79,16 @@ public class TackleBoxBoatModel extends HierarchicalModel<TackleBoxBoatEntity>
     @Override
     public void setupAnim(TackleBoxBoatEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
     {
+        setupAnim(entity.openAnimationState, entity.closeAnimationState, ageInTicks);
+    }
+
+    //shared between the boat entity and the tackle box block entity renderer
+    public void setupAnim(AnimationState open, AnimationState close, float ageInTicks)
+    {
         this.root.getAllParts().forEach(ModelPart::resetPose);
 
-        this.animate(entity.openAnimationState, Animation.OPEN, ageInTicks, 1.0F);
-        this.animate(entity.closeAnimationState, Animation.CLOSE, ageInTicks, 1.0F);
+        this.animate(open, Animation.OPEN, ageInTicks, 1.0F);
+        this.animate(close, Animation.CLOSE, ageInTicks, 1.0F);
     }
 
     @Override

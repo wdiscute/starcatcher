@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -65,12 +66,32 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     private final DyeColor color;
     private Component name;
 
+    //client side open/close animation, same as the tackle box boat
+    public final AnimationState openAnimationState = new AnimationState();
+    public final AnimationState closeAnimationState = new AnimationState();
+
     @Override
     public boolean triggerEvent(int id, int type)
     {
         if (id == 1)
         {
             this.openCount = type;
+
+            if (level != null && level.isClientSide)
+            {
+                int tick = (int) level.getGameTime();
+                if (openCount > 0)
+                {
+                    openAnimationState.startIfStopped(tick);
+                    closeAnimationState.stop();
+                }
+                else
+                {
+                    closeAnimationState.startIfStopped(tick);
+                    openAnimationState.stop();
+                }
+            }
+
             return true;
         }
         else
@@ -201,12 +222,15 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         super(SCBlockEntities.TACKLE_BOX.get(), pos, blockState);
         this.color = color;
+        //start fully closed instead of playing the close animation when loaded
+        closeAnimationState.startIfStopped(-20);
     }
 
     public TackleBoxBlockEntity(BlockPos pos, BlockState blockState)
     {
         super(SCBlockEntities.TACKLE_BOX.get(), pos, blockState);
         this.color = TackleBoxBlock.getColorFromBlock(blockState.getBlock());
+        closeAnimationState.startIfStopped(-20);
     }
 
     @Override

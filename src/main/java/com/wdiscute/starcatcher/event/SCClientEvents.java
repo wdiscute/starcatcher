@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumGroundModel;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxTooltipRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatRenderer;
@@ -90,7 +91,7 @@ public class SCClientEvents
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_PLAQUE.get(), PlaqueBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
-        //event.registerBlockEntityRenderer(ModBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
     }
 
     @SubscribeEvent
