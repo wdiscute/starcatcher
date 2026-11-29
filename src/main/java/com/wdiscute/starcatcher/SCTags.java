@@ -36,6 +36,7 @@ public class SCTags
 
     public static final TagKey<Item> FISH_PLAQUES = ItemTags.create(Starcatcher.rl("fish_plaques"));
     public static final TagKey<Item> TACKLE_BOXES = ItemTags.create(Starcatcher.rl("tackle_boxes"));
+    public static final TagKey<Item> TACKLE_BOX_BOATS = ItemTags.create(Starcatcher.rl("tackle_box_boats"));
     public static final TagKey<Item> HOOKS = ItemTags.create(Starcatcher.rl("hooks"));
     public static final TagKey<Item> BOBBERS = ItemTags.create(Starcatcher.rl("bobbers"));
     public static final TagKey<Item> BAITS = ItemTags.create(Starcatcher.rl("baits"));

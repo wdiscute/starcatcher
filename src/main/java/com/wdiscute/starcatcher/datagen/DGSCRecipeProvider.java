@@ -150,6 +150,12 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
                 .save(output);
 
+        //tackle box boat back into tackle box, result color and contents are set in assemble, boat is the craft remainder
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCBlocks.TACKLE_BOX, 1, 50)
+                .requires(SCTags.TACKLE_BOX_BOATS)
+                .unlockedBy("has_tackle_box_boat", has(SCTags.TACKLE_BOX_BOATS))
+                .save(output, Starcatcher.rl("tackle_box_from_boat"));
+
         //tackle box boats
         TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ACACIA_TACKLE_BOX_BOAT, 1, 50)
                 .requires(Items.ACACIA_BOAT)

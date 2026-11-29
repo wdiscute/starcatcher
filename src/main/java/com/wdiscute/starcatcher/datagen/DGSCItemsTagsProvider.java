@@ -257,6 +257,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(TACKLE_BOX_WHITE.asItem())
         ;
 
+        //tackle box boats
+        for (var item : TACKLE_BOX_BOAT_REGISTRY.getEntries())
+            tag(SCTags.TACKLE_BOX_BOATS).add(item.value());
+
         //fish plaques
         tag(SCTags.FISH_PLAQUES)
                 .add(OAK_FISH_PLAQUE.asItem())
