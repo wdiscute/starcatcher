@@ -7,7 +7,7 @@
       "item": "starcatcher:seeking_worm"
     },
     {
-      "tag": "starcatcher:starcaught_fishable"
+      "tag": "starcatcher:has_targeted_bait"
     }
   ],
   "result": {

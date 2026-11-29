@@ -64,8 +64,8 @@ public class DGSCRecipeProvider extends RecipeProvider
         //targeted bait
         TargetedBaitRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.TARGETED_BAIT, 16, 50)
                 .requires(SCItems.SEEKING_WORM.get())
-                .requires(SCTags.STARCAUGHT_FISHABLE)
-                .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+                .requires(SCTags.HAS_TARGETED_BAIT)
+                .unlockedBy("has_fish", has(SCTags.HAS_TARGETED_BAIT))
                 .save(output);
 
         //fish plaques

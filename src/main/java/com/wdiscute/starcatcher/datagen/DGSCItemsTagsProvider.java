@@ -62,9 +62,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .remove(SCTags.SHRIMPS)
         ;
 
-        //starcaught fishable fish
+        //fish that can be crafted into targeted bait
         tag(SCTags.HAS_TARGETED_BAIT)
                 .addTag(SCTags.STARCAUGHT_FISHABLE)
+                .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
         ;
 
         //cycle every FP
