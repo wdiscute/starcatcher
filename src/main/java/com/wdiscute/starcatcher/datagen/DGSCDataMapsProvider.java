@@ -233,6 +233,10 @@ public class DGSCDataMapsProvider extends DataMapProvider
                 new AdjustHPModifier(0.75f, "")
         ), false);
 
+        modifiers.add(SCItems.WOOD_HOOK, List.of(
+                new AllowedRaritiesModifier(List.of(Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON), "")
+        ), false);
+
         modifiers.add(SCItems.SHINY_HOOK, List.of(
                 new HideCatchModifier(1, ""),
                 new SpawnTreasureOnHitX(3, "")

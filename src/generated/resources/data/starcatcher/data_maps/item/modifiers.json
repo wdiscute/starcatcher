@@ -549,6 +549,16 @@
         "multiplier": 0.75
       }
     ],
+    "starcatcher:wood_hook": [
+      {
+        "type": "starcatcher:allowed_rarities",
+        "rarities": [
+          "trash",
+          "common",
+          "uncommon"
+        ]
+      }
+    ],
     "starcatcher:worm": [
       {
         "type": "starcatcher:adjust_lure_time",

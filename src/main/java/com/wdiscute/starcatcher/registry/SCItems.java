@@ -79,6 +79,7 @@ public interface SCItems
     DeferredItem<Item> ECHOING_HOOK = HOOKS_REGISTRY.register("echoing_hook", SingleStackBasicItem::new);
     DeferredItem<Item> FROZEN_HOOK = HOOKS_REGISTRY.register("frozen_hook", SingleStackBasicItem::new);
     DeferredItem<Item> RUSTY_HOOK = HOOKS_REGISTRY.register("rusty_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> WOOD_HOOK = HOOKS_REGISTRY.register("wood_hook", SingleStackBasicItem::new);
 
     //bobbers
     DeferredItem<Item> BOBBER = BOBBERS_REGISTRY.register("bobber", SingleStackBasicItem::new);

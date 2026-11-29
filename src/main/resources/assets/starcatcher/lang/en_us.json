@@ -394,7 +394,7 @@
 
   "tooltip.modifier.starcatcher.bigger_green_sweetspots": "Green sweet-spots will be slightly bigger",
 
-  "tooltip.modifier.starcatcher.add_leaves_spots": "Leaf sweetspots will appear at random",
+  "tooltip.modifier.starcatcher.add_leaves_spots": "Leaf sweet-spots will appear at random",
 
   "tooltip.modifier.starcatcher.add_aqua_sweetspot": "An extra aqua sweet-spot is added",
 
@@ -524,6 +524,7 @@
   "item.starcatcher.echoing_hook": "Echoing Hook",
   "item.starcatcher.frozen_hook": "Frozen Hook",
   "item.starcatcher.rusty_hook": "Rusty Hook",
+  "item.starcatcher.wood_hook": "Wooden Hook",
 
 
 
@@ -819,7 +820,7 @@
 
   "gui.guide.fishing" : "All about fishing:",
   "gui.guide.index.basics" : "The Basics",
-  "gui.guide.index.sweetspots" : "Sweetspot Types",
+  "gui.guide.index.sweetspots" : "Sweet-spot Types",
   "gui.guide.index.treasures" : "Treasures",
   "gui.guide.index.upgrades" : "Upgrades",
   "gui.guide.index.tackle_box" : "Tackle Boxes & Rod Attachments",
@@ -871,7 +872,7 @@
   "gui.guide.page.0.right.2" : "",
   "gui.guide.page.0.right.3" : "  These fish won't give in so",
   "gui.guide.page.0.right.4" : "easily, make sure to hit all",
-  "gui.guide.page.0.right.5" : "their sweetspots until you",
+  "gui.guide.page.0.right.5" : "their sweet-spots until you",
   "gui.guide.page.0.right.6" : "reel them in!",
   "gui.guide.page.0.right.7" : "",
   "gui.guide.page.0.right.8" : "",
@@ -950,7 +951,7 @@
 
 
 
-  "gui.guide.page.3.left.title" : "Sweetspots",
+  "gui.guide.page.3.left.title" : "Sweet-spots",
   "gui.guide.page.3.left.0" : "",
   "gui.guide.page.3.left.1" : "",
   "gui.guide.page.3.left.2" : "",
@@ -969,19 +970,19 @@
   "gui.guide.page.3.right.0" : "",
   "gui.guide.page.3.right.1" : "",
   "gui.guide.page.3.right.2" : "",
-  "gui.guide.page.3.right.3" : "    The basic sweetspot.",
+  "gui.guide.page.3.right.3" : "    The basic sweet-spot.",
   "gui.guide.page.3.right.4" : "    Not much else to it.",
   "gui.guide.page.3.right.5" : "",
-  "gui.guide.page.3.right.6" : "    A frozen sweetspot.",
+  "gui.guide.page.3.right.6" : "    A frozen sweet-spot.",
   "gui.guide.page.3.right.7" : "    Best to avoid it.",
   "gui.guide.page.3.right.8" : "",
-  "gui.guide.page.3.right.9" : "    Deepslate sweetspots are",
+  "gui.guide.page.3.right.9" : "    Deepslate sweet-spots are",
   "gui.guide.page.3.right.10" : "    gone once they vanish.",
   "gui.guide.page.3.right.11" : "",
-  "gui.guide.page.3.right.12" : "    Stone sweetspots barely",
+  "gui.guide.page.3.right.12" : "    Stone sweet-spots barely",
   "gui.guide.page.3.right.13" : "    award any progress.",
   "gui.guide.page.3.right.14" : "",
-  "gui.guide.page.3.right.15" : "    Gold sweetspots award",
+  "gui.guide.page.3.right.15" : "    Gold sweet-spots award",
   "gui.guide.page.3.right.16" : "    treasure progress.",
   "gui.guide.page.3.right.17" : "    ",
   "gui.guide.page.3.right.18" : "        And many more!",

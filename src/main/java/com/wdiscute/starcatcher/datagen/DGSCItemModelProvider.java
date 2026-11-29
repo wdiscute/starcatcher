@@ -80,6 +80,7 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleItem(OXIDISED_COPPER_HOOK);
         simpleItem(FROZEN_HOOK);
         simpleItem(RUSTY_HOOK);
+        simpleItem(WOOD_HOOK);
         simpleItem(ECHOING_HOOK);
 
         //bobbers

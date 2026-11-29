@@ -134,13 +134,12 @@ public class StarcatcherJeiPlugin implements IModPlugin
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration)
     {
-
         registration.addRecipeCatalyst(SCItems.ROD.get(), StarcatcherJeiFPRecipe.Recipe.TYPE);
     }
 
     @Override
     public ResourceLocation getPluginUid()
     {
-        return SellingBin.rl("starcatcher_jei_plugin");
+        return Starcatcher.rl("starcatcher_jei_plugin");
     }
 }

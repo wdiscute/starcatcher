@@ -486,6 +486,16 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_starcatcher_rod", has(SCTags.RODS))
                 .save(output);
 
+        //wood hook
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCItems.WOOD_HOOK)
+                .define('P', ItemTags.PLANKS)
+                .define('S', Items.STICK)
+                .pattern("S  ")
+                .pattern("P P")
+                .pattern(" P ")
+                .unlockedBy("has_wood", has(ItemTags.PLANKS))
+                .save(output);
+
         //crystal hook
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCItems.AMETHYST_HOOK)
                 .define('H', SCItems.HOOK)
