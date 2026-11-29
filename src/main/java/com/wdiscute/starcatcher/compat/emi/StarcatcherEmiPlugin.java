@@ -1,9 +1,10 @@
 package com.wdiscute.starcatcher.compat.emi;
 
-import com.wdiscute.sellingbin.SellingBin;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
+import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipe;
 import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.Starcatcher;
@@ -49,7 +50,7 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                 List.of(
                         Component.translatable("emi.info.starcatcher.bonemeal_farmland")
                 ),
-                SellingBin.rl("/bonemealing_farmland")));
+                Starcatcher.rl("/bonemealing_farmland")));
 
         //worms info
         registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(SCTags.WORMS)),
@@ -57,7 +58,7 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                         Component.translatable("emi.info.starcatcher.worms.0"),
                         Component.translatable("emi.info.starcatcher.worms.1")
                 ),
-                SellingBin.rl("/worms")));
+                Starcatcher.rl("/worms")));
 
         //clams info
         registry.addRecipe(new EmiInfoRecipe(List.of(
@@ -68,7 +69,7 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                         Component.translatable("emi.info.starcatcher.pearls.0"),
                         Component.translatable("emi.info.starcatcher.pearls.1")
                 ),
-                SellingBin.rl("/pearls")));
+                Starcatcher.rl("/pearls")));
 
         //hooks, baits, bobbers
         registry.addRecipe(new EmiInfoRecipe(List.of(
@@ -79,28 +80,28 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                         Component.translatable("emi.info.starcatcher.attachments.0"),
                         Component.translatable("emi.info.starcatcher.attachments.1")
                 ),
-                SellingBin.rl("/attachments")));
+                Starcatcher.rl("/attachments")));
 
         //fine bones info
         registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCItems.FISH_BONES))),
                 List.of(
                         Component.translatable("emi.info.starcatcher.fish_bones.0")
                 ),
-                SellingBin.rl("/fish_bones")));
+                Starcatcher.rl("/fish_bones")));
 
         //pearl template info
         registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCItems.PEARL_SMITHING_TEMPLATE))),
                 List.of(
                         Component.translatable("emi.info.starcatcher.pearl_template.0")
                 ),
-                SellingBin.rl("/pearl_template")));
+                Starcatcher.rl("/pearl_template")));
 
         //fisherman's hat
         registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCTags.HATS))),
                 List.of(
                         Component.translatable("emi.info.starcatcher.hat.0")
                 ),
-                SellingBin.rl("/hats")));
+                Starcatcher.rl("/hats")));
 
         Registry<FishProperties> fps = FishApi.getRegistry(Minecraft.getInstance().level);
 
@@ -114,6 +115,22 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                 .filter(o -> o.value() instanceof StarcatcherRodRecipe)
                 .map(o -> (StarcatcherRodRecipe) o.value())
                 .forEach(recipe -> registry.addRecipe(new StarcatcherEmiSmithingRecipe(recipe)));
+
+        //rods cant be repaired by combining (crafting, anvil, grindstone), hide emi's generated repair recipes for them
+        registry.removeRecipes(o -> o.getId() != null
+                && o.getId().getNamespace().equals("emi")
+                && o.getId().getPath().contains("/repairing/")
+                && o.getOutputs().stream().anyMatch(stack -> stack.getItemStack().is(SCTags.RODS)));
+
+        //rod crafting with any hook and bobber, replaces emi's default static version
+        List<RecipeHolder<CraftingRecipe>> craftingRecipes = registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING);
+        craftingRecipes.stream()
+                .filter(o -> o.value() instanceof StarcatcherRodCraftingRecipe || o.value() instanceof StarcatcherRodShapelessRecipe)
+                .forEach(o ->
+                {
+                    registry.removeRecipes(o.id());
+                    registry.addRecipe(new StarcatcherEmiRodCraftingRecipe(o));
+                });
 
     }
 }

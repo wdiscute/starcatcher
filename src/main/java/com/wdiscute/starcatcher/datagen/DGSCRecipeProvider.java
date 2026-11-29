@@ -41,11 +41,11 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_guide", has(SCItems.GUIDE))
                 .save(output, Starcatcher.rl("guide_sign_reset"));
 
-        //rod
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, SCItems.ROD)
+        //rod - accepts any hook and bobber
+        StarcatcherRodCraftingRecipeBuilder.shaped(RecipeCategory.TOOLS, SCItems.ROD)
                 .define('S', Items.STICK)
-                .define('B', SCItems.BOBBER)
-                .define('H', SCItems.HOOK)
+                .define('B', SCTags.BOBBERS)
+                .define('H', SCTags.HOOKS)
                 .define('T', Items.STRING)
                 .pattern("  S")
                 .pattern(" ST")
@@ -53,12 +53,11 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("in_water", insideOf(Blocks.WATER))
                 .save(output);
 
-        //rod from vanilla
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, SCItems.ROD)
+        //rod from vanilla - accepts any hook and bobber
+        StarcatcherRodShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, SCItems.ROD)
                 .requires(Items.FISHING_ROD)
-                .requires(SCItems.HOOK)
-                .requires(SCItems.BOBBER)
-                .requires(Items.STRING)
+                .requires(SCTags.HOOKS)
+                .requires(SCTags.BOBBERS)
                 .unlockedBy("in_water", insideOf(Blocks.WATER))
                 .save(output, Starcatcher.rl("rod_from_vanilla"));
 
@@ -489,10 +488,11 @@ public class DGSCRecipeProvider extends RecipeProvider
         //wood hook
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCItems.WOOD_HOOK)
                 .define('P', ItemTags.PLANKS)
+                .define('L', ItemTags.LOGS)
                 .define('S', Items.STICK)
                 .pattern("S  ")
                 .pattern("P P")
-                .pattern(" P ")
+                .pattern(" L ")
                 .unlockedBy("has_wood", has(ItemTags.PLANKS))
                 .save(output);
 

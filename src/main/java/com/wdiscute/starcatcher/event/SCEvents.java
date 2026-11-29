@@ -10,6 +10,8 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.data.TournamentSavedData;
+import com.wdiscute.utils.MaybeStack;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.*;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
@@ -120,6 +122,14 @@ public class SCEvents
     }
 
     @SubscribeEvent
+    public static void anvilUpdate(AnvilUpdateEvent event)
+    {
+        //combining two rods in an anvil deletes the hook, bobber and bait of the second one
+        if (event.getLeft().is(SCTags.RODS) && event.getRight().is(SCTags.RODS))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void itemFished(ItemFishedEvent event)
     {
         if (!SCConfig.GIVE_ROD.get()) return;
@@ -137,9 +147,13 @@ public class SCEvents
                 double z = Math.clamp((player.position().z - bobber.position().z) / 25, -1, 1);
                 Vec3 vec3 = new Vec3(x, 0.7 + y, z);
 
+                //fished rod comes with a wood hook, set explicitly so the default iron hook on existing rods doesnt change
+                ItemStack rod = SCItems.ROD.toStack();
+                SCDataComponents.set(rod, SCDataComponents.HOOK, new MaybeStack(SCItems.WOOD_HOOK.get()));
+
                 ItemEntity rodFished = new ItemEntity(player.level(),
                         bobber.position().x, bobber.position().y + 1.2f, bobber.position().z,
-                        SCItems.ROD.toStack());
+                        rod);
 
                 ItemEntity guideFished = new ItemEntity(player.level(),
                         bobber.position().x, bobber.position().y + 1.2f, bobber.position().z,

@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
     "P": {
       "tag": "minecraft:planks"
     },
@@ -12,7 +15,7 @@
   "pattern": [
     "S  ",
     "P P",
-    " P "
+    " L "
   ],
   "result": {
     "count": 1,
