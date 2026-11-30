@@ -70,6 +70,16 @@
 
   "emi.category.starcatcher.fishing" : "Starcatcher's Fishing",
   "emi.category.starcatcher.smithing" : "Starcatcher's Smithing",
+  "emi.category.starcatcher.aquarium" : "Starcatcher's Aquarium",
+  "emi.starcatcher.aquarium.type.ground" : "Ground",
+  "emi.starcatcher.aquarium.type.decoration" : "Decoration",
+  "emi.starcatcher.aquarium.type.coral" : "Coral Fan",
+  "emi.starcatcher.aquarium.type.plant" : "Plant",
+  "emi.starcatcher.aquarium.type.growth" : "Bone Meal",
+  "emi.starcatcher.aquarium.type.boat" : "Boat",
+  "emi.starcatcher.aquarium.type.tackle_box_boat" : "Tackle Box Boat",
+  "emi.starcatcher.aquarium.type.building" : "Building",
+  "emi.starcatcher.aquarium.type.chest" : "Sunken Chest",
 
   "emi.info.starcatcher.worms.0" : "Worms have different fishing modifiers when used as bait.",
   "emi.info.starcatcher.worms.1" : "Compostable.",
@@ -87,6 +97,9 @@
   "emi.info.starcatcher.pearl_template.0" : "This template may be found rarely when collecting pearls from clams.",
 
   "emi.info.starcatcher.hat.0" : "Fisherman's hats may be found rarely inside Shipwrecks's chests.",
+
+  "emi.info.starcatcher.aquarium.0" : "Aquariums can be decorated by interacting with different blocks and items.",
+  "emi.info.starcatcher.aquarium.1" : "Place blocks as the ground, then add decorations like corals, kelp, seagrass, sea pickles, boats and more. Hold shift and right click with an empty hand to remove them.",
 
   "starcatcher.tip.legendary_fish" : "Most legendary fish love legendary bait!",
   "starcatcher.tip.too_hard" : "A fish feels too hard? Better rethink which Bobber & Hook you're using!",
@@ -303,6 +316,7 @@
   "starcatcher.configuration.fish_percentile_size_max_scale" : "Fish Model Max Scale",
   "starcatcher.configuration.fish_percentile_size_min_scale" : "Fish Model Min Scale",
   "starcatcher.configuration.max_tackle_box_fish_storage" : "Max Tackle Box Fish",
+  "starcatcher.configuration.aquarium_fish_movement_cooldown" : "Aquarium Fish Movement Cooldown",
   "starcatcher.configuration.hide_treasures" : "Hide Treasures",
   "starcatcher.configuration.hide_catches" : "Hide Catches",
   "starcatcher.configuration.enable_rod_durability" : "Enable Rod Durability",

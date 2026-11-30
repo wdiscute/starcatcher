@@ -21,6 +21,12 @@ import java.util.function.Function;
 
 public class BoneMealInteraction extends AbstractInteraction
 {
+    @Override
+    public String getTypeName()
+    {
+        return "growth";
+    }
+
     public static final Map<Function<Decoration.Placed, Boolean>, PlacementFunction> MAP = new ConcurrentHashMap<>();
 
     public interface PlacementFunction
@@ -106,6 +112,13 @@ public class BoneMealInteraction extends AbstractInteraction
                     else
                         return false;
                 });
+    }
+
+    //bone meal is used up but not stored, it grows what is already there
+    @Override
+    public boolean consumesItem(@org.jetbrains.annotations.Nullable Decoration.Placed before)
+    {
+        return true;
     }
 
     @Override

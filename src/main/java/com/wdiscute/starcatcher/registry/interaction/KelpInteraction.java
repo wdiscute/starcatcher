@@ -18,6 +18,12 @@ import org.jetbrains.annotations.Nullable;
 public class KelpInteraction extends AbstractInteraction
 {
     @Override
+    public String getTypeName()
+    {
+        return "plant";
+    }
+
+    @Override
     public void onDestroyed(Decoration.Placed decoration, AquariumBlockEntity be, @Nullable Player player)
     {
         Level level = be.getLevel();

@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.blocks.aquarium;
 
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
@@ -20,7 +21,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +30,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     //server synced to client
     public Decoration.Placed decoration = null;
     public ResourceLocation ground = null;
+    public MaybeStack groundStack = MaybeStack.EMPTY;
 
     ItemStack fish = ItemStack.EMPTY;
     public Vec3 fishTarget = new Vec3(0, 0, 0);
@@ -59,6 +60,12 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         return fish;
     }
 
+    public void clientTick()
+    {
+        if (decoration != null)
+            decoration.type().onClientTick(this);
+    }
+
     public boolean hasGround()
     {
         return ground != null;
@@ -72,7 +79,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         cooldown--;
         if (!(cooldown < 0)) return;
 
-        cooldown = 150 + Utils.r.nextInt(100);
+        cooldown = SCConfig.AQUARIUM_FISH_MOVEMENT_COOLDOWN.get() + Utils.r.nextInt(100);
         Direction dir = Direction.getRandom(getLevel().random);
         BlockPos bp = getBlockPos();
         if (fishTargetBP == BlockPos.ZERO) fishTargetBP = bp;
@@ -115,11 +122,27 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         if (this.level != null && level.getBlockEntity(pos) instanceof AquariumBlockEntity abe)
         {
             if (!level.isClientSide())
+            {
                 popItem(abe);
+                popGround(abe);
+            }
 
             if (abe.decoration != null)
                 abe.decoration.type().onDestroyed(abe.decoration, abe, null);
         }
+    }
+
+    //drops the item used as ground when the aquarium is broken
+    private void popGround(AquariumBlockEntity abe)
+    {
+        if (abe.groundStack.isEmpty()) return;
+
+        BlockPos pos = abe.getBlockPos();
+        ItemEntity itementity = new ItemEntity(level, (double) pos.getX() + 0.5D, pos.getY() + 1, (double) pos.getZ() + 0.5D, abe.groundStack.toStack());
+        itementity.setDefaultPickUpDelay();
+        level.addFreshEntity(itementity);
+
+        abe.groundStack = MaybeStack.EMPTY;
     }
 
     private void popItem(AquariumBlockEntity abe)
@@ -164,6 +187,9 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         if (ground != null)
             ValueHelper.store("ground", ResourceLocation.CODEC, ground, tag);
 
+        if (!groundStack.isEmpty())
+            ValueHelper.store("ground_stack", MaybeStack.CODEC, groundStack, tag);
+
         tag.putDouble("fish_target_x", fishTarget.x);
         tag.putDouble("fish_target_y", fishTarget.y);
         tag.putDouble("fish_target_z", fishTarget.z);
@@ -180,6 +206,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
 
         decoration = ValueHelper.read("decoration", Decoration.Placed.CODEC, tag).orElse(null);
         ground = ValueHelper.read("ground", ResourceLocation.CODEC, tag).orElse(null);
+        groundStack = ValueHelper.read("ground_stack", MaybeStack.CODEC, tag).orElse(MaybeStack.EMPTY);
 
         if (tag.contains("fish_target_x")) x = tag.getDouble("fish_target_x");
         if (tag.contains("fish_target_y")) y = tag.getDouble("fish_target_y");

@@ -4,10 +4,32 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumDecorationModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
 import com.wdiscute.starcatcher.blocks.display.DisplayBookModel;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
+import com.wdiscute.starcatcher.registry.interaction.BoatInteraction;
+import com.wdiscute.starcatcher.registry.interaction.SunkenChestInteraction;
+import com.wdiscute.starcatcher.registry.interaction.TackleBoxBoatInteraction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.client.model.BoatModel;
+import net.minecraft.client.model.ListModel;
+import net.minecraft.client.model.RaftModel;
+import net.minecraft.client.model.WaterPatchModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.vehicle.Boat;
+import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,16 +48,53 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.Tags;
 
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
 public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity>
 {
     ItemRenderer itemRenderer;
     final AquariumGroundModel groundModel;
+    final Map<AbstractInteraction, AquariumDecorationModel> decorationModels = new HashMap<>();
+    final Map<Boat.Type, ListModel<Boat>> boatModels = new EnumMap<>(Boat.Type.class);
+    final TackleBoxBoatModel tackleBoxModel;
+    //chest with the lid open, openness is normally animated by the lid controller
+    final ChestBlockEntity dummyChest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState())
+    {
+        @Override
+        public float getOpenNess(float partialTicks)
+        {
+            return 0.35f;
+        }
+    };
+    final AnimationState tackleBoxOpenState = new AnimationState();
+    final AnimationState tackleBoxClosedState = new AnimationState();
 
     public AquariumRenderer(BlockEntityRendererProvider.Context context)
     {
         itemRenderer = context.getItemRenderer();
         FishRenderer.createMap(context.getModelSet());
         this.groundModel = new AquariumGroundModel(context.bakeLayer(AquariumGroundModel.LAYER_LOCATION));
+
+        //custom model decorations
+        decorationModels.put(SCAquariumInteractions.PATRICKS_HOUSE.get(), new PatricksHouseModel(context.bakeLayer(PatricksHouseModel.LAYER_LOCATION)));
+        decorationModels.put(SCAquariumInteractions.SPONGEBOBS_HOUSE.get(), new SpongebobsHouseModel(context.bakeLayer(SpongebobsHouseModel.LAYER_LOCATION)));
+        decorationModels.put(SCAquariumInteractions.SQUIDWARDS_HOUSE.get(), new SquidwardsHouseModel(context.bakeLayer(SquidwardsHouseModel.LAYER_LOCATION)));
+
+        this.tackleBoxModel = new TackleBoxBoatModel(context.bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
+
+        //vanilla boats
+        for (Boat.Type type : Boat.Type.values())
+        {
+            ModelPart part = context.bakeLayer(ModelLayers.createBoatModelName(type));
+
+            //no paddles in the aquarium
+            part.getChild("left_paddle").visible = false;
+            part.getChild("right_paddle").visible = false;
+
+            boatModels.put(type, type == Boat.Type.BAMBOO ? new RaftModel(part) : new BoatModel(part));
+        }
     }
 
     private void moveFish(AquariumBlockEntity be)
@@ -108,9 +167,105 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
             poseStack.scale(scale, scale, scale);
             poseStack.translate(-0.5f, 0f, -0.5f);
 
-            //render bs
-            Minecraft.getInstance().getBlockRenderer()
-                    .renderSingleBlock(be.decoration.bs(), poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, null);
+            //rotate to face the direction it was placed in
+            poseStack.translate(0.5f, 0f, 0.5f);
+            poseStack.mulPose(Axis.YP.rotationDegrees(be.decoration.getYRotation()));
+            poseStack.translate(-0.5f, 0f, -0.5f);
+
+            AquariumDecorationModel decorationModel = decorationModels.get(be.decoration.type());
+
+            if (be.decoration.type() instanceof BoatInteraction boat && boatModels.containsKey(boat.getBoatType()))
+            {
+                //hull bottom is at y = 0, the long axis of the boat is z
+                poseStack.translate(0.5f, 0f, 0.5f);
+
+                float boatTime = be.getLevel() == null ? 0 : be.getLevel().getGameTime() + partialTick;
+
+                //every boat gets its own tilt and bobbing phase from the seed picked when placed
+                float angle = be.decoration.seed() * Mth.TWO_PI;
+
+                if (BoatInteraction.isSunk(be.decoration))
+                {
+                    //sunk, upright with a slight random tilt to one side
+                    poseStack.translate(0f, 0.28f + 0.06f, 0f);
+                    poseStack.mulPose(Axis.ZP.rotationDegrees((be.decoration.seed() < 0.5f ? -10f : 10f) + Mth.sin(angle * 3f) * 4f));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(angle * 5f) * 4f));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(angle * 7f) * 10f));
+                    poseStack.translate(0f, -0.28f, 0f);
+                }
+                else
+                {
+                    //floating, slightly tilted and bobbing up and down
+                    poseStack.translate(0f, 0.4 + Mth.sin(boatTime * 0.15f + angle) * 0.15f, 0f);
+                }
+
+                //same transforms as the vanilla boat renderer
+                poseStack.translate(0f, 0.375f, 0f);
+                poseStack.scale(-1f, -1f, 1f);
+                poseStack.mulPose(Axis.YP.rotationDegrees(90f));
+
+                ListModel<Boat> boatModel = boatModels.get(boat.getBoatType());
+                VertexConsumer vertexConsumer = buffer.getBuffer(boatModel.renderType(boat.getTexture()));
+                boatModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+
+                //water mask so the water doesnt render inside the hull, vanilla skips it when the boat is underwater
+                if (!BoatInteraction.isSunk(be.decoration) && boatModel instanceof WaterPatchModel waterPatchModel)
+                    waterPatchModel.waterPatch().render(poseStack, buffer.getBuffer(RenderType.waterMask()), packedLight, OverlayTexture.NO_OVERLAY);
+
+                //tackle box on top, same placement as the tackle box boat entity renderer
+                if (boat instanceof TackleBoxBoatInteraction)
+                {
+                    poseStack.mulPose(Axis.YP.rotationDegrees(270f));
+                    poseStack.translate(0f, -1.32f, 0.5f);
+
+                    if (boat.getBoatType().isRaft())
+                        poseStack.translate(0f, -0.31f, 0f);
+
+                    //closed lid
+                    tackleBoxClosedState.startIfStopped(-20);
+                    tackleBoxModel.setupAnim(tackleBoxOpenState, tackleBoxClosedState, boatTime);
+
+                    DyeColor boxColor = SCDataComponents.getOrDefault(be.decoration.item().toStack(), SCDataComponents.TACKLE_BOX_COLOR, DyeColor.CYAN);
+                    ResourceLocation boxTexture = Starcatcher.rl("textures/entity/tackle_box_boat/tackle_box_" + boxColor + ".png");
+
+                    tackleBoxModel.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucent(boxTexture)), packedLight, packedOverlay, 0xffffffff);
+                }
+            }
+            else if (be.decoration.type() instanceof SunkenChestInteraction)
+            {
+                //slight random tilt from the seed, around the middle of the chest
+                float chestAngle = be.decoration.seed() * Mth.TWO_PI;
+                poseStack.translate(0.5f, 0.3f, 0.5f);
+                poseStack.mulPose(Axis.ZP.rotationDegrees((be.decoration.seed() < 0.5f ? -1f : 1f) * (6f + Mth.sin(chestAngle * 3f) * 4f)));
+                poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(chestAngle * 5f) * 6f));
+                poseStack.translate(-0.5f, -0.3f, -0.5f);
+
+                //vanilla chest renderer, chests are authored facing south so turn it around
+                poseStack.translate(0.5f, 0f, 0.5f);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180f));
+                poseStack.translate(-0.5f, 0f, -0.5f);
+
+                Minecraft.getInstance().getBlockEntityRenderDispatcher()
+                        .renderItem(dummyChest, poseStack, buffer, packedLight, packedOverlay);
+            }
+            else if (decorationModel != null)
+            {
+                //render custom model, upside down like every entity model
+                poseStack.translate(0.5f, 1.5f, 0.5f);
+                poseStack.scale(-1f, -1f, 1f);
+
+                float time = be.getLevel() == null ? 0 : be.getLevel().getGameTime() + partialTick;
+                decorationModel.animate(time);
+
+                VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(decorationModel.getTexture()));
+                decorationModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+            }
+            else
+            {
+                //render bs
+                Minecraft.getInstance().getBlockRenderer()
+                        .renderSingleBlock(be.decoration.bs(), poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, null);
+            }
 
             poseStack.popPose();
         }

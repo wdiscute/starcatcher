@@ -16,6 +16,19 @@ import net.minecraft.world.phys.Vec3;
 
 public class SeaPickleInteraction extends AbstractInteraction
 {
+    @Override
+    public String getTypeName()
+    {
+        return "plant";
+    }
+
+    //adding more pickles to an existing one also uses up the item
+    @Override
+    public boolean consumesItem(@org.jetbrains.annotations.Nullable Decoration.Placed before)
+    {
+        return true;
+    }
+
     public boolean interact(Decoration decoration, AquariumBlockEntity abe, ItemStack is, Player player)
     {
         if (abe.ground != null)

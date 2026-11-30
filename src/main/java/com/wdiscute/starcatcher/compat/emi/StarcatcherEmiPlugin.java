@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.compat.emi;
 
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.compat.AquariumCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
@@ -17,10 +18,14 @@ import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 
@@ -31,6 +36,10 @@ import java.util.List;
 public class StarcatcherEmiPlugin implements EmiPlugin
 {
     public static final EmiStack MY_WORKSTATION = EmiStack.of(SCItems.ROD);
+    public static final EmiRecipeCategory AQUARIUM_CATEGORY
+            = new EmiRecipeCategory(
+            Starcatcher.rl("aquarium"),
+            EmiStack.of(SCBlocks.AQUARIUM.get()));
     public static final EmiRecipeCategory STARCATCHER_CATEGORY
             = new EmiRecipeCategory(
             Starcatcher.rl("fishing"),
@@ -42,8 +51,13 @@ public class StarcatcherEmiPlugin implements EmiPlugin
         registry.addCategory(STARCATCHER_CATEGORY);
         registry.addWorkstation(STARCATCHER_CATEGORY, MY_WORKSTATION);
 
+        //aquarium placeables, grouped by type
+        registry.addCategory(AQUARIUM_CATEGORY);
+        registry.addWorkstation(AQUARIUM_CATEGORY, EmiStack.of(SCBlocks.AQUARIUM.get()));
+        AquariumCompat.getPlaceables().forEach((type, items) -> registry.addRecipe(new StarcatcherEmiAquariumRecipe(type, items)));
+
         //bonemealing block
-        List<EmiIngredient> list = new ArrayList<>(SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get().stream().map(o -> EmiIngredient.of(Ingredient.of(o.stack().toStack()))).toList());
+        List<EmiIngredient> list = new ArrayList<>(distinct(SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get().stream().map(o -> o.stack().toStack()).toList()).stream().map(o -> (EmiIngredient) EmiStack.of(o)).toList());
         list.add(0, EmiIngredient.of(Ingredient.of(Items.BONE_MEAL)));
         list.add(0, EmiIngredient.of(Ingredient.of(Items.FARMLAND)));
         registry.addRecipe(new EmiInfoRecipe(list,
@@ -96,6 +110,14 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                 ),
                 Starcatcher.rl("/pearl_template")));
 
+        //aquarium info
+        registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCBlocks.AQUARIUM.get()))),
+                List.of(
+                        Component.translatable("emi.info.starcatcher.aquarium.0"),
+                        Component.translatable("emi.info.starcatcher.aquarium.1")
+                ),
+                Starcatcher.rl("/aquarium_info")));
+
         //fisherman's hat
         registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCTags.HATS))),
                 List.of(
@@ -131,6 +153,28 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                     registry.removeRecipes(o.id());
                     registry.addRecipe(new StarcatcherEmiRodCraftingRecipe(o));
                 });
+    }
 
+    private static List<ItemStack> distinct(List<ItemStack> stacks)
+    {
+        RegistryOps<Tag> ops = Minecraft.getInstance().level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+
+        List<ItemStack> result = new ArrayList<>();
+        List<Tag> seen = new ArrayList<>();
+
+        for (ItemStack stack : stacks)
+        {
+            Tag tag = ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
+
+            if (tag != null && seen.contains(tag))
+                continue;
+
+            if (tag != null)
+                seen.add(tag);
+
+            result.add(stack);
+        }
+
+        return result;
     }
 }

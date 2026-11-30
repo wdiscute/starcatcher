@@ -2,7 +2,10 @@ package com.wdiscute.starcatcher.event;
 
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.blocks.aquarium.AquariumGroundModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxRenderer;
@@ -27,6 +30,7 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxScreen;
 import com.wdiscute.starcatcher.registry.items.BucketTooltipRenderer;
 import com.wdiscute.starcatcher.registry.items.RodSlotTooltipRenderer;
 import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
+import com.wdiscute.starcatcher.particles.AquariumBubbleParticle;
 import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
 import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
@@ -125,6 +129,7 @@ public class SCClientEvents
         event.registerSpriteSet(SCParticles.VALLEY_NOTIFICATION.get(), FishingNotificationParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
+        event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
     }
 
     @SubscribeEvent
@@ -157,6 +162,11 @@ public class SCClientEvents
 
         //aquarium ground
         event.registerLayerDefinition(AquariumGroundModel.LAYER_LOCATION, AquariumGroundModel::createBodyLayer);
+
+        //aquarium custom decorations
+        event.registerLayerDefinition(PatricksHouseModel.LAYER_LOCATION, PatricksHouseModel::createBodyLayer);
+        event.registerLayerDefinition(SpongebobsHouseModel.LAYER_LOCATION, SpongebobsHouseModel::createBodyLayer);
+        event.registerLayerDefinition(SquidwardsHouseModel.LAYER_LOCATION, SquidwardsHouseModel::createBodyLayer);
 
         //fishes
         event.registerLayerDefinition(AgaveBream.LAYER_LOCATION, AgaveBream::createBodyLayer);

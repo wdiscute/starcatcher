@@ -17,6 +17,12 @@ import net.minecraft.world.phys.Vec3;
 public class SeagrassInteraction extends AbstractInteraction
 {
     @Override
+    public String getTypeName()
+    {
+        return "plant";
+    }
+
+    @Override
     public void onDestroyed(Decoration.Placed decoration, AquariumBlockEntity abe, Player player)
     {
         if (decoration.bs().is(Blocks.TALL_SEAGRASS))
@@ -26,6 +32,10 @@ public class SeagrassInteraction extends AbstractInteraction
 
             if (abe.getLevel().getBlockEntity(relatedBlock) instanceof AquariumBlockEntity related)
             {
+                //the item is stored on whichever half was placed first
+                if (related.decoration != null)
+                    returnItem(related.decoration.item(), related, player);
+
                 related.decoration = null;
                 related.setChanged();
             }

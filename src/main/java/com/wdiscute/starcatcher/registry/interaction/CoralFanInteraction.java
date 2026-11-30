@@ -24,6 +24,12 @@ import java.util.stream.Stream;
 
 public class CoralFanInteraction extends AbstractInteraction
 {
+    @Override
+    public String getTypeName()
+    {
+        return "coral";
+    }
+
     //first ground fan
     //second wall fan
     public static final Map<Item, Utils.Duo<Block, Block>> MAP = new ConcurrentHashMap<>();

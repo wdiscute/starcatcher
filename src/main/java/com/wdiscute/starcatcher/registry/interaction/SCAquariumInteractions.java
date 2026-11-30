@@ -1,10 +1,14 @@
 package com.wdiscute.starcatcher.registry.interaction;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 public interface SCAquariumInteractions
@@ -18,6 +22,32 @@ public interface SCAquariumInteractions
     DeferredHolder<AbstractInteraction, AbstractInteraction> SEAGRASS = register("seagrass", SeagrassInteraction::new);
     DeferredHolder<AbstractInteraction, AbstractInteraction> SEA_PICKLE = register("sea_pickle", SeaPickleInteraction::new);
     DeferredHolder<AbstractInteraction, AbstractInteraction> BONE_MEAL = register("bone_meal", BoneMealInteraction::new);
+    DeferredHolder<AbstractInteraction, AbstractInteraction> PATRICKS_HOUSE = register("patricks_house", () -> new ModelDecorationInteraction(Blocks.DRIPSTONE_BLOCK));
+    DeferredHolder<AbstractInteraction, AbstractInteraction> SPONGEBOBS_HOUSE = register("spongebobs_house", () -> new ModelDecorationInteraction(Blocks.SPONGE));
+    DeferredHolder<AbstractInteraction, AbstractInteraction> SQUIDWARDS_HOUSE = register("squidwards_house", () -> new ModelDecorationInteraction(Blocks.STONE));
+    DeferredHolder<AbstractInteraction, AbstractInteraction> SUNKEN_CHEST = register("sunken_chest", SunkenChestInteraction::new);
+
+    //boats
+    Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> BOATS = registerBoats();
+
+    //tackle box boats
+    Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> TACKLE_BOX_BOATS = registerTackleBoxBoats();
+
+    static Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> registerTackleBoxBoats()
+    {
+        Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(Boat.Type.class);
+        for (Boat.Type type : Boat.Type.values())
+            boats.put(type, register(type.getName() + "_tackle_box_boat", () -> new TackleBoxBoatInteraction(type)));
+        return boats;
+    }
+
+    static Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> registerBoats()
+    {
+        Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(Boat.Type.class);
+        for (Boat.Type type : Boat.Type.values())
+            boats.put(type, register(type.getName() + "_boat", () -> new BoatInteraction(type)));
+        return boats;
+    }
 
     static DeferredHolder<AbstractInteraction, AbstractInteraction> register(String name, Supplier<AbstractInteraction> sup)
     {

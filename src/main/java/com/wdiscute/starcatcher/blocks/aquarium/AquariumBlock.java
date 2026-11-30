@@ -7,11 +7,13 @@ import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.TickableBlockEntity;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
+import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -218,7 +220,20 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
                 if (abe.ground != null)
                 {
+                    ItemStack oldGround = abe.groundStack.toStack();
+
+                    playGroundSound(level, pos, player, oldGround, false);
+
+                    //give the ground back to the player
+                    if (!level.isClientSide() && !oldGround.isEmpty() && !player.isCreative())
+                        player.getInventory().placeItemBackInInventory(oldGround.copy());
+
                     abe.ground = null;
+                    abe.groundStack = MaybeStack.EMPTY;
+
+                    if (!level.isClientSide())
+                        level.sendBlockUpdated(pos, state, state, 0);
+
                     abe.setChanged();
                     return ItemInteractionResult.SUCCESS;
                 }
@@ -236,8 +251,31 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
         {
             Decoration dec = SCDataMaps.getOrDefault(stack, SCDataMaps.AQUARIUM_DECORATION, null);
             //if can place
+            Decoration.Placed before = abe.decoration;
             if (dec != null && dec.place(abe, stack, player))
             {
+                boolean consume = dec.type().consumesItem(before);
+
+                //keep the item that was used so it can be given back
+                if (abe.decoration != null)
+                {
+                    Decoration.Placed after = abe.decoration;
+
+                    if (before == null)
+                        after = after.withItem(new MaybeStack(stack.copyWithCount(1)));
+                    else if (consume && ItemStack.isSameItem(before.item().toStack(), stack))
+                        //more of the same item added, like sea pickles
+                        after = after.withItem(new MaybeStack(stack.copyWithCount(before.item().count() + 1)));
+                    else if (after.item().isEmpty())
+                        //rotated or grown, keeps what was stored
+                        after = after.withItem(before.item());
+
+                    abe.decoration = after;
+                }
+
+                if (consume && !level.isClientSide() && !player.isCreative())
+                    stack.shrink(1);
+
                 if(!level.isClientSide())
                     level.sendBlockUpdated(pos, state, state, 0);
 
@@ -246,15 +284,37 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             }
 
             ResourceLocation ground = SCDataMaps.getOrDefault(stack, SCDataMaps.AQUARIUM_GROUND, null);
+            //same block is already the ground, nothing to do
+            if (ground != null && abe.ground != null && ItemStack.isSameItemSameComponents(abe.groundStack.toStack(), stack))
+                return ItemInteractionResult.FAIL;
+
             if (ground != null)
             {
+                ItemStack oldGround = abe.groundStack.toStack();
+
                 if (ground.equals(Starcatcher.MISSINGNO))
                     if (stack.getItem() instanceof BlockItem bi)
                         abe.ground = BuiltInRegistries.BLOCK.getKey(bi.getBlock()).withPrefix("textures/block/").withSuffix(".png");
                     else
+                    {
                         player.displayClientMessage(Component.literal("something went wrong. report to wd on discord"), true);
+                        return ItemInteractionResult.FAIL;
+                    }
                 else
                     abe.ground = ground;
+
+                //store the item used as ground and consume it
+                abe.groundStack = new MaybeStack(stack.copyWithCount(1));
+                playGroundSound(level, pos, player, stack, true);
+
+                if (!level.isClientSide() && !player.isCreative())
+                {
+                    //swapping ground gives the old one back
+                    if (!oldGround.isEmpty())
+                        player.getInventory().placeItemBackInInventory(oldGround.copy());
+
+                    stack.shrink(1);
+                }
 
                 if(!level.isClientSide())
                     level.sendBlockUpdated(pos, state, state, 0);
@@ -265,6 +325,20 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    private static void playGroundSound(Level level, BlockPos pos, Player player, ItemStack groundStack, boolean place)
+    {
+        if (groundStack.getItem() instanceof BlockItem groundItem)
+        {
+            SoundType soundType = groundItem.getBlock().defaultBlockState().getSoundType(level, pos, player);
+
+            level.playLocalSound(pos,
+                    place ? soundType.getPlaceSound() : soundType.getBreakSound(),
+                    SoundSource.BLOCKS,
+                    1.0F, 1.0F,
+                    false);
+        }
     }
 
     @Override
@@ -326,6 +400,10 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
         state = state.setValue(SOUTH, level.getBlockState(pos.south()).is(SCBlocks.AQUARIUM));
 
         level.setBlockAndUpdate(pos, state);
+
+        //let the decoration react to its surroundings changing
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof AquariumBlockEntity abe && abe.decoration != null)
+            abe.decoration.type().onUpdate(abe);
     }
 
     @Override
@@ -355,6 +433,13 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType)
     {
+        if (level.isClientSide())
+            return (level0, pos0, state0, blockEntity) ->
+            {
+                if (blockEntity instanceof AquariumBlockEntity abe)
+                    abe.clientTick();
+            };
+
         return TickableBlockEntity.getTicketHelper(level);
     }
 }

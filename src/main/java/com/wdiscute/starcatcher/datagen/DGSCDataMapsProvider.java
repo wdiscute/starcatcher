@@ -14,12 +14,16 @@ import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.SCEffects;
+import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
+import com.wdiscute.starcatcher.registry.interaction.BoatInteraction;
 import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import com.wdiscute.starcatcher.registry.tackleskin.SCTackleSkins;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -108,6 +112,37 @@ public class DGSCDataMapsProvider extends DataMapProvider
         decoration.add(Items.DEAD_FIRE_CORAL_FAN.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.CORAL_FAN.get()), false);
         decoration.add(Items.DEAD_HORN_CORAL_FAN.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.CORAL_FAN.get()), false);
         decoration.add(Items.DEAD_TUBE_CORAL_FAN.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.CORAL_FAN.get()), false);
+
+        //sunken chest
+        decoration.add(Items.CHEST.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SUNKEN_CHEST.get(), new Vec3(0, 0.05d, 0), 0.36f, new Vec3(0.5d, 0, 0.5d), 0f), false);
+
+        //custom models
+        decoration.add(Items.DRIPSTONE_BLOCK.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.PATRICKS_HOUSE.get(), new Vec3(0, 0.05d, 0), Vec3.ZERO), false);
+
+        decoration.add(Items.SPONGE.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SPONGEBOBS_HOUSE.get(), new Vec3(0, 0.05d, 0), Vec3.ZERO), false);
+        decoration.add(Items.BLUE_ICE.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SQUIDWARDS_HOUSE.get(), new Vec3(0, 0.05d, 0), Vec3.ZERO), false);
+
+        //boats
+        boat(decoration, Items.OAK_BOAT, Boat.Type.OAK);
+        boat(decoration, Items.SPRUCE_BOAT, Boat.Type.SPRUCE);
+        boat(decoration, Items.BIRCH_BOAT, Boat.Type.BIRCH);
+        boat(decoration, Items.JUNGLE_BOAT, Boat.Type.JUNGLE);
+        boat(decoration, Items.ACACIA_BOAT, Boat.Type.ACACIA);
+        boat(decoration, Items.CHERRY_BOAT, Boat.Type.CHERRY);
+        boat(decoration, Items.DARK_OAK_BOAT, Boat.Type.DARK_OAK);
+        boat(decoration, Items.MANGROVE_BOAT, Boat.Type.MANGROVE);
+        boat(decoration, Items.BAMBOO_RAFT, Boat.Type.BAMBOO);
+
+        //tackle box boats
+        tackleBoxBoat(decoration, SCItems.OAK_TACKLE_BOX_BOAT.get(), Boat.Type.OAK);
+        tackleBoxBoat(decoration, SCItems.SPRUCE_TACKLE_BOX_BOAT.get(), Boat.Type.SPRUCE);
+        tackleBoxBoat(decoration, SCItems.BIRCH_TACKLE_BOX_BOAT.get(), Boat.Type.BIRCH);
+        tackleBoxBoat(decoration, SCItems.JUNGLE_TACKLE_BOX_BOAT.get(), Boat.Type.JUNGLE);
+        tackleBoxBoat(decoration, SCItems.ACACIA_TACKLE_BOX_BOAT.get(), Boat.Type.ACACIA);
+        tackleBoxBoat(decoration, SCItems.CHERRY_TACKLE_BOX_BOAT.get(), Boat.Type.CHERRY);
+        tackleBoxBoat(decoration, SCItems.DARK_OAK_TACKLE_BOX_BOAT.get(), Boat.Type.DARK_OAK);
+        tackleBoxBoat(decoration, SCItems.MANGROVE_TACKLE_BOX_BOAT.get(), Boat.Type.MANGROVE);
+        tackleBoxBoat(decoration, SCItems.BAMBOO_TACKLE_BOX_BOAT.get(), Boat.Type.BAMBOO);
 
         //uniques
         decoration.add(Items.KELP.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.KELP.get(), Vec3.ZERO, new Vec3(0.3d, 0, 0.3d)), false);
@@ -567,8 +602,21 @@ public class DGSCDataMapsProvider extends DataMapProvider
         treasures.add(Starcatcher.rl("cloudfin"), Treasure.SKY_SKIN_SMITHING_TEMPLATE, false);
         treasures.add(Starcatcher.rl("joel"), Treasure.SHARK_SKIN_SMITHING_TEMPLATE, false);
         treasures.add(Starcatcher.rl("lush_pike"), Treasure.LUSH_SKIN_SMITHING_TEMPLATE, false);
+    }
 
+    private static void boat(Builder<Decoration, Item> builder, Item item, Boat.Type type)
+    {
+        boat(builder, item, SCAquariumInteractions.BOATS.get(type).get());
+    }
 
+    private static void tackleBoxBoat(Builder<Decoration, Item> builder, Item item, Boat.Type type)
+    {
+        boat(builder, item, SCAquariumInteractions.TACKLE_BOX_BOATS.get(type).get());
+    }
+
+    private static void boat(Builder<Decoration, Item> builder, Item item, AbstractInteraction interaction)
+    {
+        builder.add(item.builtInRegistryHolder(), new Decoration(interaction, new Vec3(0, BoatInteraction.FLOATING_Y, 0), 0.2f, new Vec3(0.5d, 0, 0.5d), 0f), false);
     }
 
     public static TagKey<FishProperties> fp(String s)

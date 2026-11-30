@@ -1,6 +1,8 @@
 package com.wdiscute.starcatcher.compat.jei;
 
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.compat.AquariumCompat;
+import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
@@ -19,6 +21,9 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.runtime.IRecipesGui;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +38,7 @@ import net.minecraft.world.item.crafting.SmithingRecipe;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @JeiPlugin
 public class StarcatcherJeiPlugin implements IModPlugin
@@ -68,6 +74,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
 
         //register categories
         registration.addRecipeCategories(new StarcatcherJeiFPRecipe(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new StarcatcherJeiAquariumRecipe(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -75,6 +82,10 @@ public class StarcatcherJeiPlugin implements IModPlugin
     {
         //add fp recipes
         registration.addRecipes(StarcatcherJeiFPRecipe.Recipe.TYPE, listRecipes);
+
+        //aquarium placeables, grouped by type
+        registration.addRecipes(StarcatcherJeiAquariumRecipe.Recipe.TYPE,
+                AquariumCompat.getPlaceables().entrySet().stream().map(e -> new StarcatcherJeiAquariumRecipe.Recipe(e.getKey(), e.getValue())).toList());
 
         //worms info
         registration.addItemStackInfo(
@@ -85,7 +96,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
         );
 
         //bonemealing block
-        List<ItemStack> list = new ArrayList<>(SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get().stream().map(o -> o.stack().toStack()).toList());
+        List<ItemStack> list = new ArrayList<>(distinct(SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get().stream().map(o -> o.stack().toStack()).toList()));
         list.add(0, Items.BONE_MEAL.getDefaultInstance());
         list.add(0, Items.FARMLAND.getDefaultInstance());
         registration.addItemStackInfo(list,
@@ -125,6 +136,12 @@ public class StarcatcherJeiPlugin implements IModPlugin
                 Component.translatable("emi.info.starcatcher.pearl_template.0")
         );
 
+        //aquarium info
+        registration.addItemStackInfo(SCBlocks.AQUARIUM.get().asItem().getDefaultInstance(),
+                Component.translatable("emi.info.starcatcher.aquarium.0"),
+                Component.translatable("emi.info.starcatcher.aquarium.1")
+        );
+
         //fisherman's hat
         SCBlocks.HATS.getEntries().forEach(o ->
         {
@@ -138,11 +155,38 @@ public class StarcatcherJeiPlugin implements IModPlugin
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration)
     {
         registration.addRecipeCatalyst(SCItems.ROD.get(), StarcatcherJeiFPRecipe.Recipe.TYPE);
+        registration.addRecipeCatalyst(SCBlocks.AQUARIUM.get().asItem(), StarcatcherJeiAquariumRecipe.Recipe.TYPE);
     }
 
     @Override
     public ResourceLocation getPluginUid()
     {
         return Starcatcher.rl("starcatcher_jei_plugin");
+    }
+
+    //removes stacks that are the same item with the same components, keeping the first of each
+    //the bonemeal drops list has the same item once per block it can come from (farmland, rich soil), which showed up as duplicates in the info pages
+    //compared by their serialized form, the modifier components dont implement equals so parsing the same worm twice gave stacks that werent equal
+    private static List<ItemStack> distinct(List<ItemStack> stacks)
+    {
+        RegistryOps<Tag> ops = Minecraft.getInstance().level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+
+        List<ItemStack> result = new ArrayList<>();
+        List<Tag> seen = new ArrayList<>();
+
+        for (ItemStack stack : stacks)
+        {
+            Tag tag = ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
+
+            if (tag != null && seen.contains(tag))
+                continue;
+
+            if (tag != null)
+                seen.add(tag);
+
+            result.add(stack);
+        }
+
+        return result;
     }
 }
