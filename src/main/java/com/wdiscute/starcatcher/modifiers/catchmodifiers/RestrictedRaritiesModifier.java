@@ -82,4 +82,10 @@ public class RestrictedRaritiesModifier extends AbstractCatchModifier
 
         return List.of(Component.translatable("tooltip.modifier.starcatcher.restricted_rarities", text));
     }
+
+    @Override
+    public String toString()
+    {
+        return "[RestrictedRaritiesModifier@" + Integer.toHexString(hashCode()) + "] (rarities: " + rarities + ")";
+    }
 }

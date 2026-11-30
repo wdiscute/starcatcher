@@ -277,6 +277,10 @@
       "required": false
     },
     {
+      "id": "starcatcher:pure_strain",
+      "required": false
+    },
+    {
       "id": "starcatcher:gold_fan",
       "required": false
     },
@@ -454,10 +458,6 @@
     },
     {
       "id": "starcatcher:cogtopus",
-      "required": false
-    },
-    {
-      "id": "starcatcher:eel_dynamo",
       "required": false
     },
     {

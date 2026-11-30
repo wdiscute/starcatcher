@@ -41,4 +41,10 @@ public class ForceFishEntityModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[ForceFishEntityModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

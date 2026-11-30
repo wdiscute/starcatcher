@@ -36,7 +36,7 @@ public class BounceBackModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[BouncebackModifier@" + Integer.toHexString(hashCode()) + "] (bounced: " + bounced + " / bouncedTicks: " + bouncedTicks + ")";
+        return "[BounceBackModifier@" + Integer.toHexString(hashCode()) + "] (bounced: " + bounced + " / bouncedTicks: " + bouncedTicks + ")";
     }
 
     @Override

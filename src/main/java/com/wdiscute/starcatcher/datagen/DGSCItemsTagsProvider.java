@@ -42,6 +42,14 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         for (var item : BUCKETABLE_FISHES_REGISTRY.getEntries())
             tag(SCTags.BUCKETABLE_FISHES).addOptional(BuiltInRegistries.ITEM.getKey(item.value()));
 
+        //fishes with a model that can go on displays, plaques and be held above head
+        tag(SCTags.DISPLAYABLE_FISHES)
+                .addTag(SCTags.BUCKETABLE_FISHES)
+                .addOptional(BuiltInRegistries.ITEM.getKey(CreateCompat.EEL_DYNAMO.value()));
+
+        for (var item : NON_FISH_FISH_REGISTRY.getEntries())
+            tag(SCTags.DISPLAYABLE_FISHES).add(item.value());
+
         //starcatcher fishes to minecraft and common tags
         tag(ItemTags.CAT_FOOD).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
         tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
@@ -257,7 +265,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .addTag(SCTags.RODS);
 
         tag(SCTags.PLACEABLE_IN_DISPLAY)
-                .addTag(SCTags.BUCKETABLE_FISHES)
+                .addTag(SCTags.DISPLAYABLE_FISHES)
                 .add(GUIDE.get())
         ;
 

@@ -42,4 +42,10 @@ public class HideCatchModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[HideCatchModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

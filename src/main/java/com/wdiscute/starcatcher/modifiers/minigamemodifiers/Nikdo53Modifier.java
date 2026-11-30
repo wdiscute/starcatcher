@@ -297,6 +297,6 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[Nikdo53Modifier@" + Integer.toHexString(hashCode()) + "]";
+        return "[Nikdo53Modifier@" + Integer.toHexString(hashCode()) + "] (handleLayer: " + handleLayer + " / maxHandleLayer: " + maxHandleLayer + " / isHoldingLeft: " + isHoldingLeft + " / isHoldingRight: " + isHoldingRight + ")";
     }
 }

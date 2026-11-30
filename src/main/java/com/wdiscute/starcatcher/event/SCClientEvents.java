@@ -35,6 +35,7 @@ import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
 import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.registry.*;
+import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
 import com.wdiscute.starcatcher.shaders.BakedModelRemapper;
@@ -277,6 +278,36 @@ public class SCClientEvents
         event.registerLayerDefinition(Voidfin.LAYER_LOCATION, Voidfin::createBodyLayer);
         event.registerLayerDefinition(Ward.LAYER_LOCATION, Ward::createBodyLayer);
         event.registerLayerDefinition(RippleCatfish.LAYER_LOCATION, RippleCatfish::createBodyLayer);
+        event.registerLayerDefinition(PureStrain.LAYER_LOCATION, PureStrain::createBodyLayer);
+
+        //crabs, eels, shrimps, squids and jellies
+        event.registerLayerDefinition(GeodeEel.LAYER_LOCATION, GeodeEel::createBodyLayer);
+        event.registerLayerDefinition(BlackEel.LAYER_LOCATION, BlackEel::createBodyLayer);
+        event.registerLayerDefinition(ObsidianEel.LAYER_LOCATION, ObsidianEel::createBodyLayer);
+        event.registerLayerDefinition(MoltenShrimp.LAYER_LOCATION, MoltenShrimp::createBodyLayer);
+        event.registerLayerDefinition(ObsidianCrab.LAYER_LOCATION, ObsidianCrab::createBodyLayer);
+        event.registerLayerDefinition(ScorchedBloodsucker.LAYER_LOCATION, ScorchedBloodsucker::createBodyLayer);
+        event.registerLayerDefinition(MoltenDeepslateCrab.LAYER_LOCATION, MoltenDeepslateCrab::createBodyLayer);
+        event.registerLayerDefinition(CinderSquid.LAYER_LOCATION, CinderSquid::createBodyLayer);
+        event.registerLayerDefinition(LavaCrab.LAYER_LOCATION, LavaCrab::createBodyLayer);
+        event.registerLayerDefinition(ChorusCrab.LAYER_LOCATION, ChorusCrab::createBodyLayer);
+        event.registerLayerDefinition(Spacejelly.LAYER_LOCATION, Spacejelly::createBodyLayer);
+        event.registerLayerDefinition(NebulaSquid.LAYER_LOCATION, NebulaSquid::createBodyLayer);
+        event.registerLayerDefinition(FrostbitJelly.LAYER_LOCATION, FrostbitJelly::createBodyLayer);
+        event.registerLayerDefinition(KingOfTheFrost.LAYER_LOCATION, KingOfTheFrost::createBodyLayer);
+
+        //create compat
+        event.registerLayerDefinition(Coggill.LAYER_LOCATION, Coggill::createBodyLayer);
+        event.registerLayerDefinition(MechanicalBrassSnail.LAYER_LOCATION, MechanicalBrassSnail::createBodyLayer);
+        event.registerLayerDefinition(MechanicalSnail.LAYER_LOCATION, MechanicalSnail::createBodyLayer);
+        event.registerLayerDefinition(Phillipsfish.LAYER_LOCATION, Phillipsfish::createBodyLayer);
+        event.registerLayerDefinition(Valve.LAYER_LOCATION, Valve::createBodyLayer);
+        event.registerLayerDefinition(Pipehead.LAYER_LOCATION, Pipehead::createBodyLayer);
+        event.registerLayerDefinition(Cogtopus.LAYER_LOCATION, Cogtopus::createBodyLayer);
+        event.registerLayerDefinition(EelDynamo.LAYER_LOCATION, EelDynamo::createBodyLayer);
+        event.registerLayerDefinition(DrivePike.LAYER_LOCATION, DrivePike::createBodyLayer);
+        event.registerLayerDefinition(Brassgill.LAYER_LOCATION, Brassgill::createBodyLayer);
+        event.registerLayerDefinition(MekaAgaveBream.LAYER_LOCATION, MekaAgaveBream::createBodyLayer);
         event.registerLayerDefinition(BrightAmethystSnapper.LAYER_LOCATION, BrightAmethystSnapper::createBodyLayer);
 
     }
@@ -298,6 +329,17 @@ public class SCClientEvents
                 .map(DeferredHolder::value)
                 .toArray(Item[]::new)
         );
+
+        //crabs, eels, shrimps, squids and jellies
+        event.registerItem(HOLD_ABOVE_HEAD, SCItems.NON_FISH_FISH_REGISTRY.getEntries()
+                .stream()
+                .map(DeferredHolder::value)
+                .toArray(Item[]::new)
+        );
+
+        //eel dynamo
+        if (ModList.get().isLoaded("create"))
+            event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
     }
 
     @SubscribeEvent

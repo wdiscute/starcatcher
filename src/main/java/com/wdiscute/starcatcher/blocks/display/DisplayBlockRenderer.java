@@ -86,7 +86,7 @@ public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEnt
         }
 
 
-        if (be.getImmutableItem().is(SCTags.BUCKETABLE_FISHES))
+        if (be.getImmutableItem().is(SCTags.DISPLAYABLE_FISHES))
         {
             ItemStack fish = be.getImmutableItem();
 

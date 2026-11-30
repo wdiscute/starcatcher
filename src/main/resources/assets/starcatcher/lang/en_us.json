@@ -527,6 +527,7 @@
   "tooltip.modifier.starcatcher.luck_attribute": "Adjusts fish chance based on your luck",
 
   "tooltip.modifier.starcatcher.burn_on_miss": "Missing will cause your handle to light on fire",
+  "tooltip.modifier.starcatcher.mycelium": "Missing or hitting anything but a leg grows mycelium on your handle, slowing it down. Hitting legs removes it",
 
   "tooltip.modifier.starcatcher.deep_dark": "Hitting sweet-spots will consume you in darkness",
 
@@ -2064,7 +2065,7 @@
   "tooltip.starcatcher.clam.0" : "Once a bivalve mollusk living in the sandy shores, now just a shell.",
 
   "item.starcatcher.shroomfish" : "Shroomfish",
-  "tooltip.starcatcher.shroomfish.0" : "An antique <sclegendary>legendary</sclegendary> fish species taken over by the spores",
+  "tooltip.starcatcher.shroomfish.0" : "An antique fish species taken over by the spores",
   "tooltip.starcatcher.shroomfish.1" : "of the mushroom islands. A really tasty dish for mushroom enjoyers.",
 
   "item.starcatcher.sporefish" : "Sporefish",
@@ -2291,6 +2292,13 @@
   "item.starcatcher.nebula_squid" : "Nebula Squid",
   "tooltip.starcatcher.nebula_squid.0" : "Unlike the cinder squid, nebula squids are quite sticky,",
   "tooltip.starcatcher.nebula_squid.1" : "and often use their tentacles to wrap around chorus fruits whilst feeding.",
+
+  "item.starcatcher.pure_strain" : "Pure Strain",
+  "tooltip.starcatcher.pure_strain.0" : "Although superficially looking like a large crab,",
+  "tooltip.starcatcher.pure_strain.1" : "the Pure Strain is actually a fungus that",
+  "tooltip.starcatcher.pure_strain.2" : "operates with the sole purpose of spreading",
+  "tooltip.starcatcher.pure_strain.3" : "its overwhelming fungal infection throughout",
+  "tooltip.starcatcher.pure_strain.4" : "islands in the Overworld.",
 
 
 

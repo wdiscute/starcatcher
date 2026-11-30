@@ -1,0 +1,23 @@
+{
+  "values": [
+    "#starcatcher:bucketable_fishes",
+    {
+      "id": "starcatcher:eel_dynamo",
+      "required": false
+    },
+    "starcatcher:frostbit_jelly",
+    "starcatcher:king_of_the_frost",
+    "starcatcher:geode_eel",
+    "starcatcher:black_eel",
+    "starcatcher:obsidian_eel",
+    "starcatcher:molten_shrimp",
+    "starcatcher:obsidian_crab",
+    "starcatcher:scorched_bloodsucker",
+    "starcatcher:molten_deepslate_crab",
+    "starcatcher:cinder_squid",
+    "starcatcher:lava_crab",
+    "starcatcher:chorus_crab",
+    "starcatcher:spacejelly",
+    "starcatcher:nebula_squid"
+  ]
+}

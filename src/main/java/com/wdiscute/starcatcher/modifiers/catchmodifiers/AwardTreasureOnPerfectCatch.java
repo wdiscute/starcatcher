@@ -57,4 +57,10 @@ public class AwardTreasureOnPerfectCatch extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[AwardTreasureOnPerfectCatch@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

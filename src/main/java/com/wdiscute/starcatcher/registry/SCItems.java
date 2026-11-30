@@ -292,6 +292,7 @@ public interface SCItems
     //mushroom islands
     DeferredItem<Item> SHROOMFISH = registerBucketFish("shroomfish");
     DeferredItem<Item> SPOREFISH = registerBucketFish("sporefish");
+    DeferredItem<Item> PURE_STRAIN = registerBucketFish("pure_strain");
 
     //underground
     DeferredItem<Item> GOLD_FAN = registerBucketFish("gold_fan");

@@ -54,4 +54,10 @@ public class ForceSelectFishFromEntryModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[ForceSelectFishFromEntryModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + " / rl: " + rl + ")";
+    }
 }

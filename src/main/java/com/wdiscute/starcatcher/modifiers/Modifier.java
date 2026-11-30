@@ -220,6 +220,7 @@ public interface Modifier
         //minigame modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("freeze_on_miss"), FreezeOnMissModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("burn_on_miss"), BurnOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("mycelium"), MyceliumModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("teleport"), TeleportModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("spawn_treasure_on_hit_x"), SpawnTreasureOnHitX.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("stop_decay_on_hit"), StoneHookModifier.CODEC);

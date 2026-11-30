@@ -195,6 +195,9 @@ dependencies {
     //compileOnly "maven.modrinth:architectury-api:ZxYGwlk0"
     //runtimeOnly "maven.modrinth:architectury-api:ZxYGwlk0"
 
+    //create (bundles flywheel, ponder and registrate)
+    runtimeOnly "maven.modrinth:create:UjX6dr61"
+
     //pipez
     //runtimeOnly "maven.modrinth:pipez:z20ZR1YE"
 

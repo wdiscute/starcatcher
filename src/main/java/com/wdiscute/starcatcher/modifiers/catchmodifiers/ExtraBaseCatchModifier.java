@@ -73,4 +73,10 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[ExtraBaseCatchModifier@" + Integer.toHexString(hashCode()) + "] (count: " + count + " / onlyForPerfectCatch: " + onlyForPerfectCatch + ")";
+    }
 }

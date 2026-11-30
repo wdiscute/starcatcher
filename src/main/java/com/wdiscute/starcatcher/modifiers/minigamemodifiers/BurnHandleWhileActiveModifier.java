@@ -95,4 +95,10 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
         super.onRemove(instance);
         instance.handleSpeed = instance.handleBaseSpeed;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[BurnHandleWhileActiveModifier@" + Integer.toHexString(hashCode()) + "] (rampTime: " + rampTime + " / extraSpeed: " + extraSpeed + ")";
+    }
 }

@@ -92,4 +92,10 @@ public class VanillaFishingLootModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[VanillaFishingLootModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

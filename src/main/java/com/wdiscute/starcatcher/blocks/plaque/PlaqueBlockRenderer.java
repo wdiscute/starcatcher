@@ -51,7 +51,7 @@ public class PlaqueBlockRenderer implements BlockEntityRenderer<PlaqueBlockEntit
 
     public void render(PlaqueBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay)
     {
-        if (be.getImmutableItem().is(SCTags.BUCKETABLE_FISHES))
+        if (be.getImmutableItem().is(SCTags.DISPLAYABLE_FISHES))
         {
             ItemStack fish = be.getImmutableItem();
 

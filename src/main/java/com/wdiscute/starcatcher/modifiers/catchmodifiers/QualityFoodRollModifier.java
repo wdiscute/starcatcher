@@ -105,7 +105,7 @@ public class QualityFoodRollModifier extends AbstractCatchModifier implements Qu
     @Override
     public String toString()
     {
-        return "[QFRollImpl@" + Integer.toHexString(hashCode()) + "] (chance: " + minChance
+        return "[QualityFoodRollModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + minChance
                + " / rolls: " + rollsToAdd
                + " / perfect: " + perfectOnly
                + " / golden: " + goldenOnly

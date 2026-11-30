@@ -139,6 +139,6 @@ public class TeleportModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[TeleportModifier@" + Integer.toHexString(hashCode()) + "]";
+        return "[TeleportModifier@" + Integer.toHexString(hashCode()) + "] (kimbePosition: " + kimbePosition + ")";
     }
 }

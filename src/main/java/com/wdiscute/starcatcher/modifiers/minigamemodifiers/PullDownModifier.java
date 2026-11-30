@@ -52,4 +52,10 @@ public class PullDownModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[PullDownModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

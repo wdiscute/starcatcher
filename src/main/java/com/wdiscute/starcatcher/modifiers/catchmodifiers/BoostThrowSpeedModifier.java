@@ -41,4 +41,10 @@ public class BoostThrowSpeedModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[BoostThrowSpeedModifier@" + Integer.toHexString(hashCode()) + "] (multiplier: " + multiplier + ")";
+    }
 }

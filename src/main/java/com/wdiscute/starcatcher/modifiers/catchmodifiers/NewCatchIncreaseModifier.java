@@ -82,4 +82,10 @@ public class NewCatchIncreaseModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[NewCatchIncreaseModifier@" + Integer.toHexString(hashCode()) + "] (increase: " + increase + ")";
+    }
 }
