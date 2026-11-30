@@ -1466,6 +1466,7 @@ public class FishingGuideScreen extends Screen
         //handle click
         if (clicked && mouseX > xOffset - 3 && mouseX < xOffset + 21 - 3 && mouseY > yOffset - 3 && mouseY < yOffset + 21 - 3)
         {
+            clicked = false;
             player.playSound(SCSounds.PAGE_TURN.get());
             menu = MenuEntry.ENTRY;
             page = entries.indexOf(fp) / 2;
