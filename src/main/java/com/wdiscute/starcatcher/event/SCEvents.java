@@ -34,6 +34,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -41,6 +46,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.*;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
@@ -119,6 +126,21 @@ public class SCEvents
                 false,
                 Pack.Position.BOTTOM
         );
+    }
+
+    @SubscribeEvent
+    public static void registerBrewingRecipes(RegisterBrewingRecipesEvent event)
+    {
+        PotionBrewing.Builder builder = event.getBuilder();
+
+        //angler's might, awkward potion + any legendary fish (needs a component ingredient so only awkward potions work)
+        builder.addRecipe(
+                DataComponentIngredient.of(false, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD)),
+                Ingredient.of(SCTags.LEGENDARY_FISHES),
+                PotionContents.createItemStack(Items.POTION, SCPotions.ANGLERS_MIGHT));
+
+        //long angler's might
+        builder.addMix(SCPotions.ANGLERS_MIGHT, Items.REDSTONE, SCPotions.LONG_ANGLERS_MIGHT);
     }
 
     @SubscribeEvent

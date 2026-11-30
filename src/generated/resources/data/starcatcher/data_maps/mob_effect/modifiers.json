@@ -1,3 +1,14 @@
 {
-  "values": {}
+  "values": {
+    "starcatcher:anglers_might": [
+      {
+        "type": "starcatcher:adjust_hp",
+        "multiplier": 0.75
+      },
+      {
+        "type": "starcatcher:extra_golden_chance",
+        "weight": 0.1
+      }
+    ]
+  }
 }

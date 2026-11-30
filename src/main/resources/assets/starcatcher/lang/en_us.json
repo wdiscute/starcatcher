@@ -9,6 +9,13 @@
 
   "bountiful.decree.starcatcher.name": "Starcatcher",
 
+  "effect.starcatcher.anglers_might": "Older Angler's Might",
+  "effect.starcatcher.anglers_might.description": "Fish have 25% less HP and have a 10% higher chance to be golden.",
+  "item.minecraft.potion.effect.anglers_might": "Potion of Older Angler's Might",
+  "item.minecraft.splash_potion.effect.anglers_might": "Splash Potion of Older Angler's Might",
+  "item.minecraft.lingering_potion.effect.anglers_might": "Lingering Potion of Older Angler's Might",
+  "item.minecraft.tipped_arrow.effect.anglers_might": "Arrow of Older Angler's Might",
+
   "structure.minecraft.ancient_city": "Ancient City",
   "structure.minecraft.monument": "Ocean Monument",
   "structure.minecraft.trial_chambers": "Trial Chambers",

@@ -6,15 +6,15 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.modifiers.catchmodifiers.AdjustLureTimeModifier;
-import com.wdiscute.starcatcher.modifiers.catchmodifiers.ExtraGoldenChanceModifier;
-import com.wdiscute.starcatcher.modifiers.minigamemodifiers.NeverLoseModifier;
 import net.mcexpanded.fancytabsections.FancyTabSections;
 import net.mcexpanded.fancytabsections.Section.SectionAnimatedTextured;
 import net.mcexpanded.fancytabsections.Section.SectionColored;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.bus.api.IEventBus;
 
 import java.util.ArrayList;
@@ -62,6 +62,7 @@ public interface SCCreativeModeTabs
                         .add(SCBlocks.AQUARIUM)
                         .add(SBBlocks.SELLING_BIN)
                         .add(SCBlocks.OAK_FISH_PLAQUE)
+                        .add(SCItems.FISH_RADAR)
         );
 
 
@@ -180,6 +181,19 @@ public interface SCCreativeModeTabs
                         .add(SCItems.STARCAUGHT_LAVA_BUCKET)
                         .add(SCItems.STARCAUGHT_FISH)
                         .add(SCItems.COOKED_STARCAUGHT_FISH)
+
+                        //potions, normal and long of each
+                        .add((d) ->
+                        {
+                            List<ItemStack> list = new ArrayList<>();
+
+                            for (Item item : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW))
+                            {
+                                list.add(PotionContents.createItemStack(item, SCPotions.ANGLERS_MIGHT));
+                                list.add(PotionContents.createItemStack(item, SCPotions.LONG_ANGLERS_MIGHT));
+                            }
+                            return list;
+                        })
         );
     }
 }

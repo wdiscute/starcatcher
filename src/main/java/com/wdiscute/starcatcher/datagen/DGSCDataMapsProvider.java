@@ -13,6 +13,7 @@ import com.wdiscute.starcatcher.modifiers.minigamemodifiers.*;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.starcatcher.registry.SCEffects;
 import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import com.wdiscute.starcatcher.registry.tackleskin.SCTackleSkins;
 import com.wdiscute.utils.Utils;
@@ -488,6 +489,12 @@ public class DGSCDataMapsProvider extends DataMapProvider
         //\   --. |  .-' |  .-' \   --. \ `--.   |  |   .-'  `)
         // `----' `--'   `--'    `----'  `---'   `--'   `----'
         //
+
+        //angler's might
+        modifiers_effects.add(SCEffects.ANGLERS_MIGHT, List.of(
+                new AdjustHPModifier(0.75f, ""),
+                new ExtraGoldenChanceModifier(0.1f, false, "")
+        ), false);
 
         //modifiers_effects.add(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LUCK.value()),
         //        List.of(
