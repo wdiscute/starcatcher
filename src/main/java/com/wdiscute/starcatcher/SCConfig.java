@@ -183,6 +183,11 @@ public class SCConfig
             .translation("starcatcher.configuration.save_data_to_items")
             .define("save_data_to_items", true);
 
+    public static final ModConfigSpec.BooleanValue SINGLE_GOLDEN_CATCH = BUILDER_SERVER
+            .comment("If enabled each golden fish can only be caught once per player. If disabled golden fish can be caught again.")
+            .translation("starcatcher.configuration.single_golden_catch")
+            .define("single_golden_catch", true);
+
     public static final ModConfigSpec.IntValue BASE_MIN_TICKS_TO_FISH = BUILDER_SERVER
             .comment("How many ticks should the bobber bobble for before being allowed to catch a fish (excluding modifiers)")
             .translation("starcatcher.configuration.base_min_ticks")

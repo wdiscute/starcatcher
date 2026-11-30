@@ -49,6 +49,9 @@ public record FishCaughtCounter(
         //can't catch golden if it has no guide entry
         if(!fp.hasGuideEntry()) return false;
 
+        //golden fish can be caught again if disabled in config
+        if (!SCConfig.SINGLE_GOLDEN_CATCH.get()) return true;
+
         //returns false if player has already caught the golden fish of that fp
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
         ResourceLocation loc = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKeyOrNull(fp);

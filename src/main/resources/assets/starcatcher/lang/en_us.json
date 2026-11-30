@@ -288,6 +288,7 @@
   "starcatcher.configuration.handle_speed_multiplier" : "Global Handle Speed Multiplier",
   "starcatcher.configuration.hide_entries_until_found" : "Hide Guide Entries Until Found",
   "starcatcher.configuration.save_data_to_items" : "Size, Weight, Rarity & Golden NBT saving",
+  "starcatcher.configuration.single_golden_catch" : "Golden Fish Single Catch Only",
   "starcatcher.configuration.base_min_ticks" : "Minimum Ticks To Fish",
   "starcatcher.configuration.base_max_ticks" : "Maximum Ticks To Fish",
   "starcatcher.configuration.base_chance" : "Base Chance To Fish Per Tick",
