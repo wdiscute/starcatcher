@@ -2,14 +2,18 @@ package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.recipe.*;
 import com.wdiscute.starcatcher.registry.SCBlocks;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
@@ -1185,6 +1189,25 @@ public class DGSCRecipeProvider extends RecipeProvider
                     .pattern("III")
                     .unlockedBy("has_fish", has(ItemTags.FISHES))
                     .save(output);
+        }
+
+        //dyeing tackle boxes and tackle box boats
+        for (int i = 0; i < tackle_boxes.size(); i++)
+        {
+            DyeColor color = TackleBoxBlock.getColorFromItem(tackle_boxes.get(i));
+
+            TackleBoxDyeRecipeBuilder.dye(RecipeCategory.MISC, new ItemStack(tackle_boxes.get(i)), color)
+                    .box(SCTags.TACKLE_BOXES)
+                    .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
+                    .save(output, Starcatcher.rl("dye_tackle_box_" + color.getName()));
+
+            ItemStack boat = SCItems.OAK_TACKLE_BOX_BOAT.toStack();
+            SCDataComponents.set(boat, SCDataComponents.TACKLE_BOX_COLOR, color);
+
+            TackleBoxDyeRecipeBuilder.dye(RecipeCategory.MISC, boat, color)
+                    .box(SCTags.TACKLE_BOX_BOATS)
+                    .unlockedBy("has_tackle_box_boat", has(SCTags.TACKLE_BOX_BOATS))
+                    .save(output, Starcatcher.rl("dye_tackle_box_boat_" + color.getName()));
         }
 
         //letter
