@@ -9,8 +9,12 @@ import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -24,6 +28,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -111,7 +116,7 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
     public List<String> getAlwaysTooltips(ItemStack stack)
     {
         if (SCDataComponents.has(stack, SCDataComponents.BUCKETED_FISH))
-            return List.of();
+            return getFishTooltips(getFish(stack), "tooltip.always.", Tooltips.TOOLTIP_ALWAYS.get());
         else
             return List.of("tooltip.starcatcher.starcaught_bucket.creative.0", "tooltip.starcatcher.starcaught_bucket.creative.1");
     }
@@ -119,7 +124,40 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
     @Override
     public List<String> getShiftTooltips(ItemStack stack)
     {
-        return List.of();
+        if (SCDataComponents.has(stack, SCDataComponents.BUCKETED_FISH))
+            return getFishTooltips(getFish(stack), "tooltip.", Tooltips.TOOLTIP_SHIFT.get());
+        else
+            return List.of();
+    }
+
+    private static List<String> getFishTooltips(ItemStack fish, String prefix, DataComponentType<List<String>> component)
+    {
+        List<String> list = new ArrayList<>();
+
+        if (fish.isEmpty())
+            return list;
+
+        //tooltips from data component
+        list.addAll(fish.getOrDefault(component, List.of()));
+
+        //tooltips from translation keys
+        ResourceLocation rl = BuiltInRegistries.ITEM.getKey(fish.getItem());
+        String baseTooltip = prefix + rl.getNamespace() + "." + rl.getPath();
+
+        for (int i = 0; i < 100; i++)
+        {
+            //break if tooltip doesn't exist
+            if (!Language.getInstance().has(baseTooltip + "." + i))
+                break;
+
+            //break if tooltip is "hide"
+            if (Language.getInstance().getOrDefault(baseTooltip + "." + i).equals("hide"))
+                break;
+
+            list.add(baseTooltip + "." + i);
+        }
+
+        return list;
     }
 
     public record BucketTooltip(ItemStack fish) implements TooltipComponent
