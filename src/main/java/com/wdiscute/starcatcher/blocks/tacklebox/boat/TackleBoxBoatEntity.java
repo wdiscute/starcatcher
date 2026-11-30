@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.blocks.tacklebox.boat;
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.Codec;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxMenu;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxWorldlyContainerHelper;
@@ -18,6 +19,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -183,6 +185,23 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     @Override
     public InteractionResult interact(Player player, InteractionHand hand)
     {
+        //dye the tackle box (only vanilla colors, modded dye colors have no texture)
+        ItemStack stack = player.getItemInHand(hand);
+        DyeColor dyeColor = DyeColor.getColor(stack);
+        if (TackleBoxBlock.hasTackleBox(dyeColor) && dyeColor.getId() != entityData.get(BOX_COLOR))
+        {
+            if (!level().isClientSide)
+            {
+                entityData.set(BOX_COLOR, dyeColor.getId());
+                level().playSound(null, blockPosition(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+
+                if (!player.getAbilities().instabuild)
+                    stack.shrink(1);
+            }
+
+            return !level().isClientSide ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+        }
+
         if (!player.isSecondaryUseActive())
         {
             InteractionResult interactionresult = super.interact(player, hand);
