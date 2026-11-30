@@ -29,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -121,6 +122,7 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image ALWAYS_ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/always_entity.png"), 14, 14);
 
     public static final int MAX_HELP_PAGES = 12;
+    public static final String WIKI_URL = "https://cloudywd.dev/mods/starcatcher/wiki/";
 
     private final List<ItemStack> tackleBoxes = new ArrayList<>();
     private final List<ItemStack> baits = new ArrayList<>();
@@ -174,6 +176,9 @@ public class FishingGuideScreen extends Screen
     int imageHeight;
 
     boolean clicked;
+
+    //clicks happen on release, only count it if the press was also in this screen
+    boolean pressedInGuide;
 
     int leftPageScroll = 0;
     int rightPageScroll = 0;
@@ -523,6 +528,10 @@ public class FishingGuideScreen extends Screen
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button)
     {
+        //ignore releases from a press on another screen, like the "open in browser" button of the wiki link
+        if (!pressedInGuide) return super.mouseReleased(mouseX, mouseY, button);
+        pressedInGuide = false;
+
         double x = mouseX - uiX;
         double y = mouseY - uiY;
 
@@ -613,12 +622,14 @@ public class FishingGuideScreen extends Screen
                 //if not hovering either scrollables, scroll page
                 if (scrollY > 0)
                 {
+                    pressedInGuide = true;
                     mouseReleased(uiX + 50, uiY + 210, 0);
                     arrowPreviousPressed = true;
                     arrowPressedFromScrollDecay = 2;
                 }
                 else
                 {
+                    pressedInGuide = true;
                     mouseReleased(uiX + 340, uiY + 210, 0);
                     arrowNextPressed = true;
                     arrowPressedFromScrollDecay = 2;
@@ -633,6 +644,8 @@ public class FishingGuideScreen extends Screen
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
+        pressedInGuide = true;
+
         double x = mouseX - uiX;
         double y = mouseY - uiY;
 
@@ -1304,16 +1317,24 @@ public class FishingGuideScreen extends Screen
                         {
                             clicked = false;
                             player.playSound(SCSounds.PAGE_TURN.get());
-                            menu = MenuEntry.HELP;
-                            switch (i)
+
+                            //wiki, opens the link (asks for confirmation first like chat links)
+                            if (i == 13)
                             {
-                                case 7 -> page = 6;
-                                case 8 -> page = 7;
-                                case 9 -> page = 8;
-                                case 10 -> page = 9;
-                                case 11 -> page = 10;
-                                case 12 -> page = 11;
-                                case 13 -> page = 12;
+                                ConfirmLinkScreen.confirmLinkNow(this, WIKI_URL);
+                            }
+                            else
+                            {
+                                menu = MenuEntry.HELP;
+                                switch (i)
+                                {
+                                    case 7 -> page = 6;
+                                    case 8 -> page = 7;
+                                    case 9 -> page = 8;
+                                    case 10 -> page = 9;
+                                    case 11 -> page = 10;
+                                    case 12 -> page = 12;
+                                }
                             }
                         }
                     }
@@ -1983,8 +2004,8 @@ public class FishingGuideScreen extends Screen
                 Pair.of(letterIcon, "gui.guide.index.messages"),
                 Pair.of(sellingBinIcon, "gui.guide.index.selling_bin"),
                 Pair.of(aquariumIcon, "gui.guide.index.aquarium"),
-                Pair.of(displayIcon, "gui.guide.index.display"),
-                Pair.of(trophyIcon, "gui.guide.index.trophies_and_secrets")
+                Pair.of(trophyIcon, "gui.guide.index.trophies_and_secrets"),
+                Pair.of(guideIcon, "gui.guide.index.wiki")
         ));
 
         bottles = List.of(letterIcon, letterBottleIcon, messageBottleIcon, messageIcon);
