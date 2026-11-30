@@ -164,28 +164,31 @@ public class StandMenu extends AbstractContainerMenu
         }
 
 
-        //gold button non owner
-        if (id == 67 && currentTournament.status.equals(Tournament.Status.PREPARING))
+        //gold button non owner, can sign up while preparing and also after it started
+        if (id == 67 && !currentTournament.status.isDone())
         {
-            //if player is not already signed up in another tournament
-            if (TournamentHandler.getTournamentForPlayer(player) == null)
-            {
-                List<Tournament.PlayerScore> list = currentTournament.playerScores.stream().filter(o -> o.uuid.equals(player.getUUID())).toList();
+            List<Tournament.PlayerScore> list = currentTournament.playerScores.stream().filter(o -> o.uuid.equals(player.getUUID())).toList();
 
-                //if player is not registered, add it
-                if (list.isEmpty())
+            //if player is not registered and not already signed up in another tournament, add it
+            if (list.isEmpty())
+            {
+                if (TournamentHandler.getTournamentForPlayer(player) == null)
                 {
                     currentTournament.playerScores = new ArrayList<>(currentTournament.playerScores)
                     {{
                         add(new Tournament.PlayerScore(player.getUUID(), player.getName().getString(), 0));
                     }};
+
+                    //joined after it started
+                    if (currentTournament.status.equals(Tournament.Status.ACTIVE))
+                        TournamentHandler.playerJoinedActiveTournament(player, currentTournament);
                 }
-                //else remove it
-                else
-                {
-                    currentTournament.playerScores = currentTournament.playerScores.stream()
-                            .filter(o -> !o.equals(list.getFirst())).toList();
-                }
+            }
+            //else remove it, only before it starts
+            else if (currentTournament.status.equals(Tournament.Status.PREPARING))
+            {
+                currentTournament.playerScores = currentTournament.playerScores.stream()
+                        .filter(o -> !o.equals(list.getFirst())).toList();
             }
 
             sbe.sync();

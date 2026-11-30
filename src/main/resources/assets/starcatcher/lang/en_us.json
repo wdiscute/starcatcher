@@ -1422,6 +1422,7 @@
 
   "gui.starcatcher.tournament.ended" : "%s has ended! The winner is %s with a score of %s!",
   "gui.starcatcher.tournament.ended.no_winner" : "%s has ended! Nobody caught a single fish :(",
+  "gui.starcatcher.tournament.ended_while_offline" : "While you were offline:",
 
   "gui.starcatcher.tournament.scoring" : "Scoring Rules",
 

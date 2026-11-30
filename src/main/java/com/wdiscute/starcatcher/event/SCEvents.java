@@ -202,13 +202,17 @@ public class SCEvents
     @SubscribeEvent
     public static void serverStarted(ServerStartedEvent event)
     {
-        TournamentHandler.setAll(TournamentSavedData.get(event.getServer().overworld()).getTournaments());
+        TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
+        TournamentHandler.setAll(data.getTournaments());
+        TournamentHandler.setUnseenResults(data.getUnseenResults());
     }
 
     @SubscribeEvent
     public static void serverStopping(ServerStoppingEvent event)
     {
-        TournamentSavedData.get(event.getServer().overworld()).setTournaments(TournamentHandler.getAll());
+        TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
+        data.setTournaments(TournamentHandler.getAll());
+        data.setUnseenResults(TournamentHandler.getUnseenResults());
     }
 
     @SubscribeEvent
@@ -250,6 +254,9 @@ public class SCEvents
 
             //send list of finished tournaments to client
             PacketDistributor.sendToPlayer(sp, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
+
+            //results of tournaments that ended while offline
+            TournamentHandler.sendUnseenResults(sp);
 
             //guide
             if (SCConfig.GIVE_GUIDE.get() && !FishingGuideAttachment.getReceivedGuide(player))

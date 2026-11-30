@@ -303,8 +303,14 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         {
             if (!viewingPastTournament)
             {
+                boolean isSignedUp = currentTournament.isPlayerSignedUp(Minecraft.getInstance().player);
+
+                //can sign up / unsign while preparing, and still sign up after it started
+                boolean canClick = currentTournament.status.equals(Tournament.Status.PREPARING)
+                        || (currentTournament.status.equals(Tournament.Status.ACTIVE) && !isSignedUp);
+
                 //render button
-                if (currentTournament.status.equals(Tournament.Status.PREPARING))
+                if (canClick)
                 {
                     if (mouseDown)
                         BUTTON_PRESSED.render(g, uiX + 80, uiY + 193);
@@ -315,10 +321,10 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                     BUTTON_DISABLED.render(g, uiX + 80, uiY + 193);
 
                 //if is signed up
-                if (currentTournament.isPlayerSignedUp(Minecraft.getInstance().player))
+                if (isSignedUp)
                 {
                     //if hovering button
-                    if (x > 79 && x < 163 && y > 192 && y < 208 && currentTournament.status.equals(Tournament.Status.PREPARING))
+                    if (x > 79 && x < 163 && y > 192 && y < 208 && canClick)
                     {
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"), uiX + 121, uiY + 197, SCColors.WHITE, false);
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"), uiX + 119, uiY + 197, SCColors.WHITE, false);
@@ -334,7 +340,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                 else
                 {
                     //if hovering button
-                    if (x > 79 && x < 163 && y > 192 && y < 208 && currentTournament.status.equals(Tournament.Status.PREPARING))
+                    if (x > 79 && x < 163 && y > 192 && y < 208 && canClick)
                     {
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 121, uiY + 197, SCColors.WHITE, false);
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 119, uiY + 197, SCColors.WHITE, false);

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -23,6 +24,8 @@ public class TournamentHandler
 {
     private static final List<Tournament> finishedTournaments = new ArrayList<>();
     private static final List<Tournament> activeTournaments = new ArrayList<>();
+
+    private static final Map<UUID, List<UUID>> unseenResults = new HashMap<>();
 
     public static Tournament getActiveTournamentOrNull(UUID uuid)
     {
@@ -66,6 +69,22 @@ public class TournamentHandler
                 player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.started", tournament.name));
                 player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
             }
+        }
+    }
+
+    //player signed up after the tournament started
+    public static void playerJoinedActiveTournament(Player player, Tournament tournament)
+    {
+        if (!(player instanceof ServerPlayer joined)) return;
+
+        joined.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.started", tournament.name));
+        joined.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
+
+        //update every player in the tournament so the new player shows up in their list
+        for (Tournament.PlayerScore playerScore : tournament.playerScores)
+        {
+            ServerPlayer sp = joined.getServer().getPlayerList().getPlayer(playerScore.uuid);
+            sendActiveTournamentUpdateToClient(sp, tournament);
         }
     }
 
@@ -122,7 +141,7 @@ public class TournamentHandler
             float extraAwardPercentile = baseScore * ((100 - percentile) / 100) * t.scoreSettings.percentileMultiplier;
             float extraAwardPerfectCatch = 0;
             if (perfectCatch)
-                extraAwardPercentile = baseScore * t.scoreSettings.perfectCatchMultiplier;
+                extraAwardPerfectCatch = baseScore * t.scoreSettings.perfectCatchMultiplier;
 
             first.score += baseScore + extraAwardPercentile + extraAwardPerfectCatch;
 
@@ -167,18 +186,6 @@ public class TournamentHandler
             {
                 finished.add(t);
                 t.status = Tournament.Status.FINISHED;
-                Tournament.PlayerScore nobody = new Tournament.PlayerScore(UUID.randomUUID(), "Nobody :( ", 0);
-                Tournament.PlayerScore winner = nobody;
-                int bestScore = 0;
-
-                //find highest score player
-                for (Tournament.PlayerScore playerscore : t.playerScores)
-                {
-                    if (playerscore.score > bestScore)
-                    {
-                        winner = playerscore;
-                    }
-                }
 
                 //send blockstate update to every opened stand
                 for (ServerPlayer player : server.getPlayerList().getPlayers())
@@ -196,16 +203,20 @@ public class TournamentHandler
                     if (player != null)
                     {
                         TournamentHandler.clearTournamentToClient(player);
-                        if (winner == nobody)
-                            player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended.no_winner", t.name));
-                        else
-                            player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended",
-                                    t.name, winner.name, String.format("%.1f", winner.score)));
+                        sendEndedMessage(player, t);
+                    }
+                    else
+                    {
+                        //offline, store it to send when they log in
+                        unseenResults.computeIfAbsent(playerScore.uuid, o -> new ArrayList<>()).add(t.tournamentUUID);
                     }
                 }
 
             }
         }
+
+        //no tournaments finished
+        if (finished.isEmpty()) return;
 
         finishedTournaments.addAll(0, finished);
         activeTournaments.removeAll(finished);
@@ -215,6 +226,72 @@ public class TournamentHandler
         {
             PacketDistributor.sendToPlayer(player, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
         }
+    }
+
+    //highest score player, null if nobody scored (ties go to whoever is first in the list)
+    @Nullable
+    public static Tournament.PlayerScore getWinner(Tournament t)
+    {
+        Tournament.PlayerScore winner = null;
+        float bestScore = 0;
+
+        for (Tournament.PlayerScore playerscore : t.playerScores)
+        {
+            if (playerscore.score > bestScore)
+            {
+                winner = playerscore;
+                bestScore = playerscore.score;
+            }
+        }
+
+        return winner;
+    }
+
+    public static void sendEndedMessage(ServerPlayer player, Tournament t)
+    {
+        Tournament.PlayerScore winner = getWinner(t);
+
+        if (winner == null)
+            player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended.no_winner", t.name));
+        else
+            player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended",
+                    t.name, winner.name, String.format("%.1f", winner.score)));
+    }
+
+    //results of tournaments that ended while the player was offline
+    public static void sendUnseenResults(ServerPlayer player)
+    {
+        List<UUID> tournaments = unseenResults.remove(player.getUUID());
+        if (tournaments == null) return;
+
+        boolean sentHeader = false;
+        for (UUID uuid : tournaments)
+        {
+            for (Tournament t : finishedTournaments)
+            {
+                if (!t.tournamentUUID.equals(uuid)) continue;
+
+                if (!sentHeader)
+                {
+                    player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended_while_offline").withColor(CommonColors.LIGHT_GRAY));
+                    sentHeader = true;
+                }
+
+                sendEndedMessage(player, t);
+            }
+        }
+    }
+
+    public static Map<UUID, List<UUID>> getUnseenResults()
+    {
+        return unseenResults;
+    }
+
+    public static void setUnseenResults(Map<UUID, List<UUID>> map)
+    {
+        //copy into mutable collections, the codec gives back immutable ones
+        unseenResults.clear();
+        map.forEach((player, tournaments) -> unseenResults.put(player, new ArrayList<>(tournaments)));
     }
 
     public static List<Tournament> getAll()
