@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -86,14 +85,7 @@ public class FishCaughtToast implements Toast
         String size = units.getSizeAsString(fp.sizeWeight().getSizeForPercentile(percentile));
         String weight = units.getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
 
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) return;
-        player.displayClientMessage(
-                Component.literal("")
-                        .append(Component.translatable(fp.catchInfo().fish().toStack().getDescriptionId()))
-                        .append(Component.literal(" - " + size + " - " + weight))
-                , true);
-
-        Minecraft.getInstance().gui.overlayMessageTime = 180;
+        //item, name colored by rarity, size / weight above the hotbar
+        FishCaughtLayer.show(fp.catchInfo().fish().toStack(), golden ? Rarity.GOLDEN : fp.rarity(), size, weight, percentile);
     }
 }

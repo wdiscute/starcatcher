@@ -102,6 +102,11 @@ public class SCConfig
             .translation("starcatcher.configuration.enable_miss_sound")
             .define("enable_miss_sound", true);
 
+    public static final ModConfigSpec.BooleanValue SHOW_CAUGHT_FISH_OVERLAY = BUILDER_CLIENT
+            .comment("Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish")
+            .translation("starcatcher.configuration.show_caught_fish_overlay")
+            .define("show_caught_fish_overlay", true);
+
 
     static final ModConfigSpec SPEC = BUILDER_CLIENT.build();
 
