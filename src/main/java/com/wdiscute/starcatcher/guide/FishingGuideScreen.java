@@ -213,6 +213,12 @@ public class FishingGuideScreen extends Screen
     FishProperties trackedFP;
     ResourceLocation trackedRL;
 
+    //set when opened from jei/emi, jumps to this fish's entry on init
+    FishProperties openOnEntry = null;
+
+    //set when opened from jei/emi, closing goes back to it
+    Screen parent = null;
+
     @Override
     protected void init()
     {
@@ -306,6 +312,27 @@ public class FishingGuideScreen extends Screen
                 menu = MenuEntry.ENTRY;
                 page = i / 2;
             }
+        }
+
+        //opened from jei/emi, go to that entry instead of the tracked one
+        if (openOnEntry != null)
+        {
+            for (int i = 0; i < entries.size(); i++)
+            {
+                if (entries.get(i).equals(openOnEntry))
+                {
+                    menu = MenuEntry.ENTRY;
+                    page = i / 2;
+
+                    if (i % 2 == 0)
+                        highlightLeftAlpha = 0.5f;
+                    else
+                        highlightRightAlpha = 0.5f;
+                }
+            }
+
+            //only once, init runs again when the window is resized
+            openOnEntry = null;
         }
     }
 
@@ -1652,7 +1679,12 @@ public class FishingGuideScreen extends Screen
     public void onClose()
     {
         PacketDistributor.sendToServer(new SBFPsSeenPayload(fpsSeen));
-        super.onClose();
+
+        //go back to jei/emi if opened from there
+        if (parent != null)
+            minecraft.setScreen(parent);
+        else
+            super.onClose();
     }
 
     @Override
@@ -1855,6 +1887,28 @@ public class FishingGuideScreen extends Screen
     public static void open(BlockPos displayBP, SignedGuide signedGuide)
     {
         Minecraft.getInstance().setScreen(new FishingGuideScreen(displayBP, signedGuide));
+    }
+
+    //used by jei/emi, opens the guide on the fish entry if the player could open the guide and has caught the fish
+    public static boolean tryOpenOnEntry(FishProperties fp)
+    {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return false;
+        if (!fp.hasGuideEntry()) return false;
+
+        //guide is available if the keybind is allowed or there's a guide in the inventory
+        if (!SCConfig.ALLOW_GUIDE_KEYBIND.get() && !player.getInventory().hasAnyMatching(o -> o.is(SCItems.GUIDE)))
+            return false;
+
+        //only for fish already caught
+        if (!SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(fp.toLoc(player.level())))
+            return false;
+
+        FishingGuideScreen screen = new FishingGuideScreen(BlockPos.ZERO, null);
+        screen.openOnEntry = fp;
+        screen.parent = Minecraft.getInstance().screen;
+        Minecraft.getInstance().setScreen(screen);
+        return true;
     }
 
     public FishingGuideScreen(BlockPos displayBP, SignedGuide signedGuide)

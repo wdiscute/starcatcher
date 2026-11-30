@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.WeightedLootTable;
 import com.wdiscute.starcatcher.fish.WeightedStack;
+import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.fish.Treasure;
@@ -79,7 +80,9 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
     {
         if (mouseX > 90 && mouseX < 90 + 19 && mouseY > 0 && mouseY < 19)
         {
-            Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
+            //open in the guide if possible, otherwise the isolated page
+            if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp))
+                Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
             return true;
         }
         return false;
