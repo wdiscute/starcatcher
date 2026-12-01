@@ -94,8 +94,10 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
         this.tackleBoxModel = new TackleBoxBoatModel(context.bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
 
-        //vanilla boats
-        for (Boat.Type type : Boat.Type.values())
+        //vanilla boats only
+        for (Boat.Type type : new Boat.Type[]{
+                Boat.Type.OAK, Boat.Type.SPRUCE, Boat.Type.BIRCH, Boat.Type.JUNGLE, Boat.Type.ACACIA,
+                Boat.Type.CHERRY, Boat.Type.DARK_OAK, Boat.Type.MANGROVE, Boat.Type.BAMBOO})
         {
             ModelPart part = context.bakeLayer(ModelLayers.createBoatModelName(type));
 
