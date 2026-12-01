@@ -51,28 +51,20 @@ public class MyceliumModifier extends AbstractMinigameModifier
     @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
-        //legs remove mycelium, anything else grows it
+        //legs remove mycelium, claw grows it
         if (ass.baseSS.equals(Difficulty.SweetSpot.PURE_STRAIN_LEG))
             mycelium = Math.max(0, mycelium - removedPerLeg);
-        else
+        else if (ass.baseSS.equals(Difficulty.SweetSpot.PURE_STRAIN_CLAW))
             mycelium = Math.min(maxMycelium, mycelium + 1);
 
         updateSpeed(instance);
         return super.onHit(instance, ass);
     }
 
-    @Override
-    public void onMiss(FishingMinigameScreen instance)
-    {
-        super.onMiss(instance);
-        mycelium = Math.min(maxMycelium, mycelium + 1);
-        updateSpeed(instance);
-    }
-
     private void updateSpeed(FishingMinigameScreen instance)
     {
-        //fully grown leaves the handle at 10% speed
-        float slowdown = 0.9f * mycelium / maxMycelium;
+        //fully grown leaves the handle at 5% speed
+        float slowdown = 0.95f * mycelium / maxMycelium;
         targetSpeed = instance.handleBaseSpeed * (1 - slowdown);
     }
 

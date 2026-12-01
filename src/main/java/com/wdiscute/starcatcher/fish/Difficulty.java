@@ -423,10 +423,11 @@ public record Difficulty(
                     new BurnOnMissModifier(40, 10, 10, ""),
                     new Nikdo53Modifier(1, ""),
                     new DeepDarkModifier(""),
+                    new MyceliumModifier(6, 1, ""),
                     new SpawnSweetSpotsModifier(100, 0.3f, SweetSpot.MIRAGE_NORMAL, false, ""),
                     new AddLeavesSweetspotsModifier(0.025f, "")
             ),
-            SweetSpot.SCULK, SweetSpot.TNT, SweetSpot.DRIPSTONE, SweetSpot.GLOWING, SweetSpot.FROZEN, SweetSpot.VOIDBITER_SPOT, SweetSpot.DEEPSLATE, SweetSpot.STONE_LOW_REWARD);
+            SweetSpot.SCULK, SweetSpot.TNT, SweetSpot.DRIPSTONE, SweetSpot.GLOWING, SweetSpot.FROZEN, SweetSpot.VOIDBITER_SPOT, SweetSpot.DEEPSLATE, SweetSpot.STONE_LOW_REWARD, SweetSpot.PURE_STRAIN_CLAW, SweetSpot.PURE_STRAIN_LEG);
 
     public static Difficulty KING_OF_THE_FROST = new Difficulty(
             1000, 14, 40, 1.5f,

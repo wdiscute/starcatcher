@@ -422,8 +422,7 @@ public class DGSCDataMapsProvider extends DataMapProvider
         //hats
         modifiers.add(SCBlocks.FISHERMAN_HAT_CYAN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustDecayRateModifier(0.7f, ""),
-                        new AdjustPenaltyModifier(0.7f, "")
+                        new AdjustDecayRateModifier(0.6f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PURPLE.asItem().builtInRegistryHolder(),
@@ -438,9 +437,7 @@ public class DGSCDataMapsProvider extends DataMapProvider
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PINK.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustBaseHandleSpeedModifier(5f, ""),
-                        new BurnOnMissModifier(20, 4, 30, ""),
-                        new AllowedRaritiesModifier(List.of(Rarity.TRASH), "")
+                        new AdjustPenaltyModifier(0.4f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BLACK.asItem().builtInRegistryHolder(),

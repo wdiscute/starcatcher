@@ -207,11 +207,7 @@
     "starcatcher:fisherman_hat_cyan": [
       {
         "type": "starcatcher:adjust_decay_rate",
-        "multiplier": 0.7
-      },
-      {
-        "type": "starcatcher:adjust_penalty_rate",
-        "multiplier": 0.7
+        "multiplier": 0.6
       }
     ],
     "starcatcher:fisherman_hat_gray": [
@@ -330,20 +326,8 @@
     ],
     "starcatcher:fisherman_hat_pink": [
       {
-        "type": "starcatcher:adjust_handle_speed",
-        "multiplier": 5.0
-      },
-      {
-        "type": "starcatcher:burn_on_miss",
-        "extra_speed": 30,
-        "length": 20,
-        "ramp_time": 4
-      },
-      {
-        "type": "starcatcher:allowed_rarities",
-        "rarities": [
-          "trash"
-        ]
+        "type": "starcatcher:adjust_penalty_rate",
+        "multiplier": 0.4
       }
     ],
     "starcatcher:fisherman_hat_purple": [
