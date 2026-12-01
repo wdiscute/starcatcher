@@ -40,7 +40,11 @@ public interface SCAquariumInteractions
     {
         Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(Boat.Type.class);
         for (Boat.Type type : Boat.Type.values())
+        {
+            //skip modded boat types (e.g. nomansland:maple)
+            if (type.getName().contains(":")) continue;
             boats.put(type, register(type.getName() + "_tackle_box_boat", () -> new TackleBoxBoatInteraction(type)));
+        }
         return boats;
     }
 
@@ -48,7 +52,11 @@ public interface SCAquariumInteractions
     {
         Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(Boat.Type.class);
         for (Boat.Type type : Boat.Type.values())
+        {
+            //skip modded boat types (e.g. nomansland:maple)
+            if (type.getName().contains(":")) continue;
             boats.put(type, register(type.getName() + "_boat", () -> new BoatInteraction(type)));
+        }
         return boats;
     }
 
