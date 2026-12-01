@@ -65,7 +65,10 @@ public class ScorchedBloodsucker<T extends Entity> extends EntityModel<T>
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int i1, int i2)
 	{
+		poseStack.pushPose();
+		poseStack.translate(0, -2 / 16f, 0);
 		root.render(poseStack, vertexConsumer, i, i1, i2);
+		poseStack.popPose();
 	}
 
 	@Override

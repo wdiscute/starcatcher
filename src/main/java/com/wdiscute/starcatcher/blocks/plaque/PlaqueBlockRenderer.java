@@ -43,10 +43,23 @@ public class PlaqueBlockRenderer implements BlockEntityRenderer<PlaqueBlockEntit
         itemRenderer = context.getItemRenderer();
 
         rotation.put(SCItems.CERBERAY.get(), 90f);
+        rotation.put(SCItems.CHORUS_CRAB.get(), 90f);
+        rotation.put(SCItems.LAVA_CRAB.get(), 90f);
+        rotation.put(SCItems.MOLTEN_DEEPSLATE_CRAB.get(), 90f);
+        rotation.put(SCItems.OBSIDIAN_CRAB.get(), 90f);
+        rotation.put(SCItems.PURE_STRAIN.get(), 90f);
 
         offsets.put(SCItems.CERBERAY.get(), new Vec3(0.05, 0, 0));
+        offsets.put(SCItems.OBSIDIAN_CRAB.get(), new Vec3(0.15, 0, 0));
+        offsets.put(SCItems.MOLTEN_DEEPSLATE_CRAB.get(), new Vec3(0.15, 0, 0));
+        offsets.put(SCItems.LAVA_CRAB.get(), new Vec3(0.15, 0, 0));
+        offsets.put(SCItems.CHORUS_CRAB.get(), new Vec3(0.15, 0, 0));
+        offsets.put(SCItems.PURE_STRAIN.get(), new Vec3(0.3, 0, 0));
+
         offsets.put(SCItems.MAGMA_FISH.get(), new Vec3(0.05, 0, 0));
         offsets.put(SCItems.PETALDRIFT_CARP.get(), new Vec3(0.08, 0, 0));
+        offsets.put(SCItems.SCORCHED_BLOODSUCKER.get(), new Vec3(0, 0.2, 0));
+        offsets.put(SCItems.MOLTEN_SHRIMP.get(), new Vec3(0, 0.1, 0));
     }
 
     public void render(PlaqueBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay)
