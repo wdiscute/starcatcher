@@ -11,7 +11,7 @@ import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import net.minecraft.core.Registry;
+import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -23,9 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class RarityCountRestriction extends AbstractFishRestriction
 {
@@ -48,32 +48,13 @@ public class RarityCountRestriction extends AbstractFishRestriction
                         CountType.CODEC.fieldOf("count_type").forGetter(RarityCount::countType)
                 ).apply(instance, RarityCount::new));
 
-        public enum CountType implements StringRepresentable
+        public enum CountType implements StringRepresentableAutoForEnums
         {
-            ALL("all"),
-            UNIQUE("unique"),
-            TOTAL("total");
-
-            final String name;
-
-            CountType(String name)
-            {
-                this.name = name;
-            }
+            ALL,
+            UNIQUE,
+            TOTAL;
 
             public static final Codec<CountType> CODEC = StringRepresentable.fromEnum(CountType::values);
-
-            @Override
-            public String toString()
-            {
-                return name;
-            }
-
-            @Override
-            public String getSerializedName()
-            {
-                return name;
-            }
         }
     }
 
@@ -102,25 +83,43 @@ public class RarityCountRestriction extends AbstractFishRestriction
     }
 
     @Override
-    public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity1, ItemStack rod, Context context)
+    public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        Entity entity = entity1 instanceof FishingBobEntity fbe ? fbe.player : entity1;
+        Player player = getPlayer(entity);
 
-        Map<ResourceLocation, FishCaughtCounter> fishesCaught = SCDataAttachments.get(entity, SCDataAttachments.FISHING_GUIDE).fishesCaught;
+        //no player to check progress against, fish entities are not restricted but anything else is
+        if (player == null)
+            return context.equals(Context.FISH_ENTITY) ? 0 : -9999;
 
-        for (RarityCount rarityCount : rarityCount)
+        Map<RarityCount.CountType, Map<Rarity, Pair<Integer, Integer>>> maps = new HashMap<>();
+
+        for (RarityCount rc : rarityCount)
         {
-            if (!isRarityCountRequirementMet(rarityCount, entity, fishesCaught)) return -9999;
+            if (!isRarityCountRequirementMet(rc, getMap(maps, rc.countType, player))) return -9999;
         }
 
         return 0;
     }
 
-    static Map<Rarity, Pair<Integer, Integer>> getFishesCaughtCountMap(RarityCount.CountType type, Entity entity)
+    static @Nullable Player getPlayer(Entity entity)
     {
-        Level level = entity.level();
+        if (entity instanceof FishingBobEntity fbe) return fbe.player;
+        if (entity instanceof Player player) return player;
+        return null;
+    }
 
-        Map<ResourceLocation, FishCaughtCounter> fishesCaught = SCDataAttachments.get(entity, SCDataAttachments.FISHING_GUIDE).fishesCaught;
+    //only builds the counts once per count type
+    static Map<Rarity, Pair<Integer, Integer>> getMap(Map<RarityCount.CountType, Map<Rarity, Pair<Integer, Integer>>> maps, RarityCount.CountType type, Player player)
+    {
+        return maps.computeIfAbsent(type, o -> getFishesCaughtCountMap(o, player));
+    }
+
+    //first is how many the player has, second is how many exist
+    static Map<Rarity, Pair<Integer, Integer>> getFishesCaughtCountMap(RarityCount.CountType type, Player player)
+    {
+        Level level = player.level();
+
+        Map<ResourceLocation, FishCaughtCounter> fishesCaught = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
         var registry = FishApi.getRegistry(level);
         List<FishProperties> allFishes = FishApi.getFishes(level).stream().filter(FishProperties::hasGuideEntry).filter(o -> !o.catchInfo().alwaysSpawnEntity()).toList();
         Map<Rarity, Pair<Integer, Integer>> map = new HashMap<>();
@@ -130,94 +129,60 @@ public class RarityCountRestriction extends AbstractFishRestriction
 
         for (FishProperties fp : allFishes)
         {
-            int playerCount;
+            FishCaughtCounter counter = fishesCaught.get(registry.getKey(fp));
+            int playerCount = 0;
             boolean golden = false;
 
-            if (fishesCaught.containsKey(registry.getKey(fp)))
+            if (counter != null)
             {
-                if (type == RarityCount.CountType.ALL || type == RarityCount.CountType.UNIQUE)
-                    playerCount = 1;
-                else
-                    playerCount = fishesCaught.get(registry.getKey(fp)).count();
-                golden = fishesCaught.get(registry.getKey(fp)).caughtGolden();
-            }
-            else
-            {
-                playerCount = 0;
+                //total counts every catch, all and unique count each fish once
+                playerCount = type == RarityCount.CountType.TOTAL ? counter.count() : 1;
+                golden = counter.caughtGolden();
             }
 
-            map.put(Rarity.NONE, Pair.of(map.get(Rarity.NONE).getFirst() + playerCount, map.get(Rarity.NONE).getSecond() + 1));
-            map.put(Rarity.GOLDEN, Pair.of(map.get(Rarity.GOLDEN).getFirst() + (golden ? 1 : 0), map.get(Rarity.GOLDEN).getSecond() + 1));
+            addToMap(map, Rarity.NONE, playerCount);
 
-            map.compute(fp.rarity(), (k, currentRarityPlayerCount) ->
-                    Pair.of(currentRarityPlayerCount.getFirst() + playerCount, currentRarityPlayerCount.getSecond() + 1));
+            //only whether a fish was ever caught golden is saved, so golden always counts each fish once
+            addToMap(map, Rarity.GOLDEN, golden ? 1 : 0);
 
+            //none and golden were already counted above
+            if (fp.rarity() != Rarity.NONE && fp.rarity() != Rarity.GOLDEN)
+                addToMap(map, fp.rarity(), playerCount);
         }
+
         return map;
     }
 
-    public boolean isRarityCountRequirementMet(RarityCount rarityCount, Entity entity, Map<ResourceLocation, FishCaughtCounter> fishesCaught)
+    private static void addToMap(Map<Rarity, Pair<Integer, Integer>> map, Rarity rarity, int playerCount)
     {
-        Level level = entity.level();
+        Pair<Integer, Integer> current = map.get(rarity);
+        map.put(rarity, Pair.of(current.getFirst() + playerCount, current.getSecond() + 1));
+    }
 
+    public static boolean isRarityCountRequirementMet(RarityCount rarityCount, Map<Rarity, Pair<Integer, Integer>> map)
+    {
+        Pair<Integer, Integer> counts = map.get(rarityCount.rarity);
+
+        //all needs every fish of that rarity
         if (rarityCount.countType == RarityCount.CountType.ALL)
-        {
-            Registry<FishProperties> registry = FishApi.getRegistry(level);
-            List<FishProperties> fps = FishApi.getFishes(level).stream().filter(FishProperties::hasGuideEntry).filter(o -> !o.catchInfo().alwaysSpawnEntity()).toList();
+            return counts.getFirst() >= counts.getSecond();
 
-            if (rarityCount.rarity.equals(Rarity.NONE))
-            {
-                //is every fp in fishes caught?
-                return fps.stream().allMatch(fp -> fishesCaught.containsKey(registry.getKey(fp)));
-            }
-            else
-            {
-                //all golden check
-                if (rarityCount.rarity == Rarity.GOLDEN)
-                {
-                    boolean obtainedEveryFish = fps.stream().allMatch(fp -> fishesCaught.containsKey(registry.getKey(fp)));
-
-                    if (obtainedEveryFish)
-                        //if obtained every fish and every fp has corresponding fishesCaught entry with caughtGolden
-                        return fps.stream().allMatch(o -> fishesCaught.get(FishApi.getKey(level, o)).caughtGolden());
-
-                    return false;
-                }
-
-                //filter fps by rarity, do they all have an entry in fishes caught?
-                return fps.stream()
-                        .filter(fp -> fp.rarity().equals(rarityCount.rarity))
-                        .allMatch(fp -> fishesCaught.containsKey(registry.getKey(fp)));
-            }
-        }
-        else
-        {
-            Map<Rarity, Pair<Integer, Integer>> raritiesCaught = getFishesCaughtCountMap(rarityCount.countType, entity);
-
-            //if rarity not selected
-            if (rarityCount.rarity.equals(Rarity.NONE))
-            {
-                if(rarityCount.countType.equals(RarityCount.CountType.UNIQUE))
-                    return rarityCount.count <= raritiesCaught.get(Rarity.NONE).getFirst();
-
-                return rarityCount.count <= raritiesCaught.get(Rarity.NONE).getFirst();
-            }
-            else
-            {
-                //if countRequired is more than count player has
-                return rarityCount.count <= raritiesCaught.get(rarityCount.rarity).getFirst();
-            }
-        }
+        //if countRequired is more than count player has
+        return rarityCount.count <= counts.getFirst();
     }
 
     @Override
     public List<Component> getIndexHover(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         List<Component> hover = new ArrayList<>();
+        Map<RarityCount.CountType, Map<Rarity, Pair<Integer, Integer>>> maps = new HashMap<>();
 
-        Map<ResourceLocation, FishCaughtCounter> fishesCaught = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
-        rarityCount.forEach(o -> hover.add(getSingleEntryShortDescription(o, player)
-                .withColor(isRarityCountRequirementMet(o, player, fishesCaught) ? SCColors.GUIDE_GREEN : SCColors.GUIDE_RED)));
+        for (RarityCount rc : rarityCount)
+        {
+            var map = getMap(maps, rc.countType, player);
+            hover.add(getSingleEntryShortDescription(rc, map)
+                    .withColor(isRarityCountRequirementMet(rc, map) ? SCColors.GUIDE_GREEN : SCColors.GUIDE_RED));
+        }
 
         return hover;
     }
@@ -231,14 +196,12 @@ public class RarityCountRestriction extends AbstractFishRestriction
     @Override
     public MutableComponent getNonOverriddenDescription(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
-        Map<ResourceLocation, FishCaughtCounter> fishesCaught = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
-
         if (rarityCount.size() == 1)
         {
             RarityCount rc = rarityCount.get(0);
-            return getSingleEntryShortDescription(rc, player)
-                    .withStyle(Style.EMPTY.withColor(isRarityCountRequirementMet(rarityCount.get(0), player, fishesCaught) ?
-                            SCColors.GUIDE_GREEN : SCColors.GUIDE_RED));
+            var map = getFishesCaughtCountMap(rc.countType, player);
+            return getSingleEntryShortDescription(rc, map)
+                    .withStyle(Style.EMPTY.withColor(isRarityCountRequirementMet(rc, map) ? SCColors.GUIDE_GREEN : SCColors.GUIDE_RED));
         }
         else
         {
@@ -246,20 +209,18 @@ public class RarityCountRestriction extends AbstractFishRestriction
         }
     }
 
-    MutableComponent getSingleEntryShortDescription(RarityCount rc, @NotNull Entity entity)
+    MutableComponent getSingleEntryShortDescription(RarityCount rc, Map<Rarity, Pair<Integer, Integer>> map)
     {
-        var map = getFishesCaughtCountMap(rc.countType, entity);
-
-        if (rc.countType.equals(RarityCount.CountType.ALL) && rc.rarity.equals(Rarity.NONE))
-            return Component.translatable("gui.guide.rarity_count.all", map.get(rc.rarity).getFirst() + "/" + map.get(rc.rarity).getSecond());
+        Pair<Integer, Integer> counts = map.get(rc.rarity);
+        String rarity = rc.rarity.equals(Rarity.NONE) ? "" : " " + rc.rarity.getSerializedName();
 
         if (rc.countType.equals(RarityCount.CountType.ALL))
-            return Component.translatable("gui.guide.rarity_count.all", map.get(rc.rarity).getFirst() + "/" + map.get(rc.rarity).getSecond() + " " + rc.rarity.getSerializedName());
+            return Component.translatable("gui.guide.rarity_count.all", counts.getFirst() + "/" + counts.getSecond() + rarity);
 
-        if (rc.rarity.equals(Rarity.NONE))
-            return Component.translatable("gui.guide.rarity_count.single", map.get(rc.rarity).getFirst() + "/" + rc.count + " " + rc.countType);
-
-        return Component.translatable("gui.guide.rarity_count.single", map.get(rc.rarity).getFirst() + "/" + rc.count + " " + rc.countType + " " + rc.rarity.getSerializedName());
+        return Component.translatable("gui.guide.rarity_count.single",
+                Component.literal(counts.getFirst() + "/" + rc.count + " ")
+                        .append(Component.translatable("gui.guide.rarity_count.type." + rc.countType.getSerializedName()))
+                        .append(rarity));
     }
 
     @Override
@@ -267,8 +228,9 @@ public class RarityCountRestriction extends AbstractFishRestriction
     {
         if (rarityCount.size() == 1) return List.of();
         List<Component> hover = new ArrayList<>();
+        Map<RarityCount.CountType, Map<Rarity, Pair<Integer, Integer>>> maps = new HashMap<>();
 
-        rarityCount.forEach(o -> hover.add(getSingleEntryShortDescription(o, player)));
+        rarityCount.forEach(o -> hover.add(getSingleEntryShortDescription(o, getMap(maps, o.countType, player))));
 
         return hover;
     }

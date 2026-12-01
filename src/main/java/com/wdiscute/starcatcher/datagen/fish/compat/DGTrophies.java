@@ -37,7 +37,7 @@ public class DGTrophies
                         .withHasGuideEntry(false)
                         .withRarity(Rarity.COMMON)
                         .addRarityRestriction(
-                                new RarityCountRestriction.RarityCount(Rarity.NONE, 25, RarityCountRestriction.RarityCount.CountType.TOTAL)
+                                new RarityCountRestriction.RarityCount(Rarity.NONE, 10, RarityCountRestriction.RarityCount.CountType.UNIQUE)
                         )
                         .trophy()
         );
@@ -51,7 +51,7 @@ public class DGTrophies
                         .withRarity(Rarity.UNCOMMON)
                         .withHasGuideEntry(false)
                         .addRarityRestriction(
-                                new RarityCountRestriction.RarityCount(Rarity.NONE, 35, RarityCountRestriction.RarityCount.CountType.TOTAL)
+                                new RarityCountRestriction.RarityCount(Rarity.NONE, 25, RarityCountRestriction.RarityCount.CountType.UNIQUE)
                         )
                         .trophy()
         );
@@ -66,8 +66,9 @@ public class DGTrophies
                         .withHasGuideEntry(false)
                         .addRarityRestriction(
                                 new RarityCountRestriction.RarityCount(Rarity.NONE, 100, RarityCountRestriction.RarityCount.CountType.TOTAL),
+                                new RarityCountRestriction.RarityCount(Rarity.NONE, 50, RarityCountRestriction.RarityCount.CountType.UNIQUE),
                                 new RarityCountRestriction.RarityCount(Rarity.LEGENDARY, 2, RarityCountRestriction.RarityCount.CountType.UNIQUE),
-                                new RarityCountRestriction.RarityCount(Rarity.GOLDEN, 2, RarityCountRestriction.RarityCount.CountType.UNIQUE)
+                                new RarityCountRestriction.RarityCount(Rarity.GOLDEN, 5, RarityCountRestriction.RarityCount.CountType.UNIQUE)
                         )
                         .trophy()
         );
@@ -82,7 +83,9 @@ public class DGTrophies
                         .withHasGuideEntry(false)
                         .addRarityRestriction(
                                 new RarityCountRestriction.RarityCount(Rarity.NONE, 200, RarityCountRestriction.RarityCount.CountType.TOTAL),
-                                new RarityCountRestriction.RarityCount(Rarity.LEGENDARY, 10, RarityCountRestriction.RarityCount.CountType.UNIQUE)
+                                new RarityCountRestriction.RarityCount(Rarity.NONE, 75, RarityCountRestriction.RarityCount.CountType.UNIQUE),
+                                new RarityCountRestriction.RarityCount(Rarity.LEGENDARY, 6, RarityCountRestriction.RarityCount.CountType.UNIQUE),
+                                new RarityCountRestriction.RarityCount(Rarity.GOLDEN, 15, RarityCountRestriction.RarityCount.CountType.UNIQUE)
                         )
                         .trophy()
         );
@@ -97,7 +100,8 @@ public class DGTrophies
                         .withHasGuideEntry(false)
                         .addRarityRestriction(
                                 new RarityCountRestriction.RarityCount(Rarity.NONE, 500, RarityCountRestriction.RarityCount.CountType.TOTAL),
-                                new RarityCountRestriction.RarityCount(Rarity.GOLDEN, 10, RarityCountRestriction.RarityCount.CountType.UNIQUE)
+                                new RarityCountRestriction.RarityCount(Rarity.NONE, 0, RarityCountRestriction.RarityCount.CountType.ALL),
+                                new RarityCountRestriction.RarityCount(Rarity.GOLDEN, 50, RarityCountRestriction.RarityCount.CountType.UNIQUE)
                         )
                         .trophy()
         );
@@ -111,7 +115,7 @@ public class DGTrophies
                         .withRarity(Rarity.LEGENDARY)
                         .withHasGuideEntry(false)
                         .addRarityRestriction(
-                                new RarityCountRestriction.RarityCount(Rarity.NONE, 0, RarityCountRestriction.RarityCount.CountType.ALL)
+                                new RarityCountRestriction.RarityCount(Rarity.GOLDEN, 0, RarityCountRestriction.RarityCount.CountType.ALL)
                         )
                         .trophy()
         );

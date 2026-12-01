@@ -1410,6 +1410,9 @@
   "gui.guide.rarity_count.single" : "%s fishes",
   "gui.guide.bait_chance_added" : "Weight added by bait:",
   "gui.guide.rarity_count.all" : "All %s fishes",
+  "gui.guide.rarity_count.type.total" : "total",
+  "gui.guide.rarity_count.type.unique" : "unique",
+  "gui.guide.rarity_count.type.all" : "all",
 
   "gui.guide.hover" : "[hover]",
 
