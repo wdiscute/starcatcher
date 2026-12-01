@@ -286,6 +286,20 @@
       ],
       "scale": 0.2
     },
+    "minecraft:tnt": {
+      "interaction": "starcatcher:naval_mine",
+      "offset": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "random_offset": [
+        0.4,
+        0.0,
+        0.4
+      ],
+      "scale": 1.0
+    },
     "minecraft:torch": {
       "interaction": "starcatcher:simple",
       "scale": 1.0

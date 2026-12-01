@@ -276,6 +276,11 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 if (consume && !level.isClientSide() && !player.isCreative())
                     stack.shrink(1);
 
+                //new decorations get random offsets, scale, tilt and so on that the server picks and syncs back, the client
+                //only plays the sound and swing so it doesnt show its own random values first and then teleport to the server's
+                if (level.isClientSide() && before == null)
+                    abe.decoration = null;
+
                 if(!level.isClientSide())
                     level.sendBlockUpdated(pos, state, state, 0);
 

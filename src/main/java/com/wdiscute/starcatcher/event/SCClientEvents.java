@@ -3,6 +3,9 @@ package com.wdiscute.starcatcher.event;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineLargeModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineMediumModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
@@ -168,6 +171,9 @@ public class SCClientEvents
         event.registerLayerDefinition(PatricksHouseModel.LAYER_LOCATION, PatricksHouseModel::createBodyLayer);
         event.registerLayerDefinition(SpongebobsHouseModel.LAYER_LOCATION, SpongebobsHouseModel::createBodyLayer);
         event.registerLayerDefinition(SquidwardsHouseModel.LAYER_LOCATION, SquidwardsHouseModel::createBodyLayer);
+        event.registerLayerDefinition(NavalMineSmallModel.LAYER_LOCATION, NavalMineSmallModel::createBodyLayer);
+        event.registerLayerDefinition(NavalMineMediumModel.LAYER_LOCATION, NavalMineMediumModel::createBodyLayer);
+        event.registerLayerDefinition(NavalMineLargeModel.LAYER_LOCATION, NavalMineLargeModel::createBodyLayer);
 
         //fishes
         event.registerLayerDefinition(AgaveBream.LAYER_LOCATION, AgaveBream::createBodyLayer);

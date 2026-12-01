@@ -80,6 +80,7 @@
   "emi.starcatcher.aquarium.type.tackle_box_boat" : "Tackle Box Boat",
   "emi.starcatcher.aquarium.type.building" : "Building",
   "emi.starcatcher.aquarium.type.chest" : "Sunken Chest",
+  "emi.starcatcher.aquarium.type.mine" : "Naval Mine",
 
   "emi.info.starcatcher.worms.0" : "Worms have different fishing modifiers when used as bait.",
   "emi.info.starcatcher.worms.1" : "Compostable.",

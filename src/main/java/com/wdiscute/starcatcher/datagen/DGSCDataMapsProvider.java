@@ -116,6 +116,9 @@ public class DGSCDataMapsProvider extends DataMapProvider
         //sunken chest
         decoration.add(Items.CHEST.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SUNKEN_CHEST.get(), new Vec3(0, 0.05d, 0), 0.36f, new Vec3(0.5d, 0, 0.5d), 0f), false);
 
+        //naval mine, 3 sizes picked at random when placed
+        decoration.add(Items.TNT.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.NAVAL_MINE.get(), new Vec3(0, 0.05d, 0), 1f, new Vec3(0.4d, 0, 0.4d), 0f), false);
+
         //custom models
         decoration.add(Items.DRIPSTONE_BLOCK.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.PATRICKS_HOUSE.get(), new Vec3(0, 0.05d, 0), Vec3.ZERO), false);
 

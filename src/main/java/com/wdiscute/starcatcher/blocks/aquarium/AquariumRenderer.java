@@ -6,10 +6,13 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumDecorationModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineLargeModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineMediumModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
+import com.wdiscute.starcatcher.registry.interaction.NavalMineInteraction;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
-import com.wdiscute.starcatcher.blocks.display.DisplayBookModel;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
@@ -31,7 +34,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.vehicle.Boat;
 import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -39,14 +41,12 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.common.Tags;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -59,6 +59,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
     final Map<AbstractInteraction, AquariumDecorationModel> decorationModels = new HashMap<>();
     final Map<Boat.Type, ListModel<Boat>> boatModels = new EnumMap<>(Boat.Type.class);
     final TackleBoxBoatModel tackleBoxModel;
+    final AquariumDecorationModel[] navalMineModels = new AquariumDecorationModel[3];
     //chest with the lid open, openness is normally animated by the lid controller
     final ChestBlockEntity dummyChest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState())
     {
@@ -82,6 +83,10 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         decorationModels.put(SCAquariumInteractions.SPONGEBOBS_HOUSE.get(), new SpongebobsHouseModel(context.bakeLayer(SpongebobsHouseModel.LAYER_LOCATION)));
         decorationModels.put(SCAquariumInteractions.SQUIDWARDS_HOUSE.get(), new SquidwardsHouseModel(context.bakeLayer(SquidwardsHouseModel.LAYER_LOCATION)));
 
+        navalMineModels[0] = new NavalMineSmallModel(context.bakeLayer(NavalMineSmallModel.LAYER_LOCATION));
+        navalMineModels[1] = new NavalMineMediumModel(context.bakeLayer(NavalMineMediumModel.LAYER_LOCATION));
+        navalMineModels[2] = new NavalMineLargeModel(context.bakeLayer(NavalMineLargeModel.LAYER_LOCATION));
+
         this.tackleBoxModel = new TackleBoxBoatModel(context.bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
 
         //vanilla boats
@@ -95,6 +100,14 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
             boatModels.put(type, type == Boat.Type.BAMBOO ? new RaftModel(part) : new BoatModel(part));
         }
+    }
+
+    private AquariumDecorationModel getDecorationModel(Decoration.Placed placed)
+    {
+        if (placed.type() instanceof NavalMineInteraction)
+            return navalMineModels[Math.min(2, (int) (placed.seed() * 3))];
+
+        return decorationModels.get(placed.type());
     }
 
     private void moveFish(AquariumBlockEntity be)
@@ -172,7 +185,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
             poseStack.mulPose(Axis.YP.rotationDegrees(be.decoration.getYRotation()));
             poseStack.translate(-0.5f, 0f, -0.5f);
 
-            AquariumDecorationModel decorationModel = decorationModels.get(be.decoration.type());
+            AquariumDecorationModel decorationModel = getDecorationModel(be.decoration);
 
             if (be.decoration.type() instanceof BoatInteraction boat && boatModels.containsKey(boat.getBoatType()))
             {

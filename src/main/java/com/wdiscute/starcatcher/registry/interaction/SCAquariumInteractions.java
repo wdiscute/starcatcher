@@ -26,6 +26,7 @@ public interface SCAquariumInteractions
     DeferredHolder<AbstractInteraction, AbstractInteraction> SPONGEBOBS_HOUSE = register("spongebobs_house", () -> new ModelDecorationInteraction(Blocks.SPONGE));
     DeferredHolder<AbstractInteraction, AbstractInteraction> SQUIDWARDS_HOUSE = register("squidwards_house", () -> new ModelDecorationInteraction(Blocks.STONE));
     DeferredHolder<AbstractInteraction, AbstractInteraction> SUNKEN_CHEST = register("sunken_chest", SunkenChestInteraction::new);
+    DeferredHolder<AbstractInteraction, AbstractInteraction> NAVAL_MINE = register("naval_mine", NavalMineInteraction::new);
 
     //boats
     Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> BOATS = registerBoats();
