@@ -17,6 +17,8 @@ public interface SCAquariumInteractions
             DeferredRegister.create(Starcatcher.AQUARIUM_INTERACTION, Starcatcher.MOD_ID);
 
     DeferredHolder<AbstractInteraction, AbstractInteraction> SIMPLE = register("simple", SimpleInteraction::new);
+    DeferredHolder<AbstractInteraction, AbstractInteraction> FACING = register("facing", FacingInteraction::new);
+    DeferredHolder<AbstractInteraction, AbstractInteraction> LILY_PAD = register("lily_pad", LilyPadInteraction::new);
     DeferredHolder<AbstractInteraction, AbstractInteraction> CORAL_FAN = register("coral_fan", CoralFanInteraction::new);
     DeferredHolder<AbstractInteraction, AbstractInteraction> KELP = register("kelp", KelpInteraction::new);
     DeferredHolder<AbstractInteraction, AbstractInteraction> SEAGRASS = register("seagrass", SeagrassInteraction::new);

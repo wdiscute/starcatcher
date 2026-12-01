@@ -103,6 +103,10 @@
       ],
       "scale": 0.36
     },
+    "minecraft:creeper_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
     "minecraft:dark_oak_boat": {
       "interaction": "starcatcher:dark_oak_boat",
       "offset": [
@@ -157,6 +161,10 @@
       "interaction": "starcatcher:coral_fan",
       "scale": 1.0
     },
+    "minecraft:dragon_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
     "minecraft:dripstone_block": {
       "interaction": "starcatcher:patricks_house",
       "offset": [
@@ -209,6 +217,20 @@
       "interaction": "starcatcher:simple",
       "scale": 1.0
     },
+    "minecraft:lily_pad": {
+      "interaction": "starcatcher:lily_pad",
+      "offset": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "random_offset": [
+        0.3,
+        0.0,
+        0.3
+      ],
+      "scale": 1.0
+    },
     "minecraft:mangrove_boat": {
       "interaction": "starcatcher:mangrove_boat",
       "offset": [
@@ -241,6 +263,10 @@
       ],
       "scale": 0.2
     },
+    "minecraft:piglin_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
     "minecraft:sea_pickle": {
       "interaction": "starcatcher:sea_pickle",
       "random_offset": [
@@ -257,6 +283,10 @@
         0.0,
         0.3
       ],
+      "scale": 1.0
+    },
+    "minecraft:skeleton_skull": {
+      "interaction": "starcatcher:facing",
       "scale": 1.0
     },
     "minecraft:small_amethyst_bud": {
@@ -310,6 +340,14 @@
     },
     "minecraft:tube_coral_fan": {
       "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:wither_skeleton_skull": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "minecraft:zombie_head": {
+      "interaction": "starcatcher:facing",
       "scale": 1.0
     },
     "starcatcher:acacia_tackle_box_boat": {
@@ -367,6 +405,14 @@
         0.5
       ],
       "scale": 0.2
+    },
+    "starcatcher:clam": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "starcatcher:conch": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
     },
     "starcatcher:dark_oak_tackle_box_boat": {
       "interaction": "starcatcher:dark_oak_tackle_box_boat",

@@ -22,7 +22,10 @@ import com.wdiscute.starcatcher.registry.interaction.BoatInteraction;
 import com.wdiscute.starcatcher.registry.interaction.SunkenChestInteraction;
 import com.wdiscute.starcatcher.registry.interaction.TackleBoxBoatInteraction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.client.model.BoatModel;
@@ -61,6 +64,8 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
     final TackleBoxBoatModel tackleBoxModel;
     final AquariumDecorationModel[] navalMineModels = new AquariumDecorationModel[3];
     //chest with the lid open, openness is normally animated by the lid controller
+    //skulls have no block model, they are only drawn by their block entity renderer
+    final Map<BlockState, SkullBlockEntity> dummySkulls = new HashMap<>();
     final ChestBlockEntity dummyChest = new ChestBlockEntity(BlockPos.ZERO, Blocks.CHEST.defaultBlockState())
     {
         @Override
@@ -260,6 +265,13 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
                 Minecraft.getInstance().getBlockEntityRenderDispatcher()
                         .renderItem(dummyChest, poseStack, buffer, packedLight, packedOverlay);
+            }
+            else if (be.decoration.bs().getBlock() instanceof AbstractSkullBlock)
+            {
+                SkullBlockEntity skull = dummySkulls.computeIfAbsent(be.decoration.bs(), o -> new SkullBlockEntity(BlockPos.ZERO, o));
+
+                Minecraft.getInstance().getBlockEntityRenderDispatcher()
+                        .renderItem(skull, poseStack, buffer, packedLight, packedOverlay);
             }
             else if (decorationModel != null)
             {

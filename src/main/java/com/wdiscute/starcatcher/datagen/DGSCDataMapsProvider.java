@@ -82,6 +82,17 @@ public class DGSCDataMapsProvider extends DataMapProvider
         decoration.add(Items.LARGE_AMETHYST_BUD.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SIMPLE.get()), false);
         decoration.add(Items.AMETHYST_CLUSTER.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SIMPLE.get()), false);
         decoration.add(Items.TORCH.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SIMPLE.get()), false);
+        decoration.add(Items.LILY_PAD.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.LILY_PAD.get(), new Vec3(0, 1, 0), new Vec3(0.3d, 0, 0.3d)), false);
+
+        //facing
+        decoration.add(SCBlocks.CLAM.asItem().builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(SCBlocks.CONCH.asItem().builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(Items.SKELETON_SKULL.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(Items.WITHER_SKELETON_SKULL.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(Items.ZOMBIE_HEAD.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(Items.CREEPER_HEAD.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(Items.PIGLIN_HEAD.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
+        decoration.add(Items.DRAGON_HEAD.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.FACING.get()), false);
 
         //non-fan coral
         decoration.add(Items.BRAIN_CORAL.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SIMPLE.get()), false);
