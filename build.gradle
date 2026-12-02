@@ -198,6 +198,9 @@ dependencies {
     //create (bundles flywheel, ponder and registrate)
     runtimeOnly "maven.modrinth:create:UjX6dr61"
 
+    //streams reflowing
+    runtimeOnly "maven.modrinth:streams-reflowing:9Phpmmh2"
+
     //pipez
     //runtimeOnly "maven.modrinth:pipez:z20ZR1YE"
 
