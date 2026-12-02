@@ -64,6 +64,9 @@ public class DGSCDataGenerators
         //biome tags
         gen.addProvider(event.includeServer(), new DGSCBiomeTagsProvider(output, lookupProvider, existingFileHelper));
 
+        //entity type tags
+        gen.addProvider(event.includeServer(), new DGSCEntityTypeTagsProvider(output, lookupProvider, existingFileHelper));
+
         //loot table
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Collections.emptySet(),
                 List.of(new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK)), lookupProvider));
