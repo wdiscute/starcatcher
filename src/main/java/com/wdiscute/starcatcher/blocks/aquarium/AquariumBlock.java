@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.TickableBlockEntity;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
 import com.wdiscute.utils.MaybeStack;
@@ -13,7 +14,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.world.item.ItemUtils;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,6 +48,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.*;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
@@ -240,6 +250,50 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             }
         }
 
+        //starcaught bucket places the fish in the first empty aquarium found in this one or any connected to it
+        if (stack.getItem() instanceof StarcaughtBucket && stack.get(SCDataComponents.BUCKETED_FISH) instanceof MaybeStack fish)
+        {
+            AquariumBlockEntity empty = findAquarium(level, pos, o -> o.getFish().isEmpty());
+            if (empty != null)
+            {
+                empty.setFish(fish.toStack());
+                empty.setChanged();
+                BlockState emptyState = level.getBlockState(empty.getBlockPos());
+                level.sendBlockUpdated(empty.getBlockPos(), emptyState, emptyState, 0);
+                player.setItemInHand(hand, BucketItem.getEmptySuccessItem(stack, player));
+                level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+                return ItemInteractionResult.SUCCESS;
+            }
+
+            //no space, still consume so the bucket doesnt place the fish in front of the aquarium
+            if (level.isClientSide())
+                player.displayClientMessage(Component.translatable("block.starcatcher.aquarium.full"), true);
+            return ItemInteractionResult.CONSUME;
+        }
+
+        //empty bucket takes the first fish found in this aquarium or any connected to it
+        if (stack.is(Tags.Items.BUCKETS_EMPTY))
+        {
+            AquariumBlockEntity withFish = findAquarium(level, pos, o -> !o.getFish().isEmpty());
+            if (withFish != null)
+            {
+                if (!level.isClientSide())
+                {
+                    ItemStack bucket = new ItemStack(SCItems.STARCAUGHT_BUCKET.asItem());
+                    SCDataComponents.set(bucket, SCDataComponents.BUCKETED_FISH, new MaybeStack(withFish.getFish().copy()));
+                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, bucket));
+
+                    withFish.setFish(ItemStack.EMPTY);
+                    withFish.setChanged();
+                    BlockState fishState = level.getBlockState(withFish.getBlockPos());
+                    level.sendBlockUpdated(withFish.getBlockPos(), fishState, fishState, 3);
+                }
+
+                level.playSound(player, pos, SoundEvents.BUCKET_FILL_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+                return ItemInteractionResult.SUCCESS;
+            }
+        }
+
         if (stack.getItem() instanceof BucketItem bucket && !(stack.getItem() instanceof StarcaughtBucket) && !stack.is(Tags.Items.BUCKETS_EMPTY))
         {
             bucket.checkExtraContent(player, level, stack, pos);
@@ -297,16 +351,8 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             {
                 ItemStack oldGround = abe.groundStack.toStack();
 
-                if (ground.equals(Starcatcher.MISSINGNO))
-                    if (stack.getItem() instanceof BlockItem bi)
-                        abe.ground = BuiltInRegistries.BLOCK.getKey(bi.getBlock()).withPrefix("textures/block/").withSuffix(".png");
-                    else
-                    {
-                        player.displayClientMessage(Component.literal("something went wrong. report to wd on discord"), true);
-                        return ItemInteractionResult.FAIL;
-                    }
-                else
-                    abe.ground = ground;
+                //datamap holds the full texture path, minecraft:textures/block/stone.png
+                abe.ground = ground;
 
                 //store the item used as ground and consume it
                 abe.groundStack = new MaybeStack(stack.copyWithCount(1));
@@ -330,6 +376,36 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    //flood fills through connected aquariums starting at the clicked one, returns the first that matches
+    @Nullable
+    private static AquariumBlockEntity findAquarium(Level level, BlockPos start, Predicate<AquariumBlockEntity> predicate)
+    {
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(start);
+        visited.add(start);
+
+        while (!queue.isEmpty() && visited.size() < 67)
+        {
+            BlockPos current = queue.poll();
+
+            if (level.getBlockEntity(current) instanceof AquariumBlockEntity abe && predicate.test(abe))
+                return abe;
+
+            for (Direction dir : Direction.values())
+            {
+                BlockPos next = current.relative(dir);
+                if (!visited.contains(next) && level.getBlockState(next).is(SCBlocks.AQUARIUM))
+                {
+                    visited.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+
+        return null;
     }
 
     private static void playGroundSound(Level level, BlockPos pos, Player player, ItemStack groundStack, boolean place)

@@ -33,6 +33,10 @@ import net.neoforged.neoforge.common.data.DataMapProvider;
 import net.neoforged.neoforge.registries.datamaps.builtin.Compostable;
 import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -109,7 +113,6 @@ public class DGSCDataMapsProvider extends DataMapProvider
         decoration.add(Items.DEAD_TUBE_CORAL.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SIMPLE.get()), false);
 
 
-
         //corals
         decoration.add(Items.BRAIN_CORAL_FAN.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.CORAL_FAN.get()), false);
         decoration.add(Items.BUBBLE_CORAL_FAN.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.CORAL_FAN.get()), false);
@@ -165,9 +168,56 @@ public class DGSCDataMapsProvider extends DataMapProvider
         decoration.add(Items.BONE_MEAL.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.BONE_MEAL.get()), false);
 
         //ground
-        ground.add(SCTags.AQUARIUM_GROUND, Starcatcher.MISSINGNO, false);
+        //blocks whose texture is the same name as the block
+        List<Item> sameName = new ArrayList<>(List.of(
+                Items.STONE, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.TUFF, Items.CALCITE,
+                Items.DEEPSLATE, Items.COBBLED_DEEPSLATE, Items.COBBLESTONE, Items.MOSSY_COBBLESTONE,
+                Items.STONE_BRICKS, Items.MOSSY_STONE_BRICKS, Items.CRACKED_STONE_BRICKS, Items.CHISELED_STONE_BRICKS,
+                Items.SMOOTH_STONE, Items.AMETHYST_BLOCK, Items.MOSS_BLOCK,
+                Items.DIRT, Items.COARSE_DIRT, Items.ROOTED_DIRT, Items.MUD, Items.PACKED_MUD, Items.MUD_BRICKS, Items.CLAY,
+                Items.GRAVEL, Items.SAND, Items.RED_SAND, Items.NETHERRACK, Items.BRICKS,
+                Items.SANDSTONE, Items.CHISELED_SANDSTONE, Items.CUT_SANDSTONE,
+                Items.RED_SANDSTONE, Items.CHISELED_RED_SANDSTONE, Items.CUT_RED_SANDSTONE,
+                Items.SMOOTH_BASALT, Items.BLACKSTONE, Items.POLISHED_BLACKSTONE, Items.END_STONE,
+                Items.PRISMARINE, Items.PRISMARINE_BRICKS, Items.DARK_PRISMARINE,
+                Items.COPPER_BLOCK, Items.IRON_BLOCK, Items.GOLD_BLOCK,
+                Items.TERRACOTTA, Items.GLASS, Items.TINTED_GLASS, Items.BAMBOO_BLOCK, Items.STRIPPED_BAMBOO_BLOCK
+        ));
 
+        //color and wood families, plus ores
+        BuiltInRegistries.ITEM.entrySet().forEach(o ->
+        {
+            ResourceLocation rl = o.getKey().location();
+            String path = rl.getPath();
+            if (!rl.getNamespace().equals("minecraft")) return;
 
+            if (path.endsWith("_wool") || path.endsWith("_terracotta") || path.endsWith("_concrete")
+                || path.endsWith("_concrete_powder") || path.endsWith("_stained_glass")
+                || path.endsWith("_log") || path.endsWith("_stem") || path.endsWith("_leaves") || path.endsWith("_planks")
+                || path.endsWith("_ore"))
+                sameName.add(o.getValue());
+
+            //wood and hyphae use the log and stem textures
+            if (path.endsWith("_wood"))
+                ground.add(o.getKey(), tex(path.replace("_wood", "_log")), false);
+
+            if (path.endsWith("_hyphae"))
+                ground.add(o.getKey(), tex(path.replace("_hyphae", "_stem")), false);
+        });
+
+        sameName.forEach(o -> ground.add(o.builtInRegistryHolder(), tex(BuiltInRegistries.ITEM.getKey(o).getPath()), false));
+
+        //blocks with a different texture name
+        ground.add(Items.GRASS_BLOCK.builtInRegistryHolder(), tex("grass_block_top"), false);
+        ground.add(Items.PODZOL.builtInRegistryHolder(), tex("podzol_top"), false);
+        ground.add(Items.BASALT.builtInRegistryHolder(), tex("basalt_side"), false);
+        ground.add(Items.QUARTZ_BLOCK.builtInRegistryHolder(), tex("quartz_block_side"), false);
+        ground.add(Items.SMOOTH_QUARTZ.builtInRegistryHolder(), tex("quartz_block_bottom"), false);
+        ground.add(Items.SMOOTH_SANDSTONE.builtInRegistryHolder(), tex("sandstone_top"), false);
+        ground.add(Items.SMOOTH_RED_SANDSTONE.builtInRegistryHolder(), tex("red_sandstone_top"), false);
+        ground.add(Items.BONE_BLOCK.builtInRegistryHolder(), tex("bone_block_side"), false);
+        ground.add(Items.SNOW_BLOCK.builtInRegistryHolder(), tex("snow"), false);
+        ground.add(Items.ANCIENT_DEBRIS.builtInRegistryHolder(), tex("ancient_debris_side"), false);
 
 
         //compostable
@@ -629,6 +679,12 @@ public class DGSCDataMapsProvider extends DataMapProvider
     {
         builder.add(item.builtInRegistryHolder(), new Decoration(interaction, new Vec3(0, BoatInteraction.FLOATING_Y, 0), 0.2f, new Vec3(0.5d, 0, 0.5d), 0f), false);
     }
+
+    private static ResourceLocation tex(String blockTexture)
+    {
+        return Utils.rl(blockTexture).withPrefix("textures/block/").withSuffix(".png");
+    }
+
 
     public static TagKey<FishProperties> fp(String s)
     {

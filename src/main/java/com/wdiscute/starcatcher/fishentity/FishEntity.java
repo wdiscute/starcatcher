@@ -42,7 +42,8 @@ public class FishEntity extends AbstractFish
     @Override
     public void checkDespawn()
     {
-
+        //vanilla resets this here, without it RandomSwimmingGoal stops after 100 ticks
+        this.setNoActionTime(0);
     }
 
     @Override

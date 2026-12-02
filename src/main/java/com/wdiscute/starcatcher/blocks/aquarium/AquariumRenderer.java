@@ -28,6 +28,11 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.core.BlockPos;
+import java.util.function.ToIntBiFunction;
 import net.minecraft.client.model.BoatModel;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.RaftModel;
@@ -59,6 +64,32 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 {
     ItemRenderer itemRenderer;
     final AquariumGroundModel groundModel;
+
+    private static final ToIntBiFunction<BlockAndTintGetter, BlockPos> GRASS = BiomeColors::getAverageGrassColor;
+    private static final ToIntBiFunction<BlockAndTintGetter, BlockPos> FOLIAGE = BiomeColors::getAverageFoliageColor;
+    private static final Map<ResourceLocation, ToIntBiFunction<BlockAndTintGetter, BlockPos>> GROUND_TINTS = Map.of(
+            groundTexture("grass_block_top"), GRASS,
+            groundTexture("oak_leaves"), FOLIAGE,
+            groundTexture("jungle_leaves"), FOLIAGE,
+            groundTexture("acacia_leaves"), FOLIAGE,
+            groundTexture("dark_oak_leaves"), FOLIAGE,
+            groundTexture("mangrove_leaves"), FOLIAGE,
+            groundTexture("spruce_leaves"), (o, p) -> FoliageColor.getEvergreenColor(),
+            groundTexture("birch_leaves"), (o, p) -> FoliageColor.getBirchColor()
+    );
+
+    private static int getGroundTint(AquariumBlockEntity be)
+    {
+        ToIntBiFunction<BlockAndTintGetter, BlockPos> tint = GROUND_TINTS.get(be.ground);
+        if (tint == null || be.getLevel() == null) return -1;
+        return 0xFF000000 | tint.applyAsInt(be.getLevel(), be.getBlockPos());
+    }
+
+    private static ResourceLocation groundTexture(String name)
+    {
+        return ResourceLocation.withDefaultNamespace("textures/block/" + name + ".png");
+    }
+
     final Map<AbstractInteraction, AquariumDecorationModel> decorationModels = new HashMap<>();
     final Map<Boat.Type, ListModel<Boat>> boatModels = new EnumMap<>(Boat.Type.class);
     final TackleBoxBoatModel tackleBoxModel;
@@ -120,7 +151,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
     private void moveFish(AquariumBlockEntity be)
     {
         //speed in blocks per second
-        double fishSpeed = 1f;
+        double fishSpeed = 0.5f;
 
         //shitty math
         long now = System.nanoTime();
@@ -129,28 +160,55 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         partial = Math.clamp(partial, 0, 0.2);
         be.partialHelper = now;
 
-        //move fish vertically right away
-        double lerp = Mth.lerp(partial / 5, be.y, be.fishTarget.y);
-        be.y = lerp * fishSpeed;
+        //move fish vertically, the speed eases in and out like the turning so it doesnt jerk up or down
+        double maxVerticalSpeed = 0.25;
+        double wantedVerticalSpeed = Mth.clamp((be.fishTarget.y - be.y) * 1.5, -maxVerticalSpeed, maxVerticalSpeed);
+        double verticalAcceleration = 1.5;
+        be.fishVerticalSpeed = Mth.lerp(1 - Math.exp(-verticalAcceleration * partial), be.fishVerticalSpeed, wantedVerticalSpeed);
+        be.y += be.fishVerticalSpeed * partial;
 
-        //move fish towards destination bullshit
-        Vec3 targetAngleVec = new Vec3(be.fishTarget.x - be.x, be.fishTarget.y - be.y, be.fishTarget.z - be.z);
-        double targetAngle = Math.atan2(targetAngleVec.z, targetAngleVec.x);
+        //move fish towards destination
+        double dx = be.fishTarget.x - be.x;
+        double dz = be.fishTarget.z - be.z;
+        double distance = Math.sqrt(dx * dx + dz * dz);
 
-        double delta2 = Math.abs(Math.atan2(
-                Math.sin(be.fishRotation - targetAngle),
-                Math.cos(be.fishRotation - targetAngle)));
+        //close enough, stop so the angle to the target doesnt spin around
+        if (distance < 0.02)
+        {
+            be.fishTurnSpeed = 0;
+            be.fishTurnInput = 0;
+            return;
+        }
 
-        double closenessAngle = 1.0 - delta2 / Math.PI * 3;
-        closenessAngle = Math.clamp(closenessAngle, 0, 1);
+        //slows down and stops turning smoothly when arriving, full speed from 0.3 blocks away
+        double arriving = Mth.clamp(distance / 0.3, 0, 1);
+        arriving = arriving * arriving * (3 - 2 * arriving);
 
-        double closenessDistance = 1 - 1.0 / Math.abs((be.fishTarget.x + be.fishTarget.z) - (be.x + be.z)) / 10;
-        closenessDistance = Mth.clamp(closenessDistance, 0, 1);
+        //shortest signed angle between where the fish faces and the target, -PI to PI
+        double targetAngle = Math.atan2(dz, dx);
+        double angleDiff = Mth.wrapDegrees(Math.toDegrees(targetAngle - be.fishRotation));
+        angleDiff = Math.toRadians(angleDiff);
 
-        be.x += Math.cos(be.fishRotation) * fishSpeed * partial * closenessAngle * closenessDistance;
-        be.z += Math.sin(be.fishRotation) * fishSpeed * partial * closenessAngle * closenessDistance;
+        //critically damped spring, speeds up from rest and slows down by itself when reaching the angle, without overshooting
+        //higher stiffness turns faster, capped so big turns are a smooth arc and not a snap
+        double turnStiffness = 2;
+        double maxTurnSpeed = Math.PI / 2;
 
-        be.fishRotation += Math.atan2(Math.sin(targetAngle - be.fishRotation), Math.cos(targetAngle - be.fishRotation)) * partial * closenessDistance;
+        //the spring follows an eased copy of the angle so the push builds up from zero instead of starting at its strongest
+        //lower turnStartSmoothness makes the start of the turn softer
+        double turnStartSmoothness = 1.5;
+        be.fishTurnInput = Mth.lerp(1 - Math.exp(-turnStartSmoothness * partial), be.fishTurnInput, angleDiff);
+
+        double turnAcceleration = turnStiffness * turnStiffness * be.fishTurnInput - 2 * turnStiffness * be.fishTurnSpeed;
+        be.fishTurnSpeed = Mth.clamp(be.fishTurnSpeed + turnAcceleration * partial, -maxTurnSpeed, maxTurnSpeed);
+
+        be.fishRotation += be.fishTurnSpeed * partial * arriving;
+
+        //swims slower while facing away from the target, stops when facing more than 90 degrees away
+        double facing = Math.max(0, Math.cos(angleDiff));
+
+        be.x += Math.cos(be.fishRotation) * fishSpeed * partial * facing * arriving;
+        be.z += Math.sin(be.fishRotation) * fishSpeed * partial * facing * arriving;
     }
 
     @Override
@@ -167,7 +225,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
             ResourceLocation rl = be.ground;
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucentCull(rl));
-            groundModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+            groundModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, getGroundTint(be));
 
             poseStack.popPose();
         }
@@ -318,7 +376,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
             poseStack.scale(scale, scale, scale);
             poseStack.translate(0, -1, 0);
 
-            poseStack.rotateAround(Axis.YN.rotation((float) ((float) be.fishRotation + Math.PI / 2)), 0, 0, 0);
+            poseStack.rotateAround(Axis.YP.rotation((float) (be.fishRotation + Math.PI / 2)), 0, 0, 0);
 
             //render fish model
             if (!be.getFish().isEmpty())

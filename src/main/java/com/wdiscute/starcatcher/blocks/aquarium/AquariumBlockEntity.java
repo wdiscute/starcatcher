@@ -44,6 +44,12 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     public double y = 0;
     public double z = 0;
     public double fishRotation = 0;
+    //radians per second, eased so the fish starts and stops turning smoothly
+    public double fishTurnSpeed = 0;
+    //eased angle the turning spring follows, so turns start softly
+    public double fishTurnInput = 0;
+    //blocks per second, eased so the fish starts and stops going up or down smoothly
+    public double fishVerticalSpeed = 0;
 
     public AquariumBlockEntity(BlockPos pos, BlockState blockState)
     {
@@ -53,6 +59,22 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     public void setFish(ItemStack fish)
     {
         this.fish = fish.copy();
+        if (this.fish.isEmpty()) resetFishTarget();
+    }
+
+    private void resetFishTarget()
+    {
+        fishTarget = Vec3.ZERO;
+        fishTargetBP = BlockPos.ZERO;
+        cooldown = 0;
+
+        //client only
+        fishTurnSpeed = 0;
+        fishTurnInput = 0;
+        fishVerticalSpeed = 0;
+        x = 0;
+        y = 0;
+        z = 0;
     }
 
     public ItemStack getFish()
@@ -214,7 +236,8 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
 
         fishTarget = new Vec3(x, y, z);
 
-        fish = ValueHelper.read("fish", MaybeStack.CODEC, tag).orElse(MaybeStack.EMPTY).toStack();
+        //goes through setFish so the client also resets when the fish is removed
+        setFish(ValueHelper.read("fish", MaybeStack.CODEC, tag).orElse(MaybeStack.EMPTY).toStack());
     }
 
     @Override

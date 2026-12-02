@@ -703,6 +703,7 @@
   "block.starcatcher.aquarium" : "Aquarium",
   "block.starcatcher.aquarium.dead_fish" : "Dead fish don't go in an aquarium...",
   "block.starcatcher.aquarium.needs_ground" : "The aquarium needs a ground block to place this...",
+  "block.starcatcher.aquarium.full" : "The fish would feel too cramped in there..,",
 
   "block.starcatcher.fisherman_hat_black": "Black Fisherman's Hat",
   "block.starcatcher.fisherman_hat_blue": "Blue Fisherman's Hat",
