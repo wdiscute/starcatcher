@@ -656,7 +656,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             return true;
         }
 
-        if (x > 214 && x < 347 && y > 184 && y < 196)
+        if (tournamentPage < finishedTournaments.size() && x > 214 && x < 347 && y > 184 && y < 196)
         {
             currentTournament = finishedTournaments.get(tournamentPage);
             viewingPastTournament = true;
