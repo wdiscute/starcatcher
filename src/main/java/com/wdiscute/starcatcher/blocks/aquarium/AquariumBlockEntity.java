@@ -48,6 +48,8 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     public double fishTurnSpeed = 0;
     //eased angle the turning spring follows, so turns start softly
     public double fishTurnInput = 0;
+    //blocks per second, eased so the fish doesnt snap to full speed on a new target
+    public double fishForwardSpeed = 0;
     //blocks per second, eased so the fish starts and stops going up or down smoothly
     public double fishVerticalSpeed = 0;
 
@@ -71,6 +73,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         //client only
         fishTurnSpeed = 0;
         fishTurnInput = 0;
+        fishForwardSpeed = 0;
         fishVerticalSpeed = 0;
         x = 0;
         y = 0;

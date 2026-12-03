@@ -84,26 +84,28 @@ public class FishApi
                 if (force != null) return force;
             }
 
-        //add available fish to list if no trophy/secret/extra was available
-        for (FishProperties fp : FishApi.getFishes(level))
-        {
-            int chance = fp.calculateChance(fbe, level, rod, AbstractFishRestriction.Context.FISHING);
-            for (int i = 0; i < chance; i++) available.add(fp);
-        }
-
-        //trigger modifiers to modify available pool
-        for (AbstractCatchModifier acm : modifiers) available = acm.modifyAvailablePool(fbe, available);
-
-        //if no fish is available and no non-fish was selected, reset player fishing data and award nothing
-        if (available.isEmpty() && fpToFish == null && player != null)
-        {
-            player.displayClientMessage(Component.translatable("gui.starcatcher.reel_no_fish"), true);
-            return null;
-        }
-
-        //get random fish from available pool, if no trophy/secret is selected
+        //only build the fish pool if no trophy/secret/extra was selected
         if (fpToFish == null)
         {
+            //add available fish to list
+            for (FishProperties fp : FishApi.getFishes(level))
+            {
+                int chance = fp.calculateChance(fbe, level, rod, AbstractFishRestriction.Context.FISHING);
+                for (int i = 0; i < chance; i++) available.add(fp);
+            }
+
+            //trigger modifiers to modify available pool
+            for (AbstractCatchModifier acm : modifiers) available = acm.modifyAvailablePool(fbe, available);
+
+            //if no fish is available, reset player fishing data and award nothing
+            if (available.isEmpty())
+            {
+                if (player != null)
+                    player.displayClientMessage(Component.translatable("gui.starcatcher.reel_no_fish"), true);
+                return null;
+            }
+
+            //get random fish from available pool
             fpToFish = available.get(fbe.getRandom().nextInt(available.size()));
             rlToAwardUponFishingComplete = FishApi.getKey(level, fpToFish);
         }
@@ -154,16 +156,8 @@ public class FishApi
             {
                 FishProperties fp = fbe.fpToFish;
 
-                //todo change this to be a neoforge event
-
-                //trigger criterion
-                SCCriterionTriggers.FISH.get().trigger(player, fbe.rlToAwardUponFishingComplete == null ? Starcatcher.MISSINGNO : fbe.rlToAwardUponFishingComplete, fp.rarity(), time, perfectCatch);
-
-                //trigger modifiers
+                //trigger modifiers (kept before percentile/golden as modifiers may set state used by them)
                 fbe.modifiers.forEach(m -> m.onSuccessfulMinigameCompletion(fbe, time, completedTreasure, perfectCatch, hits));
-
-                //play sound
-                fbe.tackleSkin.onSuccessfulMinigame(player);
 
                 //pick rod percentile
                 float percentile = fbe.getRandom().nextFloat() * 100;
@@ -179,17 +173,6 @@ public class FishApi
 
                 //if any modifier cancels golden, then not golden
                 if (fbe.modifiers.stream().anyMatch(o -> o.cancelGolden(fbe))) golden = false;
-
-                //award fish counter entry to guide book
-                FishCaughtCounter.awardFishCaughtCounter(fbe.fpToFish, fbe.rlToAwardUponFishingComplete,
-                        player, time, percentile, perfectCatch, true, golden, !SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(fbe.rlToAwardUponFishingComplete));
-
-                //add score to tournaments
-                TournamentHandler.addScore(player, fp, perfectCatch, percentile);
-
-                //award exp
-                int exp = fp.rarity().getXp();
-                player.giveExperiencePoints(exp);
 
                 //create list of items to fish up
                 List<ItemStack> items = new ArrayList<>();
@@ -207,7 +190,9 @@ public class FishApi
                     //because the default is starcatcher:fish, meaning if its any other entity, then it can spawn
                     canSpawnEntity = !golden;
 
-                //check if should spawn entity, can catch && anything wants to spawn it
+                //create entity to spawn (only added to the level after ItemFishedEvent)
+                Entity entityToSpawn = null;
+                ItemStack entityFish = ItemStack.EMPTY;
                 if (canSpawnEntity &&
                     (
                             fp.catchInfo().alwaysSpawnEntity()
@@ -216,49 +201,35 @@ public class FishApi
                     )
                 )
                 {
-                    Vec3 pPos = player.position().subtract(fbe.position());
+                    entityToSpawn = fp.catchInfo().entityToSpawn().value().create(level);
 
-                    double x = pPos.x / 25;
-                    double y = pPos.y / 20;
-                    double z = pPos.z / 25;
-
-                    x = Math.clamp(x, -1, 1);
-                    y = Math.clamp(y, -1, 1);
-                    z = Math.clamp(z, -1, 1);
-
-                    x *= 2.5;
-                    y *= 2;
-                    z *= 2.5;
-
-                    Entity entity = fp.catchInfo().entityToSpawn().value().create(level);
-
-                    if (entity == null)
+                    if (entityToSpawn == null)
                     {
-                        LogUtils.getLogger().warn("starcatcher doesn't like when the flag or whatever is not enabled");
-                        return;
+                        //entity couldn't be created, fall back to item
+                        LogUtils.getLogger().warn("Starcatcher couldn't create entity {} for fish {}, dropping item instead", location, fbe.rlToAwardUponFishingComplete);
                     }
-
-                    //set fish item if it's a starcatcher fish entity
-                    if (entity instanceof FishEntity fe)
-                        fe.setFish(makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch));
-
-                    entity.setPos(fbe.position().add(0, 1.2f, 0));
-
-                    Vec3 vec3 = new Vec3(x, 0.7 + y, z);
-                    entity.setDeltaMovement(vec3);
-                    level.addFreshEntity(entity);
-
-                    //consume bait if not bucket
-                    ItemStack bait = SCDataComponents.getOrDefault(fbe.rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-                    if (!bait.is(Tags.Items.BUCKETS_EMPTY))
+                    else
                     {
-                        bait.shrink(1);
-                        player.awardStat(SCStats.BAIT_USED.get(), 1);
-                        SCDataComponents.set(fbe.rod, SCDataComponents.BAIT, new MaybeStack(bait));
+                        //set fish item if it's a starcatcher fish entity
+                        if (entityToSpawn instanceof FishEntity fe)
+                        {
+                            entityFish = makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch);
+                            fe.setFish(entityFish);
+                        }
+
+                        //consume bait if not bucket
+                        ItemStack bait = SCDataComponents.getOrDefault(fbe.rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+                        if (!bait.is(Tags.Items.BUCKETS_EMPTY))
+                        {
+                            bait.shrink(1);
+                            player.awardStat(SCStats.BAIT_USED.get(), 1);
+                            SCDataComponents.set(fbe.rod, SCDataComponents.BAIT, new MaybeStack(bait));
+                        }
                     }
                 }
+
                 //if not entity then add base item
-                else
+                if (entityToSpawn == null)
                 {
                     ItemStack is = makeItemStack(fbe, fbe.rod, fbe.fpToFish, percentile, golden, player, perfectCatch);
 
@@ -266,75 +237,117 @@ public class FishApi
                         items.add(is);
                 }
 
-                //damage rod
-                if (SCConfig.ENABLE_ROD_DURABILITY.get())
-                {
-                    ItemStack rod = null;
-                    if (player.getOffhandItem().is(SCTags.RODS)) rod = player.getOffhandItem();
-                    if (player.getMainHandItem().is(SCTags.RODS)) rod = player.getMainHandItem();
-
-                    //if rod is found (should never fail!)
-                    if (rod != null)
-                    {
-                        ItemStack bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
-                        ItemStack bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-                        ItemStack hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
-
-                        rod.hurtAndBreak(1, (ServerLevel) player.level(), player, Utils::nothing);
-
-                        //if rod broke, award bobber, bait & hook
-                        if (rod.isEmpty())
-                        {
-                            player.addItem(bobber);
-                            player.addItem(bait);
-                            player.addItem(hook);
-                        }
-                    }
-                    else
-                    {
-                        LogUtils.getLogger().warn("Starcatcher couldn't find a rod to decrease durability! Report this to the devs on github or discord");
-                    }
-                }
-
                 //add items to list from modifiers
                 for (AbstractCatchModifier acm : fbe.modifiers)
                     items.addAll(acm.addToFishedItems(fbe, fp, time, perfectCatch, hits, completedTreasure));
 
                 //add treasure
-                if (completedTreasure || fbe.modifiers.stream().anyMatch(acm -> acm.forceAwardTreasure(fbe, time, completedTreasure, perfectCatch, hits)))
-                {
-                    player.awardStat(SCStats.STARCAUGHT_TREASURES.get());
-                    items.add(fbe.treasure);
-                }
+                boolean awardTreasure = completedTreasure || fbe.modifiers.stream().anyMatch(acm -> acm.forceAwardTreasure(fbe, time, completedTreasure, perfectCatch, hits));
+                if (awardTreasure && fbe.treasure != null && !fbe.treasure.isEmpty()) items.add(fbe.treasure);
 
                 //fire ItemFishedEvent for mod compat (e.g. PMMO). Throwaway FishingHook only exists to satisfy the event constructor.
-                if (!items.isEmpty())
+                //the entity's fish is included so listeners see it, but it's not spawned as an item
+                List<ItemStack> eventDrops = new ArrayList<>(items);
+                if (!entityFish.isEmpty()) eventDrops.add(entityFish);
+
+                int rodDamage = 1;
+                boolean canceled = false;
+                if (!eventDrops.isEmpty())
                 {
                     FishingHook fakeHook = new FishingHook(player, level, 0, 0);
                     fakeHook.setPos(fbe.position());
-                    ItemFishedEvent event = new ItemFishedEvent(items, 0, fakeHook);
+                    ItemFishedEvent event = new ItemFishedEvent(eventDrops, rodDamage, fakeHook);
                     NeoForge.EVENT_BUS.post(event);
-                    if (event.isCanceled()) items.clear();
+                    canceled = event.isCanceled();
+                    rodDamage = event.getRodDamage();
                     fakeHook.discard();
                 }
 
-                //spawn items from list
-                for (ItemStack itemStackToSpawn : items)
+                //if another mod canceled the catch, award nothing
+                if (canceled)
                 {
-                    //make ItemEntities for fish item resourceLocation
-                    ItemEntity itemFished = new ItemEntity(level, fbe.position().x, fbe.position().y + 1.2f, fbe.position().z, itemStackToSpawn);
+                    if (entityToSpawn != null) entityToSpawn.discard();
+                    fbe.modifiers.forEach(o -> o.onFailedMinigame(fbe));
+                    fbe.tackleSkin.onFailedMinigame(player);
+                }
+                else
+                {
+                    //todo change this to be a neoforge event
 
-                    //assign delta movement so fish flies towards player
+                    //trigger criterion
+                    SCCriterionTriggers.FISH.get().trigger(player, fbe.rlToAwardUponFishingComplete == null ? Starcatcher.MISSINGNO : fbe.rlToAwardUponFishingComplete, fp.rarity(), time, perfectCatch);
+
+                    //play sound
+                    fbe.tackleSkin.onSuccessfulMinigame(player);
+
+                    //award fish counter entry to guide book
+                    FishCaughtCounter.awardFishCaughtCounter(fbe.fpToFish, fbe.rlToAwardUponFishingComplete,
+                            player, time, percentile, perfectCatch, true, golden, !SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(fbe.rlToAwardUponFishingComplete));
+
+                    //add score to tournaments
+                    TournamentHandler.addScore(player, fp, perfectCatch, percentile);
+
+                    //award exp
+                    player.giveExperiencePoints(fp.rarity().getXp());
+
+                    //award treasure stat
+                    if (awardTreasure) player.awardStat(SCStats.STARCAUGHT_TREASURES.get());
+
+                    //damage rod
+                    if (SCConfig.ENABLE_ROD_DURABILITY.get() && rodDamage > 0)
+                    {
+                        //use the rod the bobber was cast with
+                        ItemStack rod = fbe.rod;
+
+                        //if rod is found (should never fail!)
+                        if (!rod.isEmpty())
+                        {
+                            ItemStack bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
+                            ItemStack bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+                            ItemStack hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
+
+                            rod.hurtAndBreak(rodDamage, level, player, Utils::nothing);
+
+                            //if rod broke, award bobber, bait & hook, dropping them if inventory is full
+                            if (rod.isEmpty())
+                            {
+                                if (!player.addItem(bobber)) player.drop(bobber, false);
+                                if (!player.addItem(bait)) player.drop(bait, false);
+                                if (!player.addItem(hook)) player.drop(hook, false);
+                            }
+                        }
+                        else
+                        {
+                            LogUtils.getLogger().warn("Starcatcher couldn't find a rod to decrease durability! Report this on github or discord");
+                        }
+                    }
+
+                    //direction towards player
                     double x = Math.clamp((player.position().x - fbe.position().x) / 25, -1, 1);
                     double y = Math.clamp((player.position().y - fbe.position().y) / 20, -1, 1);
                     double z = Math.clamp((player.position().z - fbe.position().z) / 25, -1, 1);
-                    Vec3 vec3 = new Vec3(x, 0.7 + y, z);
-                    itemFished.setDeltaMovement(vec3);
 
-                    //add item entity to level
-                    level.addFreshEntity(itemFished);
+                    //spawn entity
+                    if (entityToSpawn != null)
+                    {
+                        entityToSpawn.setPos(fbe.position().add(0, 1.2f, 0));
+                        entityToSpawn.setDeltaMovement(new Vec3(x * 2.5, 0.7 + y * 2, z * 2.5));
+                        level.addFreshEntity(entityToSpawn);
+                    }
+
+                    //spawn items from list
+                    for (ItemStack itemStackToSpawn : items)
+                    {
+                        //make ItemEntities for fish item resourceLocation
+                        ItemEntity itemFished = new ItemEntity(level, fbe.position().x, fbe.position().y + 1.2f, fbe.position().z, itemStackToSpawn);
+
+                        //assign delta movement so fish flies towards player
+                        itemFished.setDeltaMovement(new Vec3(x, 0.7 + y, z));
+
+                        //add item entity to level
+                        level.addFreshEntity(itemFished);
+                    }
                 }
-
             }
             else
             {
@@ -358,8 +371,7 @@ public class FishApi
             }
 
             //sync stats to player for guide book
-            if (player instanceof ServerPlayer sp)
-                sp.getStats().sendStats(sp);
+            player.getStats().sendStats(player);
 
             //kill bobber entity
             fbe.kill();

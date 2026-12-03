@@ -177,6 +177,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         {
             be.fishTurnSpeed = 0;
             be.fishTurnInput = 0;
+            be.fishForwardSpeed = 0;
             return;
         }
 
@@ -188,6 +189,10 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         double targetAngle = Math.atan2(dz, dx);
         double angleDiff = Mth.wrapDegrees(Math.toDegrees(targetAngle - be.fishRotation));
         angleDiff = Math.toRadians(angleDiff);
+
+        //keep the angle continuous with the one the spring is already following, when the target is right behind the fish
+        //the shortest angle flips between +PI and -PI every frame and the fish jitters left and right instead of picking a side
+        angleDiff = be.fishTurnInput + Math.toRadians(Mth.wrapDegrees(Math.toDegrees(angleDiff - be.fishTurnInput)));
 
         //critically damped spring, speeds up from rest and slows down by itself when reaching the angle, without overshooting
         //higher stiffness turns faster, capped so big turns are a smooth arc and not a snap
@@ -207,8 +212,13 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         //swims slower while facing away from the target, stops when facing more than 90 degrees away
         double facing = Math.max(0, Math.cos(angleDiff));
 
-        be.x += Math.cos(be.fishRotation) * fishSpeed * partial * facing * arriving;
-        be.z += Math.sin(be.fishRotation) * fishSpeed * partial * facing * arriving;
+        //ease the forward speed, a new target makes arriving jump from 0 to 1 which would snap the fish to full speed
+        double forwardAcceleration = 1.5;
+        double wantedForwardSpeed = fishSpeed * facing * arriving;
+        be.fishForwardSpeed = Mth.lerp(1 - Math.exp(-forwardAcceleration * partial), be.fishForwardSpeed, wantedForwardSpeed);
+
+        be.x += Math.cos(be.fishRotation) * be.fishForwardSpeed * partial;
+        be.z += Math.sin(be.fishRotation) * be.fishForwardSpeed * partial;
     }
 
     @Override
