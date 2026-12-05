@@ -69,6 +69,10 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         int x = g.guiWidth() / 2;
         int y = g.guiHeight() - Math.max(Math.max(gui.leftHeight, gui.rightHeight) + 9, 68);
 
+        //move up when vanilla is showing an action bar message
+        if (gui.overlayMessageTime > 0)
+            y -= 12;
+
         //fish
         float scale = alpha / 255f;
         g.pose().pushPose();
