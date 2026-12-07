@@ -1,28 +1,35 @@
-The java code for Starcatcher is distributed under `wd's super cool license of doom and despair.` which can be found below.
-
-Every asset is distributed under All Rights Reserved.
-
-
-
-wd's super cool license of doom and despair (wdssclodad)
+wd's super cool license of doom and despair v2 (wdssclodad v2)
 
 Copyright (c) Lucas Alves <lucas.mig.alves@gmail.com>
 
+1. Code
+
 Unless your intent is to use this code in any way that relates to the Fabric modloader,
 permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+of the source code of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom
+the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in
 all copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+2. Assets
+
+The assets of this project, including but not limited to textures, models,
+sounds and any other non-code files, are not part of the Software and are not
+covered by the permissions granted in section 1. All rights to the assets are
+reserved. The assets may not be copied, modified, merged, published,
+distributed, sublicensed or sold, in whole or in part, without prior written
+permission from the copyright holder.
+
+3. Warranty
+
+THE SOFTWARE AND ASSETS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ASSETS OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE OR ASSETS.
