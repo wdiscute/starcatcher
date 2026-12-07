@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 
 public class FishItem extends Item
 {
-    public FishItem(Item.Properties properties)
+    public FishItem(Properties properties)
     {
         super(properties);
     }

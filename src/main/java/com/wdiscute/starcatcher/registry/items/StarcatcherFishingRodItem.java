@@ -26,9 +26,9 @@ import java.util.Optional;
 
 public class StarcatcherFishingRodItem extends Item
 {
-    public StarcatcherFishingRodItem()
+    public StarcatcherFishingRodItem(Properties p)
     {
-        super(new Properties()
+        super(p
                 .rarity(Rarity.EPIC)
                 .fireResistant()
                 .durability(128)
