@@ -222,7 +222,7 @@ public class SCConfig
     public static final ModConfigSpec.IntValue MAX_TACKLE_BOX_FISH_STORAGE = BUILDER_SERVER
             .comment("Sets the maximum number of fishes the tackle box can store in its 'infinite slot'")
             .translation("starcatcher.configuration.max_tackle_box_fish_storage")
-            .defineInRange("max_tackle_box_fish_storage", 900, 0, 999);
+            .defineInRange("max_tackle_box_fish_storage", 99999, 0, 99999);
 
     public static final ModConfigSpec.IntValue AQUARIUM_FISH_MOVEMENT_COOLDOWN = BUILDER_SERVER
             .comment("Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top")
