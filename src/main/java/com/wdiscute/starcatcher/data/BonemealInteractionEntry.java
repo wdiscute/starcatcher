@@ -8,6 +8,9 @@ import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 
@@ -21,6 +24,14 @@ public record BonemealInteractionEntry(EntryOrTag<Block> block, MaybeStack stack
                     MaybeStack.CODEC.fieldOf("item").forGetter(BonemealInteractionEntry::stack),
                     Codec.INT.fieldOf("weight").forGetter(BonemealInteractionEntry::weight)
             ).apply(instance, BonemealInteractionEntry::new));
+
+    //synced so emi/jei can show the drops on dedicated servers
+    public static final StreamCodec<RegistryFriendlyByteBuf, BonemealInteractionEntry> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.fromCodecWithRegistries(EntryOrTag.codec(Registries.BLOCK)), BonemealInteractionEntry::block,
+            MaybeStack.STREAM_CODEC, BonemealInteractionEntry::stack,
+            ByteBufCodecs.VAR_INT, BonemealInteractionEntry::weight,
+            BonemealInteractionEntry::new
+    );
 
     public static MaybeStack getRandom(Holder<Block> block, RandomSource random)
     {
