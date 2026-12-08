@@ -123,6 +123,11 @@ public class SCConfig
             .comment("Award rod & guide the first time a player fishes with a vanilla fishing rod")
             .define("give_rod", true);
 
+    public static final ModConfigSpec.BooleanValue DISABLE_VANILLA_ROD = BUILDER_SERVER
+            .translation("starcatcher.configuration.disable_vanilla_rod")
+            .comment("Disables the vanilla rod, it can still be used for crafting")
+            .define("disable_vanilla_rod", true);
+
     public static final ModConfigSpec.BooleanValue ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS = BUILDER_SERVER
             .translation("starcatcher.configuration.enable_worms")
             .comment("Enables/disables the ability to bonemeal block for worms.")

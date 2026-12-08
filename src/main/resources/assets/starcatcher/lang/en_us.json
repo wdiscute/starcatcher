@@ -382,6 +382,7 @@
 
   "starcatcher.configuration.give_guide" : "Give Guide",
   "starcatcher.configuration.give_rod" : "Give Rod",
+  "starcatcher.configuration.disable_vanilla_rod" : "Disable Vanilla Rod",
   "starcatcher.configuration.enable_worms" : "Worms From Bonemealing Farmland",
   "starcatcher.configuration.enable_minigame" : "Enable Fishing Minigame",
   "starcatcher.configuration.enable_guide_help_pages" : "Enable Guide Help",
@@ -429,13 +430,13 @@
   "gui.starcatcher.bait_out" : "You've run out of bait...",
   "gui.starcatcher.bait_running_low" : "Your bait is running low...",
   "gui.starcatcher.reel_no_fish" : "There are no fishes here...",
+  "gui.starcatcher.vanilla_rod_disabled" : "This old rod won't be catching anything good",
   "gui.starcatcher.no_hook_or_bobber" : "A fishing rod won't work without a hook and a bobber...",
 
 
-  "tooltip.minecraft.fishing_rod.0": "A simple fishing rod used for catching",
-  "tooltip.minecraft.fishing_rod.1": "the most basic of fishes.",
-  "tooltip.minecraft.fishing_rod.2": "One can only dream of upgrading",
-  "tooltip.minecraft.fishing_rod.3": "it to a <sclegendary>Starcatcher's rod</sclegendary>.",
+  "tooltip.minecraft.fishing_rod.0": "An old fishing rod used for crafting.",
+  "tooltip.minecraft.fishing_rod.1": "One can only dream of upgrading",
+  "tooltip.minecraft.fishing_rod.2": "it to a <sclegendary>Starcatcher's rod</sclegendary>.",
 
 
 
