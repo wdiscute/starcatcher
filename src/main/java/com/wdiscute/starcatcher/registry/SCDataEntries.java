@@ -23,10 +23,16 @@ public interface SCDataEntries
             .sync(Utils.Duo.streamCodec(ResourceLocation.STREAM_CODEC, ByteBufCodecs.STRING_UTF8));
 
     //this should be empty as defaults come from datapack!
-    DataEntry.MultiEntry<Modifier> DEFAULT_CATCH_MODIFIERS = DataEntry.MultiEntry.register(Starcatcher.rl("default_catch_modifiers"), Modifier.CODEC);
+    DataEntry.MultiEntry<Modifier> DEFAULT_CATCH_MODIFIERS = DataEntry.MultiEntry
+            .register(Starcatcher.rl("default_catch_modifiers"), Modifier.CODEC)
+            .sync(ByteBufCodecs.fromCodecWithRegistries(Modifier.CODEC));
 
     //this should be empty as defaults come from datapack!
-    DataEntry.MultiEntry<Modifier> DEFAULT_MINIGAME_MODIFIERS = DataEntry.MultiEntry.register(Starcatcher.rl("default_minigame_modifiers"), Modifier.CODEC);
+    DataEntry.MultiEntry<Modifier> DEFAULT_MINIGAME_MODIFIERS = DataEntry.MultiEntry
+            .register(Starcatcher.rl("default_minigame_modifiers"), Modifier.CODEC)
+            .sync(ByteBufCodecs.fromCodecWithRegistries(Modifier.CODEC));
 
-    DataEntry.MultiEntry<BonemealInteractionEntry> BONEMEAL_INTERACTION_ENTRY = DataEntry.MultiEntry.register(Starcatcher.rl("bonemeal_interaction_drops"), BonemealInteractionEntry.CODEC);
+    DataEntry.MultiEntry<BonemealInteractionEntry> BONEMEAL_INTERACTION_ENTRY = DataEntry.MultiEntry
+            .register(Starcatcher.rl("bonemeal_interaction_drops"), BonemealInteractionEntry.CODEC)
+            .sync(BonemealInteractionEntry.STREAM_CODEC);
 }
