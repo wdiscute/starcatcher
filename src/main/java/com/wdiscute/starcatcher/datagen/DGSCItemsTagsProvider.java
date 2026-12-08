@@ -270,6 +270,9 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         tag(SCTags.HAS_RADAR_LAYER)
                 .add(FISH_RADAR.get());
 
+        tag(SCTags.HAS_STAR_SKY)
+                .add(Items.SPYGLASS);
+
         tag(SCTags.HAS_TRACKER_LAYER)
                 .add(GUIDE.get())
                 .addTag(SCTags.RODS);

@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Treasure;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
+import com.wdiscute.starcatcher.sky.StarData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -46,6 +47,10 @@ public interface SCDataMaps
     DataMapType<FishProperties, Treasure> TREASURE = DataMapType.builder(
             Starcatcher.rl("treasures"), Starcatcher.FISH_REGISTRY_KEY, Treasure.CODEC
     ).synced(Treasure.CODEC, true).build();
+
+    DataMapType<FishProperties, StarData> STAR = DataMapType.builder(
+            Starcatcher.rl("star"), Starcatcher.FISH_REGISTRY_KEY, StarData.CODEC
+    ).synced(StarData.CODEC, true).build();
 
     DataMapType<DimensionType, ResourceLocation> MESSAGE_BACKGROUND = DataMapType.builder(
             Starcatcher.rl("message_background"), Registries.DIMENSION_TYPE, ResourceLocation.CODEC

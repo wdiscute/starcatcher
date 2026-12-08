@@ -78,7 +78,7 @@ public class DGSCDataGenerators
         gen.addProvider(event.includeServer(), new DGSCDataMapsProvider(output, lookupProvider));
 
         //data entries
-        SCDGDataEntriesProvider.start(gen, output, event.includeServer());
+        DGSCDataEntriesProvider.start(gen, output, event.includeServer());
 
     }
 }

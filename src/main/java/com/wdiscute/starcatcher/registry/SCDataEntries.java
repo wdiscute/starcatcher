@@ -8,11 +8,7 @@ import com.wdiscute.utils.DataEntry;
 import com.wdiscute.utils.Utils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
-
-import java.util.List;
-import java.util.Map;
 
 public interface SCDataEntries
 {
@@ -21,6 +17,11 @@ public interface SCDataEntries
     DataEntry.MultiEntry<Utils.Duo<ResourceLocation, String>> DIMENSION_TAGS = DataEntry.MultiEntry.register(Starcatcher.rl("dimension_entries"),
             Utils.Duo.codec(ResourceLocation.CODEC, "dimension", Codec.STRING, "looks_like"))
             .sync(Utils.Duo.streamCodec(ResourceLocation.STREAM_CODEC, ByteBufCodecs.STRING_UTF8));
+
+    //one entry is one line between two fish stars
+    DataEntry.MultiEntry<Utils.Duo<ResourceLocation, ResourceLocation>> CONSTELLATION_LINES = DataEntry.MultiEntry.register(Starcatcher.rl("constellation_lines"),
+            Utils.Duo.codec(ResourceLocation.CODEC, "from", ResourceLocation.CODEC, "to"))
+            .sync(Utils.Duo.streamCodec(ResourceLocation.STREAM_CODEC, ResourceLocation.STREAM_CODEC));
 
     //this should be empty as defaults come from datapack!
     DataEntry.MultiEntry<Modifier> DEFAULT_CATCH_MODIFIERS = DataEntry.MultiEntry

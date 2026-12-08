@@ -112,7 +112,9 @@
   "advancements.starcatcher.obtain_older_angler_trophy.description": "Obtain the Trophy of the Older Angler",
 
 
+  "gui.starcatcher.star_info.open_in_guide" : "[%s] to open in guide",
 
+  "key.starcatcher.open_star_in_guide" : "Open Star in Guide",
   "key.category.starcatcher.starcatcher": "Starcatcher",
   "key.starcatcher.minigame_hit": "Minigame Hit",
   "key.starcatcher.expand_tournament": "Toggle Tournament Overlay",
@@ -2433,5 +2435,25 @@
 
   "item.starcatcher.meka_agave_bream" : "Meka Agave Bream",
   "tooltip.starcatcher.meka_agave_bream.0" : "The mechanical version of an agave bream made for controlling bream population.",
-  "tooltip.starcatcher.meka_agave_bream.1" : "If it's unable to find a suitable agave bream in time it will hibernate until next mating season."
+  "tooltip.starcatcher.meka_agave_bream.1" : "If it's unable to find a suitable agave bream in time it will hibernate until next mating season.",
+
+  "entity.starcatcher.star_sky" : "Star Sky",
+  "constellation.starcatcher.cetus" : "Cetus",
+  "constellation.starcatcher.delphinus" : "Delphinus",
+  "constellation.starcatcher.pisces" : "Pisces",
+  "constellation.starcatcher.piscis_austrinus" : "Piscis Austrinus",
+  "constellation.starcatcher.dorado" : "Dorado",
+  "constellation.starcatcher.ursa_major" : "Ursa Major",
+  "constellation.starcatcher.gemini" : "Gemini",
+  "constellation.starcatcher.volans" : "Volans",
+  "constellation.starcatcher.bootes" : "Boötes",
+  "constellation.starcatcher.orion" : "Orion",
+  "constellation.starcatcher.leo" : "Leo",
+  "constellation.starcatcher.perseus" : "Perseus",
+  "constellation.starcatcher.aquila" : "Aquila",
+  "constellation.starcatcher.cygnus" : "Cygnus",
+  "constellation.starcatcher.draco" : "Draco",
+  "constellation.starcatcher.scorpius" : "Scorpius",
+  "constellation.starcatcher.pegasus" : "Pegasus",
+  "constellation.starcatcher.lyra" : "Lyra"
 }

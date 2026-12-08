@@ -364,6 +364,7 @@ public class SCEvents
         event.register(SCDataMaps.AQUARIUM_GROUND);
         event.register(SCDataMaps.TACKLE_SKIN);
         event.register(SCDataMaps.TREASURE);
+        event.register(SCDataMaps.STAR);
         event.register(SCDataMaps.MESSAGE_BACKGROUND);
 
         event.register(SCDataMaps.ITEM_MODIFIERS);

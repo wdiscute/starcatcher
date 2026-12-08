@@ -77,6 +77,7 @@ public class SCTags
     public static final TagKey<Item> LEGENDARY_STARCAUGHT_FISHES = ItemTags.create(Starcatcher.rl("legendary_starcaught_fishes"));
 
     public static final TagKey<Item> HAS_RADAR_LAYER = ItemTags.create(Starcatcher.rl("has_radar_layer"));
+    public static final TagKey<Item> HAS_STAR_SKY = ItemTags.create(Starcatcher.rl("has_star_sky"));
     public static final TagKey<Item> HAS_TRACKER_LAYER = ItemTags.create(Starcatcher.rl("has_tracker_layer"));
     public static final TagKey<Item> HAS_FARMLAND_INTERACTION = ItemTags.create(Starcatcher.rl("has_farmland_interaction"));
 

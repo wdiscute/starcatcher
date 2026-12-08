@@ -43,6 +43,8 @@ import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
 import com.wdiscute.starcatcher.shaders.BakedModelRemapper;
 import com.wdiscute.starcatcher.shaders.GoldRenderer;
+import com.wdiscute.starcatcher.sky.StarInfoLayer;
+import com.wdiscute.starcatcher.sky.StarSkyRenderer;
 import com.wdiscute.starcatcher.tournament.StandScreen;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import net.minecraft.client.Minecraft;
@@ -82,6 +84,10 @@ public class SCClientEvents
         if (SCKeymappings.OPEN_GUIDE.consumeClick() && SCConfig.ALLOW_GUIDE_KEYBIND.get())
             Minecraft.getInstance().setScreen(new FishingGuideScreen(BlockPos.ZERO, null));
 
+        //open the guide on the star being looked at through the spyglass
+        if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
+            FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp, false);
+
     }
 
     @SubscribeEvent
@@ -111,6 +117,7 @@ public class SCClientEvents
         EntityRenderers.register(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
         EntityRenderers.register(SCEntities.FISH.get(), FishRenderer::new);
         EntityRenderers.register(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
+        EntityRenderers.register(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);
 
         event.enqueueWork(SCItemProperties::addCustomItemProperties);
 
@@ -125,6 +132,7 @@ public class SCClientEvents
         event.registerAboveAll(Starcatcher.rl("fish_radar"), new FishRadarLayer());
         event.registerAboveAll(Starcatcher.rl("tournament"), new TournamentLayer());
         event.registerAboveAll(Starcatcher.rl("fish_caught"), new FishCaughtLayer());
+        event.registerAboveAll(Starcatcher.rl("star_info"), new StarInfoLayer());
     }
 
     @SubscribeEvent
@@ -362,6 +370,7 @@ public class SCClientEvents
         event.register(SCKeymappings.MINIGAME_HIT);
         event.register(SCKeymappings.EXPAND_TOURNAMENT);
         event.register(SCKeymappings.OPEN_GUIDE);
+        event.register(SCKeymappings.OPEN_STAR_IN_GUIDE);
     }
 
     @SubscribeEvent

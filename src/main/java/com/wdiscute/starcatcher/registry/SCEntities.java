@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.messageinabottle.letter.BottledLetterEntity;
 import com.wdiscute.starcatcher.messageinabottle.BrokenBottleEntity;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.sky.StarSkyEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +46,11 @@ public interface SCEntities
                     .sized(1.375F, 0.5625F)
                     .eyeHeight(0.5625F)
                     .clientTrackingRange(10));
+
+    DeferredHolder<EntityType<?>, EntityType<StarSkyEntity>> STAR_SKY =
+            register("star_sky", StarSkyEntity::new, MobCategory.MISC,
+                    b -> b.noSummon().noSave().sized(0.1f, 0.1f)
+                            .clientTrackingRange(0));
 
     static void register(IEventBus eventBus)
     {

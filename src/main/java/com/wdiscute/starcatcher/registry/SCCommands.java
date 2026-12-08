@@ -19,26 +19,33 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
+import com.wdiscute.starcatcher.sky.StarSky;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.command.EnumArgument;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public interface SCCommands
@@ -226,6 +233,17 @@ public interface SCCommands
                         )
                 )
 
+                //starcatcher sky position
+                .then(Commands.literal("sky")
+                        .then(Commands.literal("position")
+                                .executes(c ->
+                                        skyPosition(
+                                                c.getSource().getPlayerOrException()
+                                        )
+                                )
+                        )
+                )
+
                 //starcatcher place_all_fish_display
                 .then(Commands.literal("place_all_fish_display")
                         .executes(c ->
@@ -235,6 +253,23 @@ public interface SCCommands
                         )
                 )
         );
+    }
+
+    private static int skyPosition(ServerPlayer player)
+    {
+        Level level = player.level();
+        Vec2 pos = StarSky.fromWorld(player.getViewVector(1), level.getTimeOfDay(1));
+
+        //click to copy
+        String json = String.format(Locale.ROOT, "\"angle\": %.1f, \"height\": %.1f", pos.x, pos.y);
+        Component text = Component.literal(json + " (moon phase " + level.getMoonPhase() + ")")
+                .withStyle(Style.EMPTY
+                        .withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, json))
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click"))));
+
+        player.sendSystemMessage(text);
+        return 1;
     }
 
     private static int placeFishDisplay(ServerPlayer player)

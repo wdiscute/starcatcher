@@ -915,7 +915,6 @@ public class FishingGuideScreen extends Screen
         int width1 = font.width(s) + 15;
 
         //draw fitting rectangle
-        //todo fix the width calculation here
         ScreenUtils.fill(guiGraphics, uiX + 285 - width1 / 2, uiY + 117, width1, 12, SCColors.GUIDE_BACKGROUND_DARK);
         ScreenUtils.centeredText(guiGraphics, font, s, uiX + 285, uiY + 119, SCColors.GUIDE_TEXT_SEMI_DARK, false);
         ScreenUtils.outline(guiGraphics, uiX + 285 - width1 / 2, uiY + 117, width1, 12, SCColors.GUIDE_TEXT);
@@ -1910,8 +1909,8 @@ public class FishingGuideScreen extends Screen
         Minecraft.getInstance().setScreen(new FishingGuideScreen(displayBP, signedGuide));
     }
 
-    //used by jei/emi, opens the guide on the fish entry if the player could open the guide and has caught the fish
-    public static boolean tryOpenOnEntry(FishProperties fp)
+    //whether the guide can open on this fish entry, requireCaught false also allows unknown entries (star sky)
+    public static boolean canOpenOnEntry(FishProperties fp, boolean requireCaught)
     {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return false;
@@ -1921,9 +1920,17 @@ public class FishingGuideScreen extends Screen
         if (!SCConfig.ALLOW_GUIDE_KEYBIND.get() && !player.getInventory().hasAnyMatching(o -> o.is(SCItems.GUIDE)))
             return false;
 
-        //only for fish already caught
-        if (!SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(fp.toLoc(player.level())))
+        //only for fish already caught, unless unknown entries are allowed
+        if (requireCaught && !SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(fp.toLoc(player.level())))
             return false;
+
+        return true;
+    }
+
+    //used by jei/emi and the star sky, opens the guide on the fish entry if possible
+    public static boolean tryOpenOnEntry(FishProperties fp, boolean requireCaught)
+    {
+        if (!canOpenOnEntry(fp, requireCaught)) return false;
 
         FishingGuideScreen screen = new FishingGuideScreen(BlockPos.ZERO, null);
         screen.openOnEntry = fp;
