@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.compat.jei;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishProperties;
@@ -14,6 +13,9 @@ import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestrictio
 import com.wdiscute.utils.ScreenUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.inputs.IJeiInputHandler;
+import mezz.jei.api.gui.inputs.IJeiUserInput;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
@@ -22,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -76,16 +79,28 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
     }
 
     @Override
-    public boolean handleInput(Recipe recipe, double mouseX, double mouseY, InputConstants.Key input)
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, Recipe recipe, IFocusGroup focuses)
     {
-        if (mouseX > 90 && mouseX < 90 + 19 && mouseY > 0 && mouseY < 19)
+        //book icon click
+        builder.addInputHandler(new IJeiInputHandler()
         {
-            //open in the guide if possible, otherwise the isolated page
-            if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp))
-                Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
-            return true;
-        }
-        return false;
+            @Override
+            public ScreenRectangle getArea()
+            {
+                return new ScreenRectangle(90, 0, 19, 19);
+            }
+
+            @Override
+            public boolean handleInput(double mouseX, double mouseY, IJeiUserInput input)
+            {
+                if (input.isSimulate()) return true;
+
+                //open in the guide if possible, otherwise the isolated page
+                if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp, true))
+                    Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
+                return true;
+            }
+        });
     }
 
     @Override
