@@ -7,6 +7,6 @@ public class AnglersMightEffect extends MobEffect
 {
     public AnglersMightEffect()
     {
-        super(MobEffectCategory.BENEFICIAL, 0xf5b342);
+        super(MobEffectCategory.BENEFICIAL, 0xfff5b342);
     }
 }

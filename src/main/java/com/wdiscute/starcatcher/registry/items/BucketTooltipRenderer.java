@@ -72,7 +72,7 @@ public class BucketTooltipRenderer implements ClientTooltipComponent
             ScreenUtils.item(g, tooltip.fish(), x, y);
 
             if (hasProperties())
-                ScreenUtils.text(g, Minecraft.getInstance().font, text, x + 20, y + 4, 0x888888, true);
+                ScreenUtils.text(g, Minecraft.getInstance().font, text, x + 20, y + 4, 0xff888888, true);
         }
     }
 

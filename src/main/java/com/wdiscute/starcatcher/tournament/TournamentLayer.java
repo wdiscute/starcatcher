@@ -87,7 +87,7 @@ public class TournamentLayer implements LayeredDraw.Layer
         {
             BACKGROUND_EXPANDED.render(g);
 
-            ScreenUtils.text(g, this.font, tournament.name, 58, 16, 0x635040, false);
+            ScreenUtils.text(g, this.font, tournament.name, 58, 16, SCColors.GUIDE_TEXT_DARK, false);
 
             //render first place
             if (firstPlace != null)

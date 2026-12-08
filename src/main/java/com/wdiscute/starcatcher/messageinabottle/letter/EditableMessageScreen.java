@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.messageinabottle.letter;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.network.SBSetEditableMessagePayload;
 import com.wdiscute.starcatcher.registry.SCSounds;
@@ -57,7 +58,7 @@ public class EditableMessageScreen extends Screen
         {
             EditBox box = new EditBox(this.font, uiX + 136, uiY + 55 + i * 10, 500, 12, Component.empty());
             box.setCanLoseFocus(true);
-            box.setTextColor(0x635040);
+            box.setTextColor(SCColors.GUIDE_TEXT_DARK);
             box.setBordered(false);
             box.setMaxLength(40);
             box.setTextShadow(false);
@@ -71,7 +72,7 @@ public class EditableMessageScreen extends Screen
         //name
         nameBox = new EditBox(Minecraft.getInstance().font, uiX + 255, uiY + 208, 500, 12, Component.empty());
         nameBox.setCanLoseFocus(true);
-        nameBox.setTextColor(0x635040);
+        nameBox.setTextColor(SCColors.GUIDE_TEXT_DARK);
         nameBox.setBordered(false);
         nameBox.setMaxLength(17);
         nameBox.setValue(sender);

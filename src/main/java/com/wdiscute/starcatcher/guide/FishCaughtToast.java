@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.guide;
 
 import com.wdiscute.libtooltips.Tooltips;
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
@@ -64,7 +65,7 @@ public class FishCaughtToast implements Toast
         }
 
         Component comp = Tooltips.resolveTagsToComponent(rarity.wrapWithRarityMarkdownAsString(this.fishName.substring(0, lettersRevealed))).append(Component.literal("§kaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".substring(0, this.fishName.length() - lettersRevealed + 2)));
-        ScreenUtils.text(g, toastComponent.getMinecraft().font, comp, 40, 22, 0x635040, false);
+        ScreenUtils.text(g, toastComponent.getMinecraft().font, comp, 40, 22, SCColors.GUIDE_TEXT_DARK, false);
 
         if (timeSinceLastVisible < 10000)
             return Visibility.SHOW;

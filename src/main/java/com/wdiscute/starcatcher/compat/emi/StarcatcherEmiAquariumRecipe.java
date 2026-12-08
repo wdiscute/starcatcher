@@ -79,6 +79,6 @@ public class StarcatcherEmiAquariumRecipe implements EmiRecipe
 
         widgets.addSlot(aquarium, 44, 2).catalyst(true);
 
-        widgets.addText(Component.translatable("emi.starcatcher.aquarium.type." + type), 66, 7, 0x404040, false);
+        widgets.addText(Component.translatable("emi.starcatcher.aquarium.type." + type), 66, 7, 0xff404040, false);
     }
 }

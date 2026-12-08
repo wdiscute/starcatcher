@@ -14,7 +14,7 @@ public class TreasureSweetSpotBehaviour extends AbstractSweetSpotBehaviour
     {
         super.onHit(instance, ass);
         //spawn particles before repositioning
-        instance.addParticles(ass.pos, 30, 0x00ff00);
+        instance.addParticles(ass.pos, 30, 0xff00ff00);
         //flip if ass is flip
         if (ass.isFlip) instance.currentRotation *= -1;
         //award treasure progress based on ass

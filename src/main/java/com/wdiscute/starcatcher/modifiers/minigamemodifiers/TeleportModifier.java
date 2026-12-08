@@ -49,7 +49,7 @@ public class TeleportModifier extends AbstractMinigameModifier
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
         Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_TELEPORT.get(), 0.6f, 1f);
-        instance.addParticles(instance.handlePos, 20, 0x7935de);
+        instance.addParticles(instance.handlePos, 20, 0xff7935de);
         instance.handlePos = kimbePosition;
         kimbePosition = ass.pos;
         return super.onHit(instance, ass);
@@ -78,7 +78,7 @@ public class TeleportModifier extends AbstractMinigameModifier
     {
         super.onMiss(instance);
         Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_TELEPORT_MISS.get(), 0.6f, 1f);
-        instance.addParticles(instance.handlePos, 20, 0x7935de);
+        instance.addParticles(instance.handlePos, 20, 0xff7935de);
         instance.handlePos = Utils.r.nextFloat(360);
     }
 

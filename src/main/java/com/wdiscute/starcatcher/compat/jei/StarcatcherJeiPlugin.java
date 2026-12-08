@@ -51,7 +51,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime)
     {
-        iRecipesGui = jeiRuntime.getRecipesGui();
+        iRecipesGui = jeiRuntime.getGuiRuntime().getRecipesGui();
         iFocusFactory = jeiRuntime.getJeiHelpers().getFocusFactory();
     }
 
