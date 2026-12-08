@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.registry;
 
+import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.attachments.FishingBobAttachment;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
@@ -47,6 +48,14 @@ public interface SCDataAttachments
                     .sync(FishingGuideAttachment.STREAM_CODEC)
                     .copyOnDeath()
                     .build()
+    );
+
+    Supplier<AttachmentType<Integer>> PERFECT_STREAK = ATTACHMENT_TYPES.register(
+            "perfect_streak", () ->
+                    AttachmentType.builder(() -> 0)
+                            .serialize(Codec.INT)
+                            .copyOnDeath()
+                            .build()
     );
 
     Supplier<AttachmentType<ResourceLocation>> TACKLE_SKIN = ATTACHMENT_TYPES.register(

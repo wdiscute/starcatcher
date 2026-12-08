@@ -1,0 +1,41 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "wear_hat": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "equipment": {
+                "head": {
+                  "items": "#starcatcher:hats"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.wear_hat.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:fisherman_hat_blue"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.wear_hat.title"
+    }
+  },
+  "requirements": [
+    [
+      "wear_hat"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

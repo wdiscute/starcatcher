@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.compat.FTBTeamsCompat;
 import com.wdiscute.starcatcher.data.network.CBFishCaughtNotifsPayload;
 import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
@@ -18,7 +17,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nonnull;
@@ -98,7 +96,7 @@ public record FishCaughtCounter(
 
     public static void awardFishCaughtCounter(FishProperties fpCaught, @Nullable ResourceLocation rl, Player player,
                                               int ticks, float percentile,
-                                              boolean perfectCatch, boolean awardToTeam, boolean golden, boolean displayToast)
+                                              boolean perfectCatch, boolean golden, boolean displayToast)
     {
         //award stat
         boolean isFish = fpCaught.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
@@ -136,11 +134,8 @@ public record FishCaughtCounter(
         if (loc != null)
         {
             FishCaughtCounter fishCaughtCounter = fishesCaught.get(loc);
-            boolean newFish = fishCaughtCounter == null;
-
-            //ftb teams compat to share fishes caught to team, does not share size and weight
-            if (ModList.get().isLoaded("ftbteams") && awardToTeam && SCConfig.ENABLE_FTB_TEAM_SHARING.get())
-                FTBTeamsCompat.awardToTeam(player, fpCaught, rl, ticks);
+            //count of 0 means it was only unlocked by a teammate, so this is the first real catch
+            boolean newFish = fishCaughtCounter == null || fishCaughtCounter.count() == 0;
 
             if (newFish)
                 fishCaughtCounter = FishCaughtCounter.create(ticks, percentile, perfectCatch, golden, isFish && fpCaught.hasGuideEntry());
@@ -155,6 +150,21 @@ public record FishCaughtCounter(
 
             FishingGuideAttachment.setFishesCaught(player, fishesCaught);
         }
+    }
+
+    //unlocks an entry without counting it as caught (used for sharing catches with a team)
+    public static void unlockFishCaughtCounter(FishProperties fp, ResourceLocation loc, Player player)
+    {
+        Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
+
+        //already unlocked
+        if (fishesCaught.containsKey(loc)) return;
+
+        boolean isFish = fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
+
+        //count of 0 marks it as unlocked but not caught, the first real catch replaces it
+        fishesCaught.put(loc, new FishCaughtCounter(0, 0, 0, 100, Util.getEpochMillis() / 1000, false, false, isFish && fp.hasGuideEntry()));
+        FishingGuideAttachment.setFishesCaught(player, fishesCaught);
     }
 
     public static final Codec<FishCaughtCounter> CODEC = RecordCodecBuilder.create(instance ->

@@ -1,0 +1,105 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "parent": "starcatcher:root",
+  "criteria": {
+    "coggill": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:coggill"
+      }
+    },
+    "mechanical_snail": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:mechanical_snail"
+      }
+    },
+    "mechanical_brass_snail": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:mechanical_brass_snail"
+      }
+    },
+    "phillipsfish": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:phillipsfish"
+      }
+    },
+    "valve": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:valve"
+      }
+    },
+    "pipehead": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:pipehead"
+      }
+    },
+    "cogtopus": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:cogtopus"
+      }
+    },
+    "eel_dynamo": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:eel_dynamo"
+      }
+    },
+    "drive_pike": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:drive_pike"
+      }
+    },
+    "brassgill": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:brassgill"
+      }
+    },
+    "meka_agave_bream": {
+      "trigger": "starcatcher:fish_caught",
+      "conditions": {
+        "fish": "create:meka_agave_bream"
+      }
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.clockwork_catch.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:cogtopus"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.clockwork_catch.title"
+    }
+  },
+  "requirements": [
+    [
+      "coggill",
+      "mechanical_snail",
+      "mechanical_brass_snail",
+      "phillipsfish",
+      "valve",
+      "pipehead",
+      "cogtopus",
+      "eel_dynamo",
+      "drive_pike",
+      "brassgill",
+      "meka_agave_bream"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

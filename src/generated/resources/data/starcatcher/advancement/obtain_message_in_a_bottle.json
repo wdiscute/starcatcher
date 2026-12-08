@@ -1,0 +1,33 @@
+{
+  "parent": "starcatcher:catch_trash",
+  "criteria": {
+    "message_in_a_bottle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "starcatcher:message_in_a_bottle"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.obtain_message_in_a_bottle.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:message_in_a_bottle"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.obtain_message_in_a_bottle.title"
+    }
+  },
+  "requirements": [
+    [
+      "message_in_a_bottle"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

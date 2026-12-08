@@ -4,6 +4,7 @@ import com.wdiscute.sellingbin.event.SBevents;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
@@ -256,6 +257,14 @@ public class SCEvents
     public static void addCommand(RegisterCommandsEvent event)
     {
         SCCommands.register(event.getDispatcher(), event.getBuildContext());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
+    {
+        //cancel standalone minigame so its callback isn't left waiting
+        if (event.getEntity() instanceof ServerPlayer sp)
+            FishApi.cancelMinigame(sp);
     }
 
     @SubscribeEvent

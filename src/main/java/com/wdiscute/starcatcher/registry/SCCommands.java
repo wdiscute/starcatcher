@@ -6,7 +6,6 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
@@ -16,7 +15,6 @@ import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
-import com.wdiscute.starcatcher.data.network.CBFishingStartedPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
@@ -36,7 +34,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.command.EnumArgument;
 
@@ -417,7 +414,8 @@ public interface SCCommands
         if (!available.isEmpty())
         {
             FishProperties fpToFish = available.get(Utils.r.nextInt(available.size()));
-            PacketDistributor.sendToPlayer(player, new CBFishingStartedPayload(fpToFish, MaybeStack.EMPTY, new MaybeStack(player.getMainHandItem())));
+            //practice minigame, the result is ignored
+            FishApi.startMinigame(player, fpToFish, List.of(), o -> {});
         }
         else
         {
@@ -434,9 +432,9 @@ public interface SCCommands
 
         if (optional.isPresent())
         {
-            var treasure = new MaybeStack(FishApi.getTreasure(player, optional.get(), List.of()));
-            if (SCConfig.HIDE_TREASURES.get()) treasure = new MaybeStack(SCItems.UNKNOWN_FISH);
-            PacketDistributor.sendToPlayer(player, new CBFishingStartedPayload(optional.get(), treasure, new MaybeStack(player.getMainHandItem())));
+            //practice minigame, the result is ignored
+            ItemStack treasure = FishApi.getTreasure(player, optional.get(), List.of());
+            FishApi.startMinigame(player, optional.get(), treasure, List.of(), o -> {});
             return 1;
         }
         else

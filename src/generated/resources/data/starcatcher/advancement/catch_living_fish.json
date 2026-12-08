@@ -1,0 +1,29 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "entity": {
+      "conditions": {
+        "require_entity": true
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_living_fish.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:pink_koi"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_living_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "entity"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

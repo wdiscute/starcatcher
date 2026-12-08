@@ -26,8 +26,92 @@
   "structure.minecraft.village_taiga": "Taiga Villages",
   "structure.minecraft.village_snowy": "Snowy Villages",
 
-  "advancements.husbandry.starcatcher.fisherman.title": "Fisherman",
-  "advancements.husbandry.starcatcher.fisherman.description": "Catch a Fish without missing once",
+
+  "advancements.starcatcher.root.title": "Starcatcher",
+  "advancements.starcatcher.root.description": "Get your hands on a Starcatcher Rod or a Fishing Guide",
+
+  "advancements.starcatcher.perfect_catch.title": "A perfect story!",
+  "advancements.starcatcher.perfect_catch.description": "Catch a Fish without missing once",
+
+  "advancements.starcatcher.perfect_streak_5.title": "A perfect chapter",
+  "advancements.starcatcher.perfect_streak_5.description": "Get 5 Perfect Catches in a row",
+
+  "advancements.starcatcher.perfect_streak_10.title": "A perfect book",
+  "advancements.starcatcher.perfect_streak_10.description": "Get 10 Perfect Catches in a row",
+
+  "advancements.starcatcher.quick_catch.title": "No Time to lose",
+  "advancements.starcatcher.quick_catch.description": "Catch a Fish in under 4 seconds",
+
+  "advancements.starcatcher.quick_perfect_epic_catch.title": "Is that the right rarity?",
+  "advancements.starcatcher.quick_perfect_epic_catch.description": "Perfect Catch an Epic or Legendary Fish in under 10 seconds",
+
+  "advancements.starcatcher.place_tackle_box.title": "Tackled up!",
+  "advancements.starcatcher.place_tackle_box.description": "Place down a Tackle Box",
+
+  "advancements.starcatcher.obtain_fish_radar.title": "Now, where are you...",
+  "advancements.starcatcher.obtain_fish_radar.description": "Obtain a Fish Radar",
+
+  "advancements.starcatcher.obtain_legendary_bait.title": "Can't get any better.",
+  "advancements.starcatcher.obtain_legendary_bait.description": "Obtain Legendary Bait",
+
+  "advancements.starcatcher.catch_legendary_fish.title": "Rarity? Is that a new Verity?",
+  "advancements.starcatcher.catch_legendary_fish.description": "Catch a Legendary Fish",
+
+  "advancements.starcatcher.catch_golden_fish.title": "Shiny! But in a golden way.",
+  "advancements.starcatcher.catch_golden_fish.description": "Catch a Golden Fish",
+
+  "advancements.starcatcher.wear_hat.title": "Fancy! But in a fishy way.",
+  "advancements.starcatcher.wear_hat.description": "Wear a Fisherman Hat",
+
+  "advancements.starcatcher.obtain_rod_skin.title": "Now we're talking!",
+  "advancements.starcatcher.obtain_rod_skin.description": "Obtain a Rod Skin Smithing Template",
+
+  "advancements.starcatcher.place_showcase.title": "Look what I caught!",
+  "advancements.starcatcher.place_showcase.description": "Place down an Aquarium, Display or Fish Plaque",
+
+  "advancements.starcatcher.catch_trash.title": "Hmm...",
+  "advancements.starcatcher.catch_trash.description": "Fish up some trash",
+
+  "advancements.starcatcher.obtain_message_in_a_bottle.title": "A forgotten story...",
+  "advancements.starcatcher.obtain_message_in_a_bottle.description": "Fish up a Message in a Bottle",
+
+  "advancements.starcatcher.catch_living_fish.title": "Gotcha!",
+  "advancements.starcatcher.catch_living_fish.description": "Catch a living Fish",
+
+  "advancements.starcatcher.bucket_fish.title": "Gotcha! (Bucket Edition)",
+  "advancements.starcatcher.bucket_fish.description": "Get a Fish in a Bucket",
+
+  "advancements.starcatcher.catch_big_fish.title": "A valuable catch",
+  "advancements.starcatcher.catch_big_fish.description": "Catch a non-Golden Fish in the top 5% of its size",
+
+  "advancements.starcatcher.catch_storm_basses.title": "Weathering the storm",
+  "advancements.starcatcher.catch_storm_basses.description": "Catch both a Thunder Bass and a Lightning Bass",
+
+  "advancements.starcatcher.catch_lava_fish.title": "Ooo eee aaa, hot!",
+  "advancements.starcatcher.catch_lava_fish.description": "Catch a Fish from lava",
+
+  "advancements.starcatcher.catch_deep_dark_fish.title": "Did you hear something?",
+  "advancements.starcatcher.catch_deep_dark_fish.description": "Catch a Fish from the Deep Dark",
+
+  "advancements.starcatcher.catch_every_biome.title": "All of you, come here!",
+  "advancements.starcatcher.catch_every_biome.description": "Catch a Fish from snowy, warm, cherry, swamp, cave, Nether and End",
+
+  "advancements.starcatcher.catch_mechanical_fish.title": "Clank Clank",
+  "advancements.starcatcher.catch_mechanical_fish.description": "Catch a mechanical Fish",
+
+  "advancements.starcatcher.tournament_top_3.title": "Ahhhh almost almost",
+  "advancements.starcatcher.tournament_top_3.description": "Finish a Tournament in the top 3",
+
+  "advancements.starcatcher.tournament_win.title": "The winner is you!",
+  "advancements.starcatcher.tournament_win.description": "Win a Tournament",
+
+  "advancements.starcatcher.anglers_might_effect.title": "I'm blessed!",
+  "advancements.starcatcher.anglers_might_effect.description": "Get the Angler's Might effect",
+
+  "advancements.starcatcher.obtain_older_angler_trophy.title": "I am one of them.",
+  "advancements.starcatcher.obtain_older_angler_trophy.description": "Obtain the Trophy of the Older Angler",
+
+
 
   "key.category.starcatcher.starcatcher": "Starcatcher",
   "key.starcatcher.minigame_hit": "Minigame Hit",

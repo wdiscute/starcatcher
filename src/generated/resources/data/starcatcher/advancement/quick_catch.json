@@ -1,0 +1,29 @@
+{
+  "parent": "starcatcher:perfect_catch",
+  "criteria": {
+    "quick_catch": {
+      "conditions": {
+        "max_time": 80
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.quick_catch.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:driftfin"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.quick_catch.title"
+    }
+  },
+  "requirements": [
+    [
+      "quick_catch"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

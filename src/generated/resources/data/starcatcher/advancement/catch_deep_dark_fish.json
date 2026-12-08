@@ -1,0 +1,43 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "glowing_dark": {
+      "conditions": {
+        "fish": "starcatcher:glowing_dark"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "sculkfish": {
+      "conditions": {
+        "fish": "starcatcher:sculkfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "ward": {
+      "conditions": {
+        "fish": "starcatcher:ward"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_deep_dark_fish.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:sculkfish"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_deep_dark_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "glowing_dark",
+      "sculkfish",
+      "ward"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

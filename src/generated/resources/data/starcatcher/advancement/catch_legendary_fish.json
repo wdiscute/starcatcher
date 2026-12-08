@@ -1,0 +1,30 @@
+{
+  "parent": "starcatcher:obtain_legendary_bait",
+  "criteria": {
+    "legendary": {
+      "conditions": {
+        "rarity": "legendary"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_legendary_fish.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:joel"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_legendary_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "legendary"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

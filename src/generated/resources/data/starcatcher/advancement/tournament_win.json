@@ -1,0 +1,27 @@
+{
+  "parent": "starcatcher:tournament_top_3",
+  "criteria": {
+    "first": {
+      "trigger": "starcatcher:tournament_finished"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.tournament_win.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:trophy_gold"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.tournament_win.title"
+    }
+  },
+  "requirements": [
+    [
+      "first"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

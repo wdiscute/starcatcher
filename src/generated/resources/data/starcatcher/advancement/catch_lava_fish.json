@@ -1,0 +1,134 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "cerberay": {
+      "conditions": {
+        "fish": "starcatcher:cerberay"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "cinder_squid": {
+      "conditions": {
+        "fish": "starcatcher:cinder_squid"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "embergill": {
+      "conditions": {
+        "fish": "starcatcher:embergill"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "glowstone_pufferfish": {
+      "conditions": {
+        "fish": "starcatcher:glowstone_pufferfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "glowstone_seeker": {
+      "conditions": {
+        "fish": "starcatcher:glowstone_seeker"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "lava_crab": {
+      "conditions": {
+        "fish": "starcatcher:lava_crab"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "magma_fish": {
+      "conditions": {
+        "fish": "starcatcher:magma_fish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "molten_deepslate_crab": {
+      "conditions": {
+        "fish": "starcatcher:molten_deepslate_crab"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "molten_shrimp": {
+      "conditions": {
+        "fish": "starcatcher:molten_shrimp"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "obsidian_crab": {
+      "conditions": {
+        "fish": "starcatcher:obsidian_crab"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "obsidian_eel": {
+      "conditions": {
+        "fish": "starcatcher:obsidian_eel"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "pyrotrout": {
+      "conditions": {
+        "fish": "starcatcher:pyrotrout"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "scalding_pike": {
+      "conditions": {
+        "fish": "starcatcher:scalding_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "scorched_bloodsucker": {
+      "conditions": {
+        "fish": "starcatcher:scorched_bloodsucker"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "suneater": {
+      "conditions": {
+        "fish": "starcatcher:suneater"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "willish": {
+      "conditions": {
+        "fish": "starcatcher:willish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_lava_fish.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:magma_fish"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_lava_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "obsidian_eel",
+      "pyrotrout",
+      "suneater",
+      "molten_shrimp",
+      "obsidian_crab",
+      "molten_deepslate_crab",
+      "scorched_bloodsucker",
+      "cerberay",
+      "cinder_squid",
+      "embergill",
+      "glowstone_pufferfish",
+      "glowstone_seeker",
+      "lava_crab",
+      "magma_fish",
+      "scalding_pike",
+      "willish"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

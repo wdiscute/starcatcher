@@ -1,0 +1,46 @@
+{
+  "parent": "starcatcher:wear_hat",
+  "criteria": {
+    "rod_skin": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starcatcher:naturalist_skin_smithing_template",
+              "starcatcher:iceborn_skin_smithing_template",
+              "starcatcher:magmaforged_skin_smithing_template",
+              "starcatcher:slimed_skin_smithing_template",
+              "starcatcher:sharktooth_skin_smithing_template",
+              "starcatcher:azure_crystal_skin_smithing_template",
+              "starcatcher:bamboo_skin_smithing_template",
+              "starcatcher:obsidian_skin_smithing_template",
+              "starcatcher:boner_skin_smithing_template",
+              "starcatcher:sky_skin_smithing_template",
+              "starcatcher:lush_glowberry_skin_smithing_template",
+              "starcatcher:humble_skin_smithing_template"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.obtain_rod_skin.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "starcatcher:naturalist_skin_smithing_template"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.obtain_rod_skin.title"
+    }
+  },
+  "requirements": [
+    [
+      "rod_skin"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

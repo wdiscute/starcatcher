@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
+import com.wdiscute.starcatcher.registry.SCCriterionTriggers;
 import net.minecraft.network.chat.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -204,6 +205,7 @@ public class TournamentHandler
                     {
                         TournamentHandler.clearTournamentToClient(player);
                         sendEndedMessage(player, t);
+                        triggerPlacementCriterion(player, t);
                     }
                     else
                     {
@@ -278,8 +280,32 @@ public class TournamentHandler
                 }
 
                 sendEndedMessage(player, t);
+                triggerPlacementCriterion(player, t);
             }
         }
+    }
+
+    //placement of a player in a tournament, 0 if they didn't score
+    public static int getPlacement(Tournament t, UUID uuid)
+    {
+        Tournament.PlayerScore own = null;
+        for (Tournament.PlayerScore playerScore : t.playerScores)
+            if (playerScore.uuid.equals(uuid)) own = playerScore;
+
+        if (own == null || own.score <= 0) return 0;
+
+        //one place down for every player with a higher score
+        int placement = 1;
+        for (Tournament.PlayerScore playerScore : t.playerScores)
+            if (playerScore.score > own.score) placement++;
+
+        return placement;
+    }
+
+    public static void triggerPlacementCriterion(ServerPlayer player, Tournament t)
+    {
+        int placement = getPlacement(t, player.getUUID());
+        if (placement > 0) SCCriterionTriggers.TOURNAMENT.get().trigger(player, placement);
     }
 
     public static Map<UUID, List<UUID>> getUnseenResults()

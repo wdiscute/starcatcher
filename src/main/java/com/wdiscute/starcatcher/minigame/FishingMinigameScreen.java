@@ -102,6 +102,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     protected final List<ActiveSweetSpot> activeSweetSpots = new ArrayList<>();
     protected final List<ActiveSweetSpot> spotsToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
 
+    //only one result is sent per minigame, closing after a win doesn't send a fail
+    protected boolean resultSent = false;
+
     protected final List<AbstractCatchModifier> catchModifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiersToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
@@ -734,7 +737,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
                 tackleSkin.onSuccessfulMinigame(Minecraft.getInstance().player);
 
-                PacketDistributor.sendToServer(new SBFishingCompletedPayload(true, tickCount, awardTreasure, perfectCatch, consecutiveHits));
+                sendResult(new SBFishingCompletedPayload(true, tickCount, awardTreasure, perfectCatch, consecutiveHits));
                 this.onClose();
             }
         }
@@ -747,8 +750,15 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     {
         modifiers.forEach(o -> o.onRemove(this));
 
-        PacketDistributor.sendToServer(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
+        sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
         this.minecraft.popGuiLayer();
+    }
+
+    protected void sendResult(SBFishingCompletedPayload payload)
+    {
+        if (resultSent) return;
+        resultSent = true;
+        PacketDistributor.sendToServer(payload);
     }
 
     public void addParticles(float posInDegrees, int count, int color)
