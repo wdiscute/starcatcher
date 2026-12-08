@@ -350,7 +350,7 @@ public interface SCCommands
     {
         for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
             FishCaughtCounter.awardFishCaughtCounter(fp, null, player, ticks, percentile,
-                    false, false, golden, false);
+                    false, golden, false);
 
         return 0;
     }
@@ -359,7 +359,7 @@ public interface SCCommands
     {
         for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
             FishCaughtCounter.awardFishCaughtCounter(fp, null, player, 0, 0,
-                    false, false, false, false);
+                    false, false, false);
 
         return 0;
     }
@@ -379,7 +379,7 @@ public interface SCCommands
         FishProperties fp = list.get(Utils.r.nextInt(list.size()));
 
         FishCaughtCounter.awardFishCaughtCounter(fp, null, player,
-                ticks, percentile, false, false, golden, true);
+                ticks, percentile, false, golden, true);
         return 0;
     }
 
@@ -387,7 +387,7 @@ public interface SCCommands
     {
         Optional<FishProperties> optional = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
         if (optional.isPresent())
-            FishCaughtCounter.awardFishCaughtCounter(optional.get(), null, player, ticks, percentile, false, false, golden, true);
+            FishCaughtCounter.awardFishCaughtCounter(optional.get(), null, player, ticks, percentile, false, golden, true);
         else
             throw ERROR_FISH_ENTRY_INVALID.create(fish);
         return 0;

@@ -41,6 +41,7 @@ public class SCDGDataEntriesProvider
                         List.of(
                                 new FishMessagesModifier(0.05f, ""),
                                 new LittleJoysModifier(""),
+                                new FTBTeamsShareModifier(""),
 
                                 new QualityFoodModifier(""),
 

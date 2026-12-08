@@ -178,6 +178,7 @@ public interface Modifier
         //defaults
         Modifier.MODIFIERS.put(Starcatcher.rl("fish_messages"), FishMessagesModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("little_joys"), LittleJoysModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("ftb_teams_share"), FTBTeamsShareModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("quality_food"), QualityFoodModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("quality_food_roll"), QualityFoodRollModifier.CODEC);
         //Modifier.MODIFIERS.put(Starcatcher.rl("luck_attribute"), LuckAttributeModifier.CODEC);

@@ -2229,8 +2229,8 @@ public class FishingGuideScreen extends Screen
                 ScreenUtils.Tooltip.set(fishToDisplay);
         }
 
-        //render stats tooltip (at the end because of the scissor bug)
-        if (mouseX > 70 && mouseX < 132 && mouseY > 62 && mouseY < 100 && fcc != null)
+        //render stats tooltip (at the end because of the scissor bug), not for entries only unlocked by a teammate
+        if (mouseX > 70 && mouseX < 132 && mouseY > 62 && mouseY < 100 && fcc != null && fcc.count() > 0)
         {
             List<Component> components = new ArrayList<>();
             float averageTicks = (int) ((fcc.averageTicks() / 20) * 100) / 100.0f;
