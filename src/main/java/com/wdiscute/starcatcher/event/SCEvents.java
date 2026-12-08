@@ -43,6 +43,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -100,6 +101,17 @@ public class SCEvents
                 false,
                 Pack.Position.BOTTOM
         );
+
+        //vanilla backport, on top so it overrides pale pinfish to the pale garden
+        if (ModList.get().isLoaded("vanillabackport"))
+            event.addPackFinders(
+                    Starcatcher.rl("compat/vanillabackport"),
+                    PackType.SERVER_DATA,
+                    Component.literal("Starcatcher - Vanilla Backport Compat"),
+                    packSource,
+                    false,
+                    Pack.Position.TOP
+            );
 
 
         //

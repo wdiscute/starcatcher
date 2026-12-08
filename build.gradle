@@ -135,6 +135,10 @@ dependencies {
     //compileOnly "maven.modrinth:BpwWFOVM:swTb6NU9"
     runtimeOnly "maven.modrinth:ordsPcFz:uhJhCT7X"
 
+    //vanilla backport
+    compileOnly "maven.modrinth:vanillabackport:mGS7BxD4"
+    //runtimeOnly "maven.modrinth:vanillabackport:mGS7BxD4"
+
     //Serene Seasons
     compileOnly files(".compatmods/SereneSeasons-neoforge-1.21.1-10.1.0.3.jar")
     //compileOnly files(".compatmods/GlitchCore-neoforge-1.21.1-2.1.0.0.jar")
