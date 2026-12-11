@@ -73,7 +73,7 @@ public class FishCaughtToast implements Toast
             return Visibility.HIDE;
     }
 
-    public static void newFish(FishProperties fp, boolean displayToast, float percentile, boolean golden)
+    public static void newFish(FishProperties fp, boolean displayToast, float percentile, boolean golden, boolean perfectCatch)
     {
         if (displayToast || golden)
             Minecraft.getInstance().getToasts().addToast(new FishCaughtToast(golden ? fp.withRarity(Rarity.GOLDEN) : fp));
@@ -87,6 +87,6 @@ public class FishCaughtToast implements Toast
         String weight = units.getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
 
         //item, name colored by rarity, size / weight above the hotbar
-        FishCaughtLayer.show(fp.catchInfo().fish().toStack(), golden ? Rarity.GOLDEN : fp.rarity(), size, weight, percentile);
+        FishCaughtLayer.show(fp.catchInfo().fish().toStack(), golden ? Rarity.GOLDEN : fp.rarity(), size, weight, percentile, perfectCatch);
     }
 }

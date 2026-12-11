@@ -55,6 +55,12 @@ public class StarInfoLayer implements LayeredDraw.Layer
     @Override
     public void render(GuiGraphics g, DeltaTracker deltaTracker)
     {
+        //f1 hides the gui
+        if (Minecraft.getInstance().options.hideGui) return;
+
+        //f3 debug screen covers it
+        if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
+
         if (fp == null) return;
         if (fishId == null) return;
         if (Minecraft.getInstance().player == null) return;

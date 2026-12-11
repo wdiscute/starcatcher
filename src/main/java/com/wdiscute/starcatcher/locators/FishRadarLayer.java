@@ -71,6 +71,12 @@ public class FishRadarLayer implements LayeredDraw.Layer
     @Override
     public void render(GuiGraphics g, DeltaTracker deltaTracker)
     {
+        //f1 hides the gui
+        if (Minecraft.getInstance().options.hideGui) return;
+
+        //f3 debug screen covers it
+        if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
+
         font = Minecraft.getInstance().font;
         uiX = Minecraft.getInstance().getWindow().getGuiScaledWidth() - imageWidth;
         uiY = Minecraft.getInstance().getWindow().getGuiScaledHeight() - imageHeight - 80;

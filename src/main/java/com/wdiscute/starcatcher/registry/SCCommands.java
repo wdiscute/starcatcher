@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.wdiscute.starcatcher.Starcatcher;
@@ -20,12 +22,16 @@ import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.sky.StarSky;
+import com.wdiscute.starcatcher.tournament.Tournament;
+import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -33,6 +39,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
@@ -47,6 +54,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface SCCommands
 {
@@ -61,6 +69,25 @@ public interface SCCommands
     DynamicCommandExceptionType ERROR_EMPTY = new DynamicCommandExceptionType(
             o -> Component.translatableEscape("commands.starcatcher.item_empty", o)
     );
+
+    DynamicCommandExceptionType ERROR_TOURNAMENT_PLAYER = new DynamicCommandExceptionType(
+            o -> Component.translatableEscape("commands.starcatcher.tournament.player_not_found", o)
+    );
+
+    DynamicCommandExceptionType ERROR_NO_TOURNAMENT = new DynamicCommandExceptionType(
+            o -> Component.translatableEscape("commands.starcatcher.tournament.no_tournament")
+    );
+
+    //names of everyone in an active tournament, logged in or not
+    SuggestionProvider<CommandSourceStack> TOURNAMENT_PLAYERS = (c, builder) ->
+    {
+        List<String> names = new ArrayList<>();
+        for (Tournament t : TournamentHandler.getActiveTournaments())
+            for (Tournament.PlayerScore ps : t.playerScores)
+                if (!names.contains(ps.name)) names.add(ps.name);
+
+        return SharedSuggestionProvider.suggest(names, builder);
+    };
 
     DynamicCommandExceptionType ERROR_FISH_ENTRY_INVALID = new DynamicCommandExceptionType(
             o -> Component.translatableEscape("commands.starcatcher.fish_entry_not_found", o)
@@ -244,6 +271,85 @@ public interface SCCommands
                         )
                 )
 
+                //starcatcher tournament ..., debug for playtesting active tournaments
+                .then(Commands.literal("tournament")
+                        //starcatcher tournament score Steve add 5
+                        .then(Commands.literal("score")
+                                .then(Commands.argument("player", StringArgumentType.string())
+                                        .suggests(TOURNAMENT_PLAYERS)
+                                        .then(Commands.literal("add")
+                                                .then(Commands.argument("amount", FloatArgumentType.floatArg())
+                                                        .executes(c ->
+                                                                changeTournamentScore(
+                                                                        c.getSource(),
+                                                                        StringArgumentType.getString(c, "player"),
+                                                                        FloatArgumentType.getFloat(c, "amount"),
+                                                                        false
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                        .then(Commands.literal("set")
+                                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                                        .executes(c ->
+                                                                changeTournamentScore(
+                                                                        c.getSource(),
+                                                                        StringArgumentType.getString(c, "player"),
+                                                                        FloatArgumentType.getFloat(c, "amount"),
+                                                                        true
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+
+                        //starcatcher tournament catch Steve starcatcher:aurora 20 100 true, scored by the tournament's own scoring rules
+                        .then(Commands.literal("catch")
+                                .then(Commands.argument("player", StringArgumentType.string())
+                                        .suggests(TOURNAMENT_PLAYERS)
+                                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                                                .executes(c ->
+                                                        simulateTournamentCatch(
+                                                                c.getSource(),
+                                                                StringArgumentType.getString(c, "player"),
+                                                                ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
+                                                                50, 100, false
+                                                        )
+                                                )
+                                                .then(Commands.argument("percentile", FloatArgumentType.floatArg(0, 100))
+                                                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0))
+                                                                .then(Commands.argument("perfect", BoolArgumentType.bool())
+                                                                        .executes(c ->
+                                                                                simulateTournamentCatch(
+                                                                                        c.getSource(),
+                                                                                        StringArgumentType.getString(c, "player"),
+                                                                                        ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
+                                                                                        FloatArgumentType.getFloat(c, "percentile"),
+                                                                                        IntegerArgumentType.getInteger(c, "ticks"),
+                                                                                        BoolArgumentType.getBool(c, "perfect")
+                                                                                )
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+
+                        //starcatcher tournament add_player Alex, adds a fake offline player to your tournament
+                        .then(Commands.literal("add_player")
+                                .then(Commands.argument("name", StringArgumentType.string())
+                                        .executes(c ->
+                                                addTournamentPlayer(
+                                                        c.getSource().getPlayerOrException(),
+                                                        StringArgumentType.getString(c, "name")
+                                                )
+                                        )
+                                )
+                        )
+                )
+
                 //starcatcher place_all_fish_display
                 .then(Commands.literal("place_all_fish_display")
                         .executes(c ->
@@ -253,6 +359,77 @@ public interface SCCommands
                         )
                 )
         );
+    }
+
+    //every active tournament with a player of that name, logged in or not
+    private static List<Tournament> getTournamentsWithPlayer(String name) throws CommandSyntaxException
+    {
+        List<Tournament> tournaments = new ArrayList<>();
+        for (Tournament t : TournamentHandler.getActiveTournaments())
+            for (Tournament.PlayerScore ps : t.playerScores)
+                if (ps.name.equalsIgnoreCase(name)) tournaments.add(t);
+
+        if (tournaments.isEmpty()) throw ERROR_TOURNAMENT_PLAYER.create(name);
+        return tournaments;
+    }
+
+    private static int changeTournamentScore(CommandSourceStack source, String name, float amount, boolean set) throws CommandSyntaxException
+    {
+        MinecraftServer server = source.getServer();
+        List<Tournament> reachedTarget = new ArrayList<>();
+
+        for (Tournament t : getTournamentsWithPlayer(name))
+        {
+            for (Tournament.PlayerScore ps : t.playerScores)
+            {
+                if (!ps.name.equalsIgnoreCase(name)) continue;
+
+                if (set)
+                    ps.score = amount;
+                else
+                    ps.score = Math.max(0, ps.score + amount);
+            }
+
+            //same path as a catch so the +x and place arrows show up
+            if (TournamentHandler.scoresChanged(server, t))
+                reachedTarget.add(t);
+        }
+
+        TournamentHandler.finishTournaments(server, reachedTarget);
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.tournament.score_changed", name), true);
+        return 1;
+    }
+
+    private static int simulateTournamentCatch(CommandSourceStack source, String name, ResourceKey<FishProperties> fish, float percentile, int ticks, boolean perfect) throws CommandSyntaxException
+    {
+        Optional<FishProperties> optional = source.getServer().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
+        if (optional.isEmpty()) throw ERROR_FISH_ENTRY_INVALID.create(fish.location());
+
+        //uuid of the first match, the name is the same in every tournament
+        UUID uuid = null;
+        for (Tournament.PlayerScore ps : getTournamentsWithPlayer(name).getFirst().playerScores)
+            if (ps.name.equalsIgnoreCase(name)) uuid = ps.uuid;
+
+        TournamentHandler.addScore(source.getServer(), uuid, optional.get(), fish.location(), perfect, percentile, ticks);
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.tournament.caught", name, fish.location().toString()), true);
+        return 1;
+    }
+
+    private static int addTournamentPlayer(ServerPlayer player, String name) throws CommandSyntaxException
+    {
+        Tournament t = TournamentHandler.getTournamentForPlayer(player);
+        if (t == null) throw ERROR_NO_TOURNAMENT.create(null);
+
+        //same uuid an offline mode server would give that name, copied since the list can be immutable after loading
+        List<Tournament.PlayerScore> playerScores = new ArrayList<>(t.playerScores);
+        playerScores.add(new Tournament.PlayerScore(UUIDUtil.createOfflinePlayerUUID(name), name, 0));
+        t.playerScores = playerScores;
+
+        if (TournamentHandler.scoresChanged(player.getServer(), t))
+            TournamentHandler.finishTournaments(player.getServer(), List.of(t));
+
+        player.sendSystemMessage(Component.translatable("commands.starcatcher.tournament.player_added", name, t.name));
+        return 1;
     }
 
     private static int skyPosition(ServerPlayer player)

@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.guide;
 
+import com.wdiscute.libtooltips.MotionEffect;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
 
@@ -23,10 +25,12 @@ public class FishCaughtLayer implements LayeredDraw.Layer
     public static Component name = Component.empty();
     public static Component sizeAndWeight = Component.empty();
     public static long caughtMS = 0;
+    public static String tournamentScore = "";
+    public static boolean perfectCatch = false;
 
     Font font;
 
-    public static void show(ItemStack stack, Rarity rarity, String size, String weight, float percentile)
+    public static void show(ItemStack stack, Rarity rarity, String size, String weight, float percentile, boolean perfect)
     {
         fish = stack.copy();
 
@@ -39,12 +43,29 @@ public class FishCaughtLayer implements LayeredDraw.Layer
 
         name = Tooltips.resolveTagsToComponent(rarity.wrapWithRarityMarkdownAsString(fish.getHoverName().getString()));
         sizeAndWeight = Component.literal(size + " / " + weight + " (" + (int) percentile + "%)");
+        tournamentScore = "";
+        perfectCatch = perfect;
         caughtMS = System.currentTimeMillis();
+    }
+
+    //tournament points from the catch, the update arrives right after the fish
+    public static void showTournamentScore(String score)
+    {
+        //no fish showing
+        if (System.currentTimeMillis() > caughtMS + 3000) return;
+
+        tournamentScore = score;
     }
 
     @Override
     public void render(GuiGraphics g, DeltaTracker deltaTracker)
     {
+        //f1 hides the gui
+        if (Minecraft.getInstance().options.hideGui) return;
+
+        //f3 debug screen covers it
+        if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
+
         if (!SCConfig.SHOW_CAUGHT_FISH_OVERLAY.get()) return;
         if (fish.isEmpty()) return;
         if (Minecraft.getInstance().player == null) return;
@@ -81,10 +102,52 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         ScreenUtils.item(g, fish, -8, -8);
         g.pose().popPose();
 
+        //perfect catch, wavy gold text above the fish
+        if (perfectCatch)
+            renderMotionText(g, Tooltips.resolveTagsToComponentFromTranslationKey("gui.starcatcher.perfect_catch"), x, y - 47, FastColor.ARGB32.color(alpha, SCColors.PERFECT_CATCH));
+
         //name
         ScreenUtils.centeredText(g, font, name, x, y - 15, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);
 
         //size and weight
-        ScreenUtils.centeredText(g, font, sizeAndWeight, x, y - 4, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
+        if (tournamentScore.isEmpty())
+        {
+            ScreenUtils.centeredText(g, font, sizeAndWeight, x, y - 4, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
+        }
+        //size and weight followed by the tournament points
+        else
+        {
+            int sizeWidth = font.width(sizeAndWeight);
+            int totalWidth = sizeWidth + 6 + font.width(tournamentScore);
+            ScreenUtils.text(g, font, sizeAndWeight, x - totalWidth / 2, y - 4, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
+            ScreenUtils.text(g, font, tournamentScore, x - totalWidth / 2 + sizeWidth + 6, y - 4, FastColor.ARGB32.color(alpha, SCColors.SCORE_UP), true);
+        }
+    }
+
+    //centered text with libtooltips' <ltbob> motion, its mixin only animates tooltips so the letters are drawn here
+    private void renderMotionText(GuiGraphics g, Component text, int x, int y, int color)
+    {
+        double seconds = System.currentTimeMillis() / 1000.0;
+        int letterX = x - font.width(text) / 2;
+
+        for (MutableComponent letter : MotionEffect.flattenToChars(text))
+        {
+            //same formula as libtooltips, every letter has its own offset so it waves along the text
+            float offset = 0;
+            String insertion = letter.getStyle().getInsertion();
+            if (insertion != null)
+            {
+                MotionEffect.Entry entry = MotionEffect.parse(insertion);
+                if (entry != null && entry.type() == MotionEffect.Type.BOB)
+                    offset = (float) (entry.amplitude() * Math.sin(Math.PI * 2 * (seconds + entry.offset()) / entry.wave()));
+            }
+
+            g.pose().pushPose();
+            g.pose().translate(0, offset, 0);
+            ScreenUtils.text(g, font, letter, letterX, y, color, true);
+            g.pose().popPose();
+
+            letterX += font.width(letter);
+        }
     }
 }

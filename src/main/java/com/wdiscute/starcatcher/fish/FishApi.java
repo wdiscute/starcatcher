@@ -440,7 +440,7 @@ public class FishApi
                     modifier.onFishCaught(fbe, player, fp, fbe.rlToAwardUponFishingComplete, time, percentile, perfectCatch, golden);
 
                 //add score to tournaments
-                TournamentHandler.addScore(player, fp, perfectCatch, percentile);
+                TournamentHandler.addScore(player.getServer(), player.getUUID(), fp, fbe.rlToAwardUponFishingComplete, perfectCatch, percentile, time);
 
                 //award exp
                 player.giveExperiencePoints(fp.rarity().getXp());

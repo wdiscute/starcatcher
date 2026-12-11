@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast, float percentile, boolean golden) implements CustomPacketPayload
+public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast, float percentile, boolean golden, boolean perfectCatch) implements CustomPacketPayload
 {
 
     public static final Type<CBFishCaughtNotifsPayload> TYPE = new Type<>(Starcatcher.rl("fish_caught_toast"));
@@ -23,6 +23,8 @@ public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast,
             CBFishCaughtNotifsPayload::percentile,
             ByteBufCodecs.BOOL,
             CBFishCaughtNotifsPayload::golden,
+            ByteBufCodecs.BOOL,
+            CBFishCaughtNotifsPayload::perfectCatch,
             CBFishCaughtNotifsPayload::new
     );
 
@@ -37,7 +39,7 @@ public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast,
         context.enqueueWork(() ->
         {
             if (fp.hasGuideEntry())
-                FishCaughtToast.newFish(fp(), displayToast, percentile, golden);
+                FishCaughtToast.newFish(fp(), displayToast, percentile, golden, perfectCatch);
         });
     }
 }

@@ -3,7 +3,8 @@
   "criteria": {
     "top_3": {
       "conditions": {
-        "max_placement": 3
+        "max_placement": 3,
+        "min_placement": 2
       },
       "trigger": "starcatcher:tournament_finished"
     }

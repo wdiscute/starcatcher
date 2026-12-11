@@ -340,7 +340,8 @@ public class DGSCAdvancementProvider extends AdvancementProvider
                     .parent(root)
                     .display(SCBlocks.TROPHY_IRON.get(), title("tournament_top_3"), description("tournament_top_3"),
                             null, AdvancementType.GOAL, true, true, false)
-                    .addCriterion("top_3", TournamentFinishedTrigger.placedInTop(3))
+                    //2nd and 3rd only, winning gives the win advancement instead
+                    .addCriterion("top_3", TournamentFinishedTrigger.placedBetween(2, 3))
                     .save(consumer, Starcatcher.rl("tournament_top_3"), efh);
 
             //tournament win
@@ -348,7 +349,7 @@ public class DGSCAdvancementProvider extends AdvancementProvider
                     .parent(tournamentTop3)
                     .display(SCBlocks.TROPHY_GOLD.get(), title("tournament_win"), description("tournament_win"),
                             null, AdvancementType.CHALLENGE, true, true, false)
-                    .addCriterion("first", TournamentFinishedTrigger.placedInTop(1))
+                    .addCriterion("first", TournamentFinishedTrigger.placedBetween(1, 1))
                     .save(consumer, Starcatcher.rl("tournament_win"), efh);
 
 

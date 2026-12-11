@@ -24,13 +24,15 @@ public class TournamentFinishedTrigger extends SimpleCriterionTrigger<Tournament
         return TournamentFinishedTriggerInstance.CODEC;
     }
 
-    public static Criterion<TournamentFinishedTriggerInstance> placedInTop(int placement)
+    //placement 1 is first place, both ends included
+    public static Criterion<TournamentFinishedTriggerInstance> placedBetween(int minPlacement, int maxPlacement)
     {
-        return SCCriterionTriggers.TOURNAMENT.get().createCriterion(new TournamentFinishedTriggerInstance(Optional.empty(), placement));
+        return SCCriterionTriggers.TOURNAMENT.get().createCriterion(new TournamentFinishedTriggerInstance(Optional.empty(), minPlacement, maxPlacement));
     }
 
     public record TournamentFinishedTriggerInstance(
             Optional<ContextAwarePredicate> player,
+            int minPlacement,
             int maxPlacement
     )
             implements SimpleCriterionTrigger.SimpleInstance
@@ -39,12 +41,14 @@ public class TournamentFinishedTrigger extends SimpleCriterionTrigger<Tournament
         public boolean matches(int placement)
         {
             //placement 1 is first place
+            if (placement < this.minPlacement) return false;
             return placement <= this.maxPlacement;
         }
 
         public static final Codec<TournamentFinishedTriggerInstance> CODEC =
                 RecordCodecBuilder.create(instance -> instance.group(
                         EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TournamentFinishedTriggerInstance::player),
+                        Codec.INT.optionalFieldOf("min_placement", 1).forGetter(TournamentFinishedTriggerInstance::minPlacement),
                         Codec.INT.optionalFieldOf("max_placement", 1).forGetter(TournamentFinishedTriggerInstance::maxPlacement)
                 ).apply(instance, TournamentFinishedTriggerInstance::new));
     }

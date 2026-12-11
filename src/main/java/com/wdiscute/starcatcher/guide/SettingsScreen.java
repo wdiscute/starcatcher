@@ -67,7 +67,9 @@ public class SettingsScreen extends FishingMinigameScreen
                     ),
                     TournamentScoreSettings.empty(),
                     10,
-                    10
+                    10,
+                    Tournament.EndCondition.TIME,
+                    50
             ));
         }
 

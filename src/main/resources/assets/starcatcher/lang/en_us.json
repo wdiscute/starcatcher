@@ -345,6 +345,11 @@
   "commands.starcatcher.rod_not_found" : "You must have a StarcatcherCompatible™ rod in your hand",
   "commands.starcatcher.nothing_there" : "There are no fishes available at the current location. Make sure you're standing inside the correct fluid.",
   "commands.starcatcher.item_empty" : "You must have an item in your hand to apply the modifier to",
+  "commands.starcatcher.tournament.player_not_found" : "No active tournament has a player named %s",
+  "commands.starcatcher.tournament.no_tournament" : "You must be in an active tournament",
+  "commands.starcatcher.tournament.score_changed" : "Changed the tournament score of %s",
+  "commands.starcatcher.tournament.caught" : "Simulated %s catching %s",
+  "commands.starcatcher.tournament.player_added" : "Added %s to %s",
 
   "starcatcher.configuration.swap_slider.type": "Type",
   "starcatcher.configuration.swap_slider.sliders": "Sliders",
@@ -1543,8 +1548,30 @@
 
   "gui.starcatcher.tournament.scoring" : "Scoring Rules",
 
-  "gui.starcatcher.tournament.scoring.percentile" : "Percentile Multiplier",
-  "gui.starcatcher.tournament.scoring.perfect" : "Perfect Catch Multiplier",
+  "gui.starcatcher.tournament.scoring.percentile" : "Percentile Mult.",
+  "gui.starcatcher.tournament.scoring.perfect" : "Perfect Catch Mult.",
+
+  "gui.starcatcher.tournament.scoring.mode.complex" : "Complex",
+  "gui.starcatcher.tournament.scoring.mode.complex.description" : "Each fish scores its rarity's points, plus size and perfect catch bonuses.",
+
+  "gui.starcatcher.tournament.scoring.mode.total_catches" : "Total Catches",
+  "gui.starcatcher.tournament.scoring.mode.total_catches.description" : "Each fish caught is worth 1 point.",
+
+  "gui.starcatcher.tournament.scoring.mode.biggest_and_fastest" : "Biggest & Fastest",
+  "gui.starcatcher.tournament.scoring.mode.biggest_and_fastest.description" : "Get 1 point if you own the fastest catch of that fish! Players who beat your time steal your point. Same for biggest.",
+
+  "gui.starcatcher.tournament.scoring.mode.unique_species" : "Unique Species",
+  "gui.starcatcher.tournament.scoring.mode.unique_species.description" : "Each new species caught is worth 1 point. Repeats don't count.",
+
+  "gui.starcatcher.tournament.scoring.perfect_doubles" : "Perfect Catch 2x",
+  "gui.starcatcher.tournament.scoring.scroll_to_change" : "Scroll to adjust",
+
+  "gui.starcatcher.tournament.end_condition.time" : "Duration",
+  "gui.starcatcher.tournament.end_condition.time.description" : "The tournament ends when the time runs out.",
+  "gui.starcatcher.tournament.end_condition.score" : "First To",
+  "gui.starcatcher.tournament.end_condition.score.description" : "The tournament ends when someone reaches this score. There is no time limit.",
+  "gui.starcatcher.perfect_catch" : "<ltbob>a=2;w=1.5;Perfect Catch!</ltbob>",
+  "gui.starcatcher.tournament.first_to" : "%s",
 
   "gui.starcatcher.tournament.started" : "%s has started!",
   "gui.starcatcher.tournament.press_tab" : "Press [Tab] to toggle the tournament's scoreboard.",

@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
 import com.wdiscute.starcatcher.registry.SCCriterionTriggers;
 import net.minecraft.network.chat.*;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -114,63 +115,152 @@ public class TournamentHandler
         }
     }
 
-    public static void addScore(Player player, FishProperties fp, boolean perfectCatch, float percentile)
+    //uuid instead of player so the debug command can score players that aren't logged in
+    public static void addScore(MinecraftServer server, UUID uuid, FishProperties fp, @Nullable ResourceLocation rl, boolean perfectCatch, float percentile, int time)
     {
         //only score fishes
         if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) return;
 
+        List<Tournament> reachedTarget = new ArrayList<>();
 
         for (Tournament t : activeTournaments)
         {
-            List<Tournament.PlayerScore> list = t.playerScores.stream().filter(o -> o.uuid.equals(player.getUUID())).toList();
+            List<Tournament.PlayerScore> list = t.playerScores.stream().filter(o -> o.uuid.equals(uuid)).toList();
 
             if (list.isEmpty()) continue;
 
             Tournament.PlayerScore first = list.getFirst();
 
-            float baseScore = switch (fp.rarity())
+            boolean changed = false;
+
+            //complex, rarity score plus percentile and perfect catch bonuses
+            if (t.scoreSettings.mode == TournamentScoreSettings.Mode.COMPLEX)
             {
-                case TRASH -> t.scoreSettings.trashScore;
-                case COMMON -> t.scoreSettings.commonScore;
-                case UNCOMMON -> t.scoreSettings.uncommonScore;
-                case RARE -> t.scoreSettings.rareScore;
-                case EPIC -> t.scoreSettings.epicScore;
-                case LEGENDARY -> t.scoreSettings.legendaryScore;
-                default -> 0;
-            };
-
-            float extraAwardPercentile = baseScore * ((100 - percentile) / 100) * t.scoreSettings.percentileMultiplier;
-            float extraAwardPerfectCatch = 0;
-            if (perfectCatch)
-                extraAwardPerfectCatch = baseScore * t.scoreSettings.perfectCatchMultiplier;
-
-            first.score += baseScore + extraAwardPercentile + extraAwardPerfectCatch;
-
-            List<Tournament.PlayerScore> mutableList = new ArrayList<>(){{
-                this.addAll(t.playerScores);
-            }};
-
-            mutableList.sort((o, o2) -> Float.compare(o2.score, o.score));
-
-            t.playerScores = mutableList;
-
-            //send blockstate update to every opened stand
-            for (ServerPlayer sp : player.getServer().getPlayerList().getPlayers())
-            {
-                if (sp.containerMenu instanceof StandMenu sm)
+                float baseScore = switch (fp.rarity())
                 {
-                    if (sm.sbe != null) sm.sbe.sync();
+                    case TRASH -> t.scoreSettings.trashScore;
+                    case COMMON -> t.scoreSettings.commonScore;
+                    case UNCOMMON -> t.scoreSettings.uncommonScore;
+                    case RARE -> t.scoreSettings.rareScore;
+                    case EPIC -> t.scoreSettings.epicScore;
+                    case LEGENDARY -> t.scoreSettings.legendaryScore;
+                    default -> 0;
+                };
+
+                //lower percentile is a bigger fish, percentile 0 adds the base score once per multiplier
+                float extraAwardPercentile = baseScore * ((100 - percentile) / 100) * t.scoreSettings.percentileMultiplier;
+
+                float award = baseScore + extraAwardPercentile;
+
+                //perfect catches multiply the whole catch, 2 doubles it
+                if (perfectCatch)
+                    award *= t.scoreSettings.perfectCatchMultiplier;
+                if (award > 0)
+                {
+                    first.score += award;
+                    changed = true;
                 }
             }
 
-            //update to logged in players
-            for (Tournament.PlayerScore playerScore : t.playerScores)
+            //total catches, every fish is worth 1, perfect catches can be worth 2
+            if (t.scoreSettings.mode == TournamentScoreSettings.Mode.TOTAL_CATCHES)
             {
-                Player playerByUUID = player.level().getPlayerByUUID(playerScore.uuid);
-                if (playerByUUID != null)
-                    PacketDistributor.sendToPlayer((ServerPlayer) playerByUUID, new CBActiveTournamentUpdatePayload(t));
+                first.score += 1;
+                if (perfectCatch && t.scoreSettings.perfectCatchDoubles)
+                    first.score += 1;
+                changed = true;
+            }
+
+            //biggest & fastest, each species has a point for the lowest percentile and one for the fastest catch
+            if (t.scoreSettings.mode == TournamentScoreSettings.Mode.BIGGEST_AND_FASTEST && rl != null)
+            {
+                Tournament.CatchRecord biggest = t.biggestCatches.get(rl);
+                if (biggest == null || percentile < biggest.value)
+                {
+                    t.biggestCatches.put(rl, new Tournament.CatchRecord(uuid, percentile));
+                    changed = true;
+                }
+
+                //skipped minigames have no time
+                Tournament.CatchRecord fastest = t.fastestCatches.get(rl);
+                if (time > 0 && (fastest == null || time < fastest.value))
+                {
+                    t.fastestCatches.put(rl, new Tournament.CatchRecord(uuid, time));
+                    changed = true;
+                }
+
+                //recount everyone, a new record steals the point from whoever held it
+                if (changed)
+                {
+                    for (Tournament.PlayerScore playerScore : t.playerScores)
+                    {
+                        playerScore.score = 0;
+                        for (Tournament.CatchRecord record : t.biggestCatches.values())
+                            if (record.uuid.equals(playerScore.uuid)) playerScore.score++;
+                        for (Tournament.CatchRecord record : t.fastestCatches.values())
+                            if (record.uuid.equals(playerScore.uuid)) playerScore.score++;
+                    }
+                }
+            }
+
+            //unique species, only the first catch of each fish is worth 1
+            if (t.scoreSettings.mode == TournamentScoreSettings.Mode.UNIQUE_SPECIES)
+            {
+                if (rl != null && !first.caughtSpecies.contains(rl))
+                {
+                    first.caughtSpecies.add(rl);
+                    first.score += 1;
+                    changed = true;
+                }
+            }
+
+            //nothing changed, no need to sort or sync
+            if (!changed) continue;
+
+            if (scoresChanged(server, t))
+                reachedTarget.add(t);
+        }
+
+        finishTournaments(server, reachedTarget);
+    }
+
+    //sorts, syncs stands and clients, returns true if a first to x score tournament reached its target and should be finished
+    public static boolean scoresChanged(MinecraftServer server, Tournament t)
+    {
+        List<Tournament.PlayerScore> mutableList = new ArrayList<>(){{
+            this.addAll(t.playerScores);
+        }};
+
+        mutableList.sort((o, o2) -> Float.compare(o2.score, o.score));
+
+        t.playerScores = mutableList;
+
+        //first to x score
+        if (t.endCondition == Tournament.EndCondition.SCORE && t.playerScores.getFirst().score >= t.targetScore)
+            return true;
+
+        //send blockstate update to every opened stand
+        for (ServerPlayer sp : server.getPlayerList().getPlayers())
+        {
+            if (sp.containerMenu instanceof StandMenu sm)
+            {
+                if (sm.sbe != null) sm.sbe.sync();
             }
         }
+
+        //update to logged in players, from any dimension
+        for (Tournament.PlayerScore playerScore : t.playerScores)
+        {
+            ServerPlayer sp = server.getPlayerList().getPlayer(playerScore.uuid);
+            sendActiveTournamentUpdateToClient(sp, t);
+        }
+
+        return false;
+    }
+
+    public static List<Tournament> getActiveTournaments()
+    {
+        return activeTournaments;
     }
 
     public static void tick(ServerTickEvent.Post event)
@@ -182,43 +272,52 @@ public class TournamentHandler
         List<Tournament> finished = new ArrayList<>();
         for (Tournament t : activeTournaments)
         {
+            //first to x score tournaments have no time limit
+            if (t.endCondition != Tournament.EndCondition.TIME) continue;
+
             //if tournament time has past
             if (System.currentTimeMillis() >= t.startTimeEpoch + t.durationInTicks * 50)
-            {
                 finished.add(t);
-                t.status = Tournament.Status.FINISHED;
+        }
 
-                //send blockstate update to every opened stand
-                for (ServerPlayer player : server.getPlayerList().getPlayers())
+        finishTournaments(server, finished);
+    }
+
+    public static void finishTournaments(MinecraftServer server, List<Tournament> finished)
+    {
+        //no tournaments finished
+        if (finished.isEmpty()) return;
+
+        for (Tournament t : finished)
+        {
+            t.status = Tournament.Status.FINISHED;
+
+            //send message and packet to every player playing
+            for (var playerScore : t.playerScores)
+            {
+                ServerPlayer player = server.getPlayerList().getPlayer(playerScore.uuid);
+                if (player != null)
                 {
-                    if (player.containerMenu instanceof StandMenu sm)
-                    {
-                        if (sm.sbe != null) sm.sbe.sync();
-                    }
+                    TournamentHandler.clearTournamentToClient(player);
+                    sendEndedMessage(player, t);
+                    triggerPlacementCriterion(player, t);
                 }
-
-                //send message and packet to every player playing
-                for (var playerScore : t.playerScores)
+                else
                 {
-                    ServerPlayer player = server.getPlayerList().getPlayer(playerScore.uuid);
-                    if (player != null)
-                    {
-                        TournamentHandler.clearTournamentToClient(player);
-                        sendEndedMessage(player, t);
-                        triggerPlacementCriterion(player, t);
-                    }
-                    else
-                    {
-                        //offline, store it to send when they log in
-                        unseenResults.computeIfAbsent(playerScore.uuid, o -> new ArrayList<>()).add(t.tournamentUUID);
-                    }
+                    //offline, store it to send when they log in
+                    unseenResults.computeIfAbsent(playerScore.uuid, o -> new ArrayList<>()).add(t.tournamentUUID);
                 }
-
             }
         }
 
-        //no tournaments finished
-        if (finished.isEmpty()) return;
+        //send blockstate update to every opened stand
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
+        {
+            if (player.containerMenu instanceof StandMenu sm)
+            {
+                if (sm.sbe != null) sm.sbe.sync();
+            }
+        }
 
         finishedTournaments.addAll(0, finished);
         activeTournaments.removeAll(finished);
@@ -257,7 +356,7 @@ public class TournamentHandler
             player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended.no_winner", t.name));
         else
             player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.ended",
-                    t.name, winner.name, String.format("%.1f", winner.score)));
+                    t.name, winner.name, t.scoreSettings.format(winner.score)));
     }
 
     //results of tournaments that ended while the player was offline
