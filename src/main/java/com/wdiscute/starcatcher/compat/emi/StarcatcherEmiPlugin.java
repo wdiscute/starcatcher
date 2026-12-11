@@ -118,6 +118,13 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                 ),
                 Starcatcher.rl("/aquarium_info")));
 
+        //display info
+        registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCBlocks.DISPLAY.get()))),
+                List.of(
+                        Component.translatable("emi.info.starcatcher.display.0")
+                ),
+                Starcatcher.rl("/display_info")));
+
         //fisherman's hat
         registry.addRecipe(new EmiInfoRecipe(List.of(EmiIngredient.of(Ingredient.of(SCTags.HATS))),
                 List.of(

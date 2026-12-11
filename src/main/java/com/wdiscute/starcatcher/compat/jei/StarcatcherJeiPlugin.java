@@ -142,6 +142,11 @@ public class StarcatcherJeiPlugin implements IModPlugin
                 Component.translatable("emi.info.starcatcher.aquarium.1")
         );
 
+        //display info
+        registration.addItemStackInfo(SCBlocks.DISPLAY.get().asItem().getDefaultInstance(),
+                Component.translatable("emi.info.starcatcher.display.0")
+        );
+
         //fisherman's hat
         SCBlocks.HATS.getEntries().forEach(o ->
         {
