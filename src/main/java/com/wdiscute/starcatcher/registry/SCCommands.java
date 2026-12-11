@@ -169,23 +169,19 @@ public interface SCCommands
                 )
 
 
-                //starcatcher set_data 100 100 50 epic true
+                //starcatcher set_data 100 100 50 epic
                 .then(Commands.literal("set_data")
-                        .then(Commands.argument("size_in_cm", IntegerArgumentType.integer())
-                                .then(Commands.argument("weight_in_grams", IntegerArgumentType.integer())
-                                        .then(Commands.argument("size", FloatArgumentType.floatArg())
-                                                .then(Commands.argument("weight", FloatArgumentType.floatArg())
-                                                        .then(Commands.argument("percentile", IntegerArgumentType.integer(0, 100))
-                                                                .then(Commands.argument("rarity", EnumArgument.enumArgument(Rarity.class))
-                                                                        .executes(c ->
-                                                                                setDataOnStack(
-                                                                                        c.getSource().getPlayerOrException(),
-                                                                                        FloatArgumentType.getFloat(c, "size"),
-                                                                                        FloatArgumentType.getFloat(c, "weight"),
-                                                                                        IntegerArgumentType.getInteger(c, "percentile"),
-                                                                                        Rarity.valueOf(c.getArgument("rarity", Rarity.class).toString())
-                                                                                )
-                                                                        )
+                        .then(Commands.argument("size", FloatArgumentType.floatArg())
+                                .then(Commands.argument("weight", FloatArgumentType.floatArg())
+                                        .then(Commands.argument("percentile", IntegerArgumentType.integer(0, 100))
+                                                .then(Commands.argument("rarity", EnumArgument.enumArgument(Rarity.class))
+                                                        .executes(c ->
+                                                                setDataOnStack(
+                                                                        c.getSource().getPlayerOrException(),
+                                                                        FloatArgumentType.getFloat(c, "size"),
+                                                                        FloatArgumentType.getFloat(c, "weight"),
+                                                                        IntegerArgumentType.getInteger(c, "percentile"),
+                                                                        Rarity.valueOf(c.getArgument("rarity", Rarity.class).toString())
                                                                 )
                                                         )
                                                 )
