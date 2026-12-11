@@ -10,7 +10,15 @@ import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.fishentity.FishEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -274,6 +282,38 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             level.addFreshEntity(itementity);
             displayBlockEntity.clearContent();
         }
+    }
+
+    //revives the fish in the display into an entity, called when lightning strikes the block
+    public static void reviveFish(ServerLevel level, BlockPos pos)
+    {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(SCBlocks.DISPLAY) || !state.getValue(HAS_ITEM)) return;
+        if (!(level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)) return;
+
+        ItemStack fish = dbe.getImmutableItem().copy();
+        FishProperties fp = FishApi.getFPWithEntityFromItem(level.registryAccess(), fish);
+        if (fp == null) return;
+
+        Entity entity = fp.catchInfo().entityToSpawn().value().create(level);
+        if (entity == null) return;
+
+        //set fish item if it's a starcatcher fish entity
+        if (entity instanceof FishEntity fe)
+            fe.setFish(fish);
+
+        //fire immunity and 10 hearts of health boost, no particles, 20 seconds
+        if (entity instanceof LivingEntity le)
+        {
+            le.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 400, 0, false, false));
+            le.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 400, 4, false, false));
+            le.setHealth(le.getMaxHealth());
+        }
+
+        entity.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
+
+        dbe.clearContent();
+        level.addFreshEntity(entity);
     }
 
     @Override

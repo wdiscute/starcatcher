@@ -22,7 +22,11 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LightningBolt;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -154,6 +158,22 @@ public class SCEvents
 
         //long angler's might
         builder.addMix(SCPotions.ANGLERS_MIGHT, Items.REDSTONE, SCPotions.LONG_ANGLERS_MIGHT);
+    }
+
+    @SubscribeEvent
+    public static void lightningStrike(EntityJoinLevelEvent event)
+    {
+        //lightning striking a display revives the fish inside into an entity
+        if (event.loadedFromDisk()) return;
+        if (!(event.getEntity() instanceof LightningBolt bolt)) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+        //same as vanilla's strike position, the block the bolt is standing on
+        BlockPos strikePos = BlockPos.containing(bolt.position().x, bolt.position().y - 1.0E-6, bolt.position().z);
+
+        //revive every display up to 3 blocks around the strike
+        for (BlockPos pos : BlockPos.betweenClosed(strikePos.offset(-3, -3, -3), strikePos.offset(3, 3, 3)))
+            DisplayBlock.reviveFish(level, pos.immutable());
     }
 
     @SubscribeEvent

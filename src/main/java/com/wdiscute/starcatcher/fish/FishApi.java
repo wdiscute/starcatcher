@@ -330,17 +330,8 @@ public class FishApi
             List<ItemStack> items = new ArrayList<>();
 
             //check if it can spawn entity
-            boolean canSpawnEntity;
+            boolean canSpawnEntity = canSpawnEntity(fp, golden);
             ResourceLocation location = fp.catchInfo().entityToSpawn().getKey().location();
-            if (location.getNamespace().equals("starcatcher"))
-                //if entity is from starcatcher, can only spawn if it's a bucketable fish (aka has a model)
-                canSpawnEntity = SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().map(
-                        o -> BuiltInRegistries.ITEM.getKey(o.getDelegate().value())
-                ).anyMatch(rl -> rl.equals(fp.catchInfo().fish().identifier()));
-            else
-                //if entity is not from starcatcher, then it can spawn if not golden
-                //because the default is starcatcher:fish, meaning if its any other entity, then it can spawn
-                canSpawnEntity = !golden;
 
             //create entity to spawn (only added to the level after ItemFishedEvent)
             Entity entityToSpawn = null;
@@ -669,6 +660,41 @@ public class FishApi
     public static Registry<FishProperties> getRegistry(Level level)
     {
         return level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
+    }
+
+    /**
+     * @return true if the entry has an entity that can be spawned instead of the item.
+     * Starcatcher entities can only spawn if the fish is bucketable (aka has a model), other entities only if not golden
+     */
+    public static boolean canSpawnEntity(FishProperties fp, boolean golden)
+    {
+        ResourceLocation location = fp.catchInfo().entityToSpawn().getKey().location();
+        if (location.getNamespace().equals("starcatcher"))
+            //if entity is from starcatcher, can only spawn if it's a bucketable fish (aka has a model)
+            return SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().map(
+                    o -> BuiltInRegistries.ITEM.getKey(o.getDelegate().value())
+            ).anyMatch(rl -> rl.equals(fp.catchInfo().fish().identifier()));
+
+        //if entity is not from starcatcher, then it can spawn if not golden
+        //because the default is starcatcher:fish, meaning if its any other entity, then it can spawn
+        return !golden;
+    }
+
+    /**
+     * @return the first FishProperties whose fish is this item and that can spawn an entity
+     */
+    public static FishProperties getFPWithEntityFromItem(RegistryAccess registryAccess, ItemStack stack)
+    {
+        if (stack.isEmpty()) return null;
+
+        boolean golden = SCDataComponents.has(stack, SCDataComponents.CAUGHT_FISH_INFO)
+                         && SCDataComponents.get(stack, SCDataComponents.CAUGHT_FISH_INFO).golden();
+
+        return getAllFPs(registryAccess).stream()
+                .filter(o -> o.catchInfo().fish().toStack().is(stack.getItem()))
+                .filter(o -> canSpawnEntity(o, golden))
+                .findFirst()
+                .orElse(null);
     }
 
     /**
