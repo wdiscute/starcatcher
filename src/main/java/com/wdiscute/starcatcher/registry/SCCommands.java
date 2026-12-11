@@ -7,7 +7,10 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
@@ -37,6 +40,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -47,13 +51,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.command.EnumArgument;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 
 public interface SCCommands
@@ -92,6 +101,45 @@ public interface SCCommands
     DynamicCommandExceptionType ERROR_FISH_ENTRY_INVALID = new DynamicCommandExceptionType(
             o -> Component.translatableEscape("commands.starcatcher.fish_entry_not_found", o)
     );
+
+    DynamicCommandExceptionType ERROR_CONFIG_KEY = new DynamicCommandExceptionType(
+            o -> Component.translatableEscape("commands.starcatcher.config.unknown_key", o)
+    );
+
+    Dynamic3CommandExceptionType ERROR_CONFIG_VALUE = new Dynamic3CommandExceptionType(
+            (value, key, expected) -> Component.translatableEscape("commands.starcatcher.config.invalid_value", value, key, expected)
+    );
+
+    SuggestionProvider<CommandSourceStack> CONFIG_KEYS = (c, builder) ->
+            SharedSuggestionProvider.suggest(getServerConfigs().keySet(), builder);
+
+    //true/false, enum names, or the current and default value for numbers
+    SuggestionProvider<CommandSourceStack> CONFIG_VALUES = (c, builder) ->
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfigs().get(StringArgumentType.getString(c, "key"));
+        if (value == null) return builder.buildFuture();
+
+        Object def = value.getDefault();
+        List<String> suggestions = new ArrayList<>();
+
+        if (def instanceof Boolean)
+        {
+            suggestions.add("true");
+            suggestions.add("false");
+        }
+        else if (def instanceof Enum<?> e)
+        {
+            for (Enum<?> constant : e.getDeclaringClass().getEnumConstants())
+                suggestions.add(constant.name().toLowerCase(Locale.ROOT));
+        }
+        else
+        {
+            suggestions.add(configToString(value.get()));
+            if (!suggestions.contains(configToString(def))) suggestions.add(configToString(def));
+        }
+
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context)
     {
@@ -358,7 +406,205 @@ public interface SCCommands
                                 )
                         )
                 )
+
+                //starcatcher config ..., edits the server config without touching the file
+                .then(Commands.literal("config")
+                        //starcatcher config
+                        .executes(c -> listConfigs(c.getSource()))
+                        //starcatcher config give_guide
+                        .then(Commands.argument("key", StringArgumentType.word())
+                                .suggests(CONFIG_KEYS)
+                                .executes(c ->
+                                        showConfig(
+                                                c.getSource(),
+                                                StringArgumentType.getString(c, "key")
+                                        )
+                                )
+                                //starcatcher config give_guide reset
+                                .then(Commands.literal("reset")
+                                        .executes(c ->
+                                                resetConfig(
+                                                        c.getSource(),
+                                                        StringArgumentType.getString(c, "key")
+                                                )
+                                        )
+                                )
+                                //starcatcher config give_guide false
+                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                        .suggests(CONFIG_VALUES)
+                                        .executes(c ->
+                                                setConfig(
+                                                        c.getSource(),
+                                                        StringArgumentType.getString(c, "key"),
+                                                        StringArgumentType.getString(c, "value")
+                                                )
+                                        )
+                                )
+                        )
+                )
         );
+    }
+
+    //every server config value by its dotted path
+    static Map<String, ModConfigSpec.ConfigValue<?>> getServerConfigs()
+    {
+        Map<String, ModConfigSpec.ConfigValue<?>> map = new TreeMap<>();
+        collectConfigs(SCConfig.SPEC_SERVER.getValues(), map);
+        return map;
+    }
+
+    private static void collectConfigs(UnmodifiableConfig config, Map<String, ModConfigSpec.ConfigValue<?>> map)
+    {
+        for (Object o : config.valueMap().values())
+        {
+            if (o instanceof ModConfigSpec.ConfigValue<?> value)
+                map.put(String.join(".", value.getPath()), value);
+            else if (o instanceof UnmodifiableConfig inner)
+                collectConfigs(inner, map);
+        }
+    }
+
+    private static ModConfigSpec.ConfigValue<?> getServerConfig(String key) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfigs().get(key);
+        if (value == null) throw ERROR_CONFIG_KEY.create(key);
+        return value;
+    }
+
+    //what the value can be, shown on errors and hover
+    private static String getConfigExpected(ModConfigSpec.ConfigValue<?> value)
+    {
+        Object def = value.getDefault();
+
+        if (def instanceof Boolean) return "true, false";
+
+        if (def instanceof Enum<?> e)
+            return String.join(", ", Arrays.stream(e.getDeclaringClass().getEnumConstants()).map(o -> o.name().toLowerCase(Locale.ROOT)).toList());
+
+        ModConfigSpec.Range<?> range = value.getSpec().getRange();
+        if (range != null) return range.getMin() + " ~ " + range.getMax();
+
+        return def.getClass().getSimpleName().toLowerCase(Locale.ROOT);
+    }
+
+    //null if the input can't be turned into the config's type
+    @Nullable
+    private static Object parseConfigValue(ModConfigSpec.ConfigValue<?> value, String input)
+    {
+        Object def = value.getDefault();
+
+        try
+        {
+            if (def instanceof Boolean)
+            {
+                if (input.equalsIgnoreCase("true")) return true;
+                if (input.equalsIgnoreCase("false")) return false;
+                return null;
+            }
+            if (def instanceof Integer) return Integer.parseInt(input);
+            if (def instanceof Long) return Long.parseLong(input);
+            if (def instanceof Double) return Double.parseDouble(input);
+            if (def instanceof Enum<?> e)
+            {
+                for (Enum<?> constant : e.getDeclaringClass().getEnumConstants())
+                    if (constant.name().equalsIgnoreCase(input)) return constant;
+                return null;
+            }
+            if (def instanceof String) return input;
+        }
+        catch (NumberFormatException ignored)
+        {
+        }
+
+        return null;
+    }
+
+    private static String configToString(Object o)
+    {
+        if (o instanceof Enum<?> e) return e.name().toLowerCase(Locale.ROOT);
+        return String.valueOf(o);
+    }
+
+    private static int listConfigs(CommandSourceStack source)
+    {
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.config.list").withStyle(ChatFormatting.GOLD), false);
+
+        getServerConfigs().forEach((key, value) ->
+        {
+            //click to fill in the command, hover for the description
+            MutableComponent hover = Component.literal(key).withStyle(ChatFormatting.YELLOW);
+            Component tooltip = getConfigTooltip(value);
+            if (tooltip != null)
+                hover.append("\n").append(tooltip.copy().withStyle(ChatFormatting.GRAY));
+            hover.append(Component.literal("\n" + getConfigExpected(value)).withStyle(ChatFormatting.DARK_GRAY));
+
+            boolean isDefault = value.get().equals(value.getDefault());
+            Component line = Component.literal(" " + key + " = ")
+                    .withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(configToString(value.get())).withStyle(isDefault ? ChatFormatting.WHITE : ChatFormatting.AQUA))
+                    .withStyle(Style.EMPTY
+                            .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/starcatcher config " + key + " "))
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)));
+
+            source.sendSuccess(() -> line, false);
+        });
+
+        return 1;
+    }
+
+    private static int showConfig(CommandSourceStack source, String key) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfig(key);
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.config.info",
+                key, configToString(value.get()), configToString(value.getDefault()), getConfigExpected(value)), false);
+
+        Component tooltip = getConfigTooltip(value);
+        if (tooltip != null)
+            source.sendSuccess(() -> tooltip.copy().withStyle(ChatFormatting.GRAY), false);
+
+        return 1;
+    }
+
+    //translated on the client from the ".tooltip" lang key, the file comment is the fallback (e.g. server console)
+    @Nullable
+    private static Component getConfigTooltip(ModConfigSpec.ConfigValue<?> value)
+    {
+        String comment = value.getSpec().getComment();
+        String translation = value.getSpec().getTranslationKey();
+
+        if (translation != null) return Component.translatableWithFallback(translation + ".tooltip", comment);
+        if (comment != null && !comment.isBlank()) return Component.literal(comment);
+        return null;
+    }
+
+    private static int resetConfig(CommandSourceStack source, String key) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfig(key);
+        applyConfig(source, key, value, value.getDefault());
+        return 1;
+    }
+
+    private static int setConfig(CommandSourceStack source, String key, String input) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfig(key);
+        Object parsed = parseConfigValue(value, input.trim());
+
+        if (parsed == null || !value.getSpec().test(parsed))
+            throw ERROR_CONFIG_VALUE.create(input, key, getConfigExpected(value));
+
+        applyConfig(source, key, value, parsed);
+        return 1;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void applyConfig(CommandSourceStack source, String key, ModConfigSpec.ConfigValue<?> value, Object newValue)
+    {
+        //set + save writes the file, the next login syncs it to clients
+        ((ModConfigSpec.ConfigValue<Object>) value).set(newValue);
+        value.save();
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.config.set", key, configToString(newValue)), true);
     }
 
     //every active tournament with a player of that name, logged in or not
