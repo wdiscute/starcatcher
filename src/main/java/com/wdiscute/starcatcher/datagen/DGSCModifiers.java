@@ -36,7 +36,9 @@ public class DGSCModifiers
                 new QualityFoodRollModifier(0.5f, 3, false, false, 20, ""),
 
                 new ExtraGoldenChanceModifier(0.01f, false, ""),
-                new ExtraGoldenChanceModifier(0.01f, true, "")
+                new ExtraGoldenChanceModifier(0.01f, true, ""),
+
+                new FishOfTheDayModifier(0.1f, 5, "")
         );
     }
 

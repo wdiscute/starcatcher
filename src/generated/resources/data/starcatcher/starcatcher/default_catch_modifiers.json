@@ -41,6 +41,9 @@
       "type": "starcatcher:extra_golden_chance",
       "only_for_perfect_catch": true,
       "weight": 0.01
+    },
+    {
+      "type": "starcatcher:fish_of_the_day"
     }
   ]
 }

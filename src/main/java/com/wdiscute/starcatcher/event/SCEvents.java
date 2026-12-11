@@ -17,6 +17,7 @@ import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.*;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
+import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
@@ -283,6 +284,7 @@ public class SCEvents
     public static void levelTick(ServerTickEvent.Post event)
     {
         TournamentHandler.tick(event);
+        FishOfTheDay.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -320,6 +322,9 @@ public class SCEvents
 
             //results of tournaments that ended while offline
             TournamentHandler.sendUnseenResults(sp);
+
+            //fish of the day for guide
+            FishOfTheDay.syncToPlayer(sp);
 
             //guide
             if (SCConfig.GIVE_GUIDE.get() && !FishingGuideAttachment.getReceivedGuide(player))
@@ -466,6 +471,12 @@ public class SCEvents
                 SBTrackFishPayload.TYPE,
                 SBTrackFishPayload.STREAM_CODEC,
                 SBTrackFishPayload::handle
+        );
+
+        registrar.playToClient(
+                CBFishOfTheDayPayload.TYPE,
+                CBFishOfTheDayPayload.STREAM_CODEC,
+                CBFishOfTheDayPayload::handle
         );
 
         registrar.playToServer(

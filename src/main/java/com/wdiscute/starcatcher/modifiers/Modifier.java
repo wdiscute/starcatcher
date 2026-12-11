@@ -181,6 +181,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("ftb_teams_share"), FTBTeamsShareModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("quality_food"), QualityFoodModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("quality_food_roll"), QualityFoodRollModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("fish_of_the_day"), FishOfTheDayModifier.CODEC);
         //Modifier.MODIFIERS.put(Starcatcher.rl("luck_attribute"), LuckAttributeModifier.CODEC);
 
         //others

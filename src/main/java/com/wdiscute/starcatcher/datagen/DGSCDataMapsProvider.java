@@ -63,27 +63,27 @@ public class DGSCDataMapsProvider extends DataMapProvider
         //    );
 //
         //    sellable.add(SCTags.COMMON_FISHES, new SBDataMaps.ItemValue(25, List.of(
-        //            new FishProcessor(2, 10f),
+        //            new FishProcessor(2, 10f, 10f),
         //            new QualityFoodsProcessor(qualities)
         //    )), false);
 //
         //    sellable.add(SCTags.UNCOMMON_FISHES, new SBDataMaps.ItemValue(50, List.of(
-        //            new FishProcessor(2, 10f),
+        //            new FishProcessor(2, 10f, 10f),
         //            new QualityFoodsProcessor(qualities)
         //    )), false);
 //
         //    sellable.add(SCTags.RARE_FISHES, new SBDataMaps.ItemValue(100, List.of(
-        //            new FishProcessor(2, 10f),
+        //            new FishProcessor(2, 10f, 10f),
         //            new QualityFoodsProcessor(qualities)
         //    )), false);
 //
         //    sellable.add(SCTags.EPIC_FISHES, new SBDataMaps.ItemValue(150, List.of(
-        //            new FishProcessor(2, 10f),
+        //            new FishProcessor(2, 10f, 10f),
         //            new QualityFoodsProcessor(qualities)
         //    )), false);
 //
         //    sellable.add(SCTags.LEGENDARY_FISHES, new SBDataMaps.ItemValue(200, List.of(
-        //            new FishProcessor(2, 10f),
+        //            new FishProcessor(2, 10f, 10f),
         //            new QualityFoodsProcessor(qualities)
         //    )), false);
 //

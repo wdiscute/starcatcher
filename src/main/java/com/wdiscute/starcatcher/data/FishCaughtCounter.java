@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.data.network.CBFishCaughtNotifsPayload;
 import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
@@ -49,6 +50,9 @@ public record FishCaughtCounter(
 
         //golden fish can be caught again if disabled in config
         if (!SCConfig.SINGLE_GOLDEN_CATCH.get()) return true;
+
+        //fish of the day can always be caught golden again
+        if (FishOfTheDay.is(player.level(), fp)) return true;
 
         //returns false if player has already caught the golden fish of that fp
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);

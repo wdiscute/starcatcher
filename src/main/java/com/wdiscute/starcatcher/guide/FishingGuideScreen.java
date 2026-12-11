@@ -96,6 +96,8 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image HELP_PAGE_AQUARIUM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_aquarium.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_DISPLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_display.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_TROPHIES = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies.png"), 420, 260);
+    //reuses the display page texture (both pages lined with a title and icon slot)
+    private static final ScreenUtils.Image HELP_PAGE_FISH_OF_THE_DAY = HELP_PAGE_DISPLAY;
 
     private static final ScreenUtils.Image ARROW_PREVIOUS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous.png"), 420, 260);
     private static final ScreenUtils.Image ARROW_PREVIOUS_PRESSED = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous_pressed.png"), 420, 260);
@@ -122,7 +124,7 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/entity.png"), 14, 14);
     private static final ScreenUtils.Image ALWAYS_ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/always_entity.png"), 14, 14);
 
-    public static final int MAX_HELP_PAGES = 12;
+    public static final int MAX_HELP_PAGES = 13;
     public static final String WIKI_URL = "https://cloudywd.dev/mods/starcatcher/wiki/";
 
     private final List<ItemStack> tackleBoxes = new ArrayList<>();
@@ -136,6 +138,7 @@ public class FishingGuideScreen extends Screen
     private final ItemStack missingnoStack;
     private static ItemStack rodIcon;
     private static ItemStack sweetspotsIcon;
+    private static ItemStack fishOfTheDayIcon;
     private static ItemStack treasureIcon;
     private static ItemStack standIcon;
     private static ItemStack letterIcon;
@@ -607,7 +610,7 @@ public class FishingGuideScreen extends Screen
 
         //if hovering scrollable on left
         if (x > 53 && x < 189 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
-            (page == 1 || page == 5 || page == 6 || page == 10))
+            (page == 1 || page == 6 || page == 7 || page == 11))
         {
             if (scrollY < 0)
                 leftPageScroll++;
@@ -618,7 +621,7 @@ public class FishingGuideScreen extends Screen
         {
             //if hovering scrollable on right
             if (x > 212 && x < 356 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
-                (page == 5 || page == 6 || page == 8 || page == 12))
+                (page == 6 || page == 7 || page == 9 || page == 13))
             {
                 if (scrollY < 0)
                     rightPageScroll++;
@@ -1023,22 +1026,65 @@ public class FishingGuideScreen extends Screen
                 renderItemWithHoverAndEmi(g, treasureIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
-            //sweet-spot types
+            //fish of the day
             case 3 ->
+            {
+                HELP_PAGE_FISH_OF_THE_DAY.render(g, uiX, uiY);
+                renderItemWithHoverAndEmi(g, fishOfTheDayIcon, uiX + 166, uiY + 39, mouseX, mouseY);
+
+                Level level = Minecraft.getInstance().level;
+                FishProperties fp = level == null ? null : FishOfTheDay.getFP(level);
+
+                //no fish today
+                if (fp == null)
+                {
+                    ScreenUtils.centeredText(g, font, translatable("gui.guide.fish_of_the_day.none"),
+                            uiX + 285, uiY + 73, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+                    return;
+                }
+
+                FishCaughtCounter fcc = fishCaughtCounterMap.get(fp.toLoc(level));
+
+                //fish icon, click to open its entry
+                ItemStack fishStack = fp.catchInfo().fish().toStack();
+                ScreenUtils.item(g, fishStack, uiX + 321, uiY + 39);
+                if (mouseX > uiX + 321 && mouseX < uiX + 321 + 16 && mouseY > uiY + 39 && mouseY < uiY + 39 + 16)
+                {
+                    ScreenUtils.outline(g, uiX + 321 - 2, uiY + 39 - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
+                    ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc == null ? 0 : fcc.count()));
+
+                    if (clicked)
+                        Minecraft.getInstance().setScreen(new IsolatedFPScreen(fp, this));
+                }
+
+                //fish name
+                ScreenUtils.centeredText(g, font, fp.getDisplayName(),
+                        uiX + 285, uiY + 73, SCColors.GUIDE_TEXT_DARK, false);
+
+                //times caught
+                Component caught = fcc == null || fcc.count() == 0 ?
+                        translatable("gui.guide.fish_of_the_day.not_caught") :
+                        Component.translatable("gui.guide.fish_of_the_day.caught", fcc.count());
+                ScreenUtils.centeredText(g, font, caught,
+                        uiX + 285, uiY + 83, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+            }
+
+            //sweet-spot types (no index entry, only reachable by turning pages)
+            case 4 ->
             {
                 HELP_PAGE_SWEETSPOTS.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, sweetspotsIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //upgrades
-            case 4 ->
+            case 5 ->
             {
                 HELP_PAGE_UPGRADES.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, upgradeIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //hooks & bobbers & baits
-            case 5 ->
+            case 6 ->
             {
                 HELP_PAGE_HOOKS_BOBBERS_BAITS.render(g, uiX, uiY);
 
@@ -1056,7 +1102,7 @@ public class FishingGuideScreen extends Screen
             }
 
             //cosmetics
-            case 6 ->
+            case 7 ->
             {
                 HELP_PAGE_COSMETICS.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, cosmeticsIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1070,14 +1116,14 @@ public class FishingGuideScreen extends Screen
             }
 
             //tournaments
-            case 7 ->
+            case 8 ->
             {
                 HELP_PAGE_TOURNAMENTS.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, standIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //message-in-a-bottle
-            case 8 ->
+            case 9 ->
             {
                 HELP_PAGE_MESSAGES.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, letterIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1120,7 +1166,7 @@ public class FishingGuideScreen extends Screen
                 }
 
                 //messages found text
-                ScreenUtils.centeredText(g, font, translatable("gui.guide.page.8.left.messages_found"),
+                ScreenUtils.centeredText(g, font, translatable("gui.guide.page.9.left.messages_found"),
                         uiX + 286, uiY + 157, SCColors.GUIDE_TEXT_DARK, false);
 
                 //scrollable messages icons
@@ -1149,14 +1195,14 @@ public class FishingGuideScreen extends Screen
             }
 
             //selling bin
-            case 9 ->
+            case 10 ->
             {
                 HELP_PAGE_SELLING.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, sellingBinIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //aquariums
-            case 10 ->
+            case 11 ->
             {
                 HELP_PAGE_AQUARIUM.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, aquariumIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1166,7 +1212,7 @@ public class FishingGuideScreen extends Screen
             }
 
             //selling bin
-            case 11 ->
+            case 12 ->
             {
                 HELP_PAGE_DISPLAY.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, displayIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1175,7 +1221,7 @@ public class FishingGuideScreen extends Screen
             }
 
             //stats and trophies
-            case 12 ->
+            case 13 ->
             {
                 HELP_PAGE_TROPHIES.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, letterIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1318,8 +1364,8 @@ public class FishingGuideScreen extends Screen
                             case 1 -> page = 1;
                             case 2 -> page = 2;
                             case 3 -> page = 3;
-                            case 4 -> page = 4;
-                            case 5 -> page = 5;
+                            case 4 -> page = 5;
+                            case 5 -> page = 6;
                         }
                         if (i == 6) menu = MenuEntry.SETTINGS;
                     }
@@ -1350,12 +1396,12 @@ public class FishingGuideScreen extends Screen
                                 menu = MenuEntry.HELP;
                                 switch (i)
                                 {
-                                    case 7 -> page = 6;
-                                    case 8 -> page = 7;
-                                    case 9 -> page = 8;
-                                    case 10 -> page = 9;
-                                    case 11 -> page = 10;
-                                    case 12 -> page = 12;
+                                    case 7 -> page = 7;
+                                    case 8 -> page = 8;
+                                    case 9 -> page = 9;
+                                    case 10 -> page = 10;
+                                    case 11 -> page = 11;
+                                    case 12 -> page = 13;
                                 }
                             }
                         }
@@ -1981,12 +2027,12 @@ public class FishingGuideScreen extends Screen
 
         rodIcon = new ItemStack(SCItems.ROD.get());
         sweetspotsIcon = new ItemStack(SCItems.AURORA.get());
+        fishOfTheDayIcon = new ItemStack(SCItems.AURORA.get());
         tackleBoxIcon = new ItemStack(SCBlocks.TACKLE_BOX.get());
         treasureIcon = new ItemStack(Items.DIAMOND);
         cosmeticsIcon = new ItemStack(SCBlocks.FISHERMAN_HAT_BLUE.get());
         templateIcon = new ItemStack(SCItems.PEARL_SMITHING_TEMPLATE.get());
         baitIcon = new ItemStack(SCItems.CHERRY_BAIT.get());
-        var auroraIcon = new ItemStack(SCItems.AURORA.get());
         upgradeIcon = new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
         hookIcon = new ItemStack(SCItems.HOOK.get());
         standIcon = new ItemStack(SCBlocks.STAND.get());
@@ -2024,7 +2070,7 @@ public class FishingGuideScreen extends Screen
                 Pair.of(rodIcon, "gui.guide.index.basics"),
                 Pair.of(tackleBoxIcon, "gui.guide.index.tackle_box"),
                 Pair.of(treasureIcon, "gui.guide.index.treasures"),
-                Pair.of(auroraIcon, "gui.guide.index.sweetspots"),
+                Pair.of(fishOfTheDayIcon, "gui.guide.index.fish_of_the_day"),
                 Pair.of(upgradeIcon, "gui.guide.index.upgrades"),
                 Pair.of(hookIcon, "gui.guide.index.hooks_bobbers_baits"),
                 Pair.of(settingsIcon, "gui.guide.index.settings"),
