@@ -96,8 +96,7 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image HELP_PAGE_AQUARIUM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_aquarium.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_DISPLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_display.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_TROPHIES = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies.png"), 420, 260);
-    //reuses the display page texture (both pages lined with a title and icon slot)
-    private static final ScreenUtils.Image HELP_PAGE_FISH_OF_THE_DAY = HELP_PAGE_DISPLAY;
+    private static final ScreenUtils.Image HELP_PAGE_FISH_OF_THE_DAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_fotd_golden.png"), 420, 260);
 
     private static final ScreenUtils.Image ARROW_PREVIOUS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous.png"), 420, 260);
     private static final ScreenUtils.Image ARROW_PREVIOUS_PRESSED = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous_pressed.png"), 420, 260);
@@ -330,22 +329,28 @@ public class FishingGuideScreen extends Screen
         //opened from jei/emi, go to that entry instead of the tracked one
         if (openOnEntry != null)
         {
-            for (int i = 0; i < entries.size(); i++)
-            {
-                if (entries.get(i).equals(openOnEntry))
-                {
-                    menu = MenuEntry.ENTRY;
-                    page = i / 2;
-
-                    if (i % 2 == 0)
-                        highlightLeftAlpha = 0.5f;
-                    else
-                        highlightRightAlpha = 0.5f;
-                }
-            }
+            goToEntry(openOnEntry);
 
             //only once, init runs again when the window is resized
             openOnEntry = null;
+        }
+    }
+
+    //turns to the page of that entry and highlights it, does nothing if it has no entry
+    private void goToEntry(FishProperties fp)
+    {
+        for (int i = 0; i < entries.size(); i++)
+        {
+            if (entries.get(i).equals(fp))
+            {
+                menu = MenuEntry.ENTRY;
+                page = i / 2;
+
+                if (i % 2 == 0)
+                    highlightLeftAlpha = 0.5f;
+                else
+                    highlightRightAlpha = 0.5f;
+            }
         }
     }
 
@@ -1026,7 +1031,7 @@ public class FishingGuideScreen extends Screen
                 renderItemWithHoverAndEmi(g, treasureIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
-            //fish of the day
+            //fish of the day & golden fish
             case 3 ->
             {
                 HELP_PAGE_FISH_OF_THE_DAY.render(g, uiX, uiY);
@@ -1035,38 +1040,56 @@ public class FishingGuideScreen extends Screen
                 Level level = Minecraft.getInstance().level;
                 FishProperties fp = level == null ? null : FishOfTheDay.getFP(level);
 
+                //golden fish icon, golden version of today's fish
+                ItemStack goldenStack = fp == null ? new ItemStack(SCItems.PETALDRIFT_CARP.get()) : fp.catchInfo().fish().toStack();
+                SCDataComponents.set(goldenStack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
+                ScreenUtils.item(g, goldenStack, uiX + 321, uiY + 39);
+
+                //today's fish, same layout as the calendar overlay (header, icon, name, caught) centered on the left page
+                int centerX = uiX + 122;
+
+                //moves the whole today's fish block down
+                int fotdOffset = 10;
+
+                ScreenUtils.centeredText(g, font, translatable("gui.guide.fish_of_the_day.today"),
+                        centerX, uiY + 128 + fotdOffset, SCColors.GUIDE_TEXT_DARK, false);
+
                 //no fish today
                 if (fp == null)
                 {
                     ScreenUtils.centeredText(g, font, translatable("gui.guide.fish_of_the_day.none"),
-                            uiX + 285, uiY + 73, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+                            centerX, uiY + 151 + fotdOffset, SCColors.GUIDE_TEXT_SEMI_DARK, false);
                     return;
                 }
 
                 FishCaughtCounter fcc = fishCaughtCounterMap.get(fp.toLoc(level));
 
                 //fish icon, click to open its entry
+                int iconX = centerX - 8;
+                int iconY = uiY + 140 + fotdOffset;
                 ItemStack fishStack = fp.catchInfo().fish().toStack();
-                ScreenUtils.item(g, fishStack, uiX + 321, uiY + 39);
-                if (mouseX > uiX + 321 && mouseX < uiX + 321 + 16 && mouseY > uiY + 39 && mouseY < uiY + 39 + 16)
+                ScreenUtils.fill(g, iconX - 1, iconY - 1, 18, 18, SCColors.GUIDE_WHITE);
+                ScreenUtils.item(g, fishStack, iconX, iconY);
+                if (mouseX > iconX && mouseX < iconX + 16 && mouseY > iconY && mouseY < iconY + 16)
                 {
-                    ScreenUtils.outline(g, uiX + 321 - 2, uiY + 39 - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
+                    ScreenUtils.outline(g, iconX - 2, iconY - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
                     ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc == null ? 0 : fcc.count()));
 
                     if (clicked)
-                        Minecraft.getInstance().setScreen(new IsolatedFPScreen(fp, this));
+                    {
+                        clicked = false;
+                        player.playSound(SCSounds.PAGE_TURN.get());
+                        goToEntry(fp);
+                    }
                 }
 
                 //fish name
                 ScreenUtils.centeredText(g, font, fp.getDisplayName(),
-                        uiX + 285, uiY + 73, SCColors.GUIDE_TEXT_DARK, false);
+                        centerX, uiY + 161 + fotdOffset, SCColors.GUIDE_TEXT_DARK, false);
 
-                //times caught
-                Component caught = fcc == null || fcc.count() == 0 ?
-                        translatable("gui.guide.fish_of_the_day.not_caught") :
-                        Component.translatable("gui.guide.fish_of_the_day.caught", fcc.count());
-                ScreenUtils.centeredText(g, font, caught,
-                        uiX + 285, uiY + 83, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+                //times caught, same text as the overlay
+                ScreenUtils.centeredText(g, font, Component.translatable("gui.starcatcher.fish_of_the_day.caught", fcc == null ? 0 : fcc.count()),
+                        centerX, uiY + 172 + fotdOffset, SCColors.GUIDE_TEXT_SEMI_DARK, false);
             }
 
             //sweet-spot types (no index entry, only reachable by turning pages)
@@ -1978,8 +2001,8 @@ public class FishingGuideScreen extends Screen
         Minecraft.getInstance().setScreen(new FishingGuideScreen(displayBP, signedGuide));
     }
 
-    //whether the guide can open on this fish entry, requireCaught false also allows unknown entries (star sky)
-    public static boolean canOpenOnEntry(FishProperties fp, boolean requireCaught)
+    //whether the guide can open on this fish entry, caught or not
+    public static boolean canOpenOnEntry(FishProperties fp)
     {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return false;
@@ -1989,17 +2012,13 @@ public class FishingGuideScreen extends Screen
         if (!SCConfig.ALLOW_GUIDE_KEYBIND.get() && !player.getInventory().hasAnyMatching(o -> o.is(SCItems.GUIDE)))
             return false;
 
-        //only for fish already caught, unless unknown entries are allowed
-        if (requireCaught && !SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(fp.toLoc(player.level())))
-            return false;
-
         return true;
     }
 
     //used by jei/emi and the star sky, opens the guide on the fish entry if possible
-    public static boolean tryOpenOnEntry(FishProperties fp, boolean requireCaught)
+    public static boolean tryOpenOnEntry(FishProperties fp)
     {
-        if (!canOpenOnEntry(fp, requireCaught)) return false;
+        if (!canOpenOnEntry(fp)) return false;
 
         FishingGuideScreen screen = new FishingGuideScreen(BlockPos.ZERO, null);
         screen.openOnEntry = fp;
@@ -2028,6 +2047,10 @@ public class FishingGuideScreen extends Screen
         rodIcon = new ItemStack(SCItems.ROD.get());
         sweetspotsIcon = new ItemStack(SCItems.AURORA.get());
         fishOfTheDayIcon = new ItemStack(SCItems.AURORA.get());
+
+        //golden aurora for the index, the page covers golden fish too
+        var fishOfTheDayIndexIcon = new ItemStack(SCItems.AURORA.get());
+        //SCDataComponents.set(fishOfTheDayIndexIcon, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
         tackleBoxIcon = new ItemStack(SCBlocks.TACKLE_BOX.get());
         treasureIcon = new ItemStack(Items.DIAMOND);
         cosmeticsIcon = new ItemStack(SCBlocks.FISHERMAN_HAT_BLUE.get());
@@ -2070,7 +2093,7 @@ public class FishingGuideScreen extends Screen
                 Pair.of(rodIcon, "gui.guide.index.basics"),
                 Pair.of(tackleBoxIcon, "gui.guide.index.tackle_box"),
                 Pair.of(treasureIcon, "gui.guide.index.treasures"),
-                Pair.of(fishOfTheDayIcon, "gui.guide.index.fish_of_the_day"),
+                Pair.of(fishOfTheDayIndexIcon, "gui.guide.index.fish_of_the_day"),
                 Pair.of(upgradeIcon, "gui.guide.index.upgrades"),
                 Pair.of(hookIcon, "gui.guide.index.hooks_bobbers_baits"),
                 Pair.of(settingsIcon, "gui.guide.index.settings"),

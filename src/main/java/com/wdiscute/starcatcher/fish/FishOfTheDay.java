@@ -3,6 +3,10 @@ package com.wdiscute.starcatcher.fish;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.FishOfTheDaySavedData;
 import com.wdiscute.starcatcher.data.network.CBFishOfTheDayPayload;
+import com.wdiscute.starcatcher.registry.SCDataMaps;
+import com.wdiscute.starcatcher.sky.StarData;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -14,41 +18,86 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
- * One fish is picked every minecraft day (overworld day time).
+ * One fish is picked every night, when the moon rises (overworld day time), from the stars that show on that night's moon phase.
  * Server keeps it in {@link FishOfTheDaySavedData}, client gets it synced on login and whenever it changes.
  */
 public class FishOfTheDay
 {
     public static final long TICKS_PER_DAY = 24000L;
 
+    //day time the sun sets and the moon rises on the other side, solved from the overworld's celestial angle on first use
+    private static long moonriseTicks = -1;
+
     //synced from server, MISSINGNO if none
     private static ResourceLocation clientFish = Starcatcher.MISSINGNO;
 
     public static void tick(MinecraftServer server)
     {
-        //once per second is plenty
-        if (server.getTickCount() % 20 != 0) return;
+        if (server.getTickCount() % 60 != 0) return;
 
         ServerLevel overworld = server.overworld();
         FishOfTheDaySavedData data = FishOfTheDaySavedData.get(overworld);
-        long day = overworld.getDayTime() / TICKS_PER_DAY;
+        long night = getNight(overworld);
 
-        //reroll on a new day, or if the fish was removed by a datapack
+        //reroll when the moon rises, or if the fish was removed by a datapack
         boolean removed = !data.getFish().equals(Starcatcher.MISSINGNO) && FishApi.getFP(overworld, data.getFish()) == null;
-        if (data.getDay() != day || removed)
-            reroll(overworld, day);
+        if (data.getDay() != night || removed)
+            reroll(overworld, night);
     }
 
-    public static void reroll(ServerLevel level, long day)
+    /**
+     * @return which night it is, goes up by one every moonrise. Daytime counts as the night before it
+     */
+    public static long getNight(ServerLevel level)
     {
-        FishOfTheDaySavedData data = FishOfTheDaySavedData.get(level);
+        ServerLevel overworld = level.getServer().overworld();
+        return Math.floorDiv(overworld.getDayTime() - getMoonriseTicks(overworld), TICKS_PER_DAY);
+    }
+
+    //first day time after noon where the sun reaches the horizon (celestial angle 0.25), the moon rises opposite to it
+    private static long getMoonriseTicks(ServerLevel overworld)
+    {
+        if (moonriseTicks != -1) return moonriseTicks;
+
+        moonriseTicks = 12000;
+        for (long t = 6000; t < 18000; t++)
+        {
+            if (overworld.dimensionType().timeOfDay(t) >= 0.25f)
+            {
+                moonriseTicks = t;
+                break;
+            }
+        }
+
+        return moonriseTicks;
+    }
+
+    public static void reroll(ServerLevel level, long night)
+    {
+        ServerLevel overworld = level.getServer().overworld();
+        FishOfTheDaySavedData data = FishOfTheDaySavedData.get(overworld);
         ResourceLocation old = data.getFish();
 
-        //only fishes that can actually be caught somewhere
-        List<FishProperties> fishes = FishApi.getFishes(level).stream().filter(o -> o.baseChance() > 0).toList();
+        //moon phase of that night, same one the star sky uses
+        int moonPhase = overworld.dimensionType().moonPhase(night * TICKS_PER_DAY + getMoonriseTicks(overworld));
+
+        //only fishes that can be caught somewhere and whose star is in the sky tonight
+        Registry<FishProperties> registry = FishApi.getRegistry(overworld);
+        List<FishProperties> fishes = new ArrayList<>();
+        for (Map.Entry<ResourceKey<FishProperties>, StarData> entry : registry.getDataMap(SCDataMaps.STAR).entrySet())
+        {
+            FishProperties fp = registry.get(entry.getKey());
+            if (fp == null) continue;
+            if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) continue;
+            if (fp.baseChance() <= 0) continue;
+            if (!entry.getValue().showsOnMoonPhase(moonPhase)) continue;
+            fishes.add(fp);
+        }
 
         ResourceLocation rolled = Starcatcher.MISSINGNO;
 
@@ -59,7 +108,7 @@ public class FishOfTheDay
             if (key != null) rolled = key;
         }
 
-        data.set(day, rolled);
+        data.set(night, rolled);
 
         if (!rolled.equals(old))
             PacketDistributor.sendToAllPlayers(new CBFishOfTheDayPayload(rolled));
@@ -68,7 +117,7 @@ public class FishOfTheDay
     public static void set(ServerLevel level, ResourceLocation fish)
     {
         FishOfTheDaySavedData data = FishOfTheDaySavedData.get(level);
-        data.set(level.getServer().overworld().getDayTime() / TICKS_PER_DAY, fish);
+        data.set(getNight(level), fish);
         PacketDistributor.sendToAllPlayers(new CBFishOfTheDayPayload(fish));
     }
 

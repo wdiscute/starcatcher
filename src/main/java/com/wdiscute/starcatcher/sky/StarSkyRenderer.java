@@ -3,12 +3,15 @@ package com.wdiscute.starcatcher.sky;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.compat.IrisCompat;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.utils.Utils;
+import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -28,6 +31,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -58,6 +62,17 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
     public static final float LINE_ALPHA = 0.6f;
     public static final float LINE_FAINT_ALPHA = 0.15f;
 
+    //shader packs dim translucent entities a lot, so stars and lines get their alpha multiplied
+    public static final float SHADER_BRIGHTNESS = 4f;
+
+    //fish of the day star, bigger and bright gold with a square ring pulsing out of it
+    public static final float FISH_OF_THE_DAY_SIZE = 1.8f;
+    public static final int FISH_OF_THE_DAY_COLOR = 0xFFD23F;
+    public static final long RING_PERIOD_MS = 1600;
+    public static final float RING_MAX_SIZE = 4f;
+    public static final float RING_HALF_WIDTH = 0.04f;
+    public static final float RING_ALPHA = 0.8f;
+
     //degrees from the crosshair a star can be to show its name
     public static final float PICK_ANGLE = 0.5f;
     //tooltips and labels hide below this visibility
@@ -73,6 +88,7 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         public float visibility;
         public float radius;
         public boolean caught;
+        public boolean fishOfTheDay;
     }
 
     public StarSkyRenderer(EntityRendererProvider.Context context)
@@ -102,11 +118,12 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
 
         float distance = Math.min(DISTANCE, mc.options.getEffectiveRenderDistance() * 16 * 0.7f);
         float scale = distance / DISTANCE;
-        float timeOfDay = level.getTimeOfDay(partialTick);
+        float timeOfDay = smoothTimeOfDay(level, partialTick);
         int moonPhase = level.getMoonPhase();
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
         Registry<FishProperties> registry = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
         Map<ResourceKey<FishProperties>, StarData> dataMap = registry.getDataMap(SCDataMaps.STAR);
+        ResourceLocation fishOfTheDay = FishOfTheDay.getClientFish();
 
         //gather the stars of tonight
         List<Star> stars = new ArrayList<>();
@@ -131,7 +148,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             star.dir = StarSky.toWorld(data.angle(), data.height(), timeOfDay);
             star.pos = new Vector3f(star.dir).mul(distance);
             star.visibility = StarSky.horizonFade(star.dir) * skyAlpha;
-            star.radius = STAR_RADIUS * scale * data.size() * (caught ? 1 : UNCAUGHT_SIZE);
+            star.fishOfTheDay = fish.equals(fishOfTheDay);
+            star.radius = STAR_RADIUS * scale * data.size() * (star.fishOfTheDay ? FISH_OF_THE_DAY_SIZE : caught ? 1 : UNCAUGHT_SIZE);
             star.caught = caught;
             stars.add(star);
             starsByFish.put(fish, star);
@@ -152,6 +170,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         PoseStack.Pose pose = ps.last();
         VertexConsumer vc = buffers.getBuffer(RENDER_TYPE);
 
+        //brighter with shaders on
+        float brightness = IrisCompat.isLoaded() && IrisCompat.isShaderPackInUse() ? SHADER_BRIGHTNESS : 1;
+
         //lines
         for (Utils.Duo<ResourceLocation, ResourceLocation> line : SCDataEntries.CONSTELLATION_LINES.get())
         {
@@ -159,7 +180,7 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             Star b = starsByFish.get(line.second());
             if (a == null || b == null) continue;
 
-            float alpha = Math.min(a.visibility, b.visibility) * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA);
+            float alpha = Math.min(1, Math.min(a.visibility, b.visibility) * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
             if (alpha < 0.01f) continue;
 
             line(vc, pose, a, b, LINE_GAP * scale, LINE_HALF_WIDTH * scale, FastColor.ARGB32.color((int) (alpha * 255), 0xFFFFFF));
@@ -171,7 +192,25 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         float caughtAlpha = player.isScoping() ? 1 : CAUGHT_NOT_SCOPING_ALPHA;
         for (Star star : stars)
         {
-            float alpha = star.visibility * (star.caught ? caughtAlpha : UNCAUGHT_ALPHA);
+            //fish of the day is always fully bright, caught or not
+            if (star.fishOfTheDay)
+            {
+                if (star.visibility < 0.01f) continue;
+
+                float starAlpha = Math.min(1, star.visibility * brightness);
+                quad(vc, pose, star.pos, left, up, star.radius, FastColor.ARGB32.color((int) (starAlpha * 255), FISH_OF_THE_DAY_COLOR));
+
+                //ring grows from the star outwards while fading
+                float t = (Util.getMillis() % RING_PERIOD_MS) / (float) RING_PERIOD_MS;
+                float ringAlpha = Math.min(1, star.visibility * RING_ALPHA * (1 - t) * brightness);
+                float ringRadius = star.radius * (1 + t * (RING_MAX_SIZE - 1));
+                if (ringAlpha >= 0.01f)
+                    squareRing(vc, pose, star.pos, left, up, ringRadius, RING_HALF_WIDTH * scale,
+                            FastColor.ARGB32.color((int) (ringAlpha * 255), FISH_OF_THE_DAY_COLOR));
+                continue;
+            }
+
+            float alpha = Math.min(1, star.visibility * (star.caught ? caughtAlpha : UNCAUGHT_ALPHA) * brightness);
             if (alpha < 0.01f) continue;
 
             quad(vc, pose, star.pos, left, up, star.radius, FastColor.ARGB32.color((int) (alpha * 255), star.data.color()));
@@ -208,6 +247,24 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         }
 
         ps.popPose();
+    }
+
+    //vanilla's getTimeOfDay ignores partialTick, so the sky only moves once per tick and looks jerky through the spyglass
+    //this lerps between this tick's and the next tick's angle instead
+    public static float smoothTimeOfDay(ClientLevel level, float partialTick)
+    {
+        long dayTime = level.getDayTime();
+        float now = level.dimensionType().timeOfDay(dayTime);
+
+        //time is frozen, nothing to lerp
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) return now;
+
+        float next = level.dimensionType().timeOfDay(dayTime + 1);
+
+        //wraps from 1 back to 0 at noon
+        if (next < now) next += 1;
+
+        return Mth.frac(Mth.lerp(partialTick, now, next));
     }
 
     private static Star pickStar(List<Star> stars, Vector3f look)
@@ -268,6 +325,28 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         vertex(vc, pose, pos.x + lx - ux, pos.y + ly - uy, pos.z + lz - uz, 1, 0, color);
         vertex(vc, pose, pos.x + lx + ux, pos.y + ly + uy, pos.z + lz + uz, 1, 1, color);
         vertex(vc, pose, pos.x - lx + ux, pos.y - ly + uy, pos.z - lz + uz, 0, 1, color);
+    }
+
+    //square outline facing the camera, radius is the middle of the outline
+    private static void squareRing(VertexConsumer vc, PoseStack.Pose pose, Vector3f pos, Vector3f left, Vector3f up, float radius, float halfWidth, int color)
+    {
+        float in = radius - halfWidth;
+        float out = radius + halfWidth;
+
+        //top and bottom bars cover the corners, sides fit between them
+        rect(vc, pose, pos, left, up, -out, in, out, out, color);
+        rect(vc, pose, pos, left, up, -out, -out, out, -in, color);
+        rect(vc, pose, pos, left, up, -out, -in, -in, in, color);
+        rect(vc, pose, pos, left, up, in, -in, out, in, color);
+    }
+
+    //rectangle facing the camera, x along left and y along up, relative to pos
+    private static void rect(VertexConsumer vc, PoseStack.Pose pose, Vector3f pos, Vector3f left, Vector3f up, float x0, float y0, float x1, float y1, int color)
+    {
+        vertex(vc, pose, pos.x + left.x * x0 + up.x * y0, pos.y + left.y * x0 + up.y * y0, pos.z + left.z * x0 + up.z * y0, 0, 0, color);
+        vertex(vc, pose, pos.x + left.x * x1 + up.x * y0, pos.y + left.y * x1 + up.y * y0, pos.z + left.z * x1 + up.z * y0, 1, 0, color);
+        vertex(vc, pose, pos.x + left.x * x1 + up.x * y1, pos.y + left.y * x1 + up.y * y1, pos.z + left.z * x1 + up.z * y1, 1, 1, color);
+        vertex(vc, pose, pos.x + left.x * x0 + up.x * y1, pos.y + left.y * x0 + up.y * y1, pos.z + left.z * x0 + up.z * y1, 0, 1, color);
     }
 
     //thin strip facing the camera from star a to star b, stopping short of both stars

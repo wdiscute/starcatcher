@@ -178,6 +178,8 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleBlockItem(ACACIA_FISH_PLAQUE.get());
         simpleBlockItem(MANGROVE_FISH_PLAQUE.get());
 
+        simpleBlockItem(FISH_OF_THE_DAY_CALENDAR.get());
+
     }
 
     private ItemModelBuilder simpleItem(DeferredItem<? extends Item> item)

@@ -72,6 +72,16 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_fish", has(SCTags.HAS_TARGETED_BAIT))
                 .save(output);
 
+        //fish of the day calendar, any fish surrounded by paper
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCBlocks.FISH_OF_THE_DAY_CALENDAR)
+                .define('P', Items.PAPER)
+                .define('F', ItemTags.FISHES)
+                .pattern("PPP")
+                .pattern("PFP")
+                .pattern("PPP")
+                .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+                .save(output);
+
         //fish plaques
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCBlocks.OAK_FISH_PLAQUE)
                 .define('S', Items.STICK)

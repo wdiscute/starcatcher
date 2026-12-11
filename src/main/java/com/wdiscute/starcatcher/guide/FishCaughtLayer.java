@@ -5,6 +5,9 @@ import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.utils.ScreenUtils;
@@ -17,6 +20,7 @@ import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FastColor;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class FishCaughtLayer implements LayeredDraw.Layer
@@ -27,6 +31,10 @@ public class FishCaughtLayer implements LayeredDraw.Layer
     public static long caughtMS = 0;
     public static String tournamentScore = "";
     public static boolean perfectCatch = false;
+
+    //line above the fish, used by the fish of the day calendar (empty for normal catches)
+    public static Component header = Component.empty();
+    public static long durationMS = 9000;
 
     Font font;
 
@@ -45,14 +53,36 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         sizeAndWeight = Component.literal(size + " / " + weight + " (" + (int) percentile + "%)");
         tournamentScore = "";
         perfectCatch = perfect;
+        header = Component.empty();
+        durationMS = 9000;
+        caughtMS = System.currentTimeMillis();
+    }
+
+    //clicking a fish of the day calendar
+    public static void showFishOfTheDay(FishProperties fp)
+    {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) return;
+
+        FishCaughtCounter fcc = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.get(fp.toLoc(player.level()));
+        int caught = fcc == null ? 0 : fcc.count();
+
+        fish = fp.catchInfo().fish().toStack();
+        name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
+        sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
+        tournamentScore = "";
+        perfectCatch = false;
+        header = Component.translatable("gui.starcatcher.fish_of_the_day.header");
+        durationMS = 10000;
         caughtMS = System.currentTimeMillis();
     }
 
     //tournament points from the catch, the update arrives right after the fish
     public static void showTournamentScore(String score)
     {
-        //no fish showing
+        //no fish showing, or showing the fish of the day
         if (System.currentTimeMillis() > caughtMS + 3000) return;
+        if (!header.getString().isEmpty()) return;
 
         tournamentScore = score;
     }
@@ -66,18 +96,21 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         //f3 debug screen covers it
         if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
 
-        if (!SCConfig.SHOW_CAUGHT_FISH_OVERLAY.get()) return;
+        //fish of the day is clicked on purpose, so it ignores the config
+        boolean fishOfTheDay = !header.getString().isEmpty();
+
+        if (!fishOfTheDay && !SCConfig.SHOW_CAUGHT_FISH_OVERLAY.get()) return;
         if (fish.isEmpty()) return;
         if (Minecraft.getInstance().player == null) return;
         if (Minecraft.getInstance().options.hideGui) return;
 
-        //hide after 9 seconds
-        if (System.currentTimeMillis() > caughtMS + 9000) return;
+        //hide after 9 seconds (10 for the fish of the day)
+        if (System.currentTimeMillis() > caughtMS + durationMS) return;
 
         font = Minecraft.getInstance().font;
 
         //fade out on the last second
-        long msLeft = caughtMS + 9000 - System.currentTimeMillis();
+        long msLeft = caughtMS + durationMS - System.currentTimeMillis();
         int alpha = 255;
         if (msLeft < 1000)
             alpha = (int) (msLeft * 255 / 1000);
@@ -105,6 +138,10 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         //perfect catch, wavy gold text above the fish
         if (perfectCatch)
             renderMotionText(g, Tooltips.resolveTagsToComponentFromTranslationKey("gui.starcatcher.perfect_catch"), x, y - 47, FastColor.ARGB32.color(alpha, SCColors.PERFECT_CATCH));
+
+        //fish of the day, same spot as the perfect catch text
+        if (fishOfTheDay)
+            ScreenUtils.centeredText(g, font, header, x, y - 47, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);
 
         //name
         ScreenUtils.centeredText(g, font, name, x, y - 15, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);

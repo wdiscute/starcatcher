@@ -58,6 +58,8 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         dropSelf(CLAM.get());
         dropSelf(CONCH.get());
+
+        dropSelf(FISH_OF_THE_DAY_CALENDAR.get());
     }
 
     @Override
@@ -79,6 +81,8 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         list.add(CLAM.get());
         list.add(CONCH.get());
+
+        list.add(FISH_OF_THE_DAY_CALENDAR.get());
         return list::iterator;
     }
 }

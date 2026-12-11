@@ -28,7 +28,7 @@ public class StarcatcherShowInGuideEmiWidget extends Widget
         if(mouseX > x && mouseX < x + 19 && mouseY > y && mouseY < y + 19)
         {
             //open in the guide if possible, otherwise the isolated page
-            if (!FishingGuideScreen.tryOpenOnEntry(fp, true))
+            if (!FishingGuideScreen.tryOpenOnEntry(fp))
                 Minecraft.getInstance().setScreen(new IsolatedEmiFPScreen(fp, Minecraft.getInstance().screen));
             return true;
         }

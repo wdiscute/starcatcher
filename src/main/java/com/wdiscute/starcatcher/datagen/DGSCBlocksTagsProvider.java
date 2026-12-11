@@ -40,6 +40,7 @@ public class DGSCBlocksTagsProvider extends BlockTagsProvider
         tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(SCBlocks.STAND.value())
                 .add(SCBlocks.DISPLAY.value())
+                .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR.value())
                 .add(SBBlocks.SELLING_BIN.value())
         ;
     }

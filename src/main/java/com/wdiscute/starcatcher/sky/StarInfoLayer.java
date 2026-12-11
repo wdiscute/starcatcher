@@ -101,8 +101,8 @@ public class StarInfoLayer implements LayeredDraw.Layer
         if (gui.overlayMessageTime > 0)
             y -= 12;
 
-        //open in guide hint, unknown entries too
-        if (FishingGuideScreen.canOpenOnEntry(fp, false))
+        //open in guide hint
+        if (FishingGuideScreen.canOpenOnEntry(fp))
         {
             Component hint = Component.translatable("gui.starcatcher.star_info.open_in_guide", SCKeymappings.OPEN_STAR_IN_GUIDE.getTranslatedKeyMessage());
             ScreenUtils.centeredText(g, font, hint, x, y - 4, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);

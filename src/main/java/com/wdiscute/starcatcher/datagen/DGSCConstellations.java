@@ -29,6 +29,9 @@ public class DGSCConstellations
     public static final List<Integer> MAP_3 = List.of(4, 5);
     public static final List<Integer> MAP_4 = List.of(6, 7);
 
+    //degrees between the two farthest stars of every constellation
+    public static final double CONSTELLATION_WIDTH = 12;
+
     public static final int BLUE = 0x9BB0FF;
     public static final int BLUE_WHITE = 0xAABFFF;
     public static final int WHITE = 0xCAD7FF;
@@ -78,7 +81,7 @@ public class DGSCConstellations
             throw new IllegalStateException("No star " + starName + " in constellation " + name);
         }
 
-        //real positions turned and scaled so the constellation is 6 degrees wide and centered on angle and height
+        //real positions turned and scaled so the constellation is CONSTELLATION_WIDTH degrees wide and centered on angle and height
         public Map<String, Vec2> place()
         {
             //real positions as unit vectors
@@ -103,12 +106,12 @@ public class DGSCConstellations
             for (Vector3d o : real)
                 flat.add(new Vector2d(o.dot(east) / o.dot(center), o.dot(north) / o.dot(center)));
 
-            //scale the widest two stars to 6 degrees
+            //scale the widest two stars to CONSTELLATION_WIDTH degrees
             double widest = 0;
             for (Vector2d a : flat)
                 for (Vector2d b : flat)
                     widest = Math.max(widest, a.distance(b));
-            double scale = widest == 0 ? 0 : Math.toRadians(6) / widest;
+            double scale = widest == 0 ? 0 : Math.toRadians(CONSTELLATION_WIDTH) / widest;
 
             //target center and its directions in the sky frame
             double a = Math.toRadians(angle);

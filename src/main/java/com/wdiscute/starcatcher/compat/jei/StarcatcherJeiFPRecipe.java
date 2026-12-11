@@ -96,7 +96,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
                 if (input.isSimulate()) return true;
 
                 //open in the guide if possible, otherwise the isolated page
-                if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp, true))
+                if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp))
                     Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
                 return true;
             }

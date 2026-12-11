@@ -11,8 +11,8 @@ public class FishOfTheDaySavedData extends SavedData
 {
     public static final String NAME = "fish_of_the_day";
 
-    //day the fish was rolled on, -1 means never rolled
-    private long day = -1;
+    //night the fish was rolled on (see FishOfTheDay#getNight), MIN_VALUE means never rolled (-1 is the first day of a world)
+    private long day = Long.MIN_VALUE;
     private ResourceLocation fish = Starcatcher.MISSINGNO;
 
     public FishOfTheDaySavedData(long day, ResourceLocation fish)
@@ -63,7 +63,7 @@ public class FishOfTheDaySavedData extends SavedData
 
     public static FishOfTheDaySavedData load(CompoundTag compoundTag, HolderLookup.Provider registries)
     {
-        long day = compoundTag.contains("day") ? compoundTag.getLong("day") : -1;
+        long day = compoundTag.contains("day") ? compoundTag.getLong("day") : Long.MIN_VALUE;
         ResourceLocation fish = ResourceLocation.tryParse(compoundTag.getString("fish"));
         return new FishOfTheDaySavedData(day, fish == null ? Starcatcher.MISSINGNO : fish);
     }

@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
+import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxTooltipRenderer;
@@ -86,7 +87,7 @@ public class SCClientEvents
 
         //open the guide on the star being looked at through the spyglass
         if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
-            FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp, false);
+            FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
 
     }
 
@@ -107,6 +108,7 @@ public class SCClientEvents
         event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.FISH_OF_THE_DAY_CALENDAR.get(), CalendarBlockRenderer::new);
     }
 
     @SubscribeEvent
