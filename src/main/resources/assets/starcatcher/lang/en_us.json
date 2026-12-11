@@ -111,6 +111,9 @@
   "advancements.starcatcher.obtain_older_angler_trophy.title": "I am one of them.",
   "advancements.starcatcher.obtain_older_angler_trophy.description": "Obtain the Trophy of the Older Angler",
 
+  "advancements.starcatcher.speed_reader.title": "Speedy Reader",
+  "advancements.starcatcher.speed_reader.description": "Read the entirety of Starcatcher's Guide in 3 seconds",
+
 
   "gui.starcatcher.star_info.open_in_guide" : "[%s] to open in guide",
 

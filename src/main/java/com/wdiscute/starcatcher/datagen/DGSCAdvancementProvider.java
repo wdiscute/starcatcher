@@ -373,6 +373,15 @@ public class DGSCAdvancementProvider extends AdvancementProvider
                             null, AdvancementType.CHALLENGE, true, true, true)
                     .addCriterion("trophy", InventoryChangeTrigger.TriggerInstance.hasItems(SCBlocks.TROPHY_OF_THE_OLDER_ANGLER.get()))
                     .save(consumer, Starcatcher.rl("obtain_older_angler_trophy"), efh);
+
+            //speed reader, scroll from the guide's cover to its last page within 3 seconds
+            //impossible criterion, awarded from SBSpeedReaderPayload
+            Advancement.Builder.advancement()
+                    .parent(root)
+                    .display(SCItems.GUIDE.get(), title("speed_reader"), description("speed_reader"),
+                            null, AdvancementType.GOAL, true, true, true)
+                    .addCriterion("speed_reader", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                    .save(consumer, Starcatcher.rl("speed_reader"), efh);
         }
 
         //adds one fish_caught criterion per fish, and adds them all as one OR group to requirements

@@ -449,6 +449,12 @@ public class SCEvents
         );
 
         registrar.playToServer(
+                SBSpeedReaderPayload.TYPE,
+                SBSpeedReaderPayload.STREAM_CODEC,
+                SBSpeedReaderPayload::handle
+        );
+
+        registrar.playToServer(
                 SBSetEditableMessagePayload.TYPE,
                 SBSetEditableMessagePayload.STREAM_CODEC,
                 SBSetEditableMessagePayload::handle

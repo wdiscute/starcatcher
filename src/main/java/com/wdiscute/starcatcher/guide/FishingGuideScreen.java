@@ -14,6 +14,7 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.fish.*;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.data.network.SBSpeedReaderPayload;
 import com.wdiscute.starcatcher.data.network.SBTrackFishPayload;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageScreen;
@@ -185,6 +186,10 @@ public class FishingGuideScreen extends Screen
 
     float highlightLeftAlpha = 0;
     float highlightRightAlpha = 0;
+
+    //speed reader advancement
+    long speedReaderStart = -1;
+    boolean turningPageFromScroll;
 
     int arrowPressedFromScrollDecay;
     boolean arrowPreviousPressed;
@@ -539,6 +544,9 @@ public class FishingGuideScreen extends Screen
         arrowNextPressed = false;
         arrowPreviousPressed = false;
 
+        //clicking instead of scrolling doesnt count for the speed reader
+        if (!turningPageFromScroll) speedReaderStart = -1;
+
         //previous arrow
         if (x > 49 && x < 69 && y > 203 && y < 217)
         {
@@ -623,16 +631,31 @@ public class FishingGuideScreen extends Screen
                 if (scrollY > 0)
                 {
                     pressedInGuide = true;
+                    turningPageFromScroll = true;
                     mouseReleased(uiX + 50, uiY + 210, 0);
+                    turningPageFromScroll = false;
                     arrowPreviousPressed = true;
                     arrowPressedFromScrollDecay = 2;
                 }
                 else
                 {
+                    //start counting when scrolling away from the cover
+                    if (menu.equals(MenuEntry.COVER)) speedReaderStart = Util.getMillis();
+
                     pressedInGuide = true;
+                    turningPageFromScroll = true;
                     mouseReleased(uiX + 340, uiY + 210, 0);
+                    turningPageFromScroll = false;
                     arrowNextPressed = true;
                     arrowPressedFromScrollDecay = 2;
+
+                    //reached the last page from the cover fast enough
+                    if (menu.equals(MenuEntry.LAST) && speedReaderStart != -1)
+                    {
+                        if (Util.getMillis() - speedReaderStart <= 3000)
+                            PacketDistributor.sendToServer(SBSpeedReaderPayload.INSTANCE);
+                        speedReaderStart = -1;
+                    }
                 }
             }
         }
