@@ -20,12 +20,6 @@ public interface SCDataEntries
                     Utils.Duo.codec(Identifier.CODEC, "dimension", Codec.STRING, "looks_like"))
             .sync(Utils.Duo.streamCodec(Identifier.STREAM_CODEC, ByteBufCodecs.STRING_UTF8));
 
-    //todo void fishing with this
-    DataEntry<Map<String, Integer>> DIMENSION_VOID_LEVEL = DataEntry.register(Starcatcher.rl("dimension_void_level"),
-            Codec.unboundedMap(Codec.STRING, Codec.INT),
-            Map.of());
-
-
     //one entry is one line between two fish stars
     DataEntry.MultiEntry<Utils.Duo<Identifier, Identifier>> CONSTELLATION_LINES = DataEntry.MultiEntry.register(Starcatcher.rl("constellation_lines"),
             Utils.Duo.codec(Identifier.CODEC, "from", Identifier.CODEC, "to"))
