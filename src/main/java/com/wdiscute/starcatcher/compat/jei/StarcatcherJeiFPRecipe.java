@@ -27,7 +27,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.network.chat.Component;
@@ -162,7 +162,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
     public void bookButton(GuiGraphicsExtractor g, double mouseX, double mouseY)
     {
         boolean hovered = BOOK_BUTTON.containsPoint((int) mouseX, (int) mouseY);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_SPRITES.get(true, hovered),
+        g.blitSprite(GuiPipeline.TEXTURED, BUTTON_SPRITES.get(true, hovered),
                 BOOK_BUTTON.left(), BOOK_BUTTON.top(), BOOK_BUTTON.width(), BOOK_BUTTON.height());
         ScreenUtils.item(g, stack, BOOK_BUTTON.left() + 1, BOOK_BUTTON.top() + 1);
     }
@@ -244,7 +244,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
             if ((!stacks.isEmpty() && !stacks.get(0).is(SCItems.TREASURE)) || !lts.isEmpty() || !treasure.blacklist().isEmpty())
                 treasureIngredient = Ingredient.of(stacks.get(0).getItem());
             else
-                treasureIngredient = Ingredient.of(SCItems.TREASURE);
+                treasureIngredient = Ingredient.of(SCItems.TREASURE.get());
 
             //aurora
             restrictions.add(fp.getDisplayName());

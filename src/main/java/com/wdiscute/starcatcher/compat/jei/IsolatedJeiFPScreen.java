@@ -32,9 +32,12 @@ public class IsolatedJeiFPScreen extends IsolatedFPScreen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extractRenderState(GuiGraphicsExtractor g)
     {
-        super.extractRenderState(g, mouseX, mouseY, a);
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+
+        super.extractRenderState(g);
 
         BACKGROUND.render(g, uiX, uiY);
 

@@ -9,7 +9,6 @@ import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -98,7 +97,7 @@ public class FishProcessor extends AbstractProcessor
             else
             {
                 //percentile 0 is the biggest catch -> 1, percentile 50 or more -> 0
-                float topHalf = Mth.clamp((50 - caughtFishInfo.percentile()) / 50f, 0, 1);
+                float topHalf = Math.clamp((50 - caughtFishInfo.percentile()) / 50f, 0, 1);
                 multiplier = 1 + topHalf * (percentileMultiplier - 1);
             }
         }

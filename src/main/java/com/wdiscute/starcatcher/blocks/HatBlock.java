@@ -7,7 +7,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -22,7 +22,7 @@ public class HatBlock extends HorizontalDirectionalBlock implements SimpleWaterl
     {
         super(p
                 .noOcclusion()
-                .sound(SoundType.WOOL)
+                .sound(BlockSoundSets.WOOL)
                 .instabreak()
         );
     }
@@ -36,7 +36,7 @@ public class HatBlock extends HorizontalDirectionalBlock implements SimpleWaterl
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

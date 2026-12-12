@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,7 +35,7 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
                 .noOcclusion()
                 .noCollision()
                 .pushReaction(PushReaction.POPPED)
-                .sound(SoundType.BONE_BLOCK)
+                .sound(BlockSoundSets.BONE_BLOCK)
         );
     }
 
@@ -61,7 +62,7 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

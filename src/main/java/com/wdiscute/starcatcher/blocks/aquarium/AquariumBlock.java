@@ -3,12 +3,14 @@ package com.wdiscute.starcatcher.blocks.aquarium;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
+import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.TickableBlockEntity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
 import com.wdiscute.utils.MaybeStack;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.util.Prediction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,7 +70,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     {
         super(p
                 .pushReaction(PushReaction.IMMOVEABLE)
-                .sound(SoundType.GLASS)
+                .sound(BlockSoundSets.GLASS)
                 .strength(2.0F)
                 .noOcclusion());
     }
@@ -410,13 +412,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     {
         if (groundStack.getItem() instanceof BlockItem groundItem)
         {
-            SoundType soundType = groundItem.getBlock().defaultBlockState().getSoundType(level, pos, player);
-
-            level.playLocalSound(pos,
-                    place ? soundType.getPlaceSound() : soundType.getBreakSound(),
-                    SoundSource.BLOCKS,
-                    1.0F, 1.0F,
-                    false);
+            AbstractInteraction.playBlockSound(level, pos, groundItem.getBlock().defaultBlockState(), player, place);
         }
     }
 
@@ -431,7 +427,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override
@@ -483,7 +479,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     @Override
-    public boolean canPlaceLiquid(@org.jspecify.annotations.Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, Fluid type)
+    public boolean canPlaceLiquid(@org.jspecify.annotations.Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, FluidState fluidState)
     {
         return false;
     }

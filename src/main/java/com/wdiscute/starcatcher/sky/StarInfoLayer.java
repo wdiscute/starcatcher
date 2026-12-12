@@ -12,7 +12,6 @@ import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCKeymappings;
 import com.wdiscute.utils.ScreenUtils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Hud;
@@ -20,12 +19,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
-public class StarInfoLayer implements GuiLayer
+public class StarInfoLayer implements HudLayer
 {
     public static FishProperties fp;
     public static Identifier fishId;
@@ -53,7 +52,7 @@ public class StarInfoLayer implements GuiLayer
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker)
+    public void render(GuiGraphicsExtractor g)
     {
         //f1 hides the gui
         if (Minecraft.getInstance().gui.hud.isHidden()) return;

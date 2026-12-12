@@ -46,7 +46,7 @@ public class FishingRodItemMixin implements Tooltips.ItemTooltip
         if (!stack.is(Items.FISHING_ROD)) return List.of();
         if (!SCConfig.DISABLE_VANILLA_ROD.get()) return List.of();
 
-        return List.of("tooltip.minecraft.fishing_rod.0", "tooltip.minecraft.fishing_rod.1", "tooltip.minecraft.fishing_rod.2");
+        return List.of("tooltip.minecraft.fishing_rod.disable.0", "tooltip.minecraft.fishing_rod.disable.1", "tooltip.minecraft.fishing_rod.disable.2");
     }
 
     @Override

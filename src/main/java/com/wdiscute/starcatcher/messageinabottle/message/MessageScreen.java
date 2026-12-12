@@ -52,9 +52,9 @@ public class MessageScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extractRenderState(GuiGraphicsExtractor g)
     {
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.extractRenderState(g);
 
         ScreenUtils.Image image = new ScreenUtils.Image(message.background(), 512, 256);
 

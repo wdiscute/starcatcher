@@ -19,7 +19,7 @@ public class TackleBoxRodSlot extends Slot
 
     public TackleBoxRodSlot(TackleBoxMenu tackleMenu, Container container, int slot, int x, int y)
     {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.CONTAINER);
         this.tackleMenu = tackleMenu;
         tackleMenu.update();
     }

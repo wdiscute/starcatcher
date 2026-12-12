@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.minigame;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 public class PartialTickHelper
@@ -49,6 +48,6 @@ public class PartialTickHelper
 
         double partial = nanoSinceLastTick / (double) TICK_NANOS;
 
-        return (float) Mth.clamp(partial, 0.0f, 1.0f);
+        return (float) Math.clamp(partial, 0.0f, 1.0f);
     }
 }

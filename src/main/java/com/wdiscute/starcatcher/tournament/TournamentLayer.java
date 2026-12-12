@@ -5,17 +5,16 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.guide.NotificationLayer;
 import com.wdiscute.utils.ScreenUtils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 
 import java.text.DecimalFormat;
 import java.util.*;
 
-public class TournamentLayer implements GuiLayer
+public class TournamentLayer implements HudLayer
 {
     public static Tournament tournament;
 
@@ -45,7 +44,7 @@ public class TournamentLayer implements GuiLayer
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker)
+    public void render(GuiGraphicsExtractor g)
     {
         //f1 hides the gui
         if (Minecraft.getInstance().gui.hud.isHidden()) return;

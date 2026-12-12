@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.blocks;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -24,7 +25,7 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements SimpleWat
                 .noOcclusion()
                 .destroyTime(2)
                 .lightLevel((state) -> 5)
-                .sound(SoundType.AMETHYST)
+                .sound(BlockSoundSets.AMETHYST_BLOCK)
         );
     }
 
@@ -57,7 +58,7 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements SimpleWat
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

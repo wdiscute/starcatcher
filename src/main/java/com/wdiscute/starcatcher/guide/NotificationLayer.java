@@ -11,7 +11,6 @@ import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import com.wdiscute.utils.ScreenUtils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Hud;
@@ -20,13 +19,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 //everything that shows on screen and doesn't belong to another layer, caught fish, fish of the day and tournament announcements
-public class NotificationLayer implements GuiLayer
+public class NotificationLayer implements HudLayer
 {
     public static ItemStack fish = ItemStack.EMPTY;
     public static Component name = Component.empty();
@@ -115,7 +114,7 @@ public class NotificationLayer implements GuiLayer
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker)
+    public void render(GuiGraphicsExtractor g)
     {
         //f1 hides the gui
         if (Minecraft.getInstance().gui.hud.isHidden()) return;

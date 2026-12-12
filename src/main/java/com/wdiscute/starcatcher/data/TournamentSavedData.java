@@ -28,12 +28,11 @@ public class TournamentSavedData extends SavedData
     public static final SavedDataType<TournamentSavedData> ID = new SavedDataType<>(
             Starcatcher.rl("tournaments"),
             TournamentSavedData::new,
-            _ ->
-                    RecordCodecBuilder.create(instance -> instance.group(
-                            Tournament.CODEC.listOf().fieldOf("tournaments").forGetter(o -> o.tournaments),
-                            UNSEEN_CODEC.optionalFieldOf("unseen_results", Map.of()).forGetter(o -> o.unseenResults),
-                            PENDING_ITEMS_CODEC.optionalFieldOf("pending_items", Map.of()).forGetter(o -> o.pendingItems)
-                    ).apply(instance, TournamentSavedData::new))
+            RecordCodecBuilder.create(instance -> instance.group(
+                    Tournament.CODEC.listOf().fieldOf("tournaments").forGetter(o -> o.tournaments),
+                    UNSEEN_CODEC.optionalFieldOf("unseen_results", Map.of()).forGetter(o -> o.unseenResults),
+                    PENDING_ITEMS_CODEC.optionalFieldOf("pending_items", Map.of()).forGetter(o -> o.pendingItems)
+            ).apply(instance, TournamentSavedData::new))
     );
 
     public static final Codec<List<Tournament>> CODEC = Tournament.CODEC.listOf();
@@ -50,7 +49,7 @@ public class TournamentSavedData extends SavedData
         this.pendingItems = new HashMap<>(pendingItems);
     }
 
-    public TournamentSavedData(ServerLevel serverLevel)
+    public TournamentSavedData()
     {
 
     }

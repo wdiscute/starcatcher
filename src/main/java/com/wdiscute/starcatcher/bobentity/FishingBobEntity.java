@@ -36,6 +36,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -166,7 +167,7 @@ public class FishingBobEntity extends Projectile
         double d2 = player.getZ() - (double) f2 * 0.3;
         snapTo(d0, d1, d2, playerYRot, playerXRot);
 
-        Vec3 vec3 = new Vec3(-f3, Mth.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
+        Vec3 vec3 = new Vec3(-f3, Math.clamp(-(f5 / f4), -5.0F, 5.0F), -f2);
         double d3 = vec3.length();
         vec3 = vec3.multiply(0.6 / d3 + random.triangle(0.5F, 0.0103365), 0.6 / d3 + random.triangle(0.5F, 0.0103365), 0.6 / d3 + random.triangle(0.5F, 0.0103365));
 
@@ -282,7 +283,8 @@ public class FishingBobEntity extends Projectile
     @Override
     public void tick()
     {
-        syncedRandom.setSeed(getUUID().getLeastSignificantBits() ^ level().getGameTime());
+        //same on client and server so both predict the same bobbing, mixed so consecutive ticks dont give almost the same values
+        syncedRandom.setSeed(RandomSupport.mixStafford13(getUUID().getLeastSignificantBits() ^ level().getGameTime()));
         super.tick();
 
         //only passed in on the server when cast, the client and bobbers loaded from disk get it from the attachment

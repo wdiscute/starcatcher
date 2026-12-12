@@ -100,7 +100,7 @@ public class DGSCRecipeProvider extends RecipeProvider
         //guide sign reset
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.TOOLS, SCItems.GUIDE)
                 .requires(SCItems.GUIDE)
-                .unlockedBy("has_guide", has(SCItems.GUIDE))
+                .unlockedBy("has_guide", has(SCItems.GUIDE.get()))
                 .save(output, Starcatcher.rl("guide_sign_reset").toString());
 
         //rod - accepts any hook and bobber
@@ -378,7 +378,7 @@ public class DGSCRecipeProvider extends RecipeProvider
         //leather from boot
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.LEATHER, 1)
                 .requires(SCItems.BOOT)
-                .unlockedBy("has_boot", has(SCItems.BOOT))
+                .unlockedBy("has_boot", has(SCItems.BOOT.get()))
                 .save(output, Starcatcher.rl("leather_from_boot").toString());
 
 
@@ -772,7 +772,7 @@ public class DGSCRecipeProvider extends RecipeProvider
 
         //aquarium
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, SCBlocks.AQUARIUM)
-                .define('G', Tags.Items.GLASS_PANES)
+                .define('G', Tags.BlockItems.GLASS_PANES.item())
                 .pattern("GGG")
                 .pattern("G G")
                 .pattern("GGG")
@@ -804,15 +804,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .save(output, Starcatcher.rl("starcaught_fish_from_common").toString());
 
         //cooked fish from starcaught
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(SCItems.STARCAUGHT_FISH), RecipeCategory.FOOD, CookingBookCategory.FOOD, SCItems.COOKED_STARCAUGHT_FISH, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(SCItems.STARCAUGHT_FISH.get()), RecipeCategory.FOOD, CookingBookCategory.FOOD, SCItems.COOKED_STARCAUGHT_FISH, 0.35F, 200)
                 .unlockedBy("has_starcaught_fish", has(SCTags.STARCAUGHT_FISHABLE))
                 .save(output, Starcatcher.rl("starcaught_fish_from_smelting_from_starcaught_fish").toString());
 
-        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(SCItems.STARCAUGHT_FISH), RecipeCategory.FOOD, SCItems.COOKED_STARCAUGHT_FISH, 0.35F, 600)
+        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(SCItems.STARCAUGHT_FISH.get()), RecipeCategory.FOOD, SCItems.COOKED_STARCAUGHT_FISH, 0.35F, 600)
                 .unlockedBy("has_starcaught_fish", has(SCTags.STARCAUGHT_FISHABLE))
                 .save(output, Starcatcher.rl("starcaught_fish_from_campfire_from_starcaught_fish").toString());
 
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(SCItems.STARCAUGHT_FISH), RecipeCategory.FOOD, SCItems.COOKED_STARCAUGHT_FISH, 0.35F, 100)
+        SimpleCookingRecipeBuilder.smoking(Ingredient.of(SCItems.STARCAUGHT_FISH.get()), RecipeCategory.FOOD, SCItems.COOKED_STARCAUGHT_FISH, 0.35F, 100)
                 .unlockedBy("has_starcaught_fish", has(SCTags.STARCAUGHT_FISHABLE))
                 .save(output, Starcatcher.rl("starcaught_fish_from_smoking_from_starcaught_fish").toString());
 
@@ -855,14 +855,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_pearl", has(SCItems.PEARL_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_pearl", has(SCItems.PEARL_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.PEARL_SMITHING_TEMPLATE),
-                        Ingredient.of(SCItems.PEARL)
+                        Ingredient.of(SCItems.PEARL_SMITHING_TEMPLATE.get()),
+                        Ingredient.of(SCItems.PEARL.get())
                 )
-                .unlocks("has_template_humble", has(SCItems.PEARL_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.PEARL_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("pearl_tackle")
                 );
 
@@ -874,14 +874,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_kimbe", has(SCItems.KIMBE_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_kimbe", has(SCItems.KIMBE_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.KIMBE_SMITHING_TEMPLATE),
-                        Ingredient.of(SCItems.WILLISH)
+                        Ingredient.of(SCItems.KIMBE_SMITHING_TEMPLATE.get()),
+                        Ingredient.of(SCItems.WILLISH.get())
                 )
-                .unlocks("has_template_humble", has(SCItems.KIMBE_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.KIMBE_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("kimbe_tackle")
                 );
 
@@ -893,14 +893,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_survivor", has(SCItems.SURVIVOR_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_survivor", has(SCItems.SURVIVOR_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.SURVIVOR_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.SURVIVOR_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.BASALT)
                 )
-                .unlocks("has_template_survivor", has(SCItems.SURVIVOR_SMITHING_TEMPLATE))
+                .unlocks("has_template_survivor", has(SCItems.SURVIVOR_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("survivor_tackle")
                 );
 
@@ -912,14 +912,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_valley", has(SCItems.VALLEY_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_valley", has(SCItems.VALLEY_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.VALLEY_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.VALLEY_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.BASALT)
                 )
-                .unlocks("has_template_valley", has(SCItems.VALLEY_SMITHING_TEMPLATE))
+                .unlocks("has_template_valley", has(SCItems.VALLEY_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("valley_tackle")
                 );
 
@@ -931,14 +931,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_colorful", has(SCItems.COLORFUL_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_colorful", has(SCItems.COLORFUL_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.COLORFUL_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.COLORFUL_SMITHING_TEMPLATE.get()),
                         Ingredient.of(items.getOrThrow(Tags.Items.DYES))
                 )
-                .unlocks("has_template_humble", has(SCItems.COLORFUL_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.COLORFUL_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("colorful_tackle")
                 );
 
@@ -950,14 +950,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_clean", has(SCItems.CLEAR_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_clean", has(SCItems.CLEAR_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.CLEAR_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.CLEAR_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.GLASS)
                 )
-                .unlocks("has_template_humble", has(SCItems.CLEAR_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.CLEAR_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("clear_tackle")
                 );
 
@@ -969,14 +969,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_frog", has(SCItems.FROG_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_frog", has(SCItems.FROG_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.FROG_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.FROG_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.TADPOLE_BUCKET)
                 )
-                .unlocks("has_template_humble", has(SCItems.FROG_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.FROG_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("frog_tackle")
                 );
 
@@ -988,14 +988,14 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_king", has(SCItems.KING_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_king", has(SCItems.KING_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.tackleSkin(items,
-                        Ingredient.of(SCItems.KING_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.KING_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.GOLD_INGOT)
                 )
-                .unlocks("has_template_humble", has(SCItems.KING_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.KING_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("king_tackle")
                 );
 
@@ -1009,15 +1009,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_naturalist", has(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_naturalist", has(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(items.getOrThrow(ItemTags.SAPLINGS)),
                         new MaybeStack(SCItems.NATURALIST_ROD)
                 )
-                .unlocks("has_template_naturalist", has(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_naturalist", has(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("naturalist_rod")
                 );
 
@@ -1029,15 +1029,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_iceborn", has(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_iceborn", has(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.PACKED_ICE),
                         new MaybeStack(SCItems.ICEBORN_ROD)
                 )
-                .unlocks("has_template_iceborn", has(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_iceborn", has(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("iceborn_rod")
                 );
 
@@ -1050,15 +1050,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_magmaforged", has(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_magmaforged", has(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.MAGMA_CREAM),
                         new MaybeStack(SCItems.MAGMAFORGED_ROD)
                 )
-                .unlocks("has_template_magmaforged", has(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_magmaforged", has(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("magmaforged_rod")
                 );
 
@@ -1071,15 +1071,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_slimed", has(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_slimed", has(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.SLIME_BALL),
                         new MaybeStack(SCItems.SLIMED_ROD)
                 )
-                .unlocks("has_template_slimed", has(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_slimed", has(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("slimed_rod")
                 );
 
@@ -1092,15 +1092,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_azure", has(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_azure", has(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE),
-                        Ingredient.of(SCItems.AZURE_CRYSTALBACK_MINNOW),
+                        Ingredient.of(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE.get()),
+                        Ingredient.of(SCItems.AZURE_CRYSTALBACK_MINNOW.get()),
                         new MaybeStack(SCItems.AZURE_CRYSTAL_ROD)
                 )
-                .unlocks("has_template_azure", has(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_azure", has(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("azure_rod")
                 );
 
@@ -1113,15 +1113,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_bamboo", has(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_bamboo", has(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.BAMBOO),
                         new MaybeStack(SCItems.BAMBOO_ROD)
                 )
-                .unlocks("has_template_bamboo", has(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_bamboo", has(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("bamboo_rod")
                 );
 
@@ -1134,15 +1134,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_sharktooth", has(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_sharktooth", has(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE),
-                        Ingredient.of(SCItems.JOEL),
+                        Ingredient.of(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE.get()),
+                        Ingredient.of(SCItems.JOEL.get()),
                         new MaybeStack(SCItems.SHARKTOOTH_ROD)
                 )
-                .unlocks("has_template_sharktooth", has(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_sharktooth", has(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("sharktooth_rod")
                 );
 
@@ -1154,15 +1154,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_obsidian", has(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_obsidian", has(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE),
-                        Ingredient.of(SCItems.OBSIDIAN_EEL),
+                        Ingredient.of(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE.get()),
+                        Ingredient.of(SCItems.OBSIDIAN_EEL.get()),
                         new MaybeStack(SCItems.OBSIDIAN_ROD)
                 )
-                .unlocks("has_template_obsidian", has(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_obsidian", has(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("obsidian_rod")
                 );
 
@@ -1174,15 +1174,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_boner", has(SCItems.BONER_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_boner", has(SCItems.BONER_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.BONER_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.BONER_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.BONE_BLOCK),
                         new MaybeStack(SCItems.BONER_ROD)
                 )
-                .unlocks("has_template_boner", has(SCItems.BONER_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_boner", has(SCItems.BONER_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("boner_rod")
                 );
 
@@ -1194,15 +1194,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_sky", has(SCItems.SKY_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_sky", has(SCItems.SKY_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.SKY_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.SKY_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.PHANTOM_MEMBRANE),
                         new MaybeStack(SCItems.SKY_ROD)
                 )
-                .unlocks("has_template_sky", has(SCItems.SKY_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_sky", has(SCItems.SKY_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("sky_rod")
                 );
 
@@ -1215,15 +1215,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_lush", has(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_lush", has(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE),
-                        Ingredient.of(SCItems.LUSH_PIKE),
+                        Ingredient.of(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE.get()),
+                        Ingredient.of(SCItems.LUSH_PIKE.get()),
                         new MaybeStack(SCItems.LUSH_GLOWBERRY_ROD)
                 )
-                .unlocks("has_template_lush", has(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_lush", has(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("lush_rod")
                 );
 
@@ -1236,15 +1236,15 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
-                .unlockedBy("has_template_humble", has(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE))
+                .unlockedBy("has_template_humble", has(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output);
 
         StarcatcherRodRecipeBuilder.rodSkin(items,
-                        Ingredient.of(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE),
+                        Ingredient.of(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE.get()),
                         Ingredient.of(Items.STICK),
                         new MaybeStack(SCItems.HUMBLE_ROD)
                 )
-                .unlocks("has_template_humble", has(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE))
+                .unlocks("has_template_humble", has(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE.get()))
                 .save(output, Starcatcher.rl("humble_rod")
                 );
 
@@ -1258,7 +1258,7 @@ public class DGSCRecipeProvider extends RecipeProvider
                     .pattern(" P ")
                     .pattern("CWW")
                     .pattern("   ")
-                    .unlockedBy("has_pearl", has(SCItems.PEARL))
+                    .unlockedBy("has_pearl", has(SCItems.PEARL.get()))
                     .save(output);
         }
 
@@ -1322,7 +1322,7 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .requires(SCItems.WORM)
                 .requires(SCItems.WORM)
                 .requires(SCItems.WORM)
-                .unlockedBy("has_worm", has(SCItems.WORM))
+                .unlockedBy("has_worm", has(SCItems.WORM.get()))
                 .save(output);
 
         //almighty > seeking
@@ -1331,39 +1331,39 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
-                .unlockedBy("has_almighty_worm", has(SCItems.WORM))
+                .unlockedBy("has_almighty_worm", has(SCItems.WORM.get()))
                 .save(output);
 
         //fish recipes
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.SUNFLOWER, 1)
                 .requires(SCItems.SUNFLOWER_CARP)
-                .unlockedBy("has_sunflower_carp", has(SCItems.SUNFLOWER_CARP))
+                .unlockedBy("has_sunflower_carp", has(SCItems.SUNFLOWER_CARP.get()))
                 .save(output, Starcatcher.rl("sunglower_from_sunglower_carp").toString());
 
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.BAMBOO, 1)
                 .requires(SCItems.LIVID_BAMBOO)
-                .unlockedBy("has_livid_bamboo", has(SCItems.LIVID_BAMBOO))
+                .unlockedBy("has_livid_bamboo", has(SCItems.LIVID_BAMBOO.get()))
                 .save(output, Starcatcher.rl("bamboo_from_livid_bamboo").toString());
 
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.OBSIDIAN, 4)
                 .requires(SCItems.OBSIDIAN_CRAB)
-                .unlockedBy("has_obsidian_crab", has(SCItems.OBSIDIAN_CRAB))
+                .unlockedBy("has_obsidian_crab", has(SCItems.OBSIDIAN_CRAB.get()))
                 .save(output, Starcatcher.rl("obsidian_from_obsidian_crab").toString());
 
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.SEAGRASS, 1)
                 .requires(SCItems.DRIED_SEAWEED)
                 .requires(Items.POTION)
-                .unlockedBy("has_dried_seaweed", has(SCItems.DRIED_SEAWEED))
+                .unlockedBy("has_dried_seaweed", has(SCItems.DRIED_SEAWEED.get()))
                 .save(output, Starcatcher.rl("seagrass_from_dried_seaweed").toString());
 
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.GLASS_PANE, 2)
                 .requires(SCItems.OCULI)
-                .unlockedBy("has_oculi", has(SCItems.OCULI))
+                .unlockedBy("has_oculi", has(SCItems.OCULI.get()))
                 .save(output, Starcatcher.rl("glass_panes_from_oculi").toString());
 
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, Items.SCULK, 1)
                 .requires(SCItems.SCULKFISH)
-                .unlockedBy("has_sculkfish", has(SCItems.SCULKFISH))
+                .unlockedBy("has_sculkfish", has(SCItems.SCULKFISH.get()))
                 .save(output, Starcatcher.rl("sculk_from_sculkfish").toString());
     }
 

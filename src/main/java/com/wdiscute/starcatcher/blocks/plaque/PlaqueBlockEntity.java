@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher.blocks.plaque;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -29,7 +29,7 @@ public class PlaqueBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries)
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries)
     {
         CompoundTag tag = super.getUpdateTag(registries);
 

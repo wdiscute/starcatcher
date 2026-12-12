@@ -16,10 +16,9 @@ public class MessagesSavedData extends SavedData
     public static final SavedDataType<MessagesSavedData> ID = new SavedDataType<>(
             Starcatcher.rl("starcaught_messages"),
             MessagesSavedData::new,
-            _ ->
-                    RecordCodecBuilder.create(instance -> instance.group(
-                            Message.CODEC.listOf().fieldOf("messages").forGetter(o -> o.messages)
-                    ).apply(instance, MessagesSavedData::new))
+            RecordCodecBuilder.create(instance -> instance.group(
+                    Message.CODEC.listOf().fieldOf("messages").forGetter(o -> o.messages)
+            ).apply(instance, MessagesSavedData::new))
     );
 
     public static final Codec<List<Message>> CODEC = Message.CODEC.listOf();
@@ -33,7 +32,7 @@ public class MessagesSavedData extends SavedData
         setDirty();
     }
 
-    public MessagesSavedData(ServerLevel sl)
+    public MessagesSavedData()
     {
         this.messages = new ArrayList<>();
         setDirty();

@@ -2,7 +2,6 @@ package com.wdiscute.starcatcher.registry.interaction;
 
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -29,11 +28,7 @@ public class SimpleInteraction extends AbstractInteraction
                     getRandomScale(decoration,r)
             );
 
-            abe.getLevel().playLocalSound(abe.getBlockPos(),
-                    block.getBlock().getSoundType(block.getBlock().defaultBlockState(), abe.getLevel(), abe.getBlockPos(), player).getPlaceSound(),
-                    SoundSource.BLOCKS,
-                    1.0F, 1.0F,
-                    false);
+            AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), block.getBlock().defaultBlockState(), player, true);
 
             return true;
         }

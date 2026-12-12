@@ -10,7 +10,7 @@ public class TackleBoxStorageSlot extends Slot
 {
     public TackleBoxStorageSlot(Container container, int slot, int x, int y)
     {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.CONTAINER);
     }
 
     @Override

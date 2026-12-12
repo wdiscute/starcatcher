@@ -8,6 +8,7 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.utils.Utils;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
@@ -66,7 +67,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     {
         super(p
                 .destroyTime(2)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
         );
         this.registerDefaultState(
                 this.stateDefinition.any()
@@ -79,7 +80,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

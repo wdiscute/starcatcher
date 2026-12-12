@@ -130,9 +130,11 @@ public class Starcatcher
     @Mod(value = Starcatcher.MOD_ID, dist = Dist.CLIENT)
     public static class Client
     {
-        public Client(ModContainer modContainer)
+        public Client(IEventBus modEventBus, ModContainer modContainer)
         {
             SCArmPoses.register();
+
+            SCClientRegistries.register(modEventBus);
 
             modContainer.registerExtensionPoint(IConfigScreenFactory.class, SCConfigSectionScreen::create);
 

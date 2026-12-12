@@ -8,7 +8,7 @@ import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -96,11 +96,11 @@ public class DisplayBlockEntity extends BlockEntity
             rotDir += (float) (Math.PI * 2);
 
         entity.rot += rotDir * 0.4F;
-        entity.open = Mth.clamp(entity.open, 0.0F, 1.0F);
+        entity.open = Math.clamp(entity.open, 0.0F, 1.0F);
         entity.time++;
         entity.oFlip = entity.flip;
         float diff = (entity.flipT - entity.flip) * 0.4F;
-        diff = Mth.clamp(diff, -0.2F, 0.2F);
+        diff = Math.clamp(diff, -0.2F, 0.2F);
         entity.flipA = entity.flipA + (diff - entity.flipA) * 0.9F;
         entity.flip = entity.flip + entity.flipA;
     }
@@ -151,7 +151,7 @@ public class DisplayBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries)
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries)
     {
         CompoundTag tag = super.getUpdateTag(registries);
 

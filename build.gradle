@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.150'
     id 'idea'
 }
 
@@ -64,31 +64,31 @@ repositories {
 
 dependencies {
     //wdUtils
-    jarJar(implementation("com.wdiscute:wdUtils:3.0-NEOFORGE-26.3"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.2-NEOFORGE-26.4"))
 
     //FTS
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.3"))
+    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.4"))
 
     //libtooltips
-    jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-26.3"))
+    jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-26.4"))
 
     //selling bin
-    jarJar(implementation("maven.modrinth:wds-selling-bin:2.0-NEOFORGE-26.3"))
+    jarJar(implementation("maven.modrinth:wds-selling-bin:2.1-NEOFORGE-26.4"))
 
     //tiny multiblock lib
-    jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-26.3:4.0.1"))
+    jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-26.4:4.0.1"))
 
     //JEI
-    compileOnly "mezz.jei:jei-26.3-neoforge:31.9.0.56"
-    runtimeOnly "mezz.jei:jei-26.3-neoforge:31.9.0.56"
+    compileOnly "mezz.jei:jei-26.4-neoforge:32.3.0.5"
+    runtimeOnly "mezz.jei:jei-26.4-neoforge:32.3.0.5"
 
     //little joys
-    compileOnly "maven.modrinth:little-joys:26.3.0.1+neoforge-26.3"
-    runtimeOnly "maven.modrinth:little-joys:26.3.0.1+neoforge-26.3"
+    compileOnly "maven.modrinth:little-joys:26.4.0.1+neoforge-26.4"
+    runtimeOnly "maven.modrinth:little-joys:26.4.0.1+neoforge-26.4"
 
     //little joys
-    runtimeOnly "maven.modrinth:balm:26.3.0.3+neoforge-26.3"
-    runtimeOnly "maven.modrinth:shogi:26.3.0.3+neoforge-26.3"
+    runtimeOnly "maven.modrinth:balm:26.4.0.3+neoforge-26.4"
+    runtimeOnly "maven.modrinth:shogi:26.4.0.2+neoforge-26.4"
 
 
 
@@ -112,8 +112,8 @@ dependencies {
     //sodium
     //runtimeOnly "maven.modrinth:AANobbMI:UETw0GTI"
 
-    //jade
-    runtimeOnly "maven.modrinth:jade:26.3.5+neoforge"
+    //jade, disabled until it supports neoforge 26.4.0.21-beta
+    //runtimeOnly "maven.modrinth:jade:26.4.1+neoforge"
 }
 
 base {

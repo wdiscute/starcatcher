@@ -5,7 +5,6 @@ import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BoneMealItem;
@@ -79,11 +78,7 @@ public class KelpInteraction extends AbstractInteraction
             float randomZ = (float) (r.nextFloat() * randomOffset.z - randomOffset.z / 2);
 
             BlockPos bp = abe.getBlockPos();
-            level.playLocalSound(bp,
-                    Blocks.KELP.getSoundType(Blocks.KELP.defaultBlockState(), level, bp, player).getBreakSound(),
-                    SoundSource.BLOCKS,
-                    1.0F, 1.0F,
-                    false);
+            AbstractInteraction.playBlockSound(level, bp, Blocks.KELP.defaultBlockState(), player, false);
 
             abe.decoration = new Decoration.Placed(Blocks.KELP.defaultBlockState(), this, new Vec3(offset.x + randomX, 0, offset.z + randomZ), 1);
             return true;

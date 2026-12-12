@@ -6,8 +6,6 @@ import com.wdiscute.starcatcher.datagen.fish.DGSCFishProperties;
 import com.wdiscute.starcatcher.registry.SCFeatures;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -76,36 +74,32 @@ public class DGSCDataGenerators
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event)
     {
-        DataGenerator gen = event.getGenerator();
-
-        PackOutput output = gen.getPackOutput();
-
         //fp tags
-        event.createProvider(DGSCFPTagsProvider::new);
+        event.addProvider(DGSCFPTagsProvider::new);
 
         //fish models
-        gen.addProvider(true, new DGSCModelProvider(output));
+        event.addProvider(DGSCModelProvider::new);
 
         //block tags
-        event.createProvider(DGSCBlocksTagsProvider::new);
+        event.addProvider(DGSCBlocksTagsProvider::new);
 
         //item tags
-        event.createProvider(DGSCItemsTagsProvider::new);
+        event.addProvider(DGSCItemsTagsProvider::new);
 
         //entity type tags
-        event.createProvider(DGSCEntityTypeTagsProvider::new);
+        event.addProvider(DGSCEntityTypeTagsProvider::new);
 
         //loot modifiers
-        event.createProvider(DGSCLootModifiers::new);
+        event.addProvider(DGSCLootModifiers::new);
 
         //biome tags
-        event.createProvider(DGSCBiomeTagsProvider::new);
+        event.addProvider(DGSCBiomeTagsProvider::new);
 
         //data maps
-        event.createProvider(DGSCDataMapsProvider::new);
+        event.addProvider(DGSCDataMapsProvider::new);
 
         //data entries
-        DGSCDataEntriesProvider.start(gen, output, true);
+        DGSCDataEntriesProvider.start(event);
 
     }
 }

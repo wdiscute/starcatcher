@@ -4,7 +4,6 @@ import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,11 +43,7 @@ public class SeaPickleInteraction extends AbstractInteraction
                         .withBS(abe.decoration.bs()
                                 .setValue(SeaPickleBlock.PICKLES, pickles + 1));
 
-                abe.getLevel().playLocalSound(abe.getBlockPos(),
-                        Blocks.SEA_PICKLE.getSoundType(Blocks.SEA_PICKLE.defaultBlockState(), abe.getLevel(), abe.getBlockPos(), player).getPlaceSound(),
-                        SoundSource.BLOCKS,
-                        1.0F, 1.0F,
-                        false);
+                AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), Blocks.SEA_PICKLE.defaultBlockState(), player, true);
                 return true;
             }
 
@@ -77,11 +72,7 @@ public class SeaPickleInteraction extends AbstractInteraction
                     finalScale
             );
 
-            abe.getLevel().playLocalSound(abe.getBlockPos(),
-                    Blocks.SEA_PICKLE.getSoundType(Blocks.SEA_PICKLE.defaultBlockState(), abe.getLevel(), abe.getBlockPos(), player).getPlaceSound(),
-                    SoundSource.BLOCKS,
-                    1.0F, 1.0F,
-                    false);
+            AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), Blocks.SEA_PICKLE.defaultBlockState(), player, true);
 
             return true;
         }

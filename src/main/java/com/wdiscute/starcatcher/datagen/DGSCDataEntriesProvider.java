@@ -4,16 +4,15 @@ import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.sky.StarSky;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.datagen.DataEntryProvider;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.neoforged.neoforge.data.event.PackGatherer;
 
 import java.util.List;
 
 public class DGSCDataEntriesProvider
 {
-    public static void start(DataGenerator gen, PackOutput output, boolean includeServer)
+    public static void start(PackGatherer event)
     {
-        gen.addProvider(includeServer,
+        event.addProvider(output ->
                 new DataEntryProvider.MultiEntry<>(output,
                         SCDataEntries.DIMENSION_TAGS,
                         List.of(
@@ -25,16 +24,16 @@ public class DGSCDataEntriesProvider
                 )
         );
 
-        gen.addProvider(includeServer,
+        event.addProvider(output ->
                 new DataEntryProvider.MultiEntry<>(output, SCDataEntries.CONSTELLATION_LINES, DGSCConstellations.lines()));
 
-        gen.addProvider(includeServer,
+        event.addProvider(output ->
                 new DataEntryProvider.MultiEntry<>(output, SCDataEntries.DEFAULT_CATCH_MODIFIERS, DGSCModifiers.defaultCatchModifiers()));
 
-        gen.addProvider(includeServer,
+        event.addProvider(output ->
                 new DataEntryProvider.MultiEntry<>(output, SCDataEntries.DEFAULT_MINIGAME_MODIFIERS, DGSCModifiers.defaultMinigameModifiers()));
 
-        gen.addProvider(includeServer,
+        event.addProvider(output ->
                 new DataEntryProvider.MultiEntry<>(output, SCDataEntries.BONEMEAL_INTERACTION_ENTRY, DGSCBonemealInteractions.entries()));
     }
 }

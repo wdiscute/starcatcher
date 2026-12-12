@@ -146,7 +146,7 @@ public class FluidRestriction extends AbstractFishRestriction
     {
         if (fluid instanceof FlowingFluid flowingFluid)
         {
-            return flowingFluid.getSource();
+            return flowingFluid.getSource().getType();
         }
 
         return fluid;

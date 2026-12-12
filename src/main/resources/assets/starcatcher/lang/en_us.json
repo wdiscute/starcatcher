@@ -507,9 +507,9 @@
   "gui.starcatcher.no_hook_or_bobber" : "A fishing rod won't work without a hook and a bobber...",
 
 
-  "tooltip.minecraft.fishing_rod.0": "An old fishing rod used for crafting.",
-  "tooltip.minecraft.fishing_rod.1": "One can only dream of upgrading",
-  "tooltip.minecraft.fishing_rod.2": "it to a <sclegendary>Starcatcher's rod</sclegendary>.",
+  "tooltip.minecraft.fishing_rod.disable.0": "An old fishing rod used for crafting.",
+  "tooltip.minecraft.fishing_rod.disable.1": "One can only dream of upgrading",
+  "tooltip.minecraft.fishing_rod.disable.2": "it to a <sclegendary>Starcatcher's rod</sclegendary>.",
 
 
 

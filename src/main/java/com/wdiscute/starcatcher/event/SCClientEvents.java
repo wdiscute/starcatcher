@@ -11,15 +11,10 @@ import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
-import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
-import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxTooltipRenderer;
-import com.wdiscute.starcatcher.blocks.tacklebox.boat.BoxColorItemProperty;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
-import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatRenderer;
-import com.wdiscute.starcatcher.bobentity.FishingBobRenderer;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
@@ -30,27 +25,17 @@ import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.locators.FishRadarLayer;
 import com.wdiscute.starcatcher.locators.FishTrackerLayer;
 import com.wdiscute.starcatcher.minigame.KonamiDetector;
-import com.wdiscute.starcatcher.blocks.aquarium.AquariumRenderer;
-import com.wdiscute.starcatcher.blocks.display.DisplayBlockRenderer;
-import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxScreen;
 import com.wdiscute.starcatcher.registry.items.*;
-import com.wdiscute.starcatcher.particles.AquariumBubbleParticle;
-import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
-import com.wdiscute.starcatcher.particles.FishingBitingParticles;
-import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
 import com.wdiscute.starcatcher.sky.StarInfoLayer;
-import com.wdiscute.starcatcher.sky.StarSkyRenderer;
-import com.wdiscute.starcatcher.tournament.StandScreen;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.BlockPos;
@@ -95,20 +80,6 @@ public class SCClientEvents
 
     }
 
-    @SubscribeEvent
-    public static void registerItemModelProperties(RegisterConditionalItemModelPropertyEvent event)
-    {
-        event.register(Starcatcher.rl("is_cast"), new IsCastItemProperty(false).type());
-    }
-
-    @SubscribeEvent
-    public static void registerItemModelProperties(RegisterRangeSelectItemModelPropertyEvent event)
-    {
-        event.register(Starcatcher.rl("message"), new MessageTextureItemProperty().type());
-        event.register(Starcatcher.rl("box_color"), new BoxColorItemProperty().type());
-    }
-
-
     //@SubscribeEvent
     //public static void onAssetReload(RegisterClientReloadListenersEvent event)
     //{
@@ -120,53 +91,20 @@ public class SCClientEvents
     //}
 
     @SubscribeEvent
-    public static void registerBER(EntityRenderersEvent.RegisterRenderers event)
+    public static void clientSetup(FMLClientSetupEvent event)
     {
-        event.registerBlockEntityRenderer(SCBlockEntities.FISH_PLAQUE.get(), PlaqueBlockRenderer::new);
-        event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
-        event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
-        event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
-        event.registerBlockEntityRenderer(SCBlockEntities.FISH_OF_THE_DAY_CALENDAR.get(), CalendarBlockRenderer::new);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event)
-    {
-        event.registerEntityRenderer(SCEntities.FISHING_BOB.get(), FishingBobRenderer::new);
-        event.registerEntityRenderer(SCEntities.BROKEN_BOTTLE.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(SCEntities.FISH.get(), FishRenderer::new);
-        event.registerEntityRenderer(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
-        event.registerEntityRenderer(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);
-
         if (ModList.get().isLoaded("curios"))
             CuriosEvents.registerRenderers();
     }
 
     @SubscribeEvent
-    public static void registerGuiLayers(RegisterGuiLayersEvent event)
+    public static void registerHudLayers(RegisterHudLayersEvent event)
     {
         event.registerAboveAll(Starcatcher.rl("tracked_fish"), new FishTrackerLayer());
         event.registerAboveAll(Starcatcher.rl("fish_radar"), new FishRadarLayer());
         event.registerAboveAll(Starcatcher.rl("tournament"), new TournamentLayer());
         event.registerAboveAll(Starcatcher.rl("notifications"), new NotificationLayer());
         event.registerAboveAll(Starcatcher.rl("star_info"), new StarInfoLayer());
-    }
-
-    @SubscribeEvent
-    public static void registerParticleFactories(RegisterParticleProvidersEvent event)
-    {
-        event.registerSpriteSet(SCParticles.VALLEY_NOTIFICATION.get(), FishingNotificationParticles.Provider::new);
-        event.registerSpriteSet(SCParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
-        event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
-        event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
-    }
-
-    @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event)
-    {
-        event.register(SCMenuTypes.STAND_MENU.get(), StandScreen::new);
-        event.register(SCMenuTypes.TACKLE_BOX.get(), TackleBoxScreen::new);
     }
 
     @SubscribeEvent

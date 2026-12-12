@@ -15,7 +15,7 @@ public class AquariumBubbleParticle extends BubbleColumnUpParticle
 {
     protected AquariumBubbleParticle(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, TextureAtlasSprite sprite)
     {
-        super(level, x, y, z, xd, yd, zd, sprite);
+        super(level, x, y, z, xd, yd, zd, sprite, 0.0F);
         this.hasPhysics = false;
     }
 

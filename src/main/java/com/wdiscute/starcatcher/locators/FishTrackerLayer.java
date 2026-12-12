@@ -10,7 +10,6 @@ import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.utils.ScreenUtils;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,13 +18,13 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FishTrackerLayer implements GuiLayer
+public class FishTrackerLayer implements HudLayer
 {
     private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(Starcatcher.rl("textures/gui/fish_tracker/background.png"), 155, 135);
     private static final ScreenUtils.Image EMPTY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/fish_tracker/empty.png"), 34, 34);
@@ -105,7 +104,7 @@ public class FishTrackerLayer implements GuiLayer
     }
 
     @Override
-    public void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker)
+    public void render(GuiGraphicsExtractor g)
     {
         //f1 hides the gui
         if (Minecraft.getInstance().gui.hud.isHidden()) return;
@@ -136,14 +135,14 @@ public class FishTrackerLayer implements GuiLayer
         //smoothly moves ui in and out of screen
         if (!shouldShow)
             if (offScreen > -250 + SCConfig.TRACKER_X_OFFSET.get())
-                offScreen -= 15F * deltaTracker.getRealtimeDeltaTicks();
+                offScreen -= 15F * g.deltaTracker().getRealtimeDeltaTicks();
             else
             {
                 offScreen = (float) (-250 + SCConfig.TRACKER_X_OFFSET.get());
                 return;
             }
         else if (offScreen < 0)
-            offScreen += 15F * deltaTracker.getRealtimeDeltaTicks();
+            offScreen += 15F * g.deltaTracker().getRealtimeDeltaTicks();
         else
             offScreen = 0;
 

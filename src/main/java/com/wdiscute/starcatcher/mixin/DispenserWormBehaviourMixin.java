@@ -5,7 +5,8 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.GrowPlantDispenseBehavior;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -18,12 +19,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net.minecraft.core.dispenser.DispenseItemBehavior$9")
+@Mixin(GrowPlantDispenseBehavior.class)
 public abstract class DispenserWormBehaviourMixin
 {
 
     @Inject(
-            method = "execute(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;",
+            method = "execute",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/core/BlockPos;relative(Lnet/minecraft/core/Direction;)Lnet/minecraft/core/BlockPos;",
@@ -34,7 +35,7 @@ public abstract class DispenserWormBehaviourMixin
     private void afterBlockPosComputed(
             BlockSource source,
             ItemStack stack,
-            CallbackInfoReturnable<ItemStack> cir
+            CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir
     )
     {
         Level level = source.level();
@@ -54,8 +55,7 @@ public abstract class DispenserWormBehaviourMixin
 
             stack.shrink(1);
 
-            ((OptionalDispenseItemBehavior)(Object)this).setSuccess(true);
-            cir.setReturnValue(stack);
+            cir.setReturnValue(DispenseBehavior.DispenseResult.success(stack));
             cir.cancel();
         }
     }

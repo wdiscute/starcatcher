@@ -18,7 +18,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
@@ -119,7 +119,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         //free tournaments only show the slot to the owner so they can set it
         if (cost.isEmpty() && !editable) return;
 
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, uiX + COST_X, uiY + COST_Y, 18, 18);
+        g.blitSprite(GuiPipeline.TEXTURED, SLOT_SPRITE, uiX + COST_X, uiY + COST_Y, 18, 18);
         if (!cost.isEmpty())
         {
             g.item(cost, uiX + COST_X + 1, uiY + COST_Y + 1);
@@ -187,9 +187,12 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor g)
     {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+
+        super.extractRenderState(g);
 
         //render background
         BACKGROUND.render(g, uiX, uiY);
@@ -215,7 +218,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
 
         //render tournament name
         if (currentTournament.status.equals(Tournament.Status.FINISHED)) nameEditBox.setValue(currentTournament.name);
-        nameEditBox.extractRenderState(g, mouseX, mouseY, partialTick);
+        nameEditBox.extractRenderState(g);
 
 
         //organizer
@@ -990,7 +993,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
     }
 

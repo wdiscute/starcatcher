@@ -101,12 +101,12 @@ public class EditableMessageScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick)
+    public void extractRenderState(GuiGraphicsExtractor g)
     {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
         BACKGROUND.render(g, uiX, uiY);
-        boxes.forEach(b -> b.extractRenderState(g, mouseX, mouseY, partialTick));
-        nameBox.extractRenderState(g, mouseX, mouseY, partialTick);
+        boxes.forEach(b -> b.extractRenderState(g));
+        nameBox.extractRenderState(g);
     }
 
     @Override
@@ -122,7 +122,7 @@ public class EditableMessageScreen extends Screen
         //if pressed enter, send arrow down to go to next line
         if (event.key() == InputConstants.KEY_RETURN)
         {
-            keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0));
+            keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0, false));
             return true;
         }
 

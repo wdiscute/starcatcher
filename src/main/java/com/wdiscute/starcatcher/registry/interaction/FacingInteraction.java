@@ -3,7 +3,6 @@ package com.wdiscute.starcatcher.registry.interaction;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -45,11 +44,7 @@ public class FacingInteraction extends AbstractInteraction
                 abe.decoration = abe.decoration.withYaw(yaw);
             }
 
-            abe.getLevel().playLocalSound(abe.getBlockPos(),
-                    bs.getSoundType(abe.getLevel(), abe.getBlockPos(), player).getPlaceSound(),
-                    SoundSource.BLOCKS,
-                    1.0F, 1.0F,
-                    false);
+            AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), bs, player, true);
 
             return true;
         }

@@ -4,7 +4,6 @@ import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.tournament.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
@@ -99,7 +98,7 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
             }
             sbe.sync();
 
-            player.openMenu(new SimpleMenuProvider(sbe, Component.empty()), center);
+            player.openMenu(sbe);
         }
 
         return InteractionResult.SUCCESS;

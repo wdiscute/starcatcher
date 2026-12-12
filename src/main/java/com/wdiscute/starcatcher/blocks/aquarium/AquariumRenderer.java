@@ -182,7 +182,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
         //move fish vertically, the speed eases in and out like the turning so it doesnt jerk up or down
         double maxVerticalSpeed = 0.25;
-        double wantedVerticalSpeed = Mth.clamp((be.fishTarget.y - be.y) * 1.5, -maxVerticalSpeed, maxVerticalSpeed);
+        double wantedVerticalSpeed = Math.clamp((be.fishTarget.y - be.y) * 1.5, -maxVerticalSpeed, maxVerticalSpeed);
         double verticalAcceleration = 1.5;
         be.fishVerticalSpeed = Mth.lerp(1 - Math.exp(-verticalAcceleration * partial), be.fishVerticalSpeed, wantedVerticalSpeed);
         be.y += be.fishVerticalSpeed * partial;
@@ -202,7 +202,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         }
 
         //slows down and stops turning smoothly when arriving, full speed from 0.3 blocks away
-        double arriving = Mth.clamp(distance / 0.3, 0, 1);
+        double arriving = Math.clamp(distance / 0.3, 0, 1);
         arriving = arriving * arriving * (3 - 2 * arriving);
 
         //shortest signed angle between where the fish faces and the target, -PI to PI
@@ -225,7 +225,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         be.fishTurnInput = Mth.lerp(1 - Math.exp(-turnStartSmoothness * partial), be.fishTurnInput, angleDiff);
 
         double turnAcceleration = turnStiffness * turnStiffness * be.fishTurnInput - 2 * turnStiffness * be.fishTurnSpeed;
-        be.fishTurnSpeed = Mth.clamp(be.fishTurnSpeed + turnAcceleration * partial, -maxTurnSpeed, maxTurnSpeed);
+        be.fishTurnSpeed = Math.clamp(be.fishTurnSpeed + turnAcceleration * partial, -maxTurnSpeed, maxTurnSpeed);
 
         be.fishRotation += be.fishTurnSpeed * partial * arriving;
 

@@ -10,27 +10,27 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.function.Supplier;
 
 public interface SCBlockEntities
 {
     DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starcatcher.MOD_ID);
 
-    Supplier<BlockEntityType<StandBlockEntity>> STAND = BLOCK_ENTITIES.register("stand",
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<StandBlockEntity>> STAND = BLOCK_ENTITIES.register("stand",
             () -> new BlockEntityType<>(StandBlockEntity::new, SCBlocks.STAND.get()));
 
-    Supplier<BlockEntityType<DisplayBlockEntity>> DISPLAY = BLOCK_ENTITIES.register("display",
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<DisplayBlockEntity>> DISPLAY = BLOCK_ENTITIES.register("display",
             () -> new BlockEntityType<>(DisplayBlockEntity::new,
                     SCBlocks.DISPLAY.get()));
 
-    Supplier<BlockEntityType<AquariumBlockEntity>> AQUARIUM = BLOCK_ENTITIES.register("aquarium",
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<AquariumBlockEntity>> AQUARIUM = BLOCK_ENTITIES.register("aquarium",
             () -> new BlockEntityType<>(AquariumBlockEntity::new,
                     SCBlocks.AQUARIUM.get()));
 
-    Supplier<BlockEntityType<TackleBoxBlockEntity>> TACKLE_BOX = BLOCK_ENTITIES.register("tackle_box",
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<TackleBoxBlockEntity>> TACKLE_BOX = BLOCK_ENTITIES.register("tackle_box",
             () -> new BlockEntityType<>(TackleBoxBlockEntity::new,
                     SCBlocks.TACKLE_BOX.get(),
                     SCBlocks.TACKLE_BOX_WHITE.get(),
@@ -51,7 +51,7 @@ public interface SCBlockEntities
                     SCBlocks.TACKLE_BOX_GREEN.get()
             ));
 
-    Supplier<BlockEntityType<PlaqueBlockEntity>> FISH_PLAQUE = BLOCK_ENTITIES.register("fish_plaque",
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<PlaqueBlockEntity>> FISH_PLAQUE = BLOCK_ENTITIES.register("fish_plaque",
             () -> new BlockEntityType<>(PlaqueBlockEntity::new,
                     SCBlocks.OAK_FISH_PLAQUE.get(),
                     SCBlocks.DARK_OAK_FISH_PLAQUE.get(),
@@ -66,7 +66,7 @@ public interface SCBlockEntities
                     SCBlocks.POPLAR_FISH_PLAQUE.get()
             ));
 
-    Supplier<BlockEntityType<CalendarBlockEntity>> FISH_OF_THE_DAY_CALENDAR = BLOCK_ENTITIES.register("fish_of_the_day_calendar",
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<CalendarBlockEntity>> FISH_OF_THE_DAY_CALENDAR = BLOCK_ENTITIES.register("fish_of_the_day_calendar",
             () -> new BlockEntityType<>(CalendarBlockEntity::new,
                     SCBlocks.FISH_OF_THE_DAY_CALENDAR.get()
             ));

@@ -18,14 +18,14 @@ public class TackleBoxScreen extends AbstractContainerScreen<TackleBoxMenu>
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym)
+    protected void extractLabels(GuiGraphicsExtractor graphics)
     {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extractBackground(GuiGraphicsExtractor g)
     {
-        super.extractBackground(g, mouseX, mouseY, a);
+        super.extractBackground(g);
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 

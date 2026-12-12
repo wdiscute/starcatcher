@@ -47,7 +47,7 @@ public class StarSky
     //sky frame unit vector to a star frame position, x = angle and y = height
     public static Vec2 fromSkyFrame(double x, double y, double z)
     {
-        float height = (float) Math.toDegrees(Math.asin(Mth.clamp(x, -1, 1)));
+        float height = (float) Math.toDegrees(Math.asin(Math.clamp(x, -1, 1)));
         float angle = (float) Math.toDegrees(Math.atan2(z, y));
         if (angle < 0) angle += 360;
 
@@ -75,7 +75,7 @@ public class StarSky
     //fully visible from 45 degrees above the horizon up, fades to nothing at the horizon
     public static float horizonFade(Vector3f worldDir)
     {
-        float altitude = (float) Math.toDegrees(Math.asin(Mth.clamp(worldDir.y, -1, 1)));
-        return Mth.clamp(altitude / 45f, 0, 1);
+        float altitude = (float) Math.toDegrees(Math.asin(Math.clamp(worldDir.y, -1, 1)));
+        return Math.clamp(altitude / 45f, 0, 1);
     }
 }

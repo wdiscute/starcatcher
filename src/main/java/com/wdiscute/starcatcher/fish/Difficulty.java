@@ -9,6 +9,7 @@ import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.*;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.SCSweetSpotsBehaviour;
 import com.wdiscute.utils.ScreenUtils;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -454,7 +455,7 @@ public record Difficulty(
             ByteBufCodecs.INT, Difficulty::speed,
             ByteBufCodecs.INT, Difficulty::penalty,
             ByteBufCodecs.FLOAT, Difficulty::decay,
-            ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()), Difficulty::modifiers,
+            ByteBufCodecs.fromCodec(Modifier.CODEC, NbtAccounter::defaultQuota).apply(ByteBufCodecs.list()), Difficulty::modifiers,
             SweetSpot.LIST_STREAM_CODEC, Difficulty::sweetSpots,
             Difficulty::new
     );
@@ -875,7 +876,7 @@ public record Difficulty(
                 ByteBufCodecs.FLOAT, SweetSpot::vanishingRate,
                 ByteBufCodecs.FLOAT, SweetSpot::movingRate,
                 ByteBufCodecs.INT, SweetSpot::particleColor,
-                ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()), SweetSpot::modifiers,
+                ByteBufCodecs.fromCodec(Modifier.CODEC, NbtAccounter::defaultQuota).apply(ByteBufCodecs.list()), SweetSpot::modifiers,
                 SweetSpot::new
         );
 

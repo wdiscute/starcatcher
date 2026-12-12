@@ -787,9 +787,12 @@ public class FishingGuideScreen extends Screen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extractRenderState(GuiGraphicsExtractor g)
     {
-        super.extractRenderState(g, mouseX, mouseY, a);
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+
+        super.extractRenderState(g);
         resolveTrackedFP();
 
         double x = mouseX - uiX;
@@ -964,7 +967,7 @@ public class FishingGuideScreen extends Screen
             }
         }
 
-        signedNameEditBox.extractRenderState(guiGraphics, mouseX, mouseY, 0);
+        signedNameEditBox.extractRenderState(guiGraphics);
     }
 
     public void renderSignedCover(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY)

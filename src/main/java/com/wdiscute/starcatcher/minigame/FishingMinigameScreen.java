@@ -226,10 +226,12 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTickNeo)
+    public void extractBackground(GuiGraphicsExtractor g)
     {
+        float partialTickNeo = g.partialTicks();
+
         if (renderBlur)
-            super.extractBackground(g, mouseX, mouseY, partialTickNeo);
+            super.extractBackground(g);
 
         final float partialTick = PartialTickHelper.INSTANCE.getPartialTicks(minecraft.level);
 

@@ -1,10 +1,6 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
@@ -33,9 +29,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -46,7 +48,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
@@ -57,7 +58,6 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.server.command.EnumArgument;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -92,15 +92,15 @@ public interface SCCommands
     );
 
     //names of everyone in an active tournament, logged in or not
-    SuggestionProvider<CommandSourceStack> TOURNAMENT_PLAYERS = (c, builder) ->
+    SuggestionProvider<CommandSourceStack> TOURNAMENT_PLAYERS = SuggestionProviders.serverOnly((server, c, builder) ->
     {
         List<String> names = new ArrayList<>();
         for (Tournament t : TournamentHandler.getActiveTournaments())
             for (Tournament.PlayerScore ps : t.playerScores)
                 if (!names.contains(ps.name)) names.add(ps.name);
 
-        return SharedSuggestionProvider.suggest(names, builder);
-    };
+        return SuggestionContext.suggest(names, builder);
+    });
 
     DynamicCommandExceptionType ERROR_FISH_ENTRY_INVALID = new DynamicCommandExceptionType(
             o -> Component.translatableEscape("commands.starcatcher.fish_entry_not_found", o)
@@ -114,13 +114,16 @@ public interface SCCommands
             (value, key, expected) -> Component.translatableEscape("commands.starcatcher.config.invalid_value", value, key, expected)
     );
 
-    SuggestionProvider<CommandSourceStack> CONFIG_KEYS = (c, builder) ->
-            SharedSuggestionProvider.suggest(getServerConfigs().keySet(), builder);
+    SuggestionProvider<CommandSourceStack> RARITIES = SuggestionProviders.serverOnly((server, c, builder) ->
+            SuggestionContext.suggest(Arrays.stream(Rarity.values()).map(o -> o.name().toLowerCase(Locale.ROOT)), builder));
+
+    SuggestionProvider<CommandSourceStack> CONFIG_KEYS = SuggestionProviders.serverOnly((server, c, builder) ->
+            SuggestionContext.suggest(getServerConfigs().keySet(), builder));
 
     //true/false, enum names, or the current and default value for numbers
-    SuggestionProvider<CommandSourceStack> CONFIG_VALUES = (c, builder) ->
+    SuggestionProvider<CommandSourceStack> CONFIG_VALUES = SuggestionProviders.serverOnly((server, c, builder) ->
     {
-        ModConfigSpec.ConfigValue<?> value = getServerConfigs().get(StringArgumentType.getString(c, "key"));
+        ModConfigSpec.ConfigValue<?> value = getServerConfigs().get(StringArgument.getString(c, "key"));
         if (value == null) return builder.buildFuture();
 
         Object def = value.getDefault();
@@ -142,13 +145,13 @@ public interface SCCommands
             if (!suggestions.contains(configToString(def))) suggestions.add(configToString(def));
         }
 
-        return SharedSuggestionProvider.suggest(suggestions, builder);
-    };
+        return SuggestionContext.suggest(suggestions, builder);
+    });
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context)
     {
         dispatcher.register(Commands.literal("starcatcher")
-                .requires(sourceStack -> sourceStack.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 
                 //starcatcher simulate_fish starcatcher:aurora
                 .then(Commands.literal("simulate_fish")
@@ -162,7 +165,7 @@ public interface SCCommands
 
                 //starcatcher simulate_fish starcatcher:aurora
                 .then(Commands.literal("simulate_fish")
-                        .then(Commands.argument("fish_entry", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                        .then(Commands.argument("fish_entry", ResourceArgument.resource(Starcatcher.FISH_REGISTRY_KEY))
                                 .executes(c ->
                                         startMinigameFromFP(
                                                 c.getSource().getPlayerOrException(),
@@ -175,17 +178,17 @@ public interface SCCommands
 
                 //starcatcher set_data 100 100 50 epic
                 .then(Commands.literal("set_data")
-                        .then(Commands.argument("size", FloatArgumentType.floatArg())
-                                .then(Commands.argument("weight", FloatArgumentType.floatArg())
-                                        .then(Commands.argument("percentile", IntegerArgumentType.integer(0, 100))
-                                                .then(Commands.argument("rarity", EnumArgument.enumArgument(Rarity.class))
+                        .then(Commands.argument("size", FloatArgument.floatArg())
+                                .then(Commands.argument("weight", FloatArgument.floatArg())
+                                        .then(Commands.argument("percentile", IntegerArgument.integer(0, 100))
+                                                .then(Commands.argument("rarity", StringArgument.word()).suggests(RARITIES)
                                                         .executes(c ->
                                                                 setDataOnStack(
                                                                         c.getSource().getPlayerOrException(),
-                                                                        FloatArgumentType.getFloat(c, "size"),
-                                                                        FloatArgumentType.getFloat(c, "weight"),
-                                                                        IntegerArgumentType.getInteger(c, "percentile"),
-                                                                        Rarity.valueOf(c.getArgument("rarity", Rarity.class).toString())
+                                                                        FloatArgument.getFloat(c, "size"),
+                                                                        FloatArgument.getFloat(c, "weight"),
+                                                                        IntegerArgument.getInteger(c, "percentile"),
+                                                                        Rarity.valueOf(StringArgument.getString(c, "rarity").toUpperCase(Locale.ROOT))
                                                                 )
                                                         )
                                                 )
@@ -196,7 +199,7 @@ public interface SCCommands
 
                 //starcatcher add_tackle_skin starcatcher:ignore_daytime_and_weather_restrictions
                 .then(Commands.literal("set_tackle_skin")
-                        .then(Commands.argument("tackle_skin", ResourceArgument.resource(context, Starcatcher.TACKLE_SKIN))
+                        .then(Commands.argument("tackle_skin", ResourceArgument.resource(Starcatcher.TACKLE_SKIN))
                                 .executes(c ->
                                         setTackleSkin(
                                                 c.getSource().getPlayerOrException(),
@@ -214,14 +217,14 @@ public interface SCCommands
                                 // -> /starcatcher award_fish all
                                 .executes(c -> awardAllFish(c.getSource().getPlayerOrException()))
                                 // -> /starcatcher award_fish all 0 0 0
-                                .then(Commands.argument("ticks", IntegerArgumentType.integer())
-                                        .then(Commands.argument("percentile", FloatArgumentType.floatArg())
-                                                .then(Commands.argument("golden", BoolArgumentType.bool())
+                                .then(Commands.argument("ticks", IntegerArgument.integer())
+                                        .then(Commands.argument("percentile", FloatArgument.floatArg())
+                                                .then(Commands.argument("golden", BooleanArgument.bool())
                                                         .executes(c -> awardAllFish(
                                                                         c.getSource().getPlayerOrException(),
-                                                                        IntegerArgumentType.getInteger(c, "ticks"),
-                                                                        FloatArgumentType.getFloat(c, "percentile"),
-                                                                        BoolArgumentType.getBool(c, "golden")
+                                                                        IntegerArgument.getInteger(c, "ticks"),
+                                                                        FloatArgument.getFloat(c, "percentile"),
+                                                                        BooleanArgument.getBool(c, "golden")
                                                                 )
                                                         )
                                                 )
@@ -234,14 +237,14 @@ public interface SCCommands
                                 // -> /starcatcher award_fish all
                                 .executes(c -> awardRandomFish(c.getSource().getPlayerOrException()))
 
-                                .then(Commands.argument("ticks", IntegerArgumentType.integer())
-                                        .then(Commands.argument("percentile", FloatArgumentType.floatArg())
-                                                .then(Commands.argument("golden", BoolArgumentType.bool())
+                                .then(Commands.argument("ticks", IntegerArgument.integer())
+                                        .then(Commands.argument("percentile", FloatArgument.floatArg())
+                                                .then(Commands.argument("golden", BooleanArgument.bool())
                                                                 .executes(c -> awardRandomFish(
                                                                                 c.getSource().getPlayerOrException(),
-                                                                                IntegerArgumentType.getInteger(c, "ticks"),
-                                                                                FloatArgumentType.getFloat(c, "percentile"),
-                                                                                BoolArgumentType.getBool(c, "golden")
+                                                                                IntegerArgument.getInteger(c, "ticks"),
+                                                                                FloatArgument.getFloat(c, "percentile"),
+                                                                                BooleanArgument.getBool(c, "golden")
                                                                         )
                                                                 )
                                                 )
@@ -250,22 +253,22 @@ public interface SCCommands
                         )
 
                         // -> starcatcher award_fish starcatcher:aurora
-                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                        .then(Commands.argument("fish", ResourceArgument.resource(Starcatcher.FISH_REGISTRY_KEY))
                                 .executes(c -> awardFish(
                                         c.getSource().getPlayerOrException(),
                                         ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).unwrap().left().get(),
                                         0, 0, false
                                 ))
                                 // -> /starcatcher award_fish 123, 123, 132, 0, false
-                                .then(Commands.argument("ticks", IntegerArgumentType.integer())
-                                        .then(Commands.argument("percentile", FloatArgumentType.floatArg())
-                                                .then(Commands.argument("golden", BoolArgumentType.bool())
+                                .then(Commands.argument("ticks", IntegerArgument.integer())
+                                        .then(Commands.argument("percentile", FloatArgument.floatArg())
+                                                .then(Commands.argument("golden", BooleanArgument.bool())
                                                         .executes(c -> awardFish(
                                                                         c.getSource().getPlayerOrException(),
                                                                         ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
-                                                                        IntegerArgumentType.getInteger(c, "ticks"),
-                                                                        FloatArgumentType.getFloat(c, "percentile"),
-                                                                        BoolArgumentType.getBool(c, "golden")
+                                                                        IntegerArgument.getInteger(c, "ticks"),
+                                                                        FloatArgument.getFloat(c, "percentile"),
+                                                                        BooleanArgument.getBool(c, "golden")
                                                                 )
                                                         )
                                                 )
@@ -281,7 +284,7 @@ public interface SCCommands
                         // -> /starcatcher revoke_fish all
                         .then(Commands.literal("all").executes(c -> revokeAllFish(c.getSource().getPlayerOrException())))
                         // -> starcatcher revoke_fish starcatcher:aurora
-                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                        .then(Commands.argument("fish", ResourceArgument.resource(Starcatcher.FISH_REGISTRY_KEY))
                                 .executes(c -> revokeFish(
                                         c.getSource().getPlayerOrException(),
                                         ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key()
@@ -314,27 +317,27 @@ public interface SCCommands
                 .then(Commands.literal("tournament")
                         //starcatcher tournament score Steve add 5
                         .then(Commands.literal("score")
-                                .then(Commands.argument("player", StringArgumentType.string())
+                                .then(Commands.argument("player", StringArgument.string())
                                         .suggests(TOURNAMENT_PLAYERS)
                                         .then(Commands.literal("add")
-                                                .then(Commands.argument("amount", FloatArgumentType.floatArg())
+                                                .then(Commands.argument("amount", FloatArgument.floatArg())
                                                         .executes(c ->
                                                                 changeTournamentScore(
                                                                         c.getSource(),
-                                                                        StringArgumentType.getString(c, "player"),
-                                                                        FloatArgumentType.getFloat(c, "amount"),
+                                                                        StringArgument.getString(c, "player"),
+                                                                        FloatArgument.getFloat(c, "amount"),
                                                                         false
                                                                 )
                                                         )
                                                 )
                                         )
                                         .then(Commands.literal("set")
-                                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                                .then(Commands.argument("amount", FloatArgument.floatArg(0))
                                                         .executes(c ->
                                                                 changeTournamentScore(
                                                                         c.getSource(),
-                                                                        StringArgumentType.getString(c, "player"),
-                                                                        FloatArgumentType.getFloat(c, "amount"),
+                                                                        StringArgument.getString(c, "player"),
+                                                                        FloatArgument.getFloat(c, "amount"),
                                                                         true
                                                                 )
                                                         )
@@ -345,28 +348,28 @@ public interface SCCommands
 
                         //starcatcher tournament catch Steve starcatcher:aurora 20 100 true, scored by the tournament's own scoring rules
                         .then(Commands.literal("catch")
-                                .then(Commands.argument("player", StringArgumentType.string())
+                                .then(Commands.argument("player", StringArgument.string())
                                         .suggests(TOURNAMENT_PLAYERS)
-                                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                                        .then(Commands.argument("fish", ResourceArgument.resource(Starcatcher.FISH_REGISTRY_KEY))
                                                 .executes(c ->
                                                         simulateTournamentCatch(
                                                                 c.getSource(),
-                                                                StringArgumentType.getString(c, "player"),
+                                                                StringArgument.getString(c, "player"),
                                                                 ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
                                                                 50, 100, false
                                                         )
                                                 )
-                                                .then(Commands.argument("percentile", FloatArgumentType.floatArg(0, 100))
-                                                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0))
-                                                                .then(Commands.argument("perfect", BoolArgumentType.bool())
+                                                .then(Commands.argument("percentile", FloatArgument.floatArg(0, 100))
+                                                        .then(Commands.argument("ticks", IntegerArgument.integer(0))
+                                                                .then(Commands.argument("perfect", BooleanArgument.bool())
                                                                         .executes(c ->
                                                                                 simulateTournamentCatch(
                                                                                         c.getSource(),
-                                                                                        StringArgumentType.getString(c, "player"),
+                                                                                        StringArgument.getString(c, "player"),
                                                                                         ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
-                                                                                        FloatArgumentType.getFloat(c, "percentile"),
-                                                                                        IntegerArgumentType.getInteger(c, "ticks"),
-                                                                                        BoolArgumentType.getBool(c, "perfect")
+                                                                                        FloatArgument.getFloat(c, "percentile"),
+                                                                                        IntegerArgument.getInteger(c, "ticks"),
+                                                                                        BooleanArgument.getBool(c, "perfect")
                                                                                 )
                                                                         )
                                                                 )
@@ -383,11 +386,11 @@ public interface SCCommands
 
                         //starcatcher tournament add_player Alex, adds a fake offline player to your tournament
                         .then(Commands.literal("add_player")
-                                .then(Commands.argument("name", StringArgumentType.string())
+                                .then(Commands.argument("name", StringArgument.string())
                                         .executes(c ->
                                                 addTournamentPlayer(
                                                         c.getSource().getPlayerOrException(),
-                                                        StringArgumentType.getString(c, "name")
+                                                        StringArgument.getString(c, "name")
                                                 )
                                         )
                                 )
@@ -408,12 +411,12 @@ public interface SCCommands
                         //starcatcher config
                         .executes(c -> listConfigs(c.getSource()))
                         //starcatcher config give_guide
-                        .then(Commands.argument("key", StringArgumentType.word())
+                        .then(Commands.argument("key", StringArgument.word())
                                 .suggests(CONFIG_KEYS)
                                 .executes(c ->
                                         showConfig(
                                                 c.getSource(),
-                                                StringArgumentType.getString(c, "key")
+                                                StringArgument.getString(c, "key")
                                         )
                                 )
                                 //starcatcher config give_guide reset
@@ -421,18 +424,18 @@ public interface SCCommands
                                         .executes(c ->
                                                 resetConfig(
                                                         c.getSource(),
-                                                        StringArgumentType.getString(c, "key")
+                                                        StringArgument.getString(c, "key")
                                                 )
                                         )
                                 )
                                 //starcatcher config give_guide false
-                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                .then(Commands.argument("value", StringArgument.greedyString())
                                         .suggests(CONFIG_VALUES)
                                         .executes(c ->
                                                 setConfig(
                                                         c.getSource(),
-                                                        StringArgumentType.getString(c, "key"),
-                                                        StringArgumentType.getString(c, "value")
+                                                        StringArgument.getString(c, "key"),
+                                                        StringArgument.getString(c, "value")
                                                 )
                                         )
                                 )

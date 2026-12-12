@@ -9,7 +9,10 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,7 +21,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.model.data.ModelData;
 
-import java.io.InputStream;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -54,7 +60,6 @@ public class GoldRenderer implements AutoCloseable
 
     public static class GoldTextureInstance implements AutoCloseable
     {
-        public final DynamicTexture texture;
         public final RenderType renderType;
         public final Identifier id;
 
@@ -62,12 +67,9 @@ public class GoldRenderer implements AutoCloseable
         {
             Identifier rl = Starcatcher.rl("starcatcher_gold/" + loc.getPath());
             this.id = rl;
-            this.texture = recolorTexture(getNativeImage(getTextureLoc(loc)), loc.getPath());
-            Minecraft.getInstance().getTextureManager().register(rl, this.texture);
+            Minecraft.getInstance().getTextureManager().registerProvider(rl, new GoldTextureProvider(getTextureLoc(loc)));
             this.renderType = renderTypeGetter.apply(rl);
         }
-
-
 
         public static GoldTextureInstance fromItemStack(Identifier loc, BakedQuad quad)
         {
@@ -80,24 +82,8 @@ public class GoldRenderer implements AutoCloseable
             return new GoldTextureInstance(loc, renderTypeGetter);
         }
 
-
-        public static NativeImage getNativeImage(Identifier loc)
+        public static void recolorImage(NativeImage image)
         {
-            try (InputStream stream = Minecraft.getInstance().getResourceManager().getResource(loc).orElseThrow(() -> new IllegalArgumentException("Resource not found: " + loc)).open())
-            {
-
-                return NativeImage.read(stream);
-
-            } catch (Exception e)
-            {
-
-                throw new RuntimeException(e);
-            }
-        }
-
-        public static DynamicTexture recolorTexture(NativeImage image, String label)
-        {
-
             for (int y = 0; y < image.getHeight(); y++)
             {
                 for (int x = 0; x < image.getWidth(); x++)
@@ -107,15 +93,48 @@ public class GoldRenderer implements AutoCloseable
                     image.setPixel(x, y, colorRecoloredRGBA);
                 }
             }
-
-
-            return new DynamicTexture(() -> label, image);
         }
 
         @Override
         public void close()
         {
-            texture.close();
+            Minecraft.getInstance().getTextureManager().release(id);
+        }
+    }
+
+    //loads the original texture and recolors it, everything else is the same as a normal 2d texture
+    public record GoldTextureProvider(Identifier source) implements TextureProvider<TextureContents, TextureResources>
+    {
+        @Override
+        public TextureContents prepareState(ResourceManager resourceManager, Identifier identifier) throws IOException
+        {
+            TextureContents contents = TextureContents.load(resourceManager, source);
+            GoldTextureInstance.recolorImage(contents.image());
+            return contents;
+        }
+
+        @Override
+        public TextureContents missingState()
+        {
+            return TextureProvider2d.INSTANCE.missingState();
+        }
+
+        @Override
+        public TextureResources createTexture(TextureContents state, Identifier identifier)
+        {
+            return TextureProvider2d.INSTANCE.createTexture(state, identifier);
+        }
+
+        @Override
+        public void dumpContents(Identifier identifier, Path outputDirectory, TextureResources texture)
+        {
+            TextureProvider2d.INSTANCE.dumpContents(identifier, outputDirectory, texture);
+        }
+
+        @Override
+        public void releaseTexture(TextureResources texture)
+        {
+            TextureProvider2d.INSTANCE.releaseTexture(texture);
         }
     }
 

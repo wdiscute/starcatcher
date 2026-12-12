@@ -74,7 +74,7 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
                 }
                 else
                 {
-                    player.openMenu(tbbe, pos);
+                    player.openMenu(tbbe);
                 }
             }
         }

@@ -9,6 +9,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.IncreaseChanceModifier;
 import com.wdiscute.starcatcher.registry.SCRecipes;
+import com.mojang.serialization.DataResult;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -37,9 +38,11 @@ public class TargetedBaitRecipe extends NormalCraftingRecipe
                                     .fieldOf("ingredients")
                                     .forGetter(o -> o.ingredients),
                             Codec.INT.fieldOf("extra_chance").forGetter(o -> o.extraChance),
-                            RegistryOps.retrieveRegistryLookup(Starcatcher.FISH_REGISTRY_KEY).codec()
-                                    .fieldOf("registry")
-                                    .forGetter(o -> o.registryLookup)
+                            //fish registry from the ops context, isnt written to the recipe
+                            RegistryOps.<HolderLookup.RegistryLookup<FishProperties>, TargetedBaitRecipe>retrieveRegistryContext(ops -> ops.getter(Starcatcher.FISH_REGISTRY_KEY)
+                                    .filter(o -> o instanceof HolderLookup.RegistryLookup<?>)
+                                    .map(o -> DataResult.success((HolderLookup.RegistryLookup<FishProperties>) o))
+                                    .orElseGet(() -> DataResult.error(() -> "Unknown registry: " + Starcatcher.FISH_REGISTRY_KEY)))
                     )
                     .apply(i, TargetedBaitRecipe::new)
     );

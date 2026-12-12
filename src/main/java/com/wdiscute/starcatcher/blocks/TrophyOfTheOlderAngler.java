@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -32,7 +32,7 @@ public class TrophyOfTheOlderAngler extends AbstractMultiBlock implements IPrevi
     {
         super(p
                 .destroyTime(2)
-                .sound(SoundType.AMETHYST)
+                .sound(BlockSoundSets.AMETHYST_BLOCK)
                 .lightLevel((state) -> 15)
                 .noOcclusion()
         );

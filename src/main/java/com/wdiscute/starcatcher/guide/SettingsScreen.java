@@ -95,9 +95,12 @@ public class SettingsScreen extends FishingMinigameScreen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a)
+    public void extractRenderState(GuiGraphicsExtractor g)
     {
-        super.extractRenderState(g, mouseX, mouseY, a);
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+
+        super.extractRenderState(g);
         buttons.forEach(o -> o.render(g, width, height, font));
 
         ScreenUtils.text(g, font, "Minigame: ", width / 2 + 70, height / 2 - 120, SCColors.YELLOW);

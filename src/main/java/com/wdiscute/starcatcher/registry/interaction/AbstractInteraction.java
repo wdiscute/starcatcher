@@ -6,11 +6,13 @@ import com.wdiscute.utils.MaybeStack;
 import net.minecraft.util.Prediction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -87,19 +89,19 @@ public abstract class AbstractInteraction
 
     public void playPlacedSound(AquariumBlockEntity abe, BlockState bs)
     {
-        abe.getLevel().playLocalSound(abe.getBlockPos(),
-                bs.getBlock().getSoundType(bs, abe.getLevel(), abe.getBlockPos(), null).getPlaceSound(),
-                SoundSource.BLOCKS,
-                1.0F, 1.0F,
-                false);
+        AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), bs, null, true);
     }
 
     public void playDestroyedSound(Decoration.Placed decoration, AquariumBlockEntity abe, @Nullable Player player)
     {
-        abe.getLevel().playLocalSound(abe.getBlockPos(),
-                decoration.bs().getBlock().getSoundType(decoration.bs(), abe.getLevel(), abe.getBlockPos(), player).getBreakSound(),
-                SoundSource.BLOCKS,
-                1.0F, 1.0F,
-                false);
+        AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), decoration.bs(), player, false);
+    }
+
+    //block sounds are data driven now, so the place or break sound might be missing
+    public static void playBlockSound(Level level, BlockPos pos, BlockState bs, @Nullable Entity entity, boolean place)
+    {
+        BlockSoundSet sounds = bs.getSounds(level, pos, entity);
+        (place ? sounds.placeSound() : sounds.breakSound()).ifPresent(o ->
+                level.playLocalSound(pos, o, SoundSource.BLOCKS, 1.0F, 1.0F, false));
     }
 }

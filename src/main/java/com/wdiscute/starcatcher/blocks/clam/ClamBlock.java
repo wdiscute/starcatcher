@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -39,7 +40,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
                 .noOcclusion()
                 .noCollision()
                 .pushReaction(PushReaction.POPPED)
-                .sound(SoundType.BONE_BLOCK)
+                .sound(BlockSoundSets.BONE_BLOCK)
                 .randomTicks()
         );
     }
@@ -66,7 +67,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
         if (state.getValue(HAS_PEARL))
         {
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
-            level.playSound(null, pos, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 0.6f, 0.6f);
+            level.playSound(null, pos, SoundEvents.BONE_BLOCK.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.6f, 0.6f);
             level.setBlockAndUpdate(pos, state.setValue(HAS_PEARL, false));
             Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5F, 0.4, 0.5F).offsetRandom(level.getRandom(), 0.7F);
             ItemStack stack = level.getRandom().nextFloat() > 0.01f ? SCItems.PEARL.value().getDefaultInstance() : SCItems.PEARL_SMITHING_TEMPLATE.value().getDefaultInstance();
@@ -88,7 +89,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
     @Override
     protected FluidState getFluidState(BlockState state)
     {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

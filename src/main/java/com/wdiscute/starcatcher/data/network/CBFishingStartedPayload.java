@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.utils.MaybeStack;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,7 +24,7 @@ public record CBFishingStartedPayload(FishProperties fp, MaybeStack treasure,
             FishProperties.STREAM_CODEC, CBFishingStartedPayload::fp,
             MaybeStack.STREAM_CODEC, CBFishingStartedPayload::treasure,
             MaybeStack.STREAM_CODEC, CBFishingStartedPayload::rod,
-            ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()), CBFishingStartedPayload::modifiers,
+            ByteBufCodecs.fromCodec(Modifier.CODEC, NbtAccounter::defaultQuota).apply(ByteBufCodecs.list()), CBFishingStartedPayload::modifiers,
             CBFishingStartedPayload::new
     );
 

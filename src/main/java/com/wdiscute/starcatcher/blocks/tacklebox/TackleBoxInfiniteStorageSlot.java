@@ -15,7 +15,7 @@ public class TackleBoxInfiniteStorageSlot extends Slot
 
     public TackleBoxInfiniteStorageSlot(Container container, int slot, int x, int y)
     {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.CONTAINER);
     }
 
     @Override

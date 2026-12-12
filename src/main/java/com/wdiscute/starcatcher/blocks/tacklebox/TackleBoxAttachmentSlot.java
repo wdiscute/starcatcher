@@ -17,7 +17,7 @@ public class TackleBoxAttachmentSlot extends Slot
 
     public TackleBoxAttachmentSlot(TackleBoxMenu tackleMenu, TagKey<Item> mayPlaceTag, Container container, int slot, int x, int y, Identifier background)
     {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.CONTAINER);
         this.background = background;
         this.tackleMenu = tackleMenu;
         this.mayPlaceTag = mayPlaceTag;

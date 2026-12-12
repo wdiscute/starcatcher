@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.data.attachments.FishingBobAttachment;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -70,7 +71,7 @@ public interface SCDataAttachments
             "modifiers", () ->
                     AttachmentType.builder(() -> List.<Modifier>of())
                             .serialize(Modifier.CODEC.listOf().fieldOf("modifiers"))
-                            .sync(ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()))
+                            .sync(ByteBufCodecs.fromCodec(Modifier.CODEC, NbtAccounter::defaultQuota).apply(ByteBufCodecs.list()))
                             .build()
     );
 
