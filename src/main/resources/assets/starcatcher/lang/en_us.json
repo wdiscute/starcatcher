@@ -1690,6 +1690,7 @@
   "gui.starcatcher.tournament.announcement.winner.time" : "%s has won with a time of %s!",
   "gui.starcatcher.tournament.announcement.no_winner" : "Nobody caught a single fish :(",
   "gui.starcatcher.tournament.press_tab" : "Press [Tab] to toggle the tournament's scoreboard.",
+  "gui.starcatcher.tournament.removed_already_playing" : "%s has started but you were removed from % it since you're already in an active tournament.",
 
   "gui.starcatcher.tournament.duration.days" : "Minecraft days",
 

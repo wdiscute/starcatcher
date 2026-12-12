@@ -57,11 +57,28 @@ public class TournamentHandler
 
     public static void startTournament(Player playerWhoStartedTheTournament, Tournament tournament)
     {
+        Level level = playerWhoStartedTheTournament.level();
+
+        //players can sign up to more than one preparing tournament, remove the ones already playing in an active one
+        List<Tournament.PlayerScore> kept = new ArrayList<>();
+        for (Tournament.PlayerScore playerScore : tournament.playerScores)
+        {
+            if (getTournamentForPlayer(playerScore.uuid) == null)
+            {
+                kept.add(playerScore);
+                continue;
+            }
+
+            ServerPlayer removed = level.getServer().getPlayerList().getPlayer(playerScore.uuid);
+            if (removed != null)
+                removed.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.removed_already_playing", tournament.name).withColor(CommonColors.LIGHT_GRAY));
+        }
+        tournament.playerScores = kept;
+
         activeTournaments.add(tournament);
         tournament.status = Tournament.Status.ACTIVE;
         tournament.startTimeEpoch = System.currentTimeMillis();
 
-        Level level = playerWhoStartedTheTournament.level();
         for (Tournament.PlayerScore playerScore : tournament.playerScores)
         {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerScore.uuid);
@@ -450,10 +467,15 @@ public class TournamentHandler
 
     public static Tournament getTournamentForPlayer(Player player)
     {
+        return getTournamentForPlayer(player.getUUID());
+    }
+
+    public static Tournament getTournamentForPlayer(UUID uuid)
+    {
         AtomicReference<Tournament> tToReturn = new AtomicReference<>();
         activeTournaments.forEach(t ->
         {
-            Stream<Tournament.PlayerScore> tournamentPlayerScoreStream = t.playerScores.stream().filter(playerScore -> playerScore.uuid.equals(player.getUUID()));
+            Stream<Tournament.PlayerScore> tournamentPlayerScoreStream = t.playerScores.stream().filter(playerScore -> playerScore.uuid.equals(uuid));
             if (tournamentPlayerScoreStream.findFirst().isPresent()) tToReturn.set(t);
         });
 
