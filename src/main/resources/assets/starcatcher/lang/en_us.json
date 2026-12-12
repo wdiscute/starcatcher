@@ -114,6 +114,9 @@
   "advancements.starcatcher.speed_reader.title": "Speedy Reader",
   "advancements.starcatcher.speed_reader.description": "Read the entirety of Starcatcher's Guide in 3 seconds",
 
+  "advancements.starcatcher.revive_fish.title": "It's Alive!",
+  "advancements.starcatcher.revive_fish.description": "Witness lightning bring a displayed fish back to life",
+
 
   "gui.starcatcher.star_info.open_in_guide" : "[%s] to open in guide",
 

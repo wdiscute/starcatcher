@@ -382,6 +382,15 @@ public class DGSCAdvancementProvider extends AdvancementProvider
                             null, AdvancementType.GOAL, true, true, true)
                     .addCriterion("speed_reader", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                     .save(consumer, Starcatcher.rl("speed_reader"), efh);
+
+            //revive a fish, lightning striking a display with a fish in it
+            //impossible criterion, awarded from DisplayBlock#reviveFish to every player within 32 blocks
+            Advancement.Builder.advancement()
+                    .parent(root)
+                    .display(SCBlocks.DISPLAY.get(), title("revive_fish"), description("revive_fish"),
+                            null, AdvancementType.GOAL, true, true, true)
+                    .addCriterion("revive_fish", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                    .save(consumer, Starcatcher.rl("revive_fish").toString());
         }
 
         //adds one fish_caught criterion per fish, and adds them all as one OR group to requirements

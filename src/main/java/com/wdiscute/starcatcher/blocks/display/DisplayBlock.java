@@ -2,11 +2,13 @@ package com.wdiscute.starcatcher.blocks.display;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.utils.Utils;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -314,6 +316,15 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 
         dbe.clearContent();
         level.addFreshEntity(entity);
+
+        //impossible criterion, awarded to every player within 32 blocks of the display
+        AdvancementHolder advancement = level.getServer().getAdvancements().get(Starcatcher.rl("revive_fish"));
+        if (advancement == null) return;
+        for (ServerPlayer player : level.players())
+        {
+            if (player.distanceToSqr(pos.getCenter()) <= 32 * 32)
+                player.getAdvancements().award(advancement, "revive_fish");
+        }
     }
 
     @Override
