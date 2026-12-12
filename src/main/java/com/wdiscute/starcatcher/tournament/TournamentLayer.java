@@ -51,7 +51,7 @@ public class TournamentLayer implements GuiLayer
         if (Minecraft.getInstance().options.hideGui) return;
 
         //f3 debug screen covers it
-        if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
+        if (Minecraft.getInstance().debugEntries.isOverlayVisible()) return;
 
         if (tournament == null) return;
         if (Minecraft.getInstance().level == null) return;

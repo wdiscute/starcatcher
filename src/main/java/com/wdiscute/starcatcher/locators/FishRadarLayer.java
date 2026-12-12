@@ -72,7 +72,7 @@ public class FishRadarLayer implements GuiLayer
         if (Minecraft.getInstance().options.hideGui) return;
 
         //f3 debug screen covers it
-        if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
+        if (Minecraft.getInstance().debugEntries.isOverlayVisible()) return;
 
         font = Minecraft.getInstance().font;
         uiX = Minecraft.getInstance().getWindow().getGuiScaledWidth() - imageWidth;

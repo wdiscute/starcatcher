@@ -95,7 +95,7 @@ public class FishCaughtLayer implements GuiLayer
         if (Minecraft.getInstance().options.hideGui) return;
 
         //f3 debug screen covers it
-        if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
+        if (Minecraft.getInstance().debugEntries.isOverlayVisible()) return;
 
         //fish of the day is clicked on purpose, so it ignores the config
         boolean fishOfTheDay = !header.getString().isEmpty();

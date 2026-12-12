@@ -58,11 +58,12 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
     public static final float LINE_GAP = 0.2f;
     public static final float TEXT_SCALE = 0.022f;
 
-    public static final float UNCAUGHT_ALPHA = 0.25f;
+    //2x of 1.21.1, uncaught stars look much darker on 26+
+    public static final float UNCAUGHT_ALPHA = 0.5f;
     public static final float CAUGHT_NOT_SCOPING_ALPHA = 0.5f;
     public static final float UNCAUGHT_SIZE = 0.7f;
     public static final float LINE_ALPHA = 0.6f;
-    public static final float LINE_FAINT_ALPHA = 0.15f;
+    public static final float LINE_FAINT_ALPHA = 0.45f;
 
     //shader packs dim translucent entities a lot, so stars and lines get their alpha multiplied
     public static final float SHADER_BRIGHTNESS = 4f;
