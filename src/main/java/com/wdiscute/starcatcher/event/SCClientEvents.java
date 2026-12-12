@@ -410,6 +410,8 @@ public class SCClientEvents
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event)
     {
+        event.registerCategory(SCKeymappings.CATEGORY);
+
         event.register(SCKeymappings.MINIGAME_HIT);
         event.register(SCKeymappings.EXPAND_TOURNAMENT);
         event.register(SCKeymappings.OPEN_GUIDE);

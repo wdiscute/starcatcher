@@ -55,6 +55,9 @@ public record SignGuidePayload(String signature, BlockPos bp) implements CustomP
                 SignedGuide.signGuide(signature, player);
             else
             {
+                //dont trust a display position the player cant reach
+                if (!player.isWithinBlockInteractionRange(bp, 1.0)) return;
+
                 Level level = player.level();
                 if(level.getBlockEntity(bp) instanceof DisplayBlockEntity dbe)
                 {
@@ -86,6 +89,9 @@ public record SignGuidePayload(String signature, BlockPos bp) implements CustomP
                                             statsData,
                                             List.of()
                                     ));
+
+                            //the item is a copy, put the signed guide back in the display
+                            dbe.setItem(guide);
                         }
                     }
                 }
