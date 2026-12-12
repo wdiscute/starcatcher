@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.tournament;
 import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
+import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
 import com.wdiscute.starcatcher.registry.SCCriterionTriggers;
@@ -68,7 +69,7 @@ public class TournamentHandler
 
             if (player != null)
             {
-                player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.started", tournament.name));
+                PacketDistributor.sendToPlayer(player, CBTournamentAnnouncementPayload.started(tournament.name));
                 player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
             }
         }
@@ -79,7 +80,7 @@ public class TournamentHandler
     {
         if (!(player instanceof ServerPlayer joined)) return;
 
-        joined.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.started", tournament.name));
+        PacketDistributor.sendToPlayer(joined, CBTournamentAnnouncementPayload.started(tournament.name));
         joined.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
 
         //update every player in the tournament so the new player shows up in their list
@@ -235,10 +236,6 @@ public class TournamentHandler
 
         t.playerScores = mutableList;
 
-        //first to x score
-        if (t.endCondition == Tournament.EndCondition.SCORE && t.playerScores.getFirst().score >= t.targetScore)
-            return true;
-
         //send blockstate update to every opened stand
         for (ServerPlayer sp : server.getPlayerList().getPlayers())
         {
@@ -255,7 +252,8 @@ public class TournamentHandler
             sendActiveTournamentUpdateToClient(sp, t);
         }
 
-        return false;
+        //first to x score, checked after syncing so the winning catch still shows its +x before the end announcement
+        return t.endCondition == Tournament.EndCondition.SCORE && t.playerScores.getFirst().score >= t.targetScore;
     }
 
     public static List<Tournament> getActiveTournaments()
@@ -299,7 +297,7 @@ public class TournamentHandler
                 if (player != null)
                 {
                     TournamentHandler.clearTournamentToClient(player);
-                    sendEndedMessage(player, t);
+                    sendEndedAnnouncement(player, t);
                     triggerPlacementCriterion(player, t);
                 }
                 else
@@ -348,6 +346,20 @@ public class TournamentHandler
         return winner;
     }
 
+    //online players get the announcement on screen
+    public static void sendEndedAnnouncement(ServerPlayer player, Tournament t)
+    {
+        Tournament.PlayerScore winner = getWinner(t);
+
+        //first to x shows how long the winner took, the others show the score
+        boolean firstTo = t.endCondition == Tournament.EndCondition.SCORE;
+        float score = winner == null ? 0 : winner.score;
+        long timeMS = System.currentTimeMillis() - t.startTimeEpoch;
+
+        PacketDistributor.sendToPlayer(player, new CBTournamentAnnouncementPayload(t.name, true, Optional.ofNullable(winner).map(o -> o.name), score, timeMS, firstTo));
+    }
+
+    //offline results go to chat, there can be more than one
     public static void sendEndedMessage(ServerPlayer player, Tournament t)
     {
         Tournament.PlayerScore winner = getWinner(t);

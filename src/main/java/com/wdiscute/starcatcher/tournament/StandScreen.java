@@ -206,6 +206,10 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.start_date"),
                 uiX + 130, uiY + 100, SCColors.GUIDE_TEXT, false);
 
+        //start date hover, the scrolling text doesn't fit the full date
+        if (currentTournament.startTimeEpoch != 0 && x > 128 && x < 192 && y > 85 && y < 97)
+            tooltips.add(Component.literal(startDate));
+
 
         TournamentScoreSettings.Mode mode = currentTournament.scoreSettings.mode;
 
@@ -798,7 +802,9 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             return true;
         }
 
-        nameEditBox.setFocused(false);
+        //unfocus through the screen, unfocusing only the editbox leaves the screen thinking it's still focused
+        //and super won't focus it again when clicking it, so typing stops working
+        setFocused(null);
         return super.mouseClicked(event, doubleClick);
     }
 
@@ -880,7 +886,10 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     public boolean charTyped(CharacterEvent event)
     {
         boolean b = super.charTyped(event);
-        ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
+
+        //only when the char went into the name
+        if (b && nameEditBox.isFocused())
+            ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
         return b;
     }
 
@@ -903,7 +912,9 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     public void onClose()
     {
         super.onClose();
-        if (!nameEditBox.getValue().isEmpty())
+
+        //the editbox shows the past tournament's name while viewing one
+        if (isOwner && !viewingPastTournament && !nameEditBox.getValue().isEmpty())
             ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
     }
 

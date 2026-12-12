@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher.tournament;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.guide.FishCaughtLayer;
+import com.wdiscute.starcatcher.guide.NotificationLayer;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -89,7 +89,7 @@ public class TournamentLayer implements GuiLayer
                 renderChanges(g, playerScore, 70, 66);
             }
 
-            ScreenUtils.text(g, this.font, getDisplayTimeLeft(), 21, 35, -1, false);
+            renderTimeLeft(g, 21, 35);
 
             //render fish icon for first/second/third place
             if (fish != null)
@@ -141,7 +141,7 @@ public class TournamentLayer implements GuiLayer
             if (playerScore != null)
                 renderChanges(g, playerScore, 141, 136);
 
-            ScreenUtils.text(g, this.font, getDisplayTimeLeft(), 12, 31, -1, false);
+            renderTimeLeft(g, 12, 31);
 
             //render fish icon for first/second/third place
             if (fish != null)
@@ -149,6 +149,15 @@ public class TournamentLayer implements GuiLayer
         }
 
         g.pose().popMatrix();
+    }
+
+    //first to x is centered on where the time would be, it isn't always the same width
+    private void renderTimeLeft(GuiGraphicsExtractor g, int x, int y)
+    {
+        if (tournament.endCondition == Tournament.EndCondition.SCORE)
+            ScreenUtils.centeredText(g, this.font, Component.literal(getDisplayTimeLeft()), x + font.width("00:00") / 2, y, -1, false);
+        else
+            ScreenUtils.text(g, this.font, getDisplayTimeLeft(), x, y, -1, false);
     }
 
     //full size arrow over the gap between the name and score planks, +X right after the score plank
@@ -263,7 +272,7 @@ public class TournamentLayer implements GuiLayer
         //show the points gained next to the fish that was just caught
         float delta = TournamentScoreChanges.onTournamentReceived(t, Minecraft.getInstance().player.getUUID());
         if (delta > 0)
-            FishCaughtLayer.showTournamentScore("+" + Starcatcher.FORMAT.format(delta));
+            NotificationLayer.showTournamentScore("+" + FORMAT.format(delta));
 
         //assign with nulls so we can compare the score
         firstPlace = new Tournament.PlayerScore(null, null, 0);

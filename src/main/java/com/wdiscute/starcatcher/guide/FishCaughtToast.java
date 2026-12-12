@@ -100,6 +100,6 @@ public class FishCaughtToast implements Toast
         String weight = units.getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
 
         //item, name colored by rarity, size / weight above the hotbar
-        FishCaughtLayer.show(fp.catchInfo().fish().toStack(), golden ? Rarity.GOLDEN : fp.rarity(), size, weight, percentile, perfectCatch);
+        NotificationLayer.show(fp.catchInfo().fish().toStack(), golden ? Rarity.GOLDEN : fp.rarity(), size, weight, percentile, perfectCatch);
     }
 }

@@ -135,9 +135,25 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
 
         if (!isCenter()) return;
 
-        tournamentUUID = ValueHelper.read("tournament_uuid", UUIDUtil.CODEC, input).orElse(tournamentUUID);
+        //client needs the current tournament, preparing_tournament is only saved while preparing
+        tournament = ValueHelper.read("current_tournament", Tournament.CODEC, input).orElse(null);
+    }
 
-        tournament = ValueHelper.read("preparing_tournament", Tournament.CODEC, input).orElse(tournament);
+    @Override
+    public void onDataPacket(Connection net, ValueInput input)
+    {
+        super.onDataPacket(net, input);
+
+        if (!isCenter()) return;
+
+        //client needs the current tournament, preparing_tournament is only saved while preparing
+        tournament = ValueHelper.read("current_tournament", Tournament.CODEC, input).orElse(null);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket()
+    {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

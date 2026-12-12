@@ -92,7 +92,7 @@ public class StarInfoLayer implements GuiLayer
         if (counter != null && counter.caughtGolden())
             rarity = Rarity.GOLDEN;
 
-        //same anchor as FishCaughtLayer, moves up when the health/armor/air bars are taller
+        //same anchor as NotificationLayer, moves up when the health/armor/air bars are taller
         Gui gui = Minecraft.getInstance().gui;
         int x = g.guiWidth() / 2;
         int y = g.guiHeight() - Math.max(Math.max(gui.leftHeight, gui.rightHeight) + 9, 68);

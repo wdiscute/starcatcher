@@ -108,11 +108,11 @@ public class TournamentScoreChanges
         //text with very low alpha renders fully visible instead
         if (alpha < 10) return;
 
-        String text = "-" + Starcatcher.FORMAT.format(Math.abs(change.scoreDelta));
+        String text = "-" + TournamentLayer.FORMAT.format(Math.abs(change.scoreDelta));
         int color = downColor;
         if (change.scoreDelta > 0)
         {
-            text = "+" + Starcatcher.FORMAT.format(change.scoreDelta);
+            text = "+" + TournamentLayer.FORMAT.format(change.scoreDelta);
             color = upColor;
         }
 

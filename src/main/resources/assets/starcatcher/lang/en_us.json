@@ -1684,6 +1684,11 @@
   "gui.starcatcher.tournament.first_to" : "%s",
 
   "gui.starcatcher.tournament.started" : "%s has started!",
+  "gui.starcatcher.tournament.announcement.started" : "has started",
+  "gui.starcatcher.tournament.announcement.ended" : "has ended",
+  "gui.starcatcher.tournament.announcement.winner.score" : "%s has won with a score of %s!",
+  "gui.starcatcher.tournament.announcement.winner.time" : "%s has won with a time of %s!",
+  "gui.starcatcher.tournament.announcement.no_winner" : "Nobody caught a single fish :(",
   "gui.starcatcher.tournament.press_tab" : "Press [Tab] to toggle the tournament's scoreboard.",
 
   "gui.starcatcher.tournament.duration.days" : "Minecraft days",

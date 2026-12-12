@@ -8,6 +8,7 @@ import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
+import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.data.TournamentSavedData;
 import com.wdiscute.utils.MaybeStack;
@@ -465,6 +466,12 @@ public class SCEvents
                 CBFinishedTournamentsListPayload.TYPE,
                 CBFinishedTournamentsListPayload.STREAM_CODEC,
                 CBFinishedTournamentsListPayload::handle
+        );
+
+        registrar.playToClient(
+                CBTournamentAnnouncementPayload.TYPE,
+                CBTournamentAnnouncementPayload.STREAM_CODEC,
+                CBTournamentAnnouncementPayload::handle
         );
 
         registrar.playToServer(

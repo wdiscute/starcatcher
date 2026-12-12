@@ -4,6 +4,7 @@ package com.wdiscute.starcatcher.data.network.tournament;
 import com.mojang.authlib.GameProfile;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.tournament.StandMenu;
+import com.wdiscute.starcatcher.tournament.Tournament;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -36,7 +37,15 @@ public record SBStandTournamentNameChangePayload(UUID uuid, String name) impleme
        context.enqueueWork(() -> {
            if(context.player().containerMenu instanceof StandMenu sm)
            {
-               sm.sbe.tournament.name = name;
+               Tournament tournament = sm.sbe.tournament;
+
+               //only the owner can rename, only the tournament the stand is running, same limit as the editbox
+               if (!tournament.owner.equals(context.player().getUUID())) return;
+               if (!tournament.tournamentUUID.equals(uuid)) return;
+               if (tournament.status == Tournament.Status.FINISHED) return;
+               if (name.length() > 20) return;
+
+               tournament.name = name;
                sm.sbe.sync();
            }
        });
