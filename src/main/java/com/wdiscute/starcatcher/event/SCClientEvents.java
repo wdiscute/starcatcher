@@ -410,6 +410,9 @@ public class SCClientEvents
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event)
     {
+        //unregistered categories have no sort order and end up at the top
+        event.registerCategory(SCKeymappings.CATEGORY);
+
         event.register(SCKeymappings.MINIGAME_HIT);
         event.register(SCKeymappings.EXPAND_TOURNAMENT);
         event.register(SCKeymappings.OPEN_GUIDE);
