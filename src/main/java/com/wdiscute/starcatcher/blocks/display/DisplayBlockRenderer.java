@@ -109,7 +109,7 @@ public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEnt
             float f5 = Mth.frac(f3 + 0.75F) * 1.6F - 0.3F;
             float f6 = Mth.lerp(state.partialTick, state.oOpen, openPartial);
 
-            DisplayBookModel.State bookState = DisplayBookModel.State.forAnimation(state.time, Mth.clamp(f3, 0.0F, 1.0F), Mth.clamp(f4, 0.0F, 1.0F), state.open);
+            DisplayBookModel.State bookState = DisplayBookModel.State.forAnimation(ticks, Mth.clamp(f4, 0.0F, 1.0F), Mth.clamp(f5, 0.0F, 1.0F), f6);
             submitNodeCollector.submitModel(
                     this.bookModel, bookState, poseStack, RenderTypes.entityCutout(BOOK_TEXTURE), state.lightCoords,
                     OverlayTexture.NO_OVERLAY, 0, state.breakProgress

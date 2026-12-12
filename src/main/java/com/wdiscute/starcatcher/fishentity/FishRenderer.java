@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -207,7 +208,8 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
     {
         super.extractRenderState(entity, state, partialTicks);
         state.fishStack = entity.getFish() == null ? ItemStack.EMPTY : entity.getFish();
-        state.yRot = entity.getYRot(partialTicks);
+        //body rotation like vanilla living entity renderers, not the head/movement yRot
+        state.bodyRot = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
     }
 
@@ -236,7 +238,8 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         poseStack.scale(scale, scale, scale);
         poseStack.translate(0, -1, 0);
 
-        poseStack.mulPose(Axis.YN.rotationDegrees(state.yRot + 180));
+        //the x flip above mirrors this rotation, ends up as vanilla's 180 - bodyRot
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.bodyRot));
 
         // Render model here
         if (!fish.isEmpty())

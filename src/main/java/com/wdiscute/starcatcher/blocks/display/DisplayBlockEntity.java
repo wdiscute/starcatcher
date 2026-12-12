@@ -74,7 +74,6 @@ public class DisplayBlockEntity extends BlockEntity
         }
         else
         {
-            entity.tRot += 0.02F;
             entity.open -= 0.1F;
         }
 
