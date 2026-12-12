@@ -85,7 +85,13 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state)
     {
-        TournamentHandler.cancelTournament(level, tournament);
+        //active tournaments aren't saved on the stand, so after a reload the field is empty until someone opens it
+        Tournament t = tournament;
+        if (t == null && tournamentUUID != null)
+            t = TournamentHandler.getActiveTournamentOrNull(tournamentUUID);
+
+        //cancels it and refunds every entry cost paid
+        TournamentHandler.cancelTournament(level, t);
 
         super.preRemoveSideEffects(pos, state);
     }

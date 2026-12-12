@@ -16,7 +16,10 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -89,6 +92,87 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         nameEditBox.setTextShadow(false);
         nameEditBox.setEditable(false);
         addWidget(this.nameEditBox);
+    }
+
+    //entry cost slot right of the gold button, the index arrow takes its place on past tournaments
+    private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+    private static final int COST_X = 167;
+    private static final int COST_Y = 191;
+
+    private boolean isOverEntryCost(double x, double y)
+    {
+        return !viewingPastTournament && x >= COST_X && x < COST_X + 18 && y >= COST_Y && y < COST_Y + 18;
+    }
+
+    private boolean canEditEntryCost()
+    {
+        return isOwner && !viewingPastTournament && currentTournament != null && currentTournament.status == Tournament.Status.PREPARING;
+    }
+
+    private void renderEntryCostSlot(GuiGraphicsExtractor g, double x, double y, List<Component> tooltips)
+    {
+        if (viewingPastTournament) return;
+
+        ItemStack cost = currentTournament.entryCost;
+        boolean editable = canEditEntryCost();
+
+        //free tournaments only show the slot to the owner so they can set it
+        if (cost.isEmpty() && !editable) return;
+
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, uiX + COST_X, uiY + COST_Y, 18, 18);
+        if (!cost.isEmpty())
+        {
+            g.item(cost, uiX + COST_X + 1, uiY + COST_Y + 1);
+            g.itemDecorations(this.font, cost, uiX + COST_X + 1, uiY + COST_Y + 1);
+        }
+
+        if (!isOverEntryCost(x, y)) return;
+
+        if (cost.isEmpty())
+            tooltips.add(translatable("gui.starcatcher.tournament.entry_cost.free"));
+        else
+            addEntryCostTooltip(tooltips);
+
+        if (editable)
+        {
+            ScreenUtils.outline(g, uiX + COST_X - 1, uiY + COST_Y - 1, 20, 20, SCColors.WHITE);
+
+            //empty can only be set, once set it can only be changed or cleared
+            if (cost.isEmpty())
+            {
+                tooltips.add(translatable("gui.starcatcher.tournament.entry_cost.set").withColor(SCColors.TOOLTIP_GRAY));
+            }
+            else
+            {
+                tooltips.add(translatable("gui.starcatcher.tournament.entry_cost.scroll").withColor(SCColors.TOOLTIP_GRAY));
+                tooltips.add(translatable("gui.starcatcher.tournament.entry_cost.clear").withColor(SCColors.TOOLTIP_GRAY));
+            }
+        }
+    }
+
+    //Cost: 1x Diamond, the item part is green if the player can afford it and red if not
+    private void addEntryCostTooltip(List<Component> tooltips)
+    {
+        ItemStack cost = currentTournament.entryCost;
+        if (cost.isEmpty()) return;
+
+        //plain string so the item's own name color doesn't override it
+        Component item = Component.literal(cost.getCount() + "x " + cost.getHoverName().getString())
+                .withColor(canAfford(cost) ? SCColors.SCORE_UP : SCColors.SCORE_DOWN);
+
+        tooltips.add(Component.translatable("gui.starcatcher.tournament.entry_cost", item));
+    }
+
+    //same check as the server, only the item type matters, components are ignored
+    private static boolean canAfford(ItemStack cost)
+    {
+        Inventory inventory = Minecraft.getInstance().player.getInventory();
+
+        int has = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++)
+            if (ItemStack.isSameItem(inventory.getItem(i), cost)) has += inventory.getItem(i).getCount();
+
+        return has >= cost.getCount();
     }
 
     private void onFocusNameEditBox()
@@ -347,6 +431,9 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                 MutableComponent comp = translatable("gui.starcatcher.tournament.button.start");
                 if (isHovering)
                 {
+                    //the owner pays when starting
+                    addEntryCostTooltip(tooltips);
+
                     ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 196, SCColors.WHITE, false);
                     ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 198, SCColors.WHITE, false);
                     ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 119, uiX + 82, uiX + 159, uiY + 197, SCColors.WHITE, false);
@@ -430,6 +517,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                     //if hovering button
                     if (x > 79 && x < 163 && y > 192 && y < 208 && canClick)
                     {
+                        addEntryCostTooltip(tooltips);
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 121, uiY + 197, SCColors.WHITE, false);
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 119, uiY + 197, SCColors.WHITE, false);
                         ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 120, uiY + 196, SCColors.WHITE, false);
@@ -442,6 +530,9 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                 }
             }
         }
+
+        //entry cost
+        renderEntryCostSlot(g, x, y, tooltips);
 
         //player list
         //signed up
@@ -593,6 +684,16 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         //System.out.println(x);
         //System.out.println(y);
 
+        //entry cost amount, scrolling up increases, shift does x10
+        if (canEditEntryCost() && isOverEntryCost(x, y))
+        {
+            int id = scrollY > 0 ? 302 : 303;
+            if (Utils.hasShiftDown())
+                id += 2;
+            minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
+            return true;
+        }
+
         if (isOwner)
         {
             //end condition value decrease, shift does x10
@@ -677,6 +778,17 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         double y = event.y() - uiY;
         assert minecraft != null;
         assert minecraft.gameMode != null;
+
+        //entry cost slot, left click sets it to the held item when empty and right click makes it free
+        if (canEditEntryCost() && isOverEntryCost(x, y))
+        {
+            boolean empty = currentTournament.entryCost.isEmpty();
+            if (button == 0 && empty)
+                minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 300);
+            if (button == 1 && !empty)
+                minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 301);
+            return true;
+        }
         if (event.button() != 0)
             super.mouseClicked(event, doubleClick);
 

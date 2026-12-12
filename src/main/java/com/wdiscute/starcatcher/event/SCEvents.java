@@ -262,6 +262,7 @@ public class SCEvents
         TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
         TournamentHandler.setAll(data.getTournaments());
         TournamentHandler.setUnseenResults(data.getUnseenResults());
+        TournamentHandler.setPendingItems(data.getPendingItems());
     }
 
     @SubscribeEvent
@@ -270,6 +271,7 @@ public class SCEvents
         TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
         data.setTournaments(TournamentHandler.getAll());
         data.setUnseenResults(TournamentHandler.getUnseenResults());
+        data.setPendingItems(TournamentHandler.getPendingItems());
     }
 
     @SubscribeEvent
@@ -323,6 +325,9 @@ public class SCEvents
 
             //results of tournaments that ended while offline
             TournamentHandler.sendUnseenResults(sp);
+
+            //refunds and prizes from while offline
+            TournamentHandler.givePendingItems(sp);
 
             //fish of the day for guide
             FishOfTheDay.syncToPlayer(sp);
