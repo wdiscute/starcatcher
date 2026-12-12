@@ -1,0 +1,27 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "revive_fish": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.revive_fish.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "starcatcher:display"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.revive_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "revive_fish"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
