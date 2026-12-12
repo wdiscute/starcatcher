@@ -3,6 +3,10 @@
     {
       "id": "#starcatcher:starcaught_fishable",
       "required": false
-    }
+    },
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish"
   ]
 }

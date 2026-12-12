@@ -34,7 +34,7 @@ public class FreezeOnMissModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[FreezeOnMissModifier@" + Integer.toHexString(hashCode()) + "]";
+        return "[FreezeOnMissModifier@" + Integer.toHexString(hashCode()) + "] (length: " + length + " / rampTime: " + rampTime + ")";
     }
 
     @Override

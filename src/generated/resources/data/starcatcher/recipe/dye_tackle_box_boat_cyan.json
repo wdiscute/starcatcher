@@ -1,0 +1,12 @@
+{
+  "type": "starcatcher:tackle_box_dye",
+  "box": "#starcatcher:tackle_box_boats",
+  "color": "cyan",
+  "dye": "#c:dyes/cyan",
+  "result": {
+    "components": {
+      "starcatcher:tackle_box_color": "cyan"
+    },
+    "id": "starcatcher:oak_tackle_box_boat"
+  }
+}

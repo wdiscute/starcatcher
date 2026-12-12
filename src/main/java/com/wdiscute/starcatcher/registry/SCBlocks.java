@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.registry;
 import com.wdiscute.starcatcher.blocks.*;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlock;
+import com.wdiscute.starcatcher.blocks.calendar.CalendarBlock;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.blocks.clam.ConchBlock;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
@@ -50,6 +51,8 @@ public interface SCBlocks
     DeferredBlock<Block> CLAM = registerBlock("clam", ClamBlock::new);
 
     DeferredBlock<Block> CONCH = registerBlock("conch", ConchBlock::new);
+
+    DeferredBlock<Block> FISH_OF_THE_DAY_CALENDAR = registerBlock("fish_of_the_day_calendar", CalendarBlock::new);
 
     //plaques
     DeferredBlock<Block> OAK_FISH_PLAQUE = registerPlaque("oak_fish_plaque", PlaqueBlock::new);

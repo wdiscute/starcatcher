@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.fish;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.MaybeStack;
@@ -87,61 +88,90 @@ public record Treasure
         return new Treasure(List.of(), List.of(new WeightedStack(stack, 1)), List.of());
     }
 
+    private record PoolEntry(Identifier lootTable, ItemStack stack, long weight)
+    {
+    }
+
+    private boolean isBlacklisted(ItemStack stack)
+    {
+        return blacklist.stream().anyMatch(ingredient -> ingredient.test(stack));
+    }
+
     public ItemStack unpack(ServerPlayer player, List<AbstractCatchModifier> modifiers)
     {
-        List<Identifier> weightedLootTables = new ArrayList<>();
-
         RandomSource r = player.getRandom();
+
+        List<PoolEntry> pool = new ArrayList<>();
 
         for (WeightedLootTable chancedTable : this.lootTables)
         {
-            for (int i = 0; i < chancedTable.weight(); i++)
-            {
-                weightedLootTables.add(chancedTable.resourceLocation());
-            }
+            if (chancedTable.weight() > 0)
+                pool.add(new PoolEntry(chancedTable.resourceLocation(), null, chancedTable.weight()));
         }
 
-        List<ItemStack> weightedStacks = new ArrayList<>();
-
-        modifiers.forEach(o -> weightedStacks.addAll(o.addToTreasureWeightedList()));
-
-        for (WeightedStack stack : this.stacks)
+        modifiers.forEach(o -> o.addToTreasureWeightedList().forEach(stack ->
         {
-            for (int i = 0; i < stack.weight(); i++)
-            {
-                MaybeStack maybeStack = stack.stack();
-                if (!maybeStack.isEmpty())
-                    weightedStacks.add(maybeStack.toStack());
-            }
+            if (!stack.isEmpty() && !isBlacklisted(stack))
+                pool.add(new PoolEntry(null, stack, 1));
+        }));
+
+        for (WeightedStack weightedStack : this.stacks)
+        {
+            MaybeStack maybeStack = weightedStack.stack();
+            if (weightedStack.weight() <= 0 || maybeStack.isEmpty()) continue;
+
+            ItemStack stack = maybeStack.toStack();
+            if (!isBlacklisted(stack))
+                pool.add(new PoolEntry(null, stack, weightedStack.weight()));
         }
 
-        //if both loot tables and stacks are empty, return empty
-        if (weightedLootTables.isEmpty() && weightedStacks.isEmpty())
-            return ItemStack.EMPTY;
+        while (!pool.isEmpty())
+        {
+            long total = 0;
+            for (PoolEntry entry : pool) total += entry.weight();
 
-        //if loot tables empty, return random stack from list
-        if (weightedLootTables.isEmpty())
-            return weightedStacks.get(r.nextInt(weightedStacks.size()));
+            long roll = Math.floorMod(r.nextLong(), total);
+            PoolEntry picked = pool.getLast();
+            for (PoolEntry entry : pool)
+            {
+                if (roll < entry.weight())
+                {
+                    picked = entry;
+                    break;
+                }
+                roll -= entry.weight();
+            }
 
-        //if stacks empty unpack and return random loot table
-        if (weightedStacks.isEmpty())
-            return unpackLootTable(player, weightedLootTables.get(r.nextInt(weightedLootTables.size())), blacklist);
+            if (picked.stack() != null)
+                return picked.stack().copy();
 
-        //pick a random index from the combined virtual list
-        int random = r.nextInt(weightedLootTables.size() + weightedStacks.size());
+            ItemStack fromTable = unpackLootTable(player, picked.lootTable(), blacklist);
+            if (!fromTable.isEmpty())
+                return fromTable;
 
-        if (random < weightedLootTables.size())
-            return unpackLootTable(player, weightedLootTables.get(random), blacklist);
-        else
-            return weightedStacks.get(random - weightedLootTables.size());
+            pool.remove(picked);
+        }
 
+        return ItemStack.EMPTY;
+    }
+
+    private static boolean isRod(ItemStack stack)
+    {
+        return stack.is(SCTags.RODS) || stack.is(Tags.Items.RODS);
+    }
+
+    private static ItemStack heldRod(ServerPlayer player)
+    {
+        if (isRod(player.getMainHandItem())) return player.getMainHandItem();
+        if (isRod(player.getOffhandItem())) return player.getOffhandItem();
+        return player.getMainHandItem();
     }
 
     private ItemStack unpackLootTable(ServerPlayer player, Identifier rl, List<Ingredient> blacklist)
     {
         LootParams lootparams = new LootParams.Builder((ServerLevel) player.level())
                 .withParameter(LootContextParams.ORIGIN, player.position())
-                .withParameter(LootContextParams.TOOL, player.getMainHandItem().is(Tags.Items.RODS) ? player.getMainHandItem() : player.getOffhandItem())
+                .withParameter(LootContextParams.TOOL, heldRod(player))
                 .withParameter(LootContextParams.THIS_ENTITY, player)
                 .withLuck(player.getLuck())
                 .create(LootContextParamSets.FISHING);

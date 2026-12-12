@@ -2,10 +2,13 @@ package com.wdiscute.starcatcher;
 
 import com.mojang.logging.LogUtils;
 import com.wdiscute.libtooltips.Tooltips;
+import com.wdiscute.starcatcher.registry.SCEffects;
+import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.fishrestrictions.SCFishRestrictions;
+import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.registry.tackleskin.SCTackleSkins;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.SCSweetSpotsBehaviour;
@@ -28,7 +31,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import org.apache.commons.lang3.tuple.Triple;
@@ -59,6 +61,9 @@ public class Starcatcher
     public static final ResourceKey<Registry<AbstractTackleSkin>> TACKLE_SKIN =
             ResourceKey.createRegistryKey(Starcatcher.rl("bobber_skin"));
 
+    public static final ResourceKey<Registry<AbstractInteraction>> AQUARIUM_INTERACTION_KEY =
+            ResourceKey.createRegistryKey(Starcatcher.rl("aquarium_interaction"));
+
     //registry
     public static final Registry<AbstractFishRestriction> FISH_RESTRICTIONS_REGISTRY = new RegistryBuilder<>(FISH_RESTRICTIONS)
             .sync(true)
@@ -73,6 +78,11 @@ public class Starcatcher
     public static final Registry<AbstractTackleSkin> TACKLE_SKIN_REGISTRY = new RegistryBuilder<>(TACKLE_SKIN)
             .sync(true)
             .defaultKey(Starcatcher.BASE)
+            .create();
+
+    public static final Registry<AbstractInteraction> AQUARIUM_INTERACTION = new RegistryBuilder<>(AQUARIUM_INTERACTION_KEY)
+            .sync(true)
+            .defaultKey(Starcatcher.rl("simple"))
             .create();
 
     public static Identifier rl(String s)
@@ -100,9 +110,12 @@ public class Starcatcher
         SCLootModifiers.register(modEventBus);
         SCStats.register(modEventBus);
         SCAttributes.register(modEventBus);
+        SCEffects.register(modEventBus);
+        SCPotions.register(modEventBus);
         SCDataEntries.register(modEventBus);
         SCCriterionTriggers.register(modEventBus);
         SCFeatures.register(modEventBus);
+        SCAquariumInteractions.register(modEventBus);
 
         Modifier.registerCatch();
         Modifier.registerMinigame();
@@ -121,7 +134,7 @@ public class Starcatcher
         {
             SCArmPoses.register();
 
-            modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+            modContainer.registerExtensionPoint(IConfigScreenFactory.class, SCConfigSectionScreen::create);
 
             //register tooltip tag processors
             Tooltips.registerProcessor("scgolden",

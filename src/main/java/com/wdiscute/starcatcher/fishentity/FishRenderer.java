@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
+import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.fishentity.fishmodels.*;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -24,9 +25,11 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -164,6 +167,40 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         map.put(SCItems.BRIGHT_AMETHYST_SNAPPER.get(), new BrightAmethystSnapper(modelSet.bakeLayer(BrightAmethystSnapper.LAYER_LOCATION)));
         map.put(SCItems.RIPPLE_CATFISH.get(), new RippleCatfish(modelSet.bakeLayer(RippleCatfish.LAYER_LOCATION)));
         map.put(SCItems.CERBERAY.get(), new Cerberay(modelSet.bakeLayer(Cerberay.LAYER_LOCATION)));
+
+        map.put(SCItems.PURE_STRAIN.get(), new PureStrain(modelSet.bakeLayer(PureStrain.LAYER_LOCATION)));
+
+        //crabs, eels, shrimps, squids and jellies
+        map.put(SCItems.GEODE_EEL.get(), new GeodeEel(modelSet.bakeLayer(GeodeEel.LAYER_LOCATION)));
+        map.put(SCItems.BLACK_EEL.get(), new BlackEel(modelSet.bakeLayer(BlackEel.LAYER_LOCATION)));
+        map.put(SCItems.OBSIDIAN_EEL.get(), new ObsidianEel(modelSet.bakeLayer(ObsidianEel.LAYER_LOCATION)));
+        map.put(SCItems.MOLTEN_SHRIMP.get(), new MoltenShrimp(modelSet.bakeLayer(MoltenShrimp.LAYER_LOCATION)));
+        map.put(SCItems.OBSIDIAN_CRAB.get(), new ObsidianCrab(modelSet.bakeLayer(ObsidianCrab.LAYER_LOCATION)));
+        map.put(SCItems.SCORCHED_BLOODSUCKER.get(), new ScorchedBloodsucker(modelSet.bakeLayer(ScorchedBloodsucker.LAYER_LOCATION)));
+        map.put(SCItems.MOLTEN_DEEPSLATE_CRAB.get(), new MoltenDeepslateCrab(modelSet.bakeLayer(MoltenDeepslateCrab.LAYER_LOCATION)));
+        map.put(SCItems.CINDER_SQUID.get(), new CinderSquid(modelSet.bakeLayer(CinderSquid.LAYER_LOCATION)));
+        map.put(SCItems.LAVA_CRAB.get(), new LavaCrab(modelSet.bakeLayer(LavaCrab.LAYER_LOCATION)));
+        map.put(SCItems.CHORUS_CRAB.get(), new ChorusCrab(modelSet.bakeLayer(ChorusCrab.LAYER_LOCATION)));
+        map.put(SCItems.SPACEJELLY.get(), new Spacejelly(modelSet.bakeLayer(Spacejelly.LAYER_LOCATION)));
+        map.put(SCItems.NEBULA_SQUID.get(), new NebulaSquid(modelSet.bakeLayer(NebulaSquid.LAYER_LOCATION)));
+        map.put(SCItems.FROSTBIT_JELLY.get(), new FrostbitJelly(modelSet.bakeLayer(FrostbitJelly.LAYER_LOCATION)));
+        map.put(SCItems.KING_OF_THE_FROST.get(), new KingOfTheFrost(modelSet.bakeLayer(KingOfTheFrost.LAYER_LOCATION)));
+
+        //create compat
+        if (ModList.get().isLoaded("create"))
+        {
+            map.put(CreateCompat.COGGILL.get(), new Coggill(modelSet.bakeLayer(Coggill.LAYER_LOCATION)));
+            map.put(CreateCompat.MECHANICAL_BRASS_SNAIL.get(), new MechanicalBrassSnail(modelSet.bakeLayer(MechanicalBrassSnail.LAYER_LOCATION)));
+            map.put(CreateCompat.MECHANICAL_SNAIL.get(), new MechanicalSnail(modelSet.bakeLayer(MechanicalSnail.LAYER_LOCATION)));
+            map.put(CreateCompat.PHILLIPSFISH.get(), new Phillipsfish(modelSet.bakeLayer(Phillipsfish.LAYER_LOCATION)));
+            map.put(CreateCompat.VALVE.get(), new Valve(modelSet.bakeLayer(Valve.LAYER_LOCATION)));
+            map.put(CreateCompat.PIPEHEAD.get(), new Pipehead(modelSet.bakeLayer(Pipehead.LAYER_LOCATION)));
+            map.put(CreateCompat.COGTOPUS.get(), new Cogtopus(modelSet.bakeLayer(Cogtopus.LAYER_LOCATION)));
+            map.put(CreateCompat.EEL_DYNAMO.get(), new EelDynamo(modelSet.bakeLayer(EelDynamo.LAYER_LOCATION)));
+            map.put(CreateCompat.DRIVE_PIKE.get(), new DrivePike(modelSet.bakeLayer(DrivePike.LAYER_LOCATION)));
+            map.put(CreateCompat.BRASSGILL.get(), new Brassgill(modelSet.bakeLayer(Brassgill.LAYER_LOCATION)));
+            map.put(CreateCompat.MEKA_AGAVE_BREAM.get(), new MekaAgaveBream(modelSet.bakeLayer(MekaAgaveBream.LAYER_LOCATION)));
+        }
     }
 
     @Override
@@ -171,7 +208,8 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
     {
         super.extractRenderState(entity, state, partialTicks);
         state.fishStack = entity.getFish() == null ? ItemStack.EMPTY : entity.getFish();
-        state.yRot = entity.getYRot(partialTicks);
+        //body rotation like vanilla living entity renderers, not the head/movement yRot
+        state.bodyRot = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
     }
 
@@ -200,7 +238,8 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         poseStack.scale(scale, scale, scale);
         poseStack.translate(0, -1, 0);
 
-        poseStack.rotate(Axis.YN.rotationDegrees(state.yRot + 180));
+        //the x flip above mirrors this rotation, ends up as vanilla's 180 - bodyRot
+        poseStack.rotate(Axis.YP.rotationDegrees(state.bodyRot));
 
         // Render model here
         if (!fish.isEmpty())

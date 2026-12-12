@@ -10,7 +10,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 
-import java.util.List;
 import java.util.Map;
 
 public interface SCDataEntries
@@ -21,12 +20,22 @@ public interface SCDataEntries
                     Utils.Duo.codec(Identifier.CODEC, "dimension", Codec.STRING, "looks_like"))
             .sync(Utils.Duo.streamCodec(Identifier.STREAM_CODEC, ByteBufCodecs.STRING_UTF8));
 
+    //one entry is one line between two fish stars
+    DataEntry.MultiEntry<Utils.Duo<Identifier, Identifier>> CONSTELLATION_LINES = DataEntry.MultiEntry.register(Starcatcher.rl("constellation_lines"),
+            Utils.Duo.codec(Identifier.CODEC, "from", Identifier.CODEC, "to"))
+            .sync(Utils.Duo.streamCodec(Identifier.STREAM_CODEC, Identifier.STREAM_CODEC));
 
     //this should be empty as defaults come from datapack!
-    DataEntry.MultiEntry<Modifier> DEFAULT_CATCH_MODIFIERS = DataEntry.MultiEntry.register(Starcatcher.rl("default_catch_modifiers"), Modifier.CODEC);
+    DataEntry.MultiEntry<Modifier> DEFAULT_CATCH_MODIFIERS = DataEntry.MultiEntry
+            .register(Starcatcher.rl("default_catch_modifiers"), Modifier.CODEC)
+            .sync(ByteBufCodecs.fromCodecWithRegistries(Modifier.CODEC));
 
     //this should be empty as defaults come from datapack!
-    DataEntry.MultiEntry<Modifier> DEFAULT_MINIGAME_MODIFIERS = DataEntry.MultiEntry.register(Starcatcher.rl("default_minigame_modifiers"), Modifier.CODEC);
+    DataEntry.MultiEntry<Modifier> DEFAULT_MINIGAME_MODIFIERS = DataEntry.MultiEntry
+            .register(Starcatcher.rl("default_minigame_modifiers"), Modifier.CODEC)
+            .sync(ByteBufCodecs.fromCodecWithRegistries(Modifier.CODEC));
 
-    DataEntry.MultiEntry<BonemealInteractionEntry> BONEMEAL_INTERACTION_ENTRY = DataEntry.MultiEntry.register(Starcatcher.rl("bonemeal_interaction_drops"), BonemealInteractionEntry.CODEC);
+    DataEntry.MultiEntry<BonemealInteractionEntry> BONEMEAL_INTERACTION_ENTRY = DataEntry.MultiEntry
+            .register(Starcatcher.rl("bonemeal_interaction_drops"), BonemealInteractionEntry.CODEC)
+            .sync(BonemealInteractionEntry.STREAM_CODEC);
 }

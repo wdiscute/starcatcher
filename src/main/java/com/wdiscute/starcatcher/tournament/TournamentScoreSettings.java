@@ -6,9 +6,13 @@ import com.wdiscute.starcatcher.data.ExtraComposites;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.StringRepresentable;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 public class TournamentScoreSettings
 {
+    Mode mode;
+    boolean perfectCatchDoubles;
     float trashScore;
     float commonScore;
     float uncommonScore;
@@ -18,9 +22,11 @@ public class TournamentScoreSettings
     float percentileMultiplier;
     float perfectCatchMultiplier;
 
-    public TournamentScoreSettings(float trashScore, float commonScore, float uncommonScore, float rareScore,
+    public TournamentScoreSettings(Mode mode, boolean perfectCatchDoubles, float trashScore, float commonScore, float uncommonScore, float rareScore,
                                    float epicScore, float legendaryScore, float percentileMultiplier, float perfectCatchMultiplier)
     {
+        this.mode = mode;
+        this.perfectCatchDoubles = perfectCatchDoubles;
         this.trashScore = trashScore;
         this.commonScore = commonScore;
         this.uncommonScore = uncommonScore;
@@ -33,6 +39,8 @@ public class TournamentScoreSettings
 
     public static final Codec<TournamentScoreSettings> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
+                    Mode.CODEC.optionalFieldOf("mode", Mode.COMPLEX).forGetter(t -> t.mode),
+                    Codec.BOOL.optionalFieldOf("perfect_catch_doubles", false).forGetter(t -> t.perfectCatchDoubles),
                     Codec.FLOAT.fieldOf("trash_score").forGetter(t -> t.trashScore),
                     Codec.FLOAT.fieldOf("common_score").forGetter(t -> t.commonScore),
                     Codec.FLOAT.fieldOf("uncommon_score").forGetter(t -> t.uncommonScore),
@@ -45,6 +53,8 @@ public class TournamentScoreSettings
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, TournamentScoreSettings> STREAM_CODEC = ExtraComposites.composite(
+            Mode.STREAM_CODEC, t -> t.mode,
+            ByteBufCodecs.BOOL, t -> t.perfectCatchDoubles,
             ByteBufCodecs.FLOAT, t -> t.trashScore,
             ByteBufCodecs.FLOAT, t -> t.commonScore,
             ByteBufCodecs.FLOAT, t -> t.uncommonScore,
@@ -58,6 +68,51 @@ public class TournamentScoreSettings
 
     public static TournamentScoreSettings empty()
     {
-        return new TournamentScoreSettings(0, 1, 2, 3, 4, 5, 1, 1);
+        return new TournamentScoreSettings(Mode.COMPLEX, false, 0, 1, 2, 3, 4, 5, 1, 2);
+    }
+
+    //complex can have decimals, the other modes are counters
+    public String format(float score)
+    {
+        if (mode == Mode.COMPLEX) return String.format("%.1f", score);
+        return String.valueOf((int) score);
+    }
+
+    public enum Mode implements StringRepresentable
+    {
+        COMPLEX("complex"),
+        TOTAL_CATCHES("total_catches"),
+        BIGGEST_AND_FASTEST("biggest_and_fastest"),
+        UNIQUE_SPECIES("unique_species");
+
+        Mode(String name)
+        {
+            this.name = name;
+        }
+
+        public static final Codec<Mode> CODEC = StringRepresentable.fromEnum(Mode::values);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Mode> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Mode.class);
+        private final String name;
+
+        @Override
+        public String getSerializedName()
+        {
+            return this.name;
+        }
+
+        public String getTranslationKey()
+        {
+            return "gui.starcatcher.tournament.scoring.mode." + name;
+        }
+
+        public Mode next()
+        {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        public Mode previous()
+        {
+            return values()[(ordinal() - 1 + values().length) % values().length];
+        }
     }
 }

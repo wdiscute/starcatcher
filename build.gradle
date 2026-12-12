@@ -54,20 +54,26 @@ repositories {
     maven {
         url = "https://modmaven.dev"
     }
+
+    //Kaupen
+    maven {
+        name = "Kaupenjoe"
+        url = "https://maven.kaupenjoe.net/releases"
+    }
 }
 
 dependencies {
     //wdUtils
-    jarJar(implementation("com.wdiscute:wdUtils:2.0-NEOFORGE-26.3"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.0-NEOFORGE-26.3"))
 
     //FTS
     jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.3"))
 
     //libtooltips
-    jarJar(implementation("maven.modrinth:libtooltips:2.3.2-NEOFORGE-26.3"))
+    jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-26.3"))
 
     //selling bin
-    jarJar(implementation("maven.modrinth:wds-selling-bin:1.6-NEOFORGE-26.3"))
+    jarJar(implementation("maven.modrinth:wds-selling-bin:2.0-NEOFORGE-26.3"))
 
     //tiny multiblock lib
     jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-26.3:4.0.1"))
@@ -100,8 +106,8 @@ dependencies {
     //compileOnly files(".compatmods/ftb-teams-neoforge-26.1.2.4.jar")
 
     //iris
-    //compileOnly "maven.modrinth:YL57xq9U:BO8hxvMR"
-    //runtimeOnly "maven.modrinth:YL57xq9U:BO8hxvMR"
+    compileOnly "maven.modrinth:YL57xq9U:FXnlSFOS"
+    //runtimeOnly "maven.modrinth:YL57xq9U:FXnlSFOS"
 
     //sodium
     //runtimeOnly "maven.modrinth:AANobbMI:UETw0GTI"

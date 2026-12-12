@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.data.network;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.fish.MinigameResult;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -36,7 +37,7 @@ public record SBFishingCompletedPayload(boolean completed, int time, boolean com
 
     public void handle(IPayloadContext context)
     {
-        context.enqueueWork( () ->
-                FishApi.spawnFishFromPlayerFishing(((ServerPlayer) context.player()), completed, time, completedTreasure, perfectCatch, hits));
+        context.enqueueWork(() -> FishApi.completeMinigame((ServerPlayer) context.player(),
+                new MinigameResult(completed, time, completedTreasure, perfectCatch, hits, false)));
     }
 }

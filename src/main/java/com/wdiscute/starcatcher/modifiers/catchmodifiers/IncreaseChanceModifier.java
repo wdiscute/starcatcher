@@ -81,4 +81,10 @@ public class IncreaseChanceModifier extends AbstractCatchModifier
         else
             return List.of(Component.translatable("tooltip.modifier.starcatcher.increase_chance", name));
     }
+
+    @Override
+    public String toString()
+    {
+        return "[IncreaseChanceModifier@" + Integer.toHexString(hashCode()) + "] (rl: " + rl + " / extraChance: " + extraChance + ")";
+    }
 }

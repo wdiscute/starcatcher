@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.modifiers.minigamemodifiers;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -83,9 +84,9 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
     public void onMiss(FishingMinigameScreen instance)
     {
         tickCount = 0;
-        Minecraft.getInstance().player.playSound(SoundEvents.BLAZE_BURN, 0.9f, 1f);
-        Minecraft.getInstance().player.playSound(SoundEvents.BLAZE_SHOOT, 0.3f, 0.6f);
-        Minecraft.getInstance().player.playSound(SoundEvents.FIRE_EXTINGUISH, 0.2f, 0.7f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_BURN.get(), 0.9f, 1f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_BURN_SHOOT.get(), 0.3f, 0.6f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_BURN_EXTINGUISH.get(), 0.2f, 0.7f);
     }
 
     @Override
@@ -93,5 +94,11 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
     {
         super.onRemove(instance);
         instance.handleSpeed = instance.handleBaseSpeed;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "[BurnHandleWhileActiveModifier@" + Integer.toHexString(hashCode()) + "] (rampTime: " + rampTime + " / extraSpeed: " + extraSpeed + ")";
     }
 }

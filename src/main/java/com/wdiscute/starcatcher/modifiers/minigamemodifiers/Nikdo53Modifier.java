@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -90,13 +91,13 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     {
         if (scrollY < 0)
         {
-            Minecraft.getInstance().player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.6f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
             handleLayer--;
         }
 
         if (scrollY > 0)
         {
-            Minecraft.getInstance().player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.6f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
             handleLayer++;
         }
 
@@ -114,14 +115,14 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     {
         if (event.key() == InputConstants.KEY_LEFT)
         {
-            Minecraft.getInstance().player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.6f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
             handleLayer--;
             isHoldingLeft = true;
         }
 
         if (event.key() == InputConstants.KEY_RIGHT)
         {
-            Minecraft.getInstance().player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.6f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
             handleLayer++;
             isHoldingRight = true;
         }
@@ -300,6 +301,6 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[Nikdo53Modifier@" + Integer.toHexString(hashCode()) + "]";
+        return "[Nikdo53Modifier@" + Integer.toHexString(hashCode()) + "] (handleLayer: " + handleLayer + " / maxHandleLayer: " + maxHandleLayer + " / isHoldingLeft: " + isHoldingLeft + " / isHoldingRight: " + isHoldingRight + ")";
     }
 }

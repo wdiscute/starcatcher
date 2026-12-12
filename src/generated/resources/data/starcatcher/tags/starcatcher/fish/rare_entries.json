@@ -125,6 +125,10 @@
       "required": false
     },
     {
+      "id": "starcatcher:sporefish",
+      "required": false
+    },
+    {
       "id": "starcatcher:sun_seeking_carp",
       "required": false
     },
@@ -250,6 +254,10 @@
     },
     {
       "id": "tide:soulscale",
+      "required": false
+    },
+    {
+      "id": "tide:spore_stalker",
       "required": false
     },
     {

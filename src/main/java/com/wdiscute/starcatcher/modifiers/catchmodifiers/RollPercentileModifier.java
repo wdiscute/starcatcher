@@ -62,4 +62,10 @@ public class RollPercentileModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[RollPercentileModifier@" + Integer.toHexString(hashCode()) + "] (rolls: " + rolls + ")";
+    }
 }

@@ -514,7 +514,7 @@ public class DGTideFishes
                         .withBucketedFish("tide", "spore_stalker_bucket")
                         .withEntityToSpawn("tide", "spore_stalker")
                         .withSizeAndWeight(70, 50, 4000, 2000)
-                        .withDifficulty(Difficulty.MEDIUM.moving().withHP(200))
+                        .withDifficulty(Difficulty.MEDIUM.moving().withHP(200).mushrooms())
                         .withRarity(Rarity.RARE),
                 "tide"
         );

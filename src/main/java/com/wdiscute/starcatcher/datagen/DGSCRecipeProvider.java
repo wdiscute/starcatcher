@@ -1,11 +1,16 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.sellingbin.datagen.DGSBRecipeProvider;
+import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipeBuilder;
+import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipeBuilder;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.recipe.TackleBoxBoatRecipeBuilder;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipeBuilder;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
+import com.wdiscute.starcatcher.recipe.TackleBoxDyeRecipeBuilder;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.advancements.Advancement;
@@ -19,12 +24,23 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.block.Blocks;
+import com.wdiscute.starcatcher.registry.SCPotions;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.predicates.PotionsPredicate;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.BrewingRecipe;
+import net.minecraft.world.item.crafting.PotionIngredient;
+import java.util.Optional;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.List;
@@ -61,6 +77,19 @@ public class DGSCRecipeProvider extends RecipeProvider
     @Override
     protected void buildRecipes()
     {
+        //brewing
+        new Brewing(output).buildRecipes();
+
+        //angler's might, awkward potion + any legendary fish
+        output.accept(
+                ResourceKey.create(Registries.RECIPE, Starcatcher.rl("brewing/anglers_might")),
+                new BrewingRecipe(
+                        PotionIngredient.of(Items.POTION, PotionsPredicate.ofPotion(Potions.AWKWARD)),
+                        new PotionIngredient(Ingredient.of(items.getOrThrow(SCTags.LEGENDARY_FISHES)), Optional.empty()),
+                        new ItemStackTemplate(Items.POTION, DataComponentPatch.builder().set(DataComponents.POTION_CONTENTS, new PotionContents(SCPotions.ANGLERS_MIGHT)).build())
+                ),
+                null);
+
         //guide
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.TOOLS, SCItems.GUIDE)
                 .requires(SCItems.ROD)
@@ -74,11 +103,11 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_guide", has(SCItems.GUIDE))
                 .save(output, Starcatcher.rl("guide_sign_reset").toString());
 
-        //rod
-        ShapedRecipeBuilder.shaped(items, RecipeCategory.TOOLS, SCItems.ROD)
+        //rod - accepts any hook and bobber
+        StarcatcherRodCraftingRecipeBuilder.shaped(items, RecipeCategory.TOOLS, SCItems.ROD)
                 .define('S', Items.STICK)
-                .define('B', SCItems.BOBBER)
-                .define('H', SCItems.HOOK)
+                .define('B', SCTags.BOBBERS)
+                .define('H', SCTags.HOOKS)
                 .define('T', Items.STRING)
                 .pattern("  S")
                 .pattern(" ST")
@@ -86,21 +115,30 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("in_water", insideOf(Blocks.WATER))
                 .save(output);
 
-        //rod from vanilla
-        ShapelessRecipeBuilder.shapeless(items, RecipeCategory.TOOLS, SCItems.ROD)
+        //rod from vanilla - accepts any hook and bobber
+        StarcatcherRodShapelessRecipeBuilder.shapeless(items, RecipeCategory.TOOLS, SCItems.ROD)
                 .requires(Items.FISHING_ROD)
-                .requires(SCItems.HOOK)
-                .requires(SCItems.BOBBER)
-                .requires(Items.STRING)
+                .requires(SCTags.HOOKS)
+                .requires(SCTags.BOBBERS)
                 .unlockedBy("in_water", insideOf(Blocks.WATER))
                 .save(output, Starcatcher.rl("rod_from_vanilla").toString());
 
         //targeted bait - hardcoded in 26+ :(
         //TargetedBaitRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.TARGETED_BAIT, 16, 50)
         //        .requires(SCItems.SEEKING_WORM.get())
-        //        .requires(SCTags.STARCAUGHT_FISHABLE)
-        //        .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+        //        .requires(SCTags.HAS_TARGETED_BAIT)
+        //        .unlockedBy("has_fish", has(SCTags.HAS_TARGETED_BAIT))
         //        .save(output);
+
+        //fish of the day calendar, any fish surrounded by paper
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, SCBlocks.FISH_OF_THE_DAY_CALENDAR)
+                .define('P', Items.PAPER)
+                .define('F', ItemTags.FISHES)
+                .pattern("PPP")
+                .pattern("PFP")
+                .pattern("PPP")
+                .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+                .save(output);
 
         //fish plaques
         ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, SCBlocks.OAK_FISH_PLAQUE)
@@ -192,6 +230,12 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("SSS")
                 .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
                 .save(output);
+
+        //tackle box boat back into tackle box, result color and contents are set in assemble, boat is the craft remainder
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCBlocks.TACKLE_BOX)
+                .requires(items, SCTags.TACKLE_BOX_BOATS)
+                .unlockedBy("has_tackle_box_boat", has(SCTags.TACKLE_BOX_BOATS))
+                .save(output, Starcatcher.rl("tackle_box_from_boat"));
 
         //tackle box boats
         TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ACACIA_TACKLE_BOX_BOAT)
@@ -538,6 +582,17 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .pattern("I I")
                 .pattern(" I ")
                 .unlockedBy("has_starcatcher_rod", has(SCTags.RODS))
+                .save(output);
+
+        //wood hook
+        ShapedRecipeBuilder.shaped(items, RecipeCategory.MISC, SCItems.WOOD_HOOK)
+                .define('P', ItemTags.PLANKS)
+                .define('L', ItemTags.LOGS)
+                .define('S', Items.STICK)
+                .pattern("S  ")
+                .pattern("P P")
+                .pattern(" L ")
+                .unlockedBy("has_wood", has(ItemTags.PLANKS))
                 .save(output);
 
         //crystal hook
@@ -1233,6 +1288,26 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_fish", has(ItemTags.FISHES))
                 .save(output);
 
+        //dyeing tackle boxes and tackle box boats
+        for (int i = 0; i < tackle_boxes.size(); i++)
+        {
+            DyeColor color = TackleBoxBlock.getColorFromItem(tackle_boxes.get(i));
+
+            TackleBoxDyeRecipeBuilder.dye(items, RecipeCategory.MISC, new ItemStackTemplate(tackle_boxes.get(i)), color)
+                    .box(SCTags.TACKLE_BOXES)
+                    .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
+                    .save(output, Starcatcher.rl("dye_tackle_box_" + color.getName()).toString());
+
+            //components cant be read during datagen, so the boat is built as a template instead of a stack
+            ItemStackTemplate boat = new ItemStackTemplate(SCItems.OAK_TACKLE_BOX_BOAT.get(),
+                    DataComponentPatch.builder().set(SCDataComponents.TACKLE_BOX_COLOR.get(), color).build());
+
+            TackleBoxDyeRecipeBuilder.dye(items, RecipeCategory.MISC, boat, color)
+                    .box(SCTags.TACKLE_BOX_BOATS)
+                    .unlockedBy("has_tackle_box_boat", has(SCTags.TACKLE_BOX_BOATS))
+                    .save(output, Starcatcher.rl("dye_tackle_box_boat_" + color.getName()).toString());
+        }
+
         //letter
         ShapelessRecipeBuilder.shapeless(items, RecipeCategory.MISC, SCItems.LETTER, 1)
                 .requires(Items.PAPER)
@@ -1386,4 +1461,44 @@ public class DGSCRecipeProvider extends RecipeProvider
             SCBlocks.TACKLE_BOX_YELLOW.asItem(),
             SCBlocks.TACKLE_BOX_WHITE.asItem()
     );
+
+    private static class Brewing extends BrewingProvider
+    {
+        private final RecipeOutput output;
+
+        protected Brewing(RecipeOutput output)
+        {
+            super(output);
+            this.output = output;
+        }
+
+        //vanilla names these under minecraft:, which isnt generated for this mod
+        @Override
+        protected void save(BrewingRecipeBuilder builder)
+        {
+            builder.save(output, ResourceKey.create(Registries.RECIPE, Starcatcher.rl(builder.defaultId().identifier().getPath())));
+        }
+
+        @Override
+        protected void addContainers()
+        {
+            addContainer(Items.POTION);
+            addContainer(Items.SPLASH_POTION);
+            addContainer(Items.LINGERING_POTION);
+        }
+
+        @Override
+        protected void addContainerTransformations()
+        {
+            addContainerTransformation(Items.POTION, Items.GUNPOWDER, Items.SPLASH_POTION);
+            addContainerTransformation(Items.SPLASH_POTION, Items.DRAGON_BREATH, Items.LINGERING_POTION);
+        }
+
+        @Override
+        protected void buildMixes()
+        {
+            //long angler's might
+            buildMix(SCPotions.ANGLERS_MIGHT, Items.REDSTONE, SCPotions.LONG_ANGLERS_MIGHT);
+        }
+    }
 }

@@ -1,0 +1,53 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "placed_tackle_box": {
+      "conditions": {
+        "location": {
+          "type": "minecraft:location_check",
+          "predicate": {
+            "block": {
+              "blocks": [
+                "starcatcher:tackle_box",
+                "starcatcher:tackle_box_white",
+                "starcatcher:tackle_box_lime",
+                "starcatcher:tackle_box_orange",
+                "starcatcher:tackle_box_red",
+                "starcatcher:tackle_box_gray",
+                "starcatcher:tackle_box_light_gray",
+                "starcatcher:tackle_box_black",
+                "starcatcher:tackle_box_brown",
+                "starcatcher:tackle_box_yellow",
+                "starcatcher:tackle_box_pink",
+                "starcatcher:tackle_box_magenta",
+                "starcatcher:tackle_box_purple",
+                "starcatcher:tackle_box_blue",
+                "starcatcher:tackle_box_light_blue",
+                "starcatcher:tackle_box_cyan",
+                "starcatcher:tackle_box_green"
+              ]
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.place_tackle_box.description"
+    },
+    "icon": {
+      "id": "starcatcher:tackle_box"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.place_tackle_box.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed_tackle_box"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

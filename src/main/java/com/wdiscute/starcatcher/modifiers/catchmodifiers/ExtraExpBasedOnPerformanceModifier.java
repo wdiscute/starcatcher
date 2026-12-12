@@ -39,5 +39,11 @@ public class ExtraExpBasedOnPerformanceModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[ExtraExpBasedOnPerformanceModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }
 

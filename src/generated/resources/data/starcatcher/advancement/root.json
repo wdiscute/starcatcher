@@ -1,0 +1,45 @@
+{
+  "criteria": {
+    "guide": {
+      "conditions": {
+        "items": [
+          {
+            "items": "starcatcher:starcatcher_guide"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "rod": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#starcatcher:rods"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:block/dark_prismarine",
+    "description": {
+      "translate": "advancements.starcatcher.root.description"
+    },
+    "icon": {
+      "id": "starcatcher:starcatcher_rod"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.starcatcher.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "rod",
+      "guide"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

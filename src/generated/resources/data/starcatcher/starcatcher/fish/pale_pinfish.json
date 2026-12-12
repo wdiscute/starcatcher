@@ -48,7 +48,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "#starcatcher:is_dark_forest"
+        "minecraft:pale_garden"
       ],
       "blacklist": []
     },

@@ -1,0 +1,29 @@
+{
+  "parent": "starcatcher:perfect_streak_5",
+  "criteria": {
+    "perfect_streak": {
+      "conditions": {
+        "min_perfect_streak": 10
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.perfect_streak_10.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "starcatcher:twilight_koi"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.perfect_streak_10.title"
+    }
+  },
+  "requirements": [
+    [
+      "perfect_streak"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

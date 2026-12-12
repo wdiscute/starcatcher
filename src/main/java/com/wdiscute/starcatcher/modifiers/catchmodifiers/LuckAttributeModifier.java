@@ -75,4 +75,10 @@ public class LuckAttributeModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[LuckAttributeModifier@" + Integer.toHexString(hashCode()) + "] (map: " + map + ")";
+    }
 }

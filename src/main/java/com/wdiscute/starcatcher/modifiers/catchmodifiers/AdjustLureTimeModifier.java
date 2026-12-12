@@ -100,4 +100,10 @@ public class AdjustLureTimeModifier extends AbstractCatchModifier
     {
         return chanceToFishEachTick * randomness;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[AdjustLureTimeModifier@" + Integer.toHexString(hashCode()) + "] (minTicks: " + minTicks + " / maxTicks: " + maxTicks + " / randomness: " + randomness + ")";
+    }
 }

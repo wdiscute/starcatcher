@@ -60,6 +60,9 @@ public class DGSCDataGenerators
         //recipes
         event.add(DGSCRecipeProvider.create());
 
+        //advancements
+        event.add(Registries.ADVANCEMENT, DGSCAdvancementProvider.create());
+
         //block loot table
         event.add(Registries.LOOT_TABLE,
                 new LootTableProvider(
@@ -89,8 +92,8 @@ public class DGSCDataGenerators
         //item tags
         event.createProvider(DGSCItemsTagsProvider::new);
 
-        //advancements
-        //gen.addProvider(event.includeServer(), new DGSCAdvancementProvider(output, lookupProvider, existingFileHelper));
+        //entity type tags
+        event.createProvider(DGSCEntityTypeTagsProvider::new);
 
         //loot modifiers
         event.createProvider(DGSCLootModifiers::new);
@@ -102,6 +105,7 @@ public class DGSCDataGenerators
         event.createProvider(DGSCDataMapsProvider::new);
 
         //data entries
-        SCDGDataEntriesProvider.start(gen, output, event.getReloadableLookupProvider());
+        DGSCDataEntriesProvider.start(gen, output, true);
+
     }
 }

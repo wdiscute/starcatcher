@@ -1,0 +1,30 @@
+{
+  "parent": "starcatcher:catch_legendary_fish",
+  "criteria": {
+    "golden": {
+      "conditions": {
+        "require_golden": true
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_golden_fish.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "id": "starcatcher:gold_fan"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_golden_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "golden"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

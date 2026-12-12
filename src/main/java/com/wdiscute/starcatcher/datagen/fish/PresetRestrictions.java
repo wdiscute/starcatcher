@@ -115,6 +115,16 @@ public class PresetRestrictions
                 ;
     }
 
+    public static FishProperties paleGarden(BootstrapContext<FishProperties> context)
+    {
+        return FishProperties.empty()
+                .addRestriction(DimensionRestriction.OVERWORLD)
+                .addRestriction(BiomeRestriction.PALE_GARDEN)
+                .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                .addRestriction(FluidRestriction.WATER)
+                ;
+    }
+
     public static FishProperties forest(BootstrapContext<FishProperties> context)
     {
         return FishProperties.empty()

@@ -10,8 +10,8 @@
   },
   "difficulty": {
     "decay": 1.0,
-    "hp": 700,
-    "missPenalty": 100,
+    "hp": 400,
+    "missPenalty": 40,
     "modifiers": [
       {
         "type": "starcatcher:spawn_sweetspots",
@@ -46,7 +46,7 @@
         }
       }
     ],
-    "speed": 12,
+    "speed": 10,
     "sweetspots": [
       {
         "color_as_int": -15732736,
@@ -81,7 +81,7 @@
     ]
   },
   "has_guide_entry": true,
-  "rarity": "legendary",
+  "rarity": "epic",
   "restrictions": [
     {
       "type": "starcatcher:dimension",
@@ -107,12 +107,6 @@
         "minecraft:water"
       ],
       "translation_override": "fluid.starcatcher.water"
-    },
-    {
-      "type": "starcatcher:bait",
-      "baits": {
-        "starcatcher:legendary_bait": 50
-      }
     }
   ],
   "size_and_weight": {

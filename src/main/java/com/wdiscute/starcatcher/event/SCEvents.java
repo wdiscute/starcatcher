@@ -3,22 +3,31 @@ package com.wdiscute.starcatcher.event;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
+import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.data.TournamentSavedData;
+import com.wdiscute.utils.MaybeStack;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.*;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
+import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LightningBolt;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -131,6 +140,30 @@ public class SCEvents
     }
 
     @SubscribeEvent
+    public static void lightningStrike(EntityJoinLevelEvent event)
+    {
+        //lightning striking a display revives the fish inside into an entity
+        if (event.loadedFromDisk()) return;
+        if (!(event.getEntity() instanceof LightningBolt bolt)) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+        //same as vanilla's strike position, the block the bolt is standing on
+        BlockPos strikePos = BlockPos.containing(bolt.position().x, bolt.position().y - 1.0E-6, bolt.position().z);
+
+        //revive every display up to 3 blocks around the strike
+        for (BlockPos pos : BlockPos.betweenClosed(strikePos.offset(-3, -3, -3), strikePos.offset(3, 3, 3)))
+            DisplayBlock.reviveFish(level, pos.immutable());
+    }
+
+    @SubscribeEvent
+    public static void anvilUpdate(AnvilUpdateEvent event)
+    {
+        //combining two rods in an anvil deletes the hook, bobber and bait of the second one
+        if (event.getLeft().is(SCTags.RODS) && event.getRight().is(SCTags.RODS))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void itemFished(ItemFishedEvent event)
     {
         if (!SCConfig.GIVE_ROD.get()) return;
@@ -148,9 +181,13 @@ public class SCEvents
                 double z = Math.clamp((player.position().z - bobber.position().z) / 25, -1, 1);
                 Vec3 vec3 = new Vec3(x, 0.7 + y, z);
 
+                //fished rod comes with a wood hook, set explicitly so the default iron hook on existing rods doesnt change
+                ItemStack rod = SCItems.ROD.toStack();
+                SCDataComponents.set(rod, SCDataComponents.HOOK, new MaybeStack(SCItems.WOOD_HOOK.get()));
+
                 ItemEntity rodFished = new ItemEntity(player.level(),
                         bobber.position().x, bobber.position().y + 1.2f, bobber.position().z,
-                        SCItems.ROD.toStack());
+                        rod);
 
                 ItemEntity guideFished = new ItemEntity(player.level(),
                         bobber.position().x, bobber.position().y + 1.2f, bobber.position().z,
@@ -201,13 +238,19 @@ public class SCEvents
     @SubscribeEvent
     public static void serverStarted(ServerStartedEvent event)
     {
-        TournamentHandler.setAll(TournamentSavedData.get(event.getServer().overworld()).getTournaments());
+        TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
+        TournamentHandler.setAll(data.getTournaments());
+        TournamentHandler.setUnseenResults(data.getUnseenResults());
+        TournamentHandler.setPendingItems(data.getPendingItems());
     }
 
     @SubscribeEvent
     public static void serverStopping(ServerStoppingEvent event)
     {
-        TournamentSavedData.get(event.getServer().overworld()).setTournaments(TournamentHandler.getAll());
+        TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
+        data.setTournaments(TournamentHandler.getAll());
+        data.setUnseenResults(TournamentHandler.getUnseenResults());
+        data.setPendingItems(TournamentHandler.getPendingItems());
     }
 
     @SubscribeEvent
@@ -223,12 +266,21 @@ public class SCEvents
     public static void levelTick(ServerTickEvent.Post event)
     {
         TournamentHandler.tick(event);
+        FishOfTheDay.tick(event.getServer());
     }
 
     @SubscribeEvent
     public static void addCommand(RegisterCommandsEvent event)
     {
         SCCommands.register(event.getDispatcher(), event.getBuildContext());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
+    {
+        //cancel standalone minigame so its callback isn't left waiting
+        if (event.getEntity() instanceof ServerPlayer sp)
+            FishApi.cancelMinigame(sp);
     }
 
     @SubscribeEvent
@@ -250,6 +302,15 @@ public class SCEvents
             //send list of finished tournaments to client
             PacketDistributor.sendToPlayer(sp, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
 
+            //results of tournaments that ended while offline
+            TournamentHandler.sendUnseenResults(sp);
+
+            //refunds and prizes from while offline
+            TournamentHandler.givePendingItems(sp);
+
+            //fish of the day for guide
+            FishOfTheDay.syncToPlayer(sp);
+
             //guide
             if (SCConfig.GIVE_GUIDE.get() && !FishingGuideAttachment.getReceivedGuide(player))
             {
@@ -266,6 +327,7 @@ public class SCEvents
         event.register(Starcatcher.SWEETSPOT_BEHAVIOUR_REGISTRY);
         event.register(Starcatcher.TACKLE_SKIN_REGISTRY);
         event.register(Starcatcher.FISH_RESTRICTIONS_REGISTRY);
+        event.register(Starcatcher.AQUARIUM_INTERACTION);
     }
 
     @SubscribeEvent
@@ -318,9 +380,11 @@ public class SCEvents
     @SubscribeEvent
     public static void registerDataMaps(RegisterDataMapTypesEvent event)
     {
-        event.register(SCDataMaps.AQUARIUM_INTERACTION);
+        event.register(SCDataMaps.AQUARIUM_DECORATION);
+        event.register(SCDataMaps.AQUARIUM_GROUND);
         event.register(SCDataMaps.TACKLE_SKIN);
         event.register(SCDataMaps.TREASURE);
+        event.register(SCDataMaps.STAR);
         event.register(SCDataMaps.MESSAGE_BACKGROUND);
 
         event.register(SCDataMaps.ITEM_MODIFIERS);
@@ -386,10 +450,28 @@ public class SCEvents
                 CBFinishedTournamentsListPayload::handle
         );
 
+        registrar.playToClient(
+                CBTournamentAnnouncementPayload.TYPE,
+                CBTournamentAnnouncementPayload.STREAM_CODEC,
+                CBTournamentAnnouncementPayload::handle
+        );
+
         registrar.playToServer(
                 SBTrackFishPayload.TYPE,
                 SBTrackFishPayload.STREAM_CODEC,
                 SBTrackFishPayload::handle
+        );
+
+        registrar.playToClient(
+                CBFishOfTheDayPayload.TYPE,
+                CBFishOfTheDayPayload.STREAM_CODEC,
+                CBFishOfTheDayPayload::handle
+        );
+
+        registrar.playToServer(
+                SBSpeedReaderPayload.TYPE,
+                SBSpeedReaderPayload.STREAM_CODEC,
+                SBSpeedReaderPayload::handle
         );
 
         registrar.playToServer(

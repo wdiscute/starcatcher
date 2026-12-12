@@ -26,6 +26,15 @@ public interface SCRecipes
     Supplier<RecipeSerializer<TackleBoxBoatRecipe>> TACKLE_BOX_BOAT =
             REGISTRY.register("tackle_box_boat", () -> TackleBoxBoatRecipe.SERIALIZER);
 
+    Supplier<RecipeSerializer<TackleBoxDyeRecipe>> TACKLE_BOX_DYE =
+            REGISTRY.register("tackle_box_dye", () -> TackleBoxDyeRecipe.SERIALIZER);
+
+    Supplier<RecipeSerializer<StarcatcherRodCraftingRecipe>> ROD_CRAFTING =
+            REGISTRY.register("rod_crafting", () -> StarcatcherRodCraftingRecipe.SERIALIZER);
+
+    Supplier<RecipeSerializer<StarcatcherRodShapelessRecipe>> ROD_SHAPELESS =
+            REGISTRY.register("rod_shapeless", () -> StarcatcherRodShapelessRecipe.SERIALIZER);
+
     static void register(IEventBus eventBus)
     {
         REGISTRY.register(eventBus);

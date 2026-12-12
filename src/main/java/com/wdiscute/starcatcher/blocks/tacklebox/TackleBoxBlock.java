@@ -224,8 +224,15 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
                 case RED -> SCBlocks.TACKLE_BOX_RED;
                 case BLACK -> SCBlocks.TACKLE_BOX_BLACK;
                 case PURPLE -> SCBlocks.TACKLE_BOX_PURPLE;
+                //mods can add more dye colors to the enum, those dont have a tackle box
+                default -> SCBlocks.TACKLE_BOX;
             };
         }
+    }
+
+    public static boolean hasTackleBox(@Nullable DyeColor color)
+    {
+        return color != null && getBlockByColor(color) != SCBlocks.TACKLE_BOX;
     }
 
     @Nullable

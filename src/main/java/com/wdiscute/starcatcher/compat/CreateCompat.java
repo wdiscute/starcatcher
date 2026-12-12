@@ -8,17 +8,17 @@ import java.util.List;
 
 public interface CreateCompat
 {
-    DeferredItem<Item> COGGILL = SCItems.registerNonBucketFish("coggill");
-    DeferredItem<Item> MECHANICAL_BRASS_SNAIL = SCItems.registerNonBucketFish("mechanical_brass_snail");
-    DeferredItem<Item> MECHANICAL_SNAIL = SCItems.registerNonBucketFish("mechanical_snail");
-    DeferredItem<Item> PHILLIPSFISH = SCItems.registerNonBucketFish("phillipsfish");
-    DeferredItem<Item> VALVE = SCItems.registerNonBucketFish("valve");
-    DeferredItem<Item> PIPEHEAD = SCItems.registerNonBucketFish("pipehead");
-    DeferredItem<Item> COGTOPUS = SCItems.registerNonBucketFish("cogtopus");
+    DeferredItem<Item> COGGILL = SCItems.registerBucketFish("coggill");
+    DeferredItem<Item> MECHANICAL_BRASS_SNAIL = SCItems.registerBucketFish("mechanical_brass_snail");
+    DeferredItem<Item> MECHANICAL_SNAIL = SCItems.registerBucketFish("mechanical_snail");
+    DeferredItem<Item> PHILLIPSFISH = SCItems.registerBucketFish("phillipsfish");
+    DeferredItem<Item> VALVE = SCItems.registerBucketFish("valve");
+    DeferredItem<Item> PIPEHEAD = SCItems.registerBucketFish("pipehead");
+    DeferredItem<Item> COGTOPUS = SCItems.registerBucketFish("cogtopus");
     DeferredItem<Item> EEL_DYNAMO = SCItems.registerNonBucketFish("eel_dynamo");
-    DeferredItem<Item> DRIVE_PIKE = SCItems.registerNonBucketFish("drive_pike");
-    DeferredItem<Item> BRASSGILL = SCItems.registerNonBucketFish("brassgill");
-    DeferredItem<Item> MEKA_AGAVE_BREAM = SCItems.registerNonBucketFish("meka_agave_bream");
+    DeferredItem<Item> DRIVE_PIKE = SCItems.registerBucketFish("drive_pike");
+    DeferredItem<Item> BRASSGILL = SCItems.registerBucketFish("brassgill");
+    DeferredItem<Item> MEKA_AGAVE_BREAM = SCItems.registerBucketFish("meka_agave_bream");
 
     List<DeferredItem<Item>> CREATE_COMPAT_FISH = List.of(
             COGGILL,

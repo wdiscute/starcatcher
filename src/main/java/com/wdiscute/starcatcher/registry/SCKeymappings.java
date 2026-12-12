@@ -27,4 +27,9 @@ public interface SCKeymappings
             CATEGORY
     );
 
+    KeyMapping OPEN_STAR_IN_GUIDE = new KeyMapping("key.starcatcher.open_star_in_guide",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_G,
+            CATEGORY);
 }

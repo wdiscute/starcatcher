@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -36,7 +37,7 @@ public class BounceBackModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[BouncebackModifier@" + Integer.toHexString(hashCode()) + "] (bounced: " + bounced + " / bouncedTicks: " + bouncedTicks + ")";
+        return "[BounceBackModifier@" + Integer.toHexString(hashCode()) + "] (bounced: " + bounced + " / bouncedTicks: " + bouncedTicks + ")";
     }
 
     @Override
@@ -61,7 +62,7 @@ public class BounceBackModifier extends AbstractMinigameModifier
 
             //set progress to 10 to not lose instantly again
             instance.progress = 10;
-            Minecraft.getInstance().player.playSound(SoundEvents.SLIME_HURT);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_BOUNCE_BACK.get());
             removed = true;
             return true;
         }

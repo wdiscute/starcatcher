@@ -5,12 +5,14 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.WeightedLootTable;
 import com.wdiscute.starcatcher.fish.WeightedStack;
+import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.fish.Treasure;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.utils.ScreenUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.inputs.IJeiInputHandler;
 import mezz.jei.api.gui.inputs.IJeiUserInput;
@@ -21,10 +23,11 @@ import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.network.chat.Component;
@@ -32,6 +35,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jspecify.annotations.Nullable;
 
@@ -41,7 +45,12 @@ import java.util.List;
 
 public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJeiFPRecipe.Recipe>
 {
-    public static final ScreenUtils.Image SLOT_BACKGROUND_FILLED = new ScreenUtils.Image(Starcatcher.rl("textures/gui/jemi/slot_background_filled.png"), 18, 18);
+    //vanilla button sprites, jei has no button preset for recipe layouts
+    private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
+            Identifier.withDefaultNamespace("widget/button"),
+            Identifier.withDefaultNamespace("widget/button_disabled"),
+            Identifier.withDefaultNamespace("widget/button_highlighted"));
+    private static final ScreenRectangle BOOK_BUTTON = new ScreenRectangle(84, 1, 18, 18);
     public static final ScreenUtils.Image ARROW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/jemi/arrow.png"), 16, 16);
     public final ItemStack stack = SCItems.GUIDE.toStack();
     public ItemStack rodIs;
@@ -70,7 +79,12 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
             builder.addOutputSlot(64, 2)
                     .add(recipe.treasure)
                     .setStandardSlotBackground()
-                    .addRichTooltipCallback((_, tooltip) -> tooltip.clear())
+                    .addRichTooltipCallback((_, tooltip) ->
+                    {
+                        //the slot's tooltip takes priority over the category's, so the loot info goes here
+                        tooltip.clear();
+                        tooltip.addAll(recipe.treasureTooltips);
+                    })
                     ;
 
         builder.addOutputSlot(44, 2)
@@ -98,18 +112,19 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         @Override
         public boolean handleInput(double mouseX, double mouseY, IJeiUserInput input)
         {
-            if (mouseX > 90 && mouseX < 90 + 19 && mouseY > 0 && mouseY < 19)
-            {
+            if (input.isSimulate()) return true;
+
+            //open in the guide if possible, otherwise the isolated page
+            if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp))
                 Minecraft.getInstance().setScreenAndShow(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().gui.screen()));
-                return true;
-            }
-            return IJeiInputHandler.super.handleInput(mouseX, mouseY, input);
+            return true;
         }
 
+        //book button click
         @Override
         public ScreenRectangle getArea()
         {
-            return new ScreenRectangle(0, 0, 99999, 99999);
+            return BOOK_BUTTON;
         }
     }
 
@@ -119,43 +134,37 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         Font font = Minecraft.getInstance().font;
         ARROW.render(g, 25, 2);
 
-        if (!recipe.treasureTooltips.isEmpty() && mouseX > 62 && mouseX < 62 + 19 && mouseY > 0 && mouseY < 19)
-            ScreenUtils.Tooltip.set(recipe.treasureTooltips);
+        bookButton(g, mouseX, mouseY);
 
-        bookIcon(g, 83, 0, (int) mouseX, (int) mouseY);
+        //[!]
+        if (recipe.fp.catchInfo().alwaysSpawnEntity())
+            ScreenUtils.text(g, font, Component.literal("[!]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)),
+                    105, 12, 0xff000000, false);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Recipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY)
+    {
+        //book hover
+        if (BOOK_BUTTON.containsPoint((int) mouseX, (int) mouseY))
+            tooltip.add(Component.translatable("emi.starcatcher.open_as_guide_entry"));
 
         //restrictions on arrow hover
         if (mouseX > 25 && mouseX < 25 + 16 && mouseY > 0 && mouseY < 16)
-            ScreenUtils.Tooltip.set(recipe.components);
+            tooltip.addAll(recipe.components);
 
-        //[!] + hover
-        if (recipe.fp.catchInfo().alwaysSpawnEntity())
-        {
-            ScreenUtils.text(g, font, Component.literal("[!]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)),
-                    105, 12, 0x000000, false);
-
-            if (mouseX > 105 && mouseX < 105 + 9 && mouseY > 12 && mouseY < 12 + 9)
-                ScreenUtils.Tooltip.set(Component.translatable("emi.starcatcher.entity_entry", recipe.fp.getDisplayName()));
-        }
-
-        MouseHandler mouseHandler = Minecraft.getInstance().mouseHandler;
-        ScreenUtils.Tooltip.render(g, font,
-                (int) mouseHandler.getScaledXPos(Minecraft.getInstance().getWindow()),
-                (int) mouseHandler.getScaledYPos(Minecraft.getInstance().getWindow()));
+        //[!] hover
+        if (recipe.fp.catchInfo().alwaysSpawnEntity() && mouseX > 105 && mouseX < 105 + 9 && mouseY > 12 && mouseY < 12 + 9)
+            tooltip.add(Component.translatable("emi.starcatcher.entity_entry", recipe.fp.getDisplayName()));
     }
 
-    public void bookIcon(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY)
+    //vanilla style button with the guide on it, highlighted on hover
+    public void bookButton(GuiGraphicsExtractor g, double mouseX, double mouseY)
     {
-        SLOT_BACKGROUND_FILLED.render(g, x, y);
-        ScreenUtils.item(g, stack, x + 2, y + 2);
-        if (mouseX > x && mouseX < x + 19 && mouseY > y && mouseY < y + 19)
-        {
-            ScreenUtils.Tooltip.set(Component.translatable("emi.starcatcher.open_as_guide_entry"));
-            Minecraft minecraft = Minecraft.getInstance();
-            ScreenUtils.Tooltip.render(g, minecraft.font,
-                    (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()),
-                    (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow()));
-        }
+        boolean hovered = BOOK_BUTTON.containsPoint((int) mouseX, (int) mouseY);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_SPRITES.get(true, hovered),
+                BOOK_BUTTON.left(), BOOK_BUTTON.top(), BOOK_BUTTON.width(), BOOK_BUTTON.height());
+        ScreenUtils.item(g, stack, BOOK_BUTTON.left() + 1, BOOK_BUTTON.top() + 1);
     }
 
     @Override

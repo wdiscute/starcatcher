@@ -1,6 +1,6 @@
 package com.wdiscute.starcatcher.fishentity;
 
-import com.wdiscute.starcatcher.registry.items.FishItem;
+import com.wdiscute.starcatcher.SCTags;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -32,12 +32,12 @@ public interface SCArmPoses
 
     static ArmsUp getArmsUp(HumanoidArm mainArm, ItemStack main, ItemStack off)
     {
-        if(main.getItem() instanceof FishItem && off.getItem() instanceof FishItem)
+        if(main.is(SCTags.DISPLAYABLE_FISHES) && off.is(SCTags.DISPLAYABLE_FISHES))
             return ArmsUp.BOTH_SPLIT;
 
         if (mainArm == HumanoidArm.RIGHT)
         {
-            if (main.getItem() instanceof FishItem)
+            if (main.is(SCTags.DISPLAYABLE_FISHES))
             {
                 if (off.isEmpty())
                     return ArmsUp.BOTH_ARMS;
@@ -46,7 +46,7 @@ public interface SCArmPoses
             }
             else
             {
-                if (off.getItem() instanceof FishItem)
+                if (off.is(SCTags.DISPLAYABLE_FISHES))
                 {
                     if (main.isEmpty())
                         return ArmsUp.BOTH_ARMS;
@@ -57,7 +57,7 @@ public interface SCArmPoses
         }
         else
         {
-            if (main.getItem() instanceof FishItem)
+            if (main.is(SCTags.DISPLAYABLE_FISHES))
             {
                 if (off.isEmpty())
                     return ArmsUp.BOTH_ARMS;
@@ -66,7 +66,7 @@ public interface SCArmPoses
             }
             else
             {
-                if (off.getItem() instanceof FishItem)
+                if (off.is(SCTags.DISPLAYABLE_FISHES))
                 {
                     if (main.isEmpty())
                         return ArmsUp.BOTH_ARMS;
