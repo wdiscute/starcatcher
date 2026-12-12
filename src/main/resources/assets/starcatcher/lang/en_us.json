@@ -117,6 +117,9 @@
   "advancements.starcatcher.revive_fish.title": "It's Alive!",
   "advancements.starcatcher.revive_fish.description": "Witness lightning bring a displayed fish back to life",
 
+  "advancements.starcatcher.miss_vesani.title": "How can I catch this fish???",
+  "advancements.starcatcher.miss_vesani.description": "Let a very specific fish off the hook",
+
 
   "gui.starcatcher.star_info.open_in_guide" : "[%s] to open in guide",
 
@@ -358,6 +361,7 @@
   "commands.starcatcher.tournament.score_changed" : "Changed the tournament score of %s",
   "commands.starcatcher.tournament.caught" : "Simulated %s catching %s",
   "commands.starcatcher.tournament.player_added" : "Added %s to %s",
+  "commands.starcatcher.tournament.ended" : "Ended %s",
   "commands.starcatcher.config.list" : "Server configs (click one to edit, hover for info):",
   "commands.starcatcher.config.info" : "%s is %s (default %s, accepts %s)",
   "commands.starcatcher.config.set" : "Set server config %s to %s",

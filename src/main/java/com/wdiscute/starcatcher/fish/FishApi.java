@@ -23,6 +23,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -476,6 +477,14 @@ public class FishApi
 
             //reset perfect catch streak
             SCDataAttachments.set(player, SCDataAttachments.PERFECT_STREAK, 0);
+
+            //missing vesani, impossible criterion only awarded from here
+            if (Starcatcher.rl("vesani").equals(fbe.fpToFish.toLoc(level)))
+            {
+                AdvancementHolder advancement = level.getServer().getAdvancements().get(Starcatcher.rl("miss_vesani"));
+                if (advancement != null)
+                    player.getAdvancements().award(advancement, "miss_vesani");
+            }
 
             //if fish minigame failed/canceled
             fbe.modifiers.forEach(o -> o.onFailedMinigame(fbe));

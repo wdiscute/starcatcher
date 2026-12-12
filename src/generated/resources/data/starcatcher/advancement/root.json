@@ -28,7 +28,7 @@
       "translate": "advancements.starcatcher.root.description"
     },
     "icon": {
-      "id": "starcatcher:aurora"
+      "id": "starcatcher:starcatcher_rod"
     },
     "show_toast": false,
     "title": {
