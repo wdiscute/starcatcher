@@ -265,7 +265,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         double seconds = System.currentTimeMillis() / 1000.0;
         int letterX = x - font.width(text) / 2;
 
-        for (MutableComponent letter : MotionEffect.flattenToChars(text))
+        for (MutableComponent letter : Tooltips.flattenToChars(text))
         {
             //same formula as libtooltips, every letter has its own offset so it waves along the text
             float offset = 0;
