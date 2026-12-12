@@ -23,8 +23,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.DyeColor;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
 
 import javax.swing.*;
@@ -32,7 +30,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
-@OnlyIn(Dist.CLIENT)
 public class TackleBoxBoatRenderer extends EntityRenderer<TackleBoxBoatEntity, TackleBoxBoatState>
 {
     private final Map<TackleBoxBoatEntity.Type, Pair<Identifier, AbstractBoatModel>> boatResources;
