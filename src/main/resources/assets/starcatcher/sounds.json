@@ -68,5 +68,268 @@
     "sounds": [
       "starcatcher:survivor_minigame_starts"
     ]
+  },
+
+  "tackle_box_open": {
+    "subtitle": "sounds.starcatcher.tackle_box_open",
+    "sounds": [
+      { "name": "minecraft:block.shulker_box.open", "type": "event" }
+    ]
+  },
+  "tackle_box_open_barrel": {
+    "sounds": [
+      { "name": "minecraft:block.barrel.open", "type": "event" }
+    ]
+  },
+  "tackle_box_open_chain": {
+    "sounds": [
+      { "name": "minecraft:block.chain.break", "type": "event" }
+    ]
+  },
+  "tackle_box_close": {
+    "subtitle": "sounds.starcatcher.tackle_box_close",
+    "sounds": [
+      { "name": "minecraft:block.barrel.close", "type": "event" }
+    ]
+  },
+  "tackle_box_close_chain": {
+    "sounds": [
+      { "name": "minecraft:block.chain.place", "type": "event" }
+    ]
+  },
+  "tackle_box_close_snow": {
+    "sounds": [
+      { "name": "minecraft:block.snow.break", "type": "event" }
+    ]
+  },
+
+  "minigame_miss": {
+    "subtitle": "sounds.starcatcher.minigame_miss",
+    "sounds": [
+      { "name": "minecraft:block.comparator.click", "type": "event" }
+    ]
+  },
+  "minigame_sweet_spot_hit": {
+    "subtitle": "sounds.starcatcher.minigame_sweet_spot_hit",
+    "sounds": [
+      { "name": "minecraft:entity.experience_orb.pickup", "type": "event" }
+    ]
+  },
+  "minigame_treasure_hit": {
+    "subtitle": "sounds.starcatcher.minigame_treasure_hit",
+    "sounds": [
+      { "name": "minecraft:entity.experience_orb.pickup", "type": "event" }
+    ]
+  },
+  "minigame_tnt_hit": {
+    "subtitle": "sounds.starcatcher.minigame_tnt_hit",
+    "sounds": [
+      { "name": "minecraft:entity.generic.explode", "type": "event" }
+    ]
+  },
+  "minigame_cloud_hit": {
+    "subtitle": "sounds.starcatcher.minigame_cloud_hit",
+    "sounds": [
+      { "name": "minecraft:entity.breeze.idle_air", "type": "event" }
+    ]
+  },
+  "minigame_cloud_miss": {
+    "subtitle": "sounds.starcatcher.minigame_miss",
+    "sounds": [
+      { "name": "minecraft:entity.breeze.land", "type": "event" }
+    ]
+  },
+  "minigame_dripstone_miss": {
+    "subtitle": "sounds.starcatcher.minigame_dripstone_miss",
+    "sounds": [
+      { "name": "minecraft:block.pointed_dripstone.break", "type": "event" }
+    ]
+  },
+  "minigame_dripstone_fall": {
+    "subtitle": "sounds.starcatcher.minigame_dripstone_fall",
+    "sounds": [
+      { "name": "minecraft:block.pointed_dripstone.land", "type": "event" }
+    ]
+  },
+  "minigame_leaf_hit": {
+    "subtitle": "sounds.starcatcher.minigame_leaf_hit",
+    "sounds": [
+      { "name": "minecraft:block.big_dripleaf.break", "type": "event" }
+    ]
+  },
+  "minigame_leaf_appear": {
+    "subtitle": "sounds.starcatcher.minigame_leaf_appear",
+    "sounds": [
+      { "name": "minecraft:block.big_dripleaf.place", "type": "event" }
+    ]
+  },
+  "minigame_mushroom_hit": {
+    "subtitle": "sounds.starcatcher.minigame_mushroom_hit",
+    "sounds": [
+      { "name": "minecraft:block.big_dripleaf.tilt_down", "type": "event" }
+    ]
+  },
+  "minigame_bounce_back": {
+    "subtitle": "sounds.starcatcher.minigame_bounce_back",
+    "sounds": [
+      { "name": "minecraft:entity.slime.hurt", "type": "event" }
+    ]
+  },
+  "minigame_handle_burn": {
+    "subtitle": "sounds.starcatcher.minigame_handle_burn",
+    "sounds": [
+      { "name": "minecraft:entity.blaze.burn", "type": "event" }
+    ]
+  },
+  "minigame_handle_burn_shoot": {
+    "sounds": [
+      { "name": "minecraft:entity.blaze.shoot", "type": "event" }
+    ]
+  },
+  "minigame_handle_burn_extinguish": {
+    "sounds": [
+      { "name": "minecraft:block.fire.extinguish", "type": "event" }
+    ]
+  },
+  "minigame_handle_freeze": {
+    "subtitle": "sounds.starcatcher.minigame_handle_freeze",
+    "sounds": [
+      { "name": "minecraft:block.glass.break", "type": "event" }
+    ]
+  },
+  "minigame_handle_freeze_snow": {
+    "sounds": [
+      { "name": "minecraft:block.snow.break", "type": "event" }
+    ]
+  },
+  "minigame_handle_layer": {
+    "sounds": [
+      { "name": "minecraft:block.bamboo_wood_button.click_on", "type": "event" }
+    ]
+  },
+  "minigame_darkness": {
+    "subtitle": "sounds.starcatcher.minigame_darkness",
+    "sounds": [
+      { "name": "minecraft:block.sculk.hit", "type": "event" }
+    ]
+  },
+  "minigame_teleport": {
+    "subtitle": "sounds.starcatcher.minigame_teleport",
+    "sounds": [
+      { "name": "minecraft:entity.enderman.teleport", "type": "event" }
+    ]
+  },
+  "minigame_teleport_miss": {
+    "subtitle": "sounds.starcatcher.minigame_miss",
+    "sounds": [
+      { "name": "minecraft:entity.shulker.ambient", "type": "event" }
+    ]
+  },
+
+  "tackle_skin_catch": {
+    "subtitle": "sounds.starcatcher.tackle_skin_catch",
+    "sounds": [
+      { "name": "minecraft:entity.villager.celebrate", "type": "event" }
+    ]
+  },
+  "tackle_skin_fail": {
+    "subtitle": "sounds.starcatcher.tackle_skin_fail",
+    "sounds": [
+      { "name": "minecraft:entity.villager.no", "type": "event" }
+    ]
+  },
+  "frog_tackle_croak": {
+    "subtitle": "sounds.starcatcher.frog_tackle_croak",
+    "sounds": [
+      { "name": "minecraft:entity.frog.ambient", "type": "event" }
+    ]
+  },
+  "frog_tackle_fail": {
+    "subtitle": "sounds.starcatcher.tackle_skin_fail",
+    "sounds": [
+      { "name": "minecraft:entity.frog.death", "type": "event" }
+    ]
+  },
+  "pearl_tackle_cast": {
+    "subtitle": "sounds.starcatcher.pearl_tackle_cast",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.hit", "type": "event" }
+    ]
+  },
+  "pearl_tackle_catch": {
+    "subtitle": "sounds.starcatcher.tackle_skin_catch",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.chime", "type": "event" }
+    ]
+  },
+
+  "page_turn": {
+    "subtitle": "sounds.starcatcher.page_turn",
+    "sounds": [
+      { "name": "minecraft:item.book.page_turn", "type": "event" }
+    ]
+  },
+  "ui_click": {
+    "sounds": [
+      { "name": "minecraft:block.bamboo_wood_button.click_on", "type": "event" }
+    ]
+  },
+  "ui_glass_layer": {
+    "sounds": [
+      { "name": "minecraft:block.glass.step", "type": "event" }
+    ]
+  },
+  "ui_amethyst_layer": {
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.hit", "type": "event" }
+    ]
+  },
+  "guide_track_fish": {
+    "subtitle": "sounds.starcatcher.guide_track_fish",
+    "sounds": [
+      { "name": "minecraft:block.glass.hit", "type": "event" }
+    ]
+  },
+  "guide_compass": {
+    "subtitle": "sounds.starcatcher.guide_compass",
+    "sounds": [
+      { "name": "minecraft:block.note_block.chime", "type": "event" }
+    ]
+  },
+  "stand_medal": {
+    "subtitle": "sounds.starcatcher.stand_medal",
+    "sounds": [
+      { "name": "minecraft:block.note_block.chime", "type": "event" }
+    ]
+  },
+  "golden_fish_caught": {
+    "subtitle": "sounds.starcatcher.golden_fish_caught",
+    "sounds": [
+      { "name": "minecraft:ui.toast.challenge_complete", "type": "event" }
+    ]
+  },
+
+  "bottle_throw": {
+    "subtitle": "sounds.starcatcher.bottle_throw",
+    "sounds": [
+      { "name": "minecraft:block.glass.place", "type": "event" }
+    ]
+  },
+  "bottle_throw_whoosh": {
+    "sounds": [
+      { "name": "minecraft:entity.player.attack.sweep", "type": "event" }
+    ]
+  },
+  "bottle_shatter": {
+    "subtitle": "sounds.starcatcher.bottle_shatter",
+    "sounds": [
+      { "name": "minecraft:block.glass.break", "type": "event" }
+    ]
+  },
+  "bottle_open": {
+    "subtitle": "sounds.starcatcher.bottle_open",
+    "sounds": [
+      { "name": "minecraft:entity.player.attack.sweep", "type": "event" }
+    ]
   }
 }

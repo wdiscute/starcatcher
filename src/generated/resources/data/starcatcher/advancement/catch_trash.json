@@ -1,0 +1,28 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "trash": {
+      "conditions": {
+        "rarity": "trash"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_trash.description"
+    },
+    "icon": {
+      "id": "starcatcher:boot"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_trash.title"
+    }
+  },
+  "requirements": [
+    [
+      "trash"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

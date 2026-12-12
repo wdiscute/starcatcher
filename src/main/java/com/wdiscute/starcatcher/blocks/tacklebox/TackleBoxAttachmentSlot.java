@@ -55,4 +55,15 @@ public class TackleBoxAttachmentSlot extends Slot
             tackleMenu.update();
         }
     }
+
+    //stacking onto an existing stack (shift click, clicking more bait in) only grows it and calls setChanged
+    //so the rod needs to be updated here too, otherwise it keeps the old count
+    //fixed github issue #170
+    @Override
+    public void setChanged()
+    {
+        super.setChanged();
+        if(tackleMenu != null)
+            tackleMenu.update();
+    }
 }

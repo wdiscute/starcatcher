@@ -22,4 +22,9 @@ public interface SCKeymappings
             InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_UNKNOWN),
             CATEGORY);
 
+
+    KeyMapping OPEN_STAR_IN_GUIDE = new KeyMapping("key.starcatcher.open_star_in_guide",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_G),
+            CATEGORY);
 }

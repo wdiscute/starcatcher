@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_tackle_box_boat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#starcatcher:tackle_box_boats"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "starcatcher:dye_tackle_box_boat_gray"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tackle_box_boat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starcatcher:dye_tackle_box_boat_gray"
+    ]
+  }
+}

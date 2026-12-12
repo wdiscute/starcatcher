@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.registry.sweetspotbehaviour;
 
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
@@ -41,7 +42,7 @@ public class DripstoneSweetSpotBehaviour extends NormalSweetSpotBehaviour
         {
             Integer value = map.get(ass);
             if (value == 10)
-                Minecraft.getInstance().player.playSound(SoundEvents.POINTED_DRIPSTONE_LAND, 0.4f, 1.6f);
+                Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_DRIPSTONE_FALL.get(), 0.4f, 1.6f);
 
             if (value > 20)
             {
@@ -63,7 +64,7 @@ public class DripstoneSweetSpotBehaviour extends NormalSweetSpotBehaviour
         if (!map.containsKey(ass))
             map.put(ass, 0);
 
-        Minecraft.getInstance().player.playSound(SoundEvents.POINTED_DRIPSTONE_BREAK, 1f, 1f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_DRIPSTONE_MISS.get(), 1f, 1f);
     }
 
     @Override

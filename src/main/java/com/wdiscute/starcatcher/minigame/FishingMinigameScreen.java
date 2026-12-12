@@ -103,6 +103,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     protected final List<ActiveSweetSpot> activeSweetSpots = new ArrayList<>();
     protected final List<ActiveSweetSpot> spotsToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
 
+    //only one result is sent per minigame, closing after a win doesn't send a fail
+    protected boolean resultSent = false;
+
     protected final List<AbstractMinigameModifier> modifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiersToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
 
@@ -616,7 +619,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             consecutiveHits = 0;
 
             if (SCConfig.ENABLE_MISS_SOUND.get() && modifiers.stream().noneMatch(o -> o.skipMissSound(this)))
-                level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(pos.x, pos.y, pos.z, SCSounds.MINIGAME_MISS.get(), SoundSource.BLOCKS, 1, 1, false);
 
             activeSweetSpots.forEach(ass -> ass.behaviour.onMiss(this, ass));
 
@@ -713,7 +716,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
                 tackleSkin.onSuccessfulMinigame(Minecraft.getInstance().player);
 
-                ClientPacketDistributor.sendToServer(new SBFishingCompletedPayload(true, tickCount, awardTreasure, perfectCatch, consecutiveHits));
+                sendResult(new SBFishingCompletedPayload(true, tickCount, awardTreasure, perfectCatch, consecutiveHits));
                 this.onClose();
             }
         }
@@ -726,8 +729,15 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     {
         modifiers.forEach(o -> o.onRemove(this));
 
-        ClientPacketDistributor.sendToServer(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
+        sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
         this.minecraft.gui.popScreenLayer();
+    }
+
+    protected void sendResult(SBFishingCompletedPayload payload)
+    {
+        if (resultSent) return;
+        resultSent = true;
+        ClientPacketDistributor.sendToServer(payload);
     }
 
     public void addParticles(float posInDegrees, int count, int color)
@@ -776,15 +786,18 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         return false;
     }
 
-    public static void fromPayload(CBFishingStartedPayload cbFishingStartedPayload, IPayloadContext context)
+    public static void fromPayload(CBFishingStartedPayload data, IPayloadContext context)
     {
-        //get rod
-        ItemStack maybeRod = context.player().getMainHandItem().is(SCTags.RODS) ? context.player().getMainHandItem() : context.player().getOffhandItem();
+        //get tackle skin from the rod the minigame was started with, backup of default from registry
+        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(data.rod().toStack(), SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.getValue(Starcatcher.rl("base")));
 
-        //get tackle skin, backup of default from registry
-        AbstractTackleSkin tackleSkin = SCDataMaps.getOrDefault(maybeRod, SCDataMaps.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.getValue(Starcatcher.rl("rod")));
+        //only minigame modifiers do anything in the minigame screen
+        List<AbstractMinigameModifier> extraModifiers = data.modifiers().stream()
+                .filter(o -> o instanceof AbstractMinigameModifier)
+                .map(o -> (AbstractMinigameModifier) o)
+                .toList();
 
         //start minigame
-        Minecraft.getInstance().setScreenAndShow(new FishingMinigameScreen(cbFishingStartedPayload.fp(), cbFishingStartedPayload.treasure().toStack(), List.of(), tackleSkin));
+        Minecraft.getInstance().setScreenAndShow(new FishingMinigameScreen(data.fp(), data.treasure().toStack(), extraModifiers, tackleSkin));
     }
 }

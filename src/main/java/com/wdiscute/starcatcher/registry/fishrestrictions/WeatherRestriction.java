@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -31,35 +32,27 @@ public class WeatherRestriction extends AbstractFishRestriction
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, WeatherRestriction::new));
 
-    public enum Weather implements StringRepresentable
+    public enum Weather implements StringRepresentableAutoForEnums
     {
-        CLEAR("clear", (level) -> level.getRainLevel(0) < 0.2f && level.getThunderLevel(0) < 0.2f),
-        RAIN("rain", (level) -> level.getRainLevel(0) > 0.2f),
-        THUNDER("thunder", (level) -> level.getThunderLevel(0) > 0.2f),
-        CLEAR_OR_RAIN("clear_or_rain", (level) -> CLEAR.isCorrect.test(level) || RAIN.isCorrect.test(level)),
-        CLEAR_OR_THUNDER("clear_or_thunder", (level) -> CLEAR.isCorrect.test(level) || THUNDER.isCorrect.test(level)),
-        RAIN_OR_THUNDER("rain_or_thunder", (level) -> RAIN.isCorrect.test(level) || THUNDER.isCorrect.test(level));
+        CLEAR((level) -> level.getRainLevel(0) < 0.2f && level.getThunderLevel(0) < 0.2f),
+        RAIN((level) -> level.getRainLevel(0) > 0.2f),
+        THUNDER((level) -> level.getThunderLevel(0) > 0.2f),
+        CLEAR_OR_RAIN((level) -> CLEAR.isCorrect.test(level) || RAIN.isCorrect.test(level)),
+        CLEAR_OR_THUNDER((level) -> CLEAR.isCorrect.test(level) || THUNDER.isCorrect.test(level)),
+        RAIN_OR_THUNDER((level) -> RAIN.isCorrect.test(level) || THUNDER.isCorrect.test(level));
 
         public static final Codec<Weather> CODEC = StringRepresentable.fromEnum(Weather::values);
 
-        private final String name;
         public final Predicate<Level> isCorrect;
 
         public String toLanguageKey()
         {
-            return "gui.guide.weather." + name;
+            return "gui.guide.weather." + getSerializedName();
         }
 
-        Weather(String name, Predicate<Level> isCorrect)
+        Weather(Predicate<Level> isCorrect)
         {
-            this.name = name;
             this.isCorrect = isCorrect;
-        }
-
-        @Override
-        public String getSerializedName()
-        {
-            return name;
         }
     }
 
@@ -98,7 +91,7 @@ public class WeatherRestriction extends AbstractFishRestriction
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
         //fishes in area for guidebook ignores this restriction
-        if(context.equals(Context.RADAR)) return 0;
+        if (context.equals(Context.RADAR)) return 0;
         if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
         if (context.equals(Context.TRACKER)) return weather.isCorrect.test(level) ? 0 : -9999;
 

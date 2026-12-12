@@ -37,4 +37,10 @@ public class NoGravityModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[NoGravityModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

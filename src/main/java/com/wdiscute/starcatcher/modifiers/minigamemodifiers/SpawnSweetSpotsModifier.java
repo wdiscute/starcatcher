@@ -48,7 +48,7 @@ public class SpawnSweetSpotsModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[SpawnSweetSpotModifier@" + Integer.toHexString(hashCode()) + "] (cd: " + cooldown + " / %: " + chance + " / wait until " + tickCooldownToWaitUntilCanAddAnother + ")";
+        return "[SpawnSweetSpotsModifier@" + Integer.toHexString(hashCode()) + "] (cd: " + cooldown + " / %: " + chance + " / wait until " + tickCooldownToWaitUntilCanAddAnother + ")";
     }
 
     @Override

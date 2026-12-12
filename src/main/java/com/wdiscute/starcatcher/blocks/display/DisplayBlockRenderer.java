@@ -106,7 +106,7 @@ public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEnt
             float f5 = Mth.frac(f3 + 0.75F) * 1.6F - 0.3F;
             float f6 = Mth.lerp(state.partialTick, state.oOpen, openPartial);
 
-            State bookState = State.forAnimation(state.time, Mth.clamp(f4, 0.0F, 1.0F), Mth.clamp(f5, 0.0F, 1.0F), state.open);
+            State bookState = State.forAnimation(ticks, Mth.clamp(f4, 0.0F, 1.0F), Mth.clamp(f5, 0.0F, 1.0F), f6);
             submitNodeCollector.submitModel(
                     this.bookModel, bookState, poseStack, state.lightCoords,
                     OverlayTexture.NO_OVERLAY, -1, BOOK_TEXTURE, this.sprites, 0, state.breakProgress
@@ -116,7 +116,7 @@ public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEnt
         }
 
 
-        if (state.stack.is(SCTags.BUCKETABLE_FISHES))
+        if (state.stack.is(SCTags.DISPLAYABLE_FISHES))
         {
             ItemStack fish = state.stack;
 

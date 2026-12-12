@@ -107,6 +107,12 @@ public class FishTrackerLayer implements GuiLayer
     @Override
     public void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker)
     {
+        //f1 hides the gui
+        if (Minecraft.getInstance().gui.hud.isHidden()) return;
+
+        //f3 debug screen covers it
+        if (Minecraft.getInstance().debugEntries.isOverlayVisible()) return;
+
         font = Minecraft.getInstance().font;
         uiX = Minecraft.getInstance().getWindow().getGuiScaledWidth() - imageWidth;
         uiY = Minecraft.getInstance().getWindow().getGuiScaledHeight() - imageHeight - 80;

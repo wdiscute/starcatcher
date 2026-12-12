@@ -357,6 +357,10 @@ public class BiomeRestriction extends AbstractFishRestriction
     public static final BiomeRestriction DARK_FOREST = empty()
             .tag(SCTags.IS_DARK_FOREST);
 
+    //pale garden is vanilla on 26+, 1.21.1 only gets it with vanilla backport through a compat datapack
+    public static final BiomeRestriction PALE_GARDEN = empty()
+            .biome(Biomes.PALE_GARDEN.identifier());
+
     public static final BiomeRestriction FOREST = empty()
             .tag(BiomeTags.IS_FOREST.location());
 

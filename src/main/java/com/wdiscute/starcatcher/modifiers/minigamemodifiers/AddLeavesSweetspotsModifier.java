@@ -8,6 +8,7 @@ import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.LeafSweetSpotBehaviour;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -39,7 +40,7 @@ public class AddLeavesSweetspotsModifier extends AbstractMinigameModifier
         {
             if(instance.getActiveSweetSpots().stream().anyMatch(o -> o.behaviour instanceof LeafSweetSpotBehaviour)) return;
             ActiveSweetSpot activeSweetSpot = new ActiveSweetSpot(instance, Difficulty.SweetSpot.LEAF);
-            Minecraft.getInstance().player.playSound(SoundEvents.BIG_DRIPLEAF_PLACE, 1f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_LEAF_APPEAR.get(), 1f, 1f);
             instance.addSweetSpot(activeSweetSpot);
         }
     }

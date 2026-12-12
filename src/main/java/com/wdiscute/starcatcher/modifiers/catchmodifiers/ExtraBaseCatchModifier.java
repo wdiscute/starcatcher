@@ -55,7 +55,7 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
         {
             float percentile = fbe.level().getRandom().nextFloat() * 100;
 
-            ItemStack itemStack = FishApi.makeItemStackNonBucket(fp, percentile, false, fbe.player, perfectCatch);
+            ItemStack itemStack = FishApi.makeItemStackNonBucket(fbe, fp, percentile, false, fbe.player, perfectCatch);
 
             list.add(itemStack);
         }
@@ -73,5 +73,11 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
     public MapCodec<? extends Modifier> getCodec()
     {
         return CODEC;
+    }
+
+    @Override
+    public String toString()
+    {
+        return "[ExtraBaseCatchModifier@" + Integer.toHexString(hashCode()) + "] (count: " + count + " / onlyForPerfectCatch: " + onlyForPerfectCatch + ")";
     }
 }

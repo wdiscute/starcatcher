@@ -1,0 +1,32 @@
+{
+  "parent": "starcatcher:place_tackle_box",
+  "criteria": {
+    "fish_radar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "starcatcher:fish_radar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.obtain_fish_radar.description"
+    },
+    "icon": {
+      "id": "starcatcher:fish_radar"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.obtain_fish_radar.title"
+    }
+  },
+  "requirements": [
+    [
+      "fish_radar"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher;
 
-import com.jcraft.jorbis.Block;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
@@ -37,6 +36,7 @@ public class SCTags
 
     public static final TagKey<Item> FISH_PLAQUES = ItemTags.create(Starcatcher.rl("fish_plaques"));
     public static final TagKey<Item> TACKLE_BOXES = ItemTags.create(Starcatcher.rl("tackle_boxes"));
+    public static final TagKey<Item> TACKLE_BOX_BOATS = ItemTags.create(Starcatcher.rl("tackle_box_boats"));
     public static final TagKey<Item> HOOKS = ItemTags.create(Starcatcher.rl("hooks"));
     public static final TagKey<Item> BOBBERS = ItemTags.create(Starcatcher.rl("bobbers"));
     public static final TagKey<Item> BAITS = ItemTags.create(Starcatcher.rl("baits"));
@@ -46,7 +46,6 @@ public class SCTags
     public static final TagKey<Item> GADGETS = ItemTags.create(Starcatcher.rl("gadgets"));
     public static final TagKey<Item> HATS = ItemTags.create(Starcatcher.rl("hats"));
 
-    public static final TagKey<Item> AQUARIUM_INTERACTIONS = ItemTags.create(Starcatcher.rl("aquarium_guide_display"));
 
     public static final TagKey<Item> PLACEABLE_IN_DISPLAY = ItemTags.create(Starcatcher.rl("placeable_in_display"));
     public static final TagKey<Item> PLACEABLE_IN_TACKLE_BOX = ItemTags.create(Starcatcher.rl("placeable_in_tackle_box"));
@@ -57,6 +56,7 @@ public class SCTags
     public static final TagKey<Item> RODS = ItemTags.create(Starcatcher.rl("rods"));
 
     public static final TagKey<Item> BUCKETABLE_FISHES = ItemTags.create(Starcatcher.rl("bucketable_fishes"));
+    public static final TagKey<Item> DISPLAYABLE_FISHES = ItemTags.create(Starcatcher.rl("displayable_fishes"));
     public static final TagKey<Item> STARCAUGHT_FISHABLE = ItemTags.create(Starcatcher.rl("starcaught_fishable"));
     public static final TagKey<Item> STARCAUGHT_FISHABLE_FISH = ItemTags.create(Starcatcher.rl("starcaught_fishable_fish"));
     public static final TagKey<Item> FISHABLE = ItemTags.create(Starcatcher.rl("fishable"));
@@ -77,6 +77,7 @@ public class SCTags
     public static final TagKey<Item> LEGENDARY_STARCAUGHT_FISHES = ItemTags.create(Starcatcher.rl("legendary_starcaught_fishes"));
 
     public static final TagKey<Item> HAS_RADAR_LAYER = ItemTags.create(Starcatcher.rl("has_radar_layer"));
+    public static final TagKey<Item> HAS_STAR_SKY = ItemTags.create(Starcatcher.rl("has_star_sky"));
     public static final TagKey<Item> HAS_TRACKER_LAYER = ItemTags.create(Starcatcher.rl("has_tracker_layer"));
     public static final TagKey<Item> HAS_FARMLAND_INTERACTION = ItemTags.create(Starcatcher.rl("has_farmland_interaction"));
 

@@ -1,0 +1,40 @@
+{
+  "parent": "starcatcher:quick_catch",
+  "criteria": {
+    "epic": {
+      "conditions": {
+        "max_time": 200,
+        "rarity": "epic",
+        "require_perfect_catch": true
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "legendary": {
+      "conditions": {
+        "max_time": 200,
+        "rarity": "legendary",
+        "require_perfect_catch": true
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.quick_perfect_epic_catch.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "starcatcher:lightning_bass"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.quick_perfect_epic_catch.title"
+    }
+  },
+  "requirements": [
+    [
+      "epic",
+      "legendary"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

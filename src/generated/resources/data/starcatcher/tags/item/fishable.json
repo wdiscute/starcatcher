@@ -393,6 +393,10 @@
       "required": false
     },
     {
+      "id": "starcatcher:pure_strain",
+      "required": false
+    },
+    {
       "id": "starcatcher:purple_carp",
       "required": false
     },

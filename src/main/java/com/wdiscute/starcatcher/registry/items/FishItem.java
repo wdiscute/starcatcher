@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class FishItem extends Item
 {
-    public FishItem(Item.Properties properties)
+    public FishItem(Properties properties)
     {
         super(properties.usingConvertsTo(SCItems.FISH_BONES.asItem()));
     }

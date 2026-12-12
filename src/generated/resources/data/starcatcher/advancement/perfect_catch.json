@@ -1,0 +1,28 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "perfect_catch": {
+      "conditions": {
+        "require_perfect_catch": true
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.perfect_catch.description"
+    },
+    "icon": {
+      "id": "starcatcher:obidontiee"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.perfect_catch.title"
+    }
+  },
+  "requirements": [
+    [
+      "perfect_catch"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "#minecraft:logs",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "S  ",
+    "P P",
+    " L "
+  ],
+  "result": {
+    "id": "starcatcher:wood_hook"
+  }
+}

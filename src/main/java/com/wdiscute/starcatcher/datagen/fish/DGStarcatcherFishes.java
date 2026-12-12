@@ -460,7 +460,7 @@ public class DGStarcatcherFishes
 
         //rare
         FishRegistration.register(context,
-                PresetRestrictions.darkOakForest(context)
+                PresetRestrictions.paleGarden(context)
                         .withFish(SCItems.PALE_PINFISH)
                         .withSizeAndWeight(new SizeAndWeight(15, 5, 150, 100))
                         .withDaytimeRestriction(DaytimeRestriction.MIDNIGHT)
@@ -887,15 +887,24 @@ public class DGStarcatcherFishes
                         .withFish(SCItems.SPOREFISH)
                         .withSizeAndWeight(new SizeAndWeight(70, 50, 4000, 2000))
                         .withRarity(Rarity.RARE)
-                        .withDifficulty(Difficulty.HARD.moving())
+                        .withDifficulty(Difficulty.HARD.moving().mushrooms())
         );
 
         FishRegistration.register(context,
                 PresetRestrictions.mushroomFields(context)
                         .withFish(SCItems.SHROOMFISH)
                         .withSizeAndWeight(new SizeAndWeight(70, 50, 4000, 2000))
-                        .withRarity(Rarity.LEGENDARY)
+                        .withRarity(Rarity.EPIC)
                         .withDifficulty(Difficulty.SHROOMFISH)
+        );
+
+        FishRegistration.register(context,
+                PresetRestrictions.mushroomFields(context)
+                        .withFish(SCItems.PURE_STRAIN)
+                        .withSizeAndWeight(new SizeAndWeight(60, 40, 3000, 1500))
+                        .withRarity(Rarity.LEGENDARY)
+                        .withDifficulty(Difficulty.PURE_STRAIN)
+                        .withTextures(Textures.DEFAULT.withWheels(Textures.MYCELIUM_WHEELS))
         );
 
 

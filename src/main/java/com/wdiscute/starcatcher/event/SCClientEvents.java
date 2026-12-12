@@ -2,8 +2,17 @@ package com.wdiscute.starcatcher.event;
 
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineLargeModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineMediumModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
+import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
+import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxTooltipRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.BoxColorItemProperty;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
@@ -14,6 +23,7 @@ import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.fishentity.fishmodels.*;
+import com.wdiscute.starcatcher.guide.NotificationLayer;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.locators.FishRadarLayer;
 import com.wdiscute.starcatcher.locators.FishTrackerLayer;
@@ -23,11 +33,15 @@ import com.wdiscute.starcatcher.blocks.display.DisplayBlockRenderer;
 import com.wdiscute.starcatcher.blocks.display.DisplayBookModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxScreen;
 import com.wdiscute.starcatcher.registry.items.*;
+import com.wdiscute.starcatcher.particles.AquariumBubbleParticle;
 import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
 import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.registry.*;
+import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
+import com.wdiscute.starcatcher.sky.StarInfoLayer;
+import com.wdiscute.starcatcher.sky.StarSkyRenderer;
 import com.wdiscute.starcatcher.tournament.StandScreen;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import net.minecraft.client.Minecraft;
@@ -72,6 +86,10 @@ public class SCClientEvents
         if (SCKeymappings.OPEN_GUIDE.consumeClick() && SCConfig.ALLOW_GUIDE_KEYBIND.get())
             Minecraft.getInstance().setScreenAndShow(new FishingGuideScreen(BlockPos.ZERO, null));
 
+        //open the guide on the star being looked at through the spyglass
+        if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
+            FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
+
     }
 
     @SubscribeEvent
@@ -104,7 +122,8 @@ public class SCClientEvents
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_PLAQUE.get(), PlaqueBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
-        //event.registerBlockEntityRenderer(ModBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.FISH_OF_THE_DAY_CALENDAR.get(), CalendarBlockRenderer::new);
     }
 
     @SubscribeEvent
@@ -115,6 +134,7 @@ public class SCClientEvents
         event.registerEntityRenderer(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(SCEntities.FISH.get(), FishRenderer::new);
         event.registerEntityRenderer(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
+        event.registerEntityRenderer(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);
 
         if (ModList.get().isLoaded("curios"))
             CuriosEvents.registerRenderers();
@@ -132,6 +152,8 @@ public class SCClientEvents
         event.registerAboveAll(Starcatcher.rl("tracked_fish"), new FishTrackerLayer());
         event.registerAboveAll(Starcatcher.rl("fish_radar"), new FishRadarLayer());
         event.registerAboveAll(Starcatcher.rl("tournament"), new TournamentLayer());
+        event.registerAboveAll(Starcatcher.rl("notifications"), new NotificationLayer());
+        event.registerAboveAll(Starcatcher.rl("star_info"), new StarInfoLayer());
     }
 
     @SubscribeEvent
@@ -140,6 +162,7 @@ public class SCClientEvents
         event.registerSpriteSet(SCParticles.VALLEY_NOTIFICATION.get(), FishingNotificationParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
+        event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
     }
 
     @SubscribeEvent
@@ -169,6 +192,17 @@ public class SCClientEvents
 
         //book model
         event.registerLayerDefinition(DisplayBookModel.LAYER_LOCATION, DisplayBookModel::createBodyLayer);
+
+        //aquarium ground
+        event.registerLayerDefinition(AquariumGroundModel.LAYER_LOCATION, AquariumGroundModel::createBodyLayer);
+
+        //aquarium custom decorations
+        event.registerLayerDefinition(PatricksHouseModel.LAYER_LOCATION, PatricksHouseModel::createBodyLayer);
+        event.registerLayerDefinition(SpongebobsHouseModel.LAYER_LOCATION, SpongebobsHouseModel::createBodyLayer);
+        event.registerLayerDefinition(SquidwardsHouseModel.LAYER_LOCATION, SquidwardsHouseModel::createBodyLayer);
+        event.registerLayerDefinition(NavalMineSmallModel.LAYER_LOCATION, NavalMineSmallModel::createBodyLayer);
+        event.registerLayerDefinition(NavalMineMediumModel.LAYER_LOCATION, NavalMineMediumModel::createBodyLayer);
+        event.registerLayerDefinition(NavalMineLargeModel.LAYER_LOCATION, NavalMineLargeModel::createBodyLayer);
 
         //fishes
         event.registerLayerDefinition(AgaveBream.LAYER_LOCATION, AgaveBream::createBodyLayer);
@@ -281,6 +315,36 @@ public class SCClientEvents
         event.registerLayerDefinition(Voidfin.LAYER_LOCATION, Voidfin::createBodyLayer);
         event.registerLayerDefinition(Ward.LAYER_LOCATION, Ward::createBodyLayer);
         event.registerLayerDefinition(RippleCatfish.LAYER_LOCATION, RippleCatfish::createBodyLayer);
+        event.registerLayerDefinition(PureStrain.LAYER_LOCATION, PureStrain::createBodyLayer);
+
+        //crabs, eels, shrimps, squids and jellies
+        event.registerLayerDefinition(GeodeEel.LAYER_LOCATION, GeodeEel::createBodyLayer);
+        event.registerLayerDefinition(BlackEel.LAYER_LOCATION, BlackEel::createBodyLayer);
+        event.registerLayerDefinition(ObsidianEel.LAYER_LOCATION, ObsidianEel::createBodyLayer);
+        event.registerLayerDefinition(MoltenShrimp.LAYER_LOCATION, MoltenShrimp::createBodyLayer);
+        event.registerLayerDefinition(ObsidianCrab.LAYER_LOCATION, ObsidianCrab::createBodyLayer);
+        event.registerLayerDefinition(ScorchedBloodsucker.LAYER_LOCATION, ScorchedBloodsucker::createBodyLayer);
+        event.registerLayerDefinition(MoltenDeepslateCrab.LAYER_LOCATION, MoltenDeepslateCrab::createBodyLayer);
+        event.registerLayerDefinition(CinderSquid.LAYER_LOCATION, CinderSquid::createBodyLayer);
+        event.registerLayerDefinition(LavaCrab.LAYER_LOCATION, LavaCrab::createBodyLayer);
+        event.registerLayerDefinition(ChorusCrab.LAYER_LOCATION, ChorusCrab::createBodyLayer);
+        event.registerLayerDefinition(Spacejelly.LAYER_LOCATION, Spacejelly::createBodyLayer);
+        event.registerLayerDefinition(NebulaSquid.LAYER_LOCATION, NebulaSquid::createBodyLayer);
+        event.registerLayerDefinition(FrostbitJelly.LAYER_LOCATION, FrostbitJelly::createBodyLayer);
+        event.registerLayerDefinition(KingOfTheFrost.LAYER_LOCATION, KingOfTheFrost::createBodyLayer);
+
+        //create compat
+        event.registerLayerDefinition(Coggill.LAYER_LOCATION, Coggill::createBodyLayer);
+        event.registerLayerDefinition(MechanicalBrassSnail.LAYER_LOCATION, MechanicalBrassSnail::createBodyLayer);
+        event.registerLayerDefinition(MechanicalSnail.LAYER_LOCATION, MechanicalSnail::createBodyLayer);
+        event.registerLayerDefinition(Phillipsfish.LAYER_LOCATION, Phillipsfish::createBodyLayer);
+        event.registerLayerDefinition(Valve.LAYER_LOCATION, Valve::createBodyLayer);
+        event.registerLayerDefinition(Pipehead.LAYER_LOCATION, Pipehead::createBodyLayer);
+        event.registerLayerDefinition(Cogtopus.LAYER_LOCATION, Cogtopus::createBodyLayer);
+        event.registerLayerDefinition(EelDynamo.LAYER_LOCATION, EelDynamo::createBodyLayer);
+        event.registerLayerDefinition(DrivePike.LAYER_LOCATION, DrivePike::createBodyLayer);
+        event.registerLayerDefinition(Brassgill.LAYER_LOCATION, Brassgill::createBodyLayer);
+        event.registerLayerDefinition(MekaAgaveBream.LAYER_LOCATION, MekaAgaveBream::createBodyLayer);
         event.registerLayerDefinition(BrightAmethystSnapper.LAYER_LOCATION, BrightAmethystSnapper::createBodyLayer);
     }
 
@@ -301,6 +365,17 @@ public class SCClientEvents
                 .map(DeferredHolder::value)
                 .toArray(Item[]::new)
         );
+
+        //crabs, eels, shrimps, squids and jellies
+        event.registerItem(HOLD_ABOVE_HEAD, SCItems.NON_FISH_FISH_REGISTRY.getEntries()
+                .stream()
+                .map(DeferredHolder::value)
+                .toArray(Item[]::new)
+        );
+
+        //eel dynamo
+        if (ModList.get().isLoaded("create"))
+            event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
     }
 
     @SubscribeEvent
@@ -338,6 +413,7 @@ public class SCClientEvents
         event.register(SCKeymappings.MINIGAME_HIT);
         event.register(SCKeymappings.EXPAND_TOURNAMENT);
         event.register(SCKeymappings.OPEN_GUIDE);
+        event.register(SCKeymappings.OPEN_STAR_IN_GUIDE);
     }
 
     @SubscribeEvent

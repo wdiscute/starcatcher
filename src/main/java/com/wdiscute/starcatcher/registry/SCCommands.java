@@ -4,8 +4,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.SCTags;
@@ -16,20 +20,30 @@ import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
-import com.wdiscute.starcatcher.data.network.CBFishingStartedPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
+import com.wdiscute.starcatcher.sky.StarSky;
+import com.wdiscute.starcatcher.tournament.Tournament;
+import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.Permissions;
@@ -37,15 +51,23 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.command.EnumArgument;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
+import java.util.UUID;
 
 public interface SCCommands
 {
@@ -61,9 +83,67 @@ public interface SCCommands
             o -> Component.translatableEscape("commands.starcatcher.item_empty", o)
     );
 
+    DynamicCommandExceptionType ERROR_TOURNAMENT_PLAYER = new DynamicCommandExceptionType(
+            o -> Component.translatableEscape("commands.starcatcher.tournament.player_not_found", o)
+    );
+
+    DynamicCommandExceptionType ERROR_NO_TOURNAMENT = new DynamicCommandExceptionType(
+            o -> Component.translatableEscape("commands.starcatcher.tournament.no_tournament")
+    );
+
+    //names of everyone in an active tournament, logged in or not
+    SuggestionProvider<CommandSourceStack> TOURNAMENT_PLAYERS = (c, builder) ->
+    {
+        List<String> names = new ArrayList<>();
+        for (Tournament t : TournamentHandler.getActiveTournaments())
+            for (Tournament.PlayerScore ps : t.playerScores)
+                if (!names.contains(ps.name)) names.add(ps.name);
+
+        return SharedSuggestionProvider.suggest(names, builder);
+    };
+
     DynamicCommandExceptionType ERROR_FISH_ENTRY_INVALID = new DynamicCommandExceptionType(
             o -> Component.translatableEscape("commands.starcatcher.fish_entry_not_found", o)
     );
+
+    DynamicCommandExceptionType ERROR_CONFIG_KEY = new DynamicCommandExceptionType(
+            o -> Component.translatableEscape("commands.starcatcher.config.unknown_key", o)
+    );
+
+    Dynamic3CommandExceptionType ERROR_CONFIG_VALUE = new Dynamic3CommandExceptionType(
+            (value, key, expected) -> Component.translatableEscape("commands.starcatcher.config.invalid_value", value, key, expected)
+    );
+
+    SuggestionProvider<CommandSourceStack> CONFIG_KEYS = (c, builder) ->
+            SharedSuggestionProvider.suggest(getServerConfigs().keySet(), builder);
+
+    //true/false, enum names, or the current and default value for numbers
+    SuggestionProvider<CommandSourceStack> CONFIG_VALUES = (c, builder) ->
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfigs().get(StringArgumentType.getString(c, "key"));
+        if (value == null) return builder.buildFuture();
+
+        Object def = value.getDefault();
+        List<String> suggestions = new ArrayList<>();
+
+        if (def instanceof Boolean)
+        {
+            suggestions.add("true");
+            suggestions.add("false");
+        }
+        else if (def instanceof Enum<?> e)
+        {
+            for (Enum<?> constant : e.getDeclaringClass().getEnumConstants())
+                suggestions.add(constant.name().toLowerCase(Locale.ROOT));
+        }
+        else
+        {
+            suggestions.add(configToString(value.get()));
+            if (!suggestions.contains(configToString(def))) suggestions.add(configToString(def));
+        }
+
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context)
     {
@@ -93,23 +173,19 @@ public interface SCCommands
                 )
 
 
-                //starcatcher set_data 100 100 50 epic true
+                //starcatcher set_data 100 100 50 epic
                 .then(Commands.literal("set_data")
-                        .then(Commands.argument("size_in_cm", IntegerArgumentType.integer())
-                                .then(Commands.argument("weight_in_grams", IntegerArgumentType.integer())
-                                        .then(Commands.argument("size", FloatArgumentType.floatArg())
-                                                .then(Commands.argument("weight", FloatArgumentType.floatArg())
-                                                        .then(Commands.argument("percentile", IntegerArgumentType.integer(0, 100))
-                                                                .then(Commands.argument("rarity", EnumArgument.enumArgument(Rarity.class))
-                                                                        .executes(c ->
-                                                                                setDataOnStack(
-                                                                                        c.getSource().getPlayerOrException(),
-                                                                                        FloatArgumentType.getFloat(c, "size"),
-                                                                                        FloatArgumentType.getFloat(c, "weight"),
-                                                                                        IntegerArgumentType.getInteger(c, "percentile"),
-                                                                                        Rarity.valueOf(c.getArgument("rarity", Rarity.class).toString())
-                                                                                )
-                                                                        )
+                        .then(Commands.argument("size", FloatArgumentType.floatArg())
+                                .then(Commands.argument("weight", FloatArgumentType.floatArg())
+                                        .then(Commands.argument("percentile", IntegerArgumentType.integer(0, 100))
+                                                .then(Commands.argument("rarity", EnumArgument.enumArgument(Rarity.class))
+                                                        .executes(c ->
+                                                                setDataOnStack(
+                                                                        c.getSource().getPlayerOrException(),
+                                                                        FloatArgumentType.getFloat(c, "size"),
+                                                                        FloatArgumentType.getFloat(c, "weight"),
+                                                                        IntegerArgumentType.getInteger(c, "percentile"),
+                                                                        Rarity.valueOf(c.getArgument("rarity", Rarity.class).toString())
                                                                 )
                                                         )
                                                 )
@@ -223,6 +299,101 @@ public interface SCCommands
                         )
                 )
 
+                //starcatcher sky position
+                .then(Commands.literal("sky")
+                        .then(Commands.literal("position")
+                                .executes(c ->
+                                        skyPosition(
+                                                c.getSource().getPlayerOrException()
+                                        )
+                                )
+                        )
+                )
+
+                //starcatcher tournament ..., debug for playtesting active tournaments
+                .then(Commands.literal("tournament")
+                        //starcatcher tournament score Steve add 5
+                        .then(Commands.literal("score")
+                                .then(Commands.argument("player", StringArgumentType.string())
+                                        .suggests(TOURNAMENT_PLAYERS)
+                                        .then(Commands.literal("add")
+                                                .then(Commands.argument("amount", FloatArgumentType.floatArg())
+                                                        .executes(c ->
+                                                                changeTournamentScore(
+                                                                        c.getSource(),
+                                                                        StringArgumentType.getString(c, "player"),
+                                                                        FloatArgumentType.getFloat(c, "amount"),
+                                                                        false
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                        .then(Commands.literal("set")
+                                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
+                                                        .executes(c ->
+                                                                changeTournamentScore(
+                                                                        c.getSource(),
+                                                                        StringArgumentType.getString(c, "player"),
+                                                                        FloatArgumentType.getFloat(c, "amount"),
+                                                                        true
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+
+                        //starcatcher tournament catch Steve starcatcher:aurora 20 100 true, scored by the tournament's own scoring rules
+                        .then(Commands.literal("catch")
+                                .then(Commands.argument("player", StringArgumentType.string())
+                                        .suggests(TOURNAMENT_PLAYERS)
+                                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                                                .executes(c ->
+                                                        simulateTournamentCatch(
+                                                                c.getSource(),
+                                                                StringArgumentType.getString(c, "player"),
+                                                                ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
+                                                                50, 100, false
+                                                        )
+                                                )
+                                                .then(Commands.argument("percentile", FloatArgumentType.floatArg(0, 100))
+                                                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0))
+                                                                .then(Commands.argument("perfect", BoolArgumentType.bool())
+                                                                        .executes(c ->
+                                                                                simulateTournamentCatch(
+                                                                                        c.getSource(),
+                                                                                        StringArgumentType.getString(c, "player"),
+                                                                                        ResourceArgument.getResource(c, "fish", Starcatcher.FISH_REGISTRY_KEY).key(),
+                                                                                        FloatArgumentType.getFloat(c, "percentile"),
+                                                                                        IntegerArgumentType.getInteger(c, "ticks"),
+                                                                                        BoolArgumentType.getBool(c, "perfect")
+                                                                                )
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+
+                        //starcatcher tournament end, finishes the tournament you're in now, with results like it ended normally
+                        .then(Commands.literal("end")
+                                .executes(c -> endTournament(c.getSource().getPlayerOrException()))
+                        )
+
+                        //starcatcher tournament add_player Alex, adds a fake offline player to your tournament
+                        .then(Commands.literal("add_player")
+                                .then(Commands.argument("name", StringArgumentType.string())
+                                        .executes(c ->
+                                                addTournamentPlayer(
+                                                        c.getSource().getPlayerOrException(),
+                                                        StringArgumentType.getString(c, "name")
+                                                )
+                                        )
+                                )
+                        )
+                )
+
                 //starcatcher place_all_fish_display
                 .then(Commands.literal("place_all_fish_display")
                         .executes(c ->
@@ -231,7 +402,307 @@ public interface SCCommands
                                 )
                         )
                 )
+
+                //starcatcher config ..., edits the server config without touching the file
+                .then(Commands.literal("config")
+                        //starcatcher config
+                        .executes(c -> listConfigs(c.getSource()))
+                        //starcatcher config give_guide
+                        .then(Commands.argument("key", StringArgumentType.word())
+                                .suggests(CONFIG_KEYS)
+                                .executes(c ->
+                                        showConfig(
+                                                c.getSource(),
+                                                StringArgumentType.getString(c, "key")
+                                        )
+                                )
+                                //starcatcher config give_guide reset
+                                .then(Commands.literal("reset")
+                                        .executes(c ->
+                                                resetConfig(
+                                                        c.getSource(),
+                                                        StringArgumentType.getString(c, "key")
+                                                )
+                                        )
+                                )
+                                //starcatcher config give_guide false
+                                .then(Commands.argument("value", StringArgumentType.greedyString())
+                                        .suggests(CONFIG_VALUES)
+                                        .executes(c ->
+                                                setConfig(
+                                                        c.getSource(),
+                                                        StringArgumentType.getString(c, "key"),
+                                                        StringArgumentType.getString(c, "value")
+                                                )
+                                        )
+                                )
+                        )
+                )
         );
+    }
+
+    //every server config value by its dotted path
+    static Map<String, ModConfigSpec.ConfigValue<?>> getServerConfigs()
+    {
+        Map<String, ModConfigSpec.ConfigValue<?>> map = new TreeMap<>();
+        collectConfigs(SCConfig.SPEC_SERVER.getValues(), map);
+        return map;
+    }
+
+    private static void collectConfigs(UnmodifiableConfig config, Map<String, ModConfigSpec.ConfigValue<?>> map)
+    {
+        for (Object o : config.valueMap().values())
+        {
+            if (o instanceof ModConfigSpec.ConfigValue<?> value)
+                map.put(String.join(".", value.getPath()), value);
+            else if (o instanceof UnmodifiableConfig inner)
+                collectConfigs(inner, map);
+        }
+    }
+
+    private static ModConfigSpec.ConfigValue<?> getServerConfig(String key) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfigs().get(key);
+        if (value == null) throw ERROR_CONFIG_KEY.create(key);
+        return value;
+    }
+
+    //what the value can be, shown on errors and hover
+    private static String getConfigExpected(ModConfigSpec.ConfigValue<?> value)
+    {
+        Object def = value.getDefault();
+
+        if (def instanceof Boolean) return "true, false";
+
+        if (def instanceof Enum<?> e)
+            return String.join(", ", Arrays.stream(e.getDeclaringClass().getEnumConstants()).map(o -> o.name().toLowerCase(Locale.ROOT)).toList());
+
+        ModConfigSpec.Range<?> range = value.getSpec().getRange();
+        if (range != null) return range.getMin() + " ~ " + range.getMax();
+
+        return def.getClass().getSimpleName().toLowerCase(Locale.ROOT);
+    }
+
+    //null if the input can't be turned into the config's type
+    @Nullable
+    private static Object parseConfigValue(ModConfigSpec.ConfigValue<?> value, String input)
+    {
+        Object def = value.getDefault();
+
+        try
+        {
+            if (def instanceof Boolean)
+            {
+                if (input.equalsIgnoreCase("true")) return true;
+                if (input.equalsIgnoreCase("false")) return false;
+                return null;
+            }
+            if (def instanceof Integer) return Integer.parseInt(input);
+            if (def instanceof Long) return Long.parseLong(input);
+            if (def instanceof Double) return Double.parseDouble(input);
+            if (def instanceof Enum<?> e)
+            {
+                for (Enum<?> constant : e.getDeclaringClass().getEnumConstants())
+                    if (constant.name().equalsIgnoreCase(input)) return constant;
+                return null;
+            }
+            if (def instanceof String) return input;
+        }
+        catch (NumberFormatException ignored)
+        {
+        }
+
+        return null;
+    }
+
+    private static String configToString(Object o)
+    {
+        if (o instanceof Enum<?> e) return e.name().toLowerCase(Locale.ROOT);
+        return String.valueOf(o);
+    }
+
+    private static int listConfigs(CommandSourceStack source)
+    {
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.config.list").withStyle(ChatFormatting.GOLD), false);
+
+        getServerConfigs().forEach((key, value) ->
+        {
+            //click to fill in the command, hover for the description
+            MutableComponent hover = Component.literal(key).withStyle(ChatFormatting.YELLOW);
+            Component tooltip = getConfigTooltip(value);
+            if (tooltip != null)
+                hover.append("\n").append(tooltip.copy().withStyle(ChatFormatting.GRAY));
+            hover.append(Component.literal("\n" + getConfigExpected(value)).withStyle(ChatFormatting.DARK_GRAY));
+
+            boolean isDefault = value.get().equals(value.getDefault());
+            Component line = Component.literal(" " + key + " = ")
+                    .withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(configToString(value.get())).withStyle(isDefault ? ChatFormatting.WHITE : ChatFormatting.AQUA))
+                    .withStyle(Style.EMPTY
+                            .withClickEvent(new ClickEvent.SuggestCommand("/starcatcher config " + key + " "))
+                            .withHoverEvent(new HoverEvent.ShowText(hover)));
+
+            source.sendSuccess(() -> line, false);
+        });
+
+        return 1;
+    }
+
+    private static int showConfig(CommandSourceStack source, String key) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfig(key);
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.config.info",
+                key, configToString(value.get()), configToString(value.getDefault()), getConfigExpected(value)), false);
+
+        Component tooltip = getConfigTooltip(value);
+        if (tooltip != null)
+            source.sendSuccess(() -> tooltip.copy().withStyle(ChatFormatting.GRAY), false);
+
+        return 1;
+    }
+
+    //translated on the client from the ".tooltip" lang key, the file comment is the fallback (e.g. server console)
+    @Nullable
+    private static Component getConfigTooltip(ModConfigSpec.ConfigValue<?> value)
+    {
+        String comment = value.getSpec().getComment();
+        String translation = value.getSpec().getTranslationKey();
+
+        if (translation != null) return Component.translatableWithFallback(translation + ".tooltip", comment);
+        if (comment != null && !comment.isBlank()) return Component.literal(comment);
+        return null;
+    }
+
+    private static int resetConfig(CommandSourceStack source, String key) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfig(key);
+        applyConfig(source, key, value, value.getDefault());
+        return 1;
+    }
+
+    private static int setConfig(CommandSourceStack source, String key, String input) throws CommandSyntaxException
+    {
+        ModConfigSpec.ConfigValue<?> value = getServerConfig(key);
+        Object parsed = parseConfigValue(value, input.trim());
+
+        if (parsed == null || !value.getSpec().test(parsed))
+            throw ERROR_CONFIG_VALUE.create(input, key, getConfigExpected(value));
+
+        applyConfig(source, key, value, parsed);
+        return 1;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void applyConfig(CommandSourceStack source, String key, ModConfigSpec.ConfigValue<?> value, Object newValue)
+    {
+        //set + save writes the file, the next login syncs it to clients
+        ((ModConfigSpec.ConfigValue<Object>) value).set(newValue);
+        value.save();
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.config.set", key, configToString(newValue)), true);
+    }
+
+    //every active tournament with a player of that name, logged in or not
+    private static List<Tournament> getTournamentsWithPlayer(String name) throws CommandSyntaxException
+    {
+        List<Tournament> tournaments = new ArrayList<>();
+        for (Tournament t : TournamentHandler.getActiveTournaments())
+            for (Tournament.PlayerScore ps : t.playerScores)
+                if (ps.name.equalsIgnoreCase(name)) tournaments.add(t);
+
+        if (tournaments.isEmpty()) throw ERROR_TOURNAMENT_PLAYER.create(name);
+        return tournaments;
+    }
+
+    private static int changeTournamentScore(CommandSourceStack source, String name, float amount, boolean set) throws CommandSyntaxException
+    {
+        MinecraftServer server = source.getServer();
+        List<Tournament> reachedTarget = new ArrayList<>();
+
+        for (Tournament t : getTournamentsWithPlayer(name))
+        {
+            for (Tournament.PlayerScore ps : t.playerScores)
+            {
+                if (!ps.name.equalsIgnoreCase(name)) continue;
+
+                if (set)
+                    ps.score = amount;
+                else
+                    ps.score = Math.max(0, ps.score + amount);
+            }
+
+            //same path as a catch so the +x and place arrows show up
+            if (TournamentHandler.scoresChanged(server, t))
+                reachedTarget.add(t);
+        }
+
+        TournamentHandler.finishTournaments(server, reachedTarget);
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.tournament.score_changed", name), true);
+        return 1;
+    }
+
+    private static int simulateTournamentCatch(CommandSourceStack source, String name, ResourceKey<FishProperties> fish, float percentile, int ticks, boolean perfect) throws CommandSyntaxException
+    {
+        Optional<FishProperties> optional = source.getServer().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
+        if (optional.isEmpty()) throw ERROR_FISH_ENTRY_INVALID.create(fish.identifier());
+
+        //uuid of the first match, the name is the same in every tournament
+        UUID uuid = null;
+        for (Tournament.PlayerScore ps : getTournamentsWithPlayer(name).getFirst().playerScores)
+            if (ps.name.equalsIgnoreCase(name)) uuid = ps.uuid;
+
+        TournamentHandler.addScore(source.getServer(), uuid, optional.get(), fish.identifier(), perfect, percentile, ticks);
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.tournament.caught", name, fish.identifier().toString()), true);
+        return 1;
+    }
+
+    private static int endTournament(ServerPlayer player) throws CommandSyntaxException
+    {
+        Tournament t = TournamentHandler.getTournamentForPlayer(player);
+        if (t == null) throw ERROR_NO_TOURNAMENT.create(null);
+
+        TournamentHandler.finishTournaments(player.level().getServer(), List.of(t));
+
+        player.sendSystemMessage(Component.translatable("commands.starcatcher.tournament.ended", t.name));
+        return 1;
+    }
+
+    private static int addTournamentPlayer(ServerPlayer player, String name) throws CommandSyntaxException
+    {
+        Tournament t = TournamentHandler.getTournamentForPlayer(player);
+        if (t == null) throw ERROR_NO_TOURNAMENT.create(null);
+
+        //same uuid an offline mode server would give that name, copied since the list can be immutable after loading
+        List<Tournament.PlayerScore> playerScores = new ArrayList<>(t.playerScores);
+        playerScores.add(new Tournament.PlayerScore(UUIDUtil.createOfflinePlayerUUID(name), name, 0));
+        t.playerScores = playerScores;
+
+        if (TournamentHandler.scoresChanged(player.level().getServer(), t))
+            TournamentHandler.finishTournaments(player.level().getServer(), List.of(t));
+
+        player.sendSystemMessage(Component.translatable("commands.starcatcher.tournament.player_added", name, t.name));
+        return 1;
+    }
+
+    private static int skyPosition(ServerPlayer player)
+    {
+        Level level = player.level();
+        //26+ moved the sky to environment attributes, sun angle / 360 is the old time of day
+        float timeOfDay = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, player.position()) / 360f;
+        int moonPhase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, player.position()).index();
+        Vec2 pos = StarSky.fromWorld(player.getViewVector(1), timeOfDay);
+
+        //click to copy
+        String json = String.format(Locale.ROOT, "\"angle\": %.1f, \"height\": %.1f", pos.x, pos.y);
+        Component text = Component.literal(json + " (moon phase " + moonPhase + ")")
+                .withStyle(Style.EMPTY
+                        .withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new ClickEvent.CopyToClipboard(json))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.copy.click"))));
+
+        player.sendSystemMessage(text);
+        return 1;
     }
 
     private static int placeFishDisplay(ServerPlayer player)
@@ -315,7 +786,7 @@ public interface SCCommands
     {
         for (FishProperties fp : player.level().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY))
             FishCaughtCounter.awardFishCaughtCounter(fp, null, player, ticks, percentile,
-                    false, false, golden, false);
+                    false, golden, false);
 
         return 0;
     }
@@ -324,7 +795,7 @@ public interface SCCommands
     {
         for (FishProperties fp : player.level().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY))
             FishCaughtCounter.awardFishCaughtCounter(fp, null, player, 0, 0,
-                    false, false, false, false);
+                    false, false, false);
 
         return 0;
     }
@@ -344,7 +815,7 @@ public interface SCCommands
         FishProperties fp = list.get(Utils.r.nextInt(list.size()));
 
         FishCaughtCounter.awardFishCaughtCounter(fp, null, player,
-                ticks, percentile, false, false, golden, true);
+                ticks, percentile, false, golden, true);
         return 0;
     }
 
@@ -352,7 +823,7 @@ public interface SCCommands
     {
         Optional<FishProperties> optional = player.level().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
         if (optional.isPresent())
-            FishCaughtCounter.awardFishCaughtCounter(optional.get(), null, player, ticks, percentile, false, false, golden, true);
+            FishCaughtCounter.awardFishCaughtCounter(optional.get(), null, player, ticks, percentile, false, golden, true);
         else
             throw ERROR_FISH_ENTRY_INVALID.create(fish);
         return 0;
@@ -382,7 +853,8 @@ public interface SCCommands
         if (!available.isEmpty())
         {
             FishProperties fpToFish = available.get(Utils.r.nextInt(available.size()));
-            PacketDistributor.sendToPlayer(player, new CBFishingStartedPayload(fpToFish, MaybeStack.EMPTY, new MaybeStack(player.getMainHandItem())));
+            //practice minigame, the result is ignored
+            FishApi.startMinigame(player, fpToFish, List.of(), o -> {});
         }
         else
         {
@@ -399,9 +871,9 @@ public interface SCCommands
 
         if (optional.isPresent())
         {
-            var treasure = new MaybeStack(FishApi.getTreasure(player, optional.get(), List.of()));
-            if (SCConfig.HIDE_TREASURES.get()) treasure = new MaybeStack(SCItems.UNKNOWN_FISH);
-            PacketDistributor.sendToPlayer(player, new CBFishingStartedPayload(optional.get(), treasure, new MaybeStack(player.getMainHandItem())));
+            //practice minigame, the result is ignored
+            ItemStack treasure = FishApi.getTreasure(player, optional.get(), List.of());
+            FishApi.startMinigame(player, optional.get(), treasure, List.of(), o -> {});
             return 1;
         }
         else

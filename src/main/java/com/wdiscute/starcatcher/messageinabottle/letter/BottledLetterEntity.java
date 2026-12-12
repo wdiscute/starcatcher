@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.messageinabottle.letter;
 
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.starcatcher.data.MessagesSavedData;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -132,7 +132,7 @@ public class BottledLetterEntity extends ThrowableItemProjectile
                 getX(),
                 getY(),
                 getZ(),
-                SoundEvents.GLASS_BREAK,
+                SCSounds.BOTTLE_SHATTER.get(),
                 SoundSource.NEUTRAL,
                 0.5F,
                 ((float) (1 + level().getRandom().nextFloat() * 0.3 + 0.15))
@@ -150,7 +150,7 @@ public class BottledLetterEntity extends ThrowableItemProjectile
                     getX(),
                     getY(),
                     getZ(),
-                    SoundEvents.GLASS_BREAK,
+                    SCSounds.BOTTLE_SHATTER.get(),
                     SoundSource.NEUTRAL,
                     0.5F,
                     ((float) (1 + level().getRandom().nextFloat() * 0.3 + 0.15))

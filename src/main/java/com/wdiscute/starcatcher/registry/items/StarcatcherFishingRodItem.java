@@ -78,8 +78,7 @@ public class StarcatcherFishingRodItem extends Item
             //play cast sound
             tackleSkin.onCast(player);
 
-            //set player <> bobber link
-            fishingBobAttachment.setUuid(player, entity.getUUID());
+            //bobber links itself to the player, tackle skin is synced to the client for rendering
             SCDataAttachments.set(entity, SCDataAttachments.TACKLE_SKIN.get(), Starcatcher.TACKLE_SKIN_REGISTRY.getKey(tackleSkin));
         }
         //if player is fishing
@@ -87,17 +86,17 @@ public class StarcatcherFishingRodItem extends Item
         {
             Entity maybeEntity = level.getEntity(fishingBobAttachment.getUuid());
 
+            //bobber is gone (unloaded or removed without unlinking), unlink so the next use casts
+            if (!(maybeEntity instanceof FishingBobEntity fbe))
+                SCDataAttachments.remove(player, SCDataAttachments.FISHING_BOB.get());
             //if fish is not biting
-            if (maybeEntity instanceof FishingBobEntity fbe && !fbe.checkBiting())
+            else if (!fbe.tryReel())
             {
                 //play retrieve sound
                 tackleSkin.onRetrieve(player);
 
-                //kill bobber
-                fbe.kill((ServerLevel) level);
-
-                //remove fishing bobber uuid data attachment
-                SCDataAttachments.remove(player, SCDataAttachments.FISHING_BOB.get());
+                //pull hooked entity and kill bobber, also unlinks it from the player
+                fbe.retrieve();
             }
 
             if(maybeEntity == null)

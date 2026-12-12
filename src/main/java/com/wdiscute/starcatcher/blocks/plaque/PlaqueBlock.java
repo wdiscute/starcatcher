@@ -86,7 +86,7 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
         {
             if (pbe.item.isEmpty())
             {
-                if (stack.is(SCTags.BUCKETABLE_FISHES))
+                if (stack.is(SCTags.DISPLAYABLE_FISHES))
                 {
                     if (level.isClientSide()) return InteractionResult.SUCCESS;
 

@@ -8,6 +8,7 @@ import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.data.SignedGuide;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.starcatcher.registry.SCStats;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -16,7 +17,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -95,8 +95,7 @@ public class FishingGuideItem extends Item
 
             PacketDistributor.sendToPlayer((ServerPlayer) player, new CBPlayerStructuresPayload(structures));
 
-
-            level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS);
+            level.playSound(null, player.blockPosition(), SCSounds.PAGE_TURN.get(), SoundSource.PLAYERS);
 
             //return if not signed
             if (!SCDataComponents.has(stack, SCDataComponents.SIGNED_GUIDE))

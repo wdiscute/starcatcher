@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
-import com.wdiscute.starcatcher.registry.items.FishItem;
+import com.wdiscute.starcatcher.SCTags;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -17,7 +17,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class HeldFishLayer extends RenderLayer<AvatarRenderState, PlayerModel>
@@ -46,8 +45,7 @@ public class HeldFishLayer extends RenderLayer<AvatarRenderState, PlayerModel>
             else
                 stack = state.mainArm == HumanoidArm.RIGHT ? state.leftHandItemStack : state.rightHandItemStack;
 
-            Item item = stack.getItem();
-            if (!(item instanceof FishItem))
+            if (!stack.is(SCTags.DISPLAYABLE_FISHES))
                 continue;
 
             HumanoidArm mainArm = hand == InteractionHand.MAIN_HAND ? state.mainArm : state.mainArm.getOpposite();

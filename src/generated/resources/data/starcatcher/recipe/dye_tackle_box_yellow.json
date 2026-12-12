@@ -1,0 +1,9 @@
+{
+  "type": "starcatcher:tackle_box_dye",
+  "box": "#starcatcher:tackle_boxes",
+  "color": "yellow",
+  "dye": "#c:dyes/yellow",
+  "result": {
+    "id": "starcatcher:tackle_box_yellow"
+  }
+}
