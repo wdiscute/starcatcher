@@ -381,6 +381,11 @@ public interface SCCommands
                                 )
                         )
 
+                        //starcatcher tournament end, finishes the tournament you're in now, with results like it ended normally
+                        .then(Commands.literal("end")
+                                .executes(c -> endTournament(c.getSource().getPlayerOrException()))
+                        )
+
                         //starcatcher tournament add_player Alex, adds a fake offline player to your tournament
                         .then(Commands.literal("add_player")
                                 .then(Commands.argument("name", StringArgumentType.string())
@@ -654,6 +659,17 @@ public interface SCCommands
 
         TournamentHandler.addScore(source.getServer(), uuid, optional.get(), fish.location(), perfect, percentile, ticks);
         source.sendSuccess(() -> Component.translatable("commands.starcatcher.tournament.caught", name, fish.location().toString()), true);
+        return 1;
+    }
+
+    private static int endTournament(ServerPlayer player) throws CommandSyntaxException
+    {
+        Tournament t = TournamentHandler.getTournamentForPlayer(player);
+        if (t == null) throw ERROR_NO_TOURNAMENT.create(null);
+
+        TournamentHandler.finishTournaments(player.level().getServer(), List.of(t));
+
+        player.sendSystemMessage(Component.translatable("commands.starcatcher.tournament.ended", t.name));
         return 1;
     }
 

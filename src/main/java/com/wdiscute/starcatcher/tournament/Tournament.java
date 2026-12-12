@@ -10,6 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 import java.util.*;
@@ -30,8 +31,10 @@ public class Tournament
     //biggest & fastest records per species, server side
     public Map<ResourceLocation, CatchRecord> biggestCatches = new HashMap<>();
     public Map<ResourceLocation, CatchRecord> fastestCatches = new HashMap<>();
+    //what every player pays to sign up, set by the owner while preparing (empty is free)
+    public ItemStack entryCost = ItemStack.EMPTY;
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, Tournament> STREAM_CODEC = ExtraComposites.composite(
+    private static final StreamCodec<RegistryFriendlyByteBuf, Tournament> BASE_STREAM_CODEC = ExtraComposites.composite(
             UUIDUtil.STREAM_CODEC, t -> t.tournamentUUID,
             ByteBufCodecs.STRING_UTF8, t -> t.name,
             Status.STREAM_CODEC, t -> t.status,
@@ -44,6 +47,16 @@ public class Tournament
             EndCondition.STREAM_CODEC, t -> t.endCondition,
             ByteBufCodecs.VAR_INT, t -> t.targetScore,
             Tournament::new
+    );
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, Tournament> STREAM_CODEC = StreamCodec.composite(
+            BASE_STREAM_CODEC, t -> t,
+            ItemStack.OPTIONAL_STREAM_CODEC, t -> t.entryCost,
+            (t, entryCost) ->
+            {
+                t.entryCost = entryCost;
+                return t;
+            }
     );
 
     public static final Codec<Tournament> CODEC = RecordCodecBuilder.create(instance ->
@@ -60,12 +73,14 @@ public class Tournament
                     EndCondition.CODEC.optionalFieldOf("end_condition", EndCondition.TIME).forGetter(t -> t.endCondition),
                     Codec.INT.optionalFieldOf("target_score", 50).forGetter(t -> t.targetScore),
                     CatchRecord.MAP_CODEC.optionalFieldOf("biggest_catches", Map.of()).forGetter(t -> t.biggestCatches),
-                    CatchRecord.MAP_CODEC.optionalFieldOf("fastest_catches", Map.of()).forGetter(t -> t.fastestCatches)
-            ).apply(instance, (uuid, name, status, owner, ownerName, scores, settings, start, duration, endCondition, target, biggest, fastest) ->
+                    CatchRecord.MAP_CODEC.optionalFieldOf("fastest_catches", Map.of()).forGetter(t -> t.fastestCatches),
+                    ItemStack.OPTIONAL_CODEC.optionalFieldOf("entry_cost", ItemStack.EMPTY).forGetter(t -> t.entryCost)
+            ).apply(instance, (uuid, name, status, owner, ownerName, scores, settings, start, duration, endCondition, target, biggest, fastest, entryCost) ->
             {
                 Tournament t = new Tournament(uuid, name, status, owner, ownerName, scores, settings, start, duration, endCondition, target);
                 t.biggestCatches.putAll(biggest);
                 t.fastestCatches.putAll(fastest);
+                t.entryCost = entryCost;
                 return t;
             })
     );
@@ -99,7 +114,7 @@ public class Tournament
 
     public static Tournament empty(UUID tournamentUUID, Player owner)
     {
-        return new Tournament(
+        Tournament t = new Tournament(
                 tournamentUUID,
                 "Unnamed Tournament",
                 Status.PREPARING,
@@ -112,6 +127,7 @@ public class Tournament
                 EndCondition.TIME,
                 50
         );
+        return t;
     }
 
     public static Tournament empty(UUID tournamentUUID, UUID owner, String ownerName)
@@ -227,6 +243,8 @@ public class Tournament
         public float score;
         //only used by the unique species mode, server side
         public List<ResourceLocation> caughtSpecies;
+        //what the player paid to sign up, kept per player so refunds match even if the owner changed the cost, server side
+        public List<ItemStack> paidEntry = new ArrayList<>();
 
         public PlayerScore(UUID uuid, String name, float score)
         {
@@ -241,11 +259,13 @@ public class Tournament
                         UUIDUtil.CODEC.fieldOf("uuid").forGetter(ps -> ps.uuid),
                         Codec.STRING.fieldOf("name").forGetter(ps -> ps.name),
                         Codec.FLOAT.fieldOf("score").forGetter(ps -> ps.score),
-                        ResourceLocation.CODEC.listOf().optionalFieldOf("caught_species", List.of()).forGetter(ps -> ps.caughtSpecies)
-                ).apply(instance, (uuid, name, score, species) ->
+                        ResourceLocation.CODEC.listOf().optionalFieldOf("caught_species", List.of()).forGetter(ps -> ps.caughtSpecies),
+                        ItemStack.CODEC.listOf().optionalFieldOf("paid_entry", List.of()).forGetter(ps -> ps.paidEntry)
+                ).apply(instance, (uuid, name, score, species, paidEntry) ->
                 {
                     PlayerScore ps = new PlayerScore(uuid, name, score);
                     ps.caughtSpecies.addAll(species);
+                    ps.paidEntry.addAll(paidEntry);
                     return ps;
                 }));
 

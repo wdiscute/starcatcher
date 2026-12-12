@@ -24,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
@@ -40,7 +41,12 @@ import java.util.Optional;
 
 public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJeiFPRecipe.Recipe>
 {
-    public static final ScreenUtils.Image SLOT_BACKGROUND_FILLED = new ScreenUtils.Image(Starcatcher.rl("textures/gui/jemi/slot_background_filled.png"), 18, 18);
+    //vanilla button sprites, jei has no button preset for recipe layouts
+    private static final WidgetSprites BUTTON_SPRITES = new WidgetSprites(
+            ResourceLocation.withDefaultNamespace("widget/button"),
+            ResourceLocation.withDefaultNamespace("widget/button_disabled"),
+            ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
+    private static final ScreenRectangle BOOK_BUTTON = new ScreenRectangle(84, 1, 18, 18);
     public static final ScreenUtils.Image ARROW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/jemi/arrow.png"), 16, 16);
     public final ItemStack stack = SCItems.GUIDE.toStack();
     public ItemStack rodIs;
@@ -69,7 +75,12 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
             builder.addOutputSlot(64, 2)
                     .addIngredients(recipe.treasure)
                     .setStandardSlotBackground()
-                    .addRichTooltipCallback((recipeSlotView, tooltip) -> tooltip.clear())
+                    .addRichTooltipCallback((recipeSlotView, tooltip) ->
+                    {
+                        //the slot's tooltip takes priority over the category's, so the loot info goes here
+                        tooltip.clear();
+                        tooltip.addAll(recipe.treasureTooltips);
+                    })
                     ;
 
         builder.addOutputSlot(44, 2)
@@ -81,13 +92,13 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, Recipe recipe, IFocusGroup focuses)
     {
-        //book icon click
+        //book button click
         builder.addInputHandler(new IJeiInputHandler()
         {
             @Override
             public ScreenRectangle getArea()
             {
-                return new ScreenRectangle(90, 0, 19, 19);
+                return BOOK_BUTTON;
             }
 
             @Override
@@ -109,10 +120,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         Font font = Minecraft.getInstance().font;
         ARROW.render(g, 25, 2);
 
-        if (!recipe.treasureTooltips.isEmpty() && mouseX > 62 && mouseX < 62 + 19 && mouseY > 0 && mouseY < 19)
-            ScreenUtils.Tooltip.set(recipe.treasureTooltips);
-
-        bookIcon(g, 83, 0, (int) mouseX, (int) mouseY);
+        bookButton(g, mouseX, mouseY);
 
         //restrictions on arrow hover
         if (mouseX > 25 && mouseX < 25 + 16 && mouseY > 0 && mouseY < 16)
@@ -131,15 +139,16 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         ScreenUtils.Tooltip.render(g, font, (int) mouseX, (int) mouseY);
     }
 
-    public void bookIcon(GuiGraphics g, int x, int y, int mouseX, int mouseY)
+    //vanilla style button with the guide on it, highlighted on hover
+    public void bookButton(GuiGraphics g, double mouseX, double mouseY)
     {
-        SLOT_BACKGROUND_FILLED.render(g, x + 1, y + 1);
-        ScreenUtils.item(g, stack, x + 2, y + 2);
-        if (mouseX > x && mouseX < x + 19 && mouseY > y && mouseY < y + 19)
-        {
+        boolean hovered = BOOK_BUTTON.containsPoint((int) mouseX, (int) mouseY);
+        g.blitSprite(BUTTON_SPRITES.get(true, hovered),
+                BOOK_BUTTON.left(), BOOK_BUTTON.top(), BOOK_BUTTON.width(), BOOK_BUTTON.height());
+        ScreenUtils.item(g, stack, BOOK_BUTTON.left() + 1, BOOK_BUTTON.top() + 1);
+
+        if (hovered)
             ScreenUtils.Tooltip.set(Component.translatable("emi.starcatcher.open_as_guide_entry"));
-            ScreenUtils.Tooltip.render(g, Minecraft.getInstance().font, mouseX, mouseY);
-        }
     }
 
     @Override

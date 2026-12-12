@@ -5,10 +5,11 @@ import com.wdiscute.starcatcher.tournament.StandMenu;
 import com.wdiscute.starcatcher.tournament.Tournament;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import com.wdiscute.utils.Utils;
-import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import com.wdiscute.starcatcher.Starcatcher;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -80,6 +81,31 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
         return new StandMenu(i, inventory, this);
     }
 
+    //registry ops, paid entry items can have enchantments which can't be saved without them
+    private static void storeTournament(String key, Tournament t, CompoundTag tag, HolderLookup.Provider registries)
+    {
+        Tournament.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), t)
+                .resultOrPartial(Starcatcher.LOGGER::error)
+                .ifPresent(o -> tag.put(key, o));
+    }
+
+    private static Optional<Tournament> readTournament(String key, CompoundTag tag, HolderLookup.Provider registries)
+    {
+        if (!tag.contains(key)) return Optional.empty();
+
+        return Tournament.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get(key))
+                .resultOrPartial(Starcatcher.LOGGER::error);
+    }
+
+    //active tournaments aren't saved on the stand, so after a reload the field is empty until someone opens it
+    @Nullable
+    public Tournament getTournamentOrActive()
+    {
+        if (tournament != null) return tournament;
+        if (tournamentUUID == null) return null;
+        return TournamentHandler.getActiveTournamentOrNull(tournamentUUID);
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
     {
@@ -91,7 +117,7 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
             tournamentUUID = tag.getUUID("tournament_uuid");
 
         if (tag.contains("preparing_tournament"))
-            tournament = ValueHelper.read("preparing_tournament", Tournament.CODEC, tag).orElse(null);
+            tournament = readTournament("preparing_tournament", tag, registries).orElse(null);
 
     }
 
@@ -107,7 +133,7 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
 
         //if status is preparing, we need to save the tournament as it's not stored in SavedData yet
         if (tournament != null && tournament.status.equals(Tournament.Status.PREPARING))
-            ValueHelper.store("preparing_tournament", Tournament.CODEC, tournament, tag);
+            storeTournament("preparing_tournament", tournament, tag, registries);
 
     }
 
@@ -120,7 +146,7 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
         if (!isCenter()) return;
 
         //client needs to receive current tournament and tournament history
-        this.tournament = ValueHelper.read("current_tournament", Tournament.CODEC, tag).orElse(null);
+        this.tournament = readTournament("current_tournament", tag, lookupProvider).orElse(null);
 
         if (tournament == null)
             this.tournament = Tournament.empty(UUID.randomUUID(), UUID.randomUUID(), "Unknown Owner");
@@ -132,7 +158,7 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
         CompoundTag tag = super.getUpdateTag(registries);
 
         if (tournament != null)
-            ValueHelper.store("current_tournament", Tournament.CODEC, tournament, tag);
+            storeTournament("current_tournament", tournament, tag, registries);
 
         return tag;
     }

@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher.blocks.calendar;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.guide.FishCaughtLayer;
+import com.wdiscute.starcatcher.guide.NotificationLayer;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,7 +70,7 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
 
         FishProperties fp = FishOfTheDay.getFP(level);
         if (fp != null)
-            FishCaughtLayer.showFishOfTheDay(fp);
+            NotificationLayer.showFishOfTheDay(fp);
 
         return InteractionResult.SUCCESS;
     }

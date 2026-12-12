@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -23,7 +24,8 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-public class FishCaughtLayer implements LayeredDraw.Layer
+//everything that shows on screen and doesn't belong to another layer, caught fish, fish of the day and tournament announcements
+public class NotificationLayer implements LayeredDraw.Layer
 {
     public static ItemStack fish = ItemStack.EMPTY;
     public static Component name = Component.empty();
@@ -35,6 +37,18 @@ public class FishCaughtLayer implements LayeredDraw.Layer
     //line above the fish, used by the fish of the day calendar (empty for normal catches)
     public static Component header = Component.empty();
     public static long durationMS = 9000;
+
+    //tournament started/ended announcement, winner is null when it started or nobody scored
+    public static String announcementName = "";
+    public static boolean announcementEnded = false;
+    public static String announcementWinner = null;
+    public static float announcementScore = 0;
+    public static long announcementTimeMS = 0;
+    public static boolean announcementFirstTo = false;
+    public static long announcementMS = 0;
+    private static final long ANNOUNCEMENT_MS = 10000;
+    private static final long ANNOUNCEMENT_FADE_IN_MS = 500;
+    private static final long ANNOUNCEMENT_FADE_OUT_MS = 1000;
 
     Font font;
 
@@ -87,6 +101,18 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         tournamentScore = score;
     }
 
+    //tournament started or ended
+    public static void showTournamentAnnouncement(String tournamentName, boolean ended, String winner, float score, long timeMS, boolean firstTo)
+    {
+        announcementName = tournamentName;
+        announcementEnded = ended;
+        announcementWinner = winner;
+        announcementScore = score;
+        announcementTimeMS = timeMS;
+        announcementFirstTo = firstTo;
+        announcementMS = System.currentTimeMillis();
+    }
+
     @Override
     public void render(GuiGraphics g, DeltaTracker deltaTracker)
     {
@@ -96,18 +122,90 @@ public class FishCaughtLayer implements LayeredDraw.Layer
         //f3 debug screen covers it
         if (Minecraft.getInstance().getDebugOverlay().showDebugScreen()) return;
 
+        if (Minecraft.getInstance().player == null) return;
+
+        font = Minecraft.getInstance().font;
+
+        renderTournamentAnnouncement(g);
+        renderFish(g);
+    }
+
+    //tournament name big, has started/ended under it and the golden winner with their score or time when it ended
+    private void renderTournamentAnnouncement(GuiGraphics g)
+    {
+        long msSince = System.currentTimeMillis() - announcementMS;
+        if (msSince > ANNOUNCEMENT_MS) return;
+
+        //fade in, hold, fade out
+        int alpha = 255;
+        if (msSince < ANNOUNCEMENT_FADE_IN_MS)
+            alpha = (int) (msSince * 255 / ANNOUNCEMENT_FADE_IN_MS);
+        if (msSince > ANNOUNCEMENT_MS - ANNOUNCEMENT_FADE_OUT_MS)
+            alpha = (int) ((ANNOUNCEMENT_MS - msSince) * 255 / ANNOUNCEMENT_FADE_OUT_MS);
+
+        //text with very low alpha renders fully visible instead
+        if (alpha < 10) return;
+
+        int x = g.guiWidth() / 2;
+        int y = g.guiHeight() / 4;
+
+        //tournament name, triple size
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(3, 3, 1);
+        ScreenUtils.centeredText(g, font, Component.literal(announcementName), 0, 0, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);
+        g.pose().popPose();
+
+        //has started / has ended, double size
+        String status = announcementEnded ? "gui.starcatcher.tournament.announcement.ended" : "gui.starcatcher.tournament.announcement.started";
+        g.pose().pushPose();
+        g.pose().translate(x, y + 29, 0);
+        g.pose().scale(2, 2, 1);
+        ScreenUtils.centeredText(g, font, Component.translatable(status), 0, 0, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
+        g.pose().popPose();
+
+        if (!announcementEnded) return;
+
+        //winner in golden
+        if (announcementWinner == null)
+        {
+            ScreenUtils.centeredText(g, font, Component.translatable("gui.starcatcher.tournament.announcement.no_winner"), x, y + 51, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
+        }
+        else
+        {
+            Component winner = Tooltips.resolveTagsToComponent(Rarity.GOLDEN.wrapWithRarityMarkdownAsString(announcementWinner));
+            //same score format as the tournament overlay
+            Component line = Component.translatable("gui.starcatcher.tournament.announcement.winner.score", winner, TournamentLayer.FORMAT.format(announcementScore));
+            if (announcementFirstTo)
+                line = Component.translatable("gui.starcatcher.tournament.announcement.winner.time", winner, formatDuration(announcementTimeMS));
+
+            ScreenUtils.centeredText(g, font, line, x, y + 51, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);
+        }
+    }
+
+    //1h 2m 3s, leaves out the hours and minutes when they're 0
+    private static String formatDuration(long ms)
+    {
+        long seconds = Math.max(ms, 0) / 1000;
+        long hours = seconds / 3600;
+        long minutes = seconds % 3600 / 60;
+        seconds = seconds % 60;
+
+        if (hours > 0) return hours + "h " + minutes + "m " + seconds + "s";
+        if (minutes > 0) return minutes + "m " + seconds + "s";
+        return seconds + "s";
+    }
+
+    private void renderFish(GuiGraphics g)
+    {
         //fish of the day is clicked on purpose, so it ignores the config
         boolean fishOfTheDay = !header.getString().isEmpty();
 
         if (!fishOfTheDay && !SCConfig.SHOW_CAUGHT_FISH_OVERLAY.get()) return;
         if (fish.isEmpty()) return;
-        if (Minecraft.getInstance().player == null) return;
-        if (Minecraft.getInstance().options.hideGui) return;
 
         //hide after 9 seconds (10 for the fish of the day)
         if (System.currentTimeMillis() > caughtMS + durationMS) return;
-
-        font = Minecraft.getInstance().font;
 
         //fade out on the last second
         long msLeft = caughtMS + durationMS - System.currentTimeMillis();

@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.registry.SCMenuTypes;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -32,6 +33,18 @@ public class StandMenu extends AbstractContainerMenu
     public StandMenu(int containerId, Inventory inv, FriendlyByteBuf extraData)
     {
         this(containerId, inv, inv.player.level().getBlockEntity(extraData.readBlockPos()));
+    }
+
+    //owner is signed up when the tournament is made, so they pay when starting it
+    private static boolean payOwnerEntry(Player player, Tournament t)
+    {
+        if (!(player instanceof ServerPlayer sp)) return false;
+
+        for (Tournament.PlayerScore playerScore : t.playerScores)
+            if (playerScore.uuid.equals(player.getUUID()) && playerScore.paidEntry.isEmpty())
+                return TournamentHandler.tryPayEntry(sp, t, playerScore);
+
+        return true;
     }
 
     //complex score settings, 0 is +0.1, 1 is -0.1, 2 is +1, 3 is -1
@@ -162,13 +175,38 @@ public class StandMenu extends AbstractContainerMenu
             if (id == 281)
                 currentTournament.scoreSettings.mode = currentTournament.scoreSettings.mode.previous();
 
+            //entry cost, 300 sets it to the held item when it's empty, 301 clears it
+            if (id == 300 && currentTournament.entryCost.isEmpty() && !player.getMainHandItem().isEmpty())
+            {
+                //plain item so it can be paid with any stack of it
+                currentTournament.entryCost = new ItemStack(player.getMainHandItem().getItem(), 1);
+            }
+
+            if (id == 301)
+                currentTournament.entryCost = ItemStack.EMPTY;
+
+            //entry cost amount, 302 is +1, 303 is -1, 304 is +10, 305 is -10
+            if (id >= 302 && id <= 305 && !currentTournament.entryCost.isEmpty())
+            {
+                int change = switch (id)
+                {
+                    case 302 -> 1;
+                    case 303 -> -1;
+                    case 304 -> 10;
+                    default -> -10;
+                };
+
+                ItemStack cost = currentTournament.entryCost;
+                cost.setCount(Math.clamp(cost.getCount() + change, 1, cost.getMaxStackSize()));
+            }
+
             //perfect catches count double
             if (id == 290)
                 currentTournament.scoreSettings.perfectCatchDoubles = !currentTournament.scoreSettings.perfectCatchDoubles;
 
-            //gold button owner + preparing status
+            //gold button owner + preparing status, the owner pays the entry cost when starting
             if (id == 67)
-                if (currentTournament.status.equals(Tournament.Status.PREPARING))
+                if (currentTournament.status.equals(Tournament.Status.PREPARING) && payOwnerEntry(player, currentTournament))
                     TournamentHandler.startTournament(player, currentTournament);
 
 
@@ -196,11 +234,14 @@ public class StandMenu extends AbstractContainerMenu
             //if player is not registered and not already signed up in another tournament, add it
             if (list.isEmpty())
             {
-                if (TournamentHandler.getTournamentForPlayer(player) == null)
+                Tournament.PlayerScore newScore = new Tournament.PlayerScore(player.getUUID(), player.getName().getString(), 0);
+
+                if (TournamentHandler.getTournamentForPlayer(player) == null
+                        && player instanceof ServerPlayer sp && TournamentHandler.tryPayEntry(sp, currentTournament, newScore))
                 {
                     currentTournament.playerScores = new ArrayList<>(currentTournament.playerScores)
                     {{
-                        add(new Tournament.PlayerScore(player.getUUID(), player.getName().getString(), 0));
+                        add(newScore);
                     }};
 
                     //joined after it started
@@ -211,6 +252,8 @@ public class StandMenu extends AbstractContainerMenu
             //else remove it, only before it starts
             else if (currentTournament.status.equals(Tournament.Status.PREPARING))
             {
+                TournamentHandler.refundEntry(player.level().getServer(), currentTournament, list.getFirst());
+
                 currentTournament.playerScores = currentTournament.playerScores.stream()
                         .filter(o -> !o.equals(list.getFirst())).toList();
             }

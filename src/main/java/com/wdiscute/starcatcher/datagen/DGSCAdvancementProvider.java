@@ -41,7 +41,7 @@ public class DGSCAdvancementProvider extends AdvancementProvider
         {
             //root
             AdvancementHolder root = Advancement.Builder.advancement()
-                    .display(SCItems.AURORA.get(), title("root"), description("root"),
+                    .display(SCItems.ROD.get(), title("root"), description("root"),
                             ResourceLocation.withDefaultNamespace("textures/block/dark_prismarine.png"),
                             AdvancementType.TASK, false, false, false)
                     .addCriterion("rod", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(SCTags.RODS)))
@@ -391,6 +391,15 @@ public class DGSCAdvancementProvider extends AdvancementProvider
                             null, AdvancementType.GOAL, true, true, true)
                     .addCriterion("revive_fish", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                     .save(consumer, Starcatcher.rl("revive_fish").toString());
+
+            //miss vesani, losing or canceling the minigame while vesani is on the line
+            //impossible criterion, awarded from FishApi#completeMinigame
+            Advancement.Builder.advancement()
+                    .parent(root)
+                    .display(SCItems.VESANI.get(), title("miss_vesani"), description("miss_vesani"),
+                            null, AdvancementType.TASK, true, true, true)
+                    .addCriterion("miss_vesani", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                    .save(consumer, Starcatcher.rl("miss_vesani").toString());
         }
 
         //adds one fish_caught criterion per fish, and adds them all as one OR group to requirements

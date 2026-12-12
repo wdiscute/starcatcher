@@ -22,7 +22,7 @@ import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.fishentity.fishmodels.*;
-import com.wdiscute.starcatcher.guide.FishCaughtLayer;
+import com.wdiscute.starcatcher.guide.NotificationLayer;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.locators.FishRadarLayer;
 import com.wdiscute.starcatcher.locators.FishTrackerLayer;
@@ -133,7 +133,7 @@ public class SCClientEvents
         event.registerAboveAll(Starcatcher.rl("tracked_fish"), new FishTrackerLayer());
         event.registerAboveAll(Starcatcher.rl("fish_radar"), new FishRadarLayer());
         event.registerAboveAll(Starcatcher.rl("tournament"), new TournamentLayer());
-        event.registerAboveAll(Starcatcher.rl("fish_caught"), new FishCaughtLayer());
+        event.registerAboveAll(Starcatcher.rl("notifications"), new NotificationLayer());
         event.registerAboveAll(Starcatcher.rl("star_info"), new StarInfoLayer());
     }
 
