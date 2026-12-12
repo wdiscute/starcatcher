@@ -1,0 +1,30 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "anglers_might_effect": {
+      "conditions": {
+        "effects": {
+          "starcatcher:anglers_might": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.anglers_might_effect.description"
+    },
+    "icon": {
+      "id": "starcatcher:sunny_sturgeon"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.anglers_might_effect.title"
+    }
+  },
+  "requirements": [
+    [
+      "anglers_might_effect"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

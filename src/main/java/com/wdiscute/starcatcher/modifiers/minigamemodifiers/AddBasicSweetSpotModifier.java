@@ -45,4 +45,10 @@ public class AddBasicSweetSpotModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[AddBasicSweetSpotModifier@" + Integer.toHexString(hashCode()) + "] (ss: " + ss + ")";
+    }
 }

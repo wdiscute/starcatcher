@@ -1,16 +1,20 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -85,11 +89,11 @@ public class DGSCModelProvider extends ModelProvider
 
         //non bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_BUCKETABLE_FISH_REGISTRY.getEntries())
-            simpleItem((DeferredItem<? extends Item>) item);
+            simpleFish((DeferredItem<? extends Item>) item);
 
         //non fish fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_FISH_FISH_REGISTRY.getEntries())
-            simpleItem((DeferredItem<? extends Item>) item);
+            simpleFish((DeferredItem<? extends Item>) item);
 
         //trash
         simpleItem(BOOT);
@@ -137,6 +141,7 @@ public class DGSCModelProvider extends ModelProvider
         simpleItem(OXIDISED_COPPER_HOOK);
         simpleItem(FROZEN_HOOK);
         simpleItem(RUSTY_HOOK);
+        simpleItem(WOOD_HOOK);
         simpleItem(ECHOING_HOOK);
 
         //bobbers
@@ -200,24 +205,9 @@ public class DGSCModelProvider extends ModelProvider
         simpleBlockItem(FISHERMAN_HAT_CYAN);
         simpleBlockItem(FISHERMAN_HAT_GREEN);
 
-        //tacklebox
-        simpleBlockItem(TACKLE_BOX);
-        simpleBlockItem(TACKLE_BOX_WHITE);
-        simpleBlockItem(TACKLE_BOX_LIME);
-        simpleBlockItem(TACKLE_BOX_ORANGE);
-        simpleBlockItem(TACKLE_BOX_RED);
-        simpleBlockItem(TACKLE_BOX_GRAY);
-        simpleBlockItem(TACKLE_BOX_LIGHT_GRAY);
-        simpleBlockItem(TACKLE_BOX_BLACK);
-        simpleBlockItem(TACKLE_BOX_BROWN);
-        simpleBlockItem(TACKLE_BOX_YELLOW);
-        simpleBlockItem(TACKLE_BOX_PINK);
-        simpleBlockItem(TACKLE_BOX_MAGENTA);
-        simpleBlockItem(TACKLE_BOX_PURPLE);
-        simpleBlockItem(TACKLE_BOX_BLUE);
-        simpleBlockItem(TACKLE_BOX_LIGHT_BLUE);
-        simpleBlockItem(TACKLE_BOX_CYAN);
-        simpleBlockItem(TACKLE_BOX_GREEN);
+        //tacklebox, rendered by TackleBoxRenderer for the open/close animation
+        for (DeferredHolder<Block, ? extends Block> block : TACKLE_BOXES.getEntries())
+            tackleBox(block);
 
         //plaque
         simpleBlockItem(OAK_FISH_PLAQUE);
@@ -241,6 +231,16 @@ public class DGSCModelProvider extends ModelProvider
     private void simpleFish(DeferredItem<? extends Item> item)
     {
         itemModels.generateFlatItem(item.get(), new ModelTemplate(Optional.of(Starcatcher.rl("item/fish")), Optional.empty(), TextureSlot.LAYER0));
+    }
+
+    //blockstate only has the particle texture like vanilla chests, the item still uses the full json model
+    private void tackleBox(Holder<? extends Block> block)
+    {
+        DyeColor color = TackleBoxBlock.getColorFromBlock(block.value());
+        Block concrete = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace((color == null ? DyeColor.CYAN : color).getName() + "_concrete"));
+
+        Identifier model = ModelTemplates.PARTICLE_ONLY.createWithSuffix(block.value(), "_particle", TextureMapping.particle(concrete), blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block.value(), BlockModelGenerators.plainVariant(model)));
     }
 
     private void simpleBlockItem(Holder<Block> block)

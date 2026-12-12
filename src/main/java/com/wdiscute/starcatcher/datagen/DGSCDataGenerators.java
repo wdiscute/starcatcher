@@ -53,8 +53,11 @@ public class DGSCDataGenerators
         //item tags
         event.createProvider(DGSCItemsTagsProvider::new);
 
+        //entity type tags
+        event.createProvider(DGSCEntityTypeTagsProvider::new);
+
         //advancements
-        //gen.addProvider(event.includeServer(), new DGSCAdvancementProvider(output, lookupProvider, existingFileHelper));
+        event.createProvider(DGSCAdvancementProvider::new);
 
         //loot modifiers
         gen.addProvider(true, new DGSCLootModifiers(output, lookupProvider));
@@ -73,6 +76,7 @@ public class DGSCDataGenerators
         gen.addProvider(true, new DGSCDataMapsProvider(output, lookupProvider));
 
         //data entries
-        SCDGDataEntriesProvider.start(gen, output, lookupProvider);
+        DGSCDataEntriesProvider.start(gen, output, true);
+
     }
 }

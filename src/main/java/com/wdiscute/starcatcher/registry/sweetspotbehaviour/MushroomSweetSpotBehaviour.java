@@ -3,9 +3,9 @@ package com.wdiscute.starcatcher.registry.sweetspotbehaviour;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.sounds.SoundEvents;
 
 public class MushroomSweetSpotBehaviour extends AbstractSweetSpotBehaviour
 {
@@ -26,7 +26,7 @@ public class MushroomSweetSpotBehaviour extends AbstractSweetSpotBehaviour
         if (ass.isFlip) instance.currentRotation *= -1;
         ass.pos = instance.getRandomFreePosition(ass.thickness);
         if (SCConfig.ENABLE_HIT_SOUNDS.get() && instance.getModifiers().stream().noneMatch(o -> o.skipMissSound(instance)))
-            Minecraft.getInstance().player.playSound(SoundEvents.BIG_DRIPLEAF_TILT_DOWN, 0.3f, 1f);
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_MUSHROOM_HIT.get(), 0.3f, 1f);
         ass.alpha = 1;
     }
 }

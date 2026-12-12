@@ -17,16 +17,19 @@ import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
@@ -184,24 +187,22 @@ public class SCTooltipEvents
         else
             modifiers = Modifier.getModifiers(stack);
 
+        //potions, splash, lingering and tipped arrows show the modifiers of their effects
+        if (stack.has(DataComponents.POTION_CONTENTS))
+        {
+            modifiers = new ArrayList<>(modifiers);
+            for (MobEffectInstance effect : stack.get(DataComponents.POTION_CONTENTS).getAllEffects())
+                modifiers.addAll(getEffectModifiers(effect));
+        }
+
         if (!modifiers.isEmpty())
         {
-            List<Component> modComp = new ArrayList<>();
-
             //add modifiers
             Player entity = event.getEntity();
             if (entity != null)
             {
                 //add catch modifiers
-                modifiers.forEach(o ->
-                        o.getDescription(hasShiftDown).forEach(
-                                c ->
-                                {
-                                    if (!c.getString().equals("hide") && !c.getString().isEmpty())
-                                        modComp.add(Component.literal(" -").append(c)
-                                                .withStyle(Style.EMPTY.withColor(SCColors.TOOLTIP_GRAY)));
-                                })
-                );
+                List<Component> modComp = getModifierLines(modifiers, hasShiftDown);
 
                 if (!modComp.isEmpty())
                     //if it's the active rod, add active modifiers, otherwise fishing modifiers
@@ -222,5 +223,44 @@ public class SCTooltipEvents
             event.getToolTip().addAll(1, comp);
         else
             event.getToolTip().addAll(comp);
+    }
+
+    @SubscribeEvent
+    public static void effectTooltipEvent(GatherEffectScreenTooltipsEvent event)
+    {
+        List<Modifier> modifiers = getEffectModifiers(event.getEffectInstance());
+        if (modifiers.isEmpty()) return;
+
+        event.getTooltip().add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
+        event.getTooltip().addAll(getModifierLines(modifiers, Minecraft.getInstance().hasShiftDown()));
+    }
+
+    private static List<Modifier> getEffectModifiers(MobEffectInstance effect)
+    {
+        List<Modifier> modifiers = new ArrayList<>();
+        List<Modifier> list = effect.getEffect().getData(SCDataMaps.EFFECT_MODIFIERS);
+
+        if (list != null)
+            for (int i = 0; i <= effect.getAmplifier(); i++)
+                modifiers.addAll(list);
+
+        return modifiers;
+    }
+
+    private static List<Component> getModifierLines(List<Modifier> modifiers, boolean shift)
+    {
+        List<Component> lines = new ArrayList<>();
+
+        modifiers.forEach(o ->
+                o.getDescription(shift).forEach(
+                        c ->
+                        {
+                            if (!c.getString().equals("hide") && !c.getString().isEmpty())
+                                lines.add(Component.literal(" -").append(c)
+                                        .withStyle(Style.EMPTY.withColor(SCColors.TOOLTIP_GRAY)));
+                        })
+        );
+
+        return lines;
     }
 }

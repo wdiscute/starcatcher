@@ -1,0 +1,50 @@
+{
+  "parent": "starcatcher:wear_hat",
+  "criteria": {
+    "placed_showcase": {
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": [
+                  "starcatcher:aquarium",
+                  "starcatcher:display",
+                  "starcatcher:oak_fish_plaque",
+                  "starcatcher:dark_oak_fish_plaque",
+                  "starcatcher:cherry_fish_plaque",
+                  "starcatcher:acacia_fish_plaque",
+                  "starcatcher:bamboo_fish_plaque",
+                  "starcatcher:jungle_fish_plaque",
+                  "starcatcher:birch_fish_plaque",
+                  "starcatcher:spruce_fish_plaque",
+                  "starcatcher:mangrove_fish_plaque",
+                  "starcatcher:pale_oak_fish_plaque"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:placed_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.place_showcase.description"
+    },
+    "icon": {
+      "id": "starcatcher:aquarium"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.place_showcase.title"
+    }
+  },
+  "requirements": [
+    [
+      "placed_showcase"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

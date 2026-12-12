@@ -61,7 +61,7 @@ public class BurnOnMissModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[BurnOnMissModifier@" + Integer.toHexString(hashCode()) + "]";
+        return "[BurnOnMissModifier@" + Integer.toHexString(hashCode()) + "] (length: " + length + " / rampTime: " + rampTime + " / extraSpeed: " + extraSpeed + ")";
     }
 
     @Override

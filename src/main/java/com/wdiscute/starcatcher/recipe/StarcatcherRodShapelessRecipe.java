@@ -1,0 +1,117 @@
+package com.wdiscute.starcatcher.recipe;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class StarcatcherRodShapelessRecipe extends NormalCraftingRecipe
+{
+    public static final MapCodec<StarcatcherRodShapelessRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                            Recipe.CommonInfo.MAP_CODEC.forGetter(o -> o.commonInfo),
+                            CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(o -> o.bookInfo),
+                            ItemStackTemplate.CODEC.fieldOf("result").forGetter(o -> o.result),
+                            Ingredient.CODEC.listOf(1, 9)
+                                    .fieldOf("ingredients")
+                                    .forGetter(o -> o.ingredients)
+                    )
+                    .apply(i, StarcatcherRodShapelessRecipe::new)
+    );
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, StarcatcherRodShapelessRecipe> STREAM_CODEC = StreamCodec.composite(
+            Recipe.CommonInfo.STREAM_CODEC,
+            o -> o.commonInfo,
+            CraftingRecipe.CraftingBookInfo.STREAM_CODEC,
+            o -> o.bookInfo,
+            ItemStackTemplate.STREAM_CODEC,
+            o -> o.result,
+            Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()),
+            o -> o.ingredients,
+            StarcatcherRodShapelessRecipe::new
+    );
+
+    public static final RecipeSerializer<StarcatcherRodShapelessRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+    private final ItemStackTemplate result;
+    public final List<Ingredient> ingredients;
+    private final boolean isSimple;
+
+    public StarcatcherRodShapelessRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, ItemStackTemplate result, List<Ingredient> ingredients)
+    {
+        super(commonInfo, bookInfo);
+        this.result = result;
+        this.ingredients = ingredients;
+        this.isSimple = ingredients.stream().allMatch(Ingredient::isSimple);
+    }
+
+    @Override
+    public RecipeSerializer<StarcatcherRodShapelessRecipe> getSerializer()
+    {
+        return SERIALIZER;
+    }
+
+    @Override
+    protected PlacementInfo createPlacementInfo()
+    {
+        return PlacementInfo.create(this.ingredients);
+    }
+
+    @Override
+    public boolean matches(CraftingInput input, Level level)
+    {
+        if (input.ingredientCount() != this.ingredients.size())
+        {
+            return false;
+        }
+        else if (!isSimple)
+        {
+            List<ItemStack> nonEmptyItems = new ArrayList<>(input.ingredientCount());
+            for (ItemStack item : input.items())
+                if (!item.isEmpty())
+                    nonEmptyItems.add(item);
+            return net.neoforged.neoforge.common.util.RecipeMatcher.findMatches(nonEmptyItems, this.ingredients) != null;
+        }
+        else
+        {
+            return input.size() == 1 && this.ingredients.size() == 1
+                    ? this.ingredients.getFirst().test(input.getItem(0))
+                    : input.stackedContents().canCraft(this, null);
+        }
+    }
+
+    @Override
+    public ItemStack assemble(CraftingInput input)
+    {
+        return StarcatcherRodCraftingRecipe.applyAttachments(this.result.create(), input);
+    }
+
+    public ItemStack result()
+    {
+        return this.result.create();
+    }
+
+    @Override
+    public List<RecipeDisplay> display()
+    {
+        return List.of(
+                new ShapelessCraftingRecipeDisplay(
+                        this.ingredients.stream().map(Ingredient::display).toList(),
+                        new SlotDisplay.ItemStackSlotDisplay(this.result),
+                        new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
+                )
+        );
+    }
+}

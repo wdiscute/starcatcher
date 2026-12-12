@@ -54,18 +54,23 @@ repositories {
     maven {
         url = "https://modmaven.dev"
     }
+
+    //Kaupen
+    maven {
+        name = "Kaupenjoe"
+        url = "https://maven.kaupenjoe.net/releases"
+    }
 }
 
 dependencies {
     //wdUtils
-    //jarJar(implementation("com.wdiscute:wdUtils:1.6-NEOFORGE-26.1.2"))
-    jarJar(implementation("com.wdiscute:wdUtils:2.0-NEOFORGE-26.1.2"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.0-NEOFORGE-26.1.2"))
 
     //FTS
     jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.1.2"))
 
     //libtooltips
-    jarJar(implementation("maven.modrinth:libtooltips:2.3.2-NEOFORGE-26.1.2"))
+    jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-26.1.2"))
 
     //selling bin
     jarJar(implementation("maven.modrinth:wds-selling-bin:1.4.1-NEOFORGE-26.1.2"))

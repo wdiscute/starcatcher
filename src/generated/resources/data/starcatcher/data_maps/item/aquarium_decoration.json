@@ -1,0 +1,516 @@
+{
+  "values": {
+    "minecraft:acacia_boat": {
+      "interaction": "starcatcher:acacia_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:amethyst_cluster": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:bamboo_raft": {
+      "interaction": "starcatcher:bamboo_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:birch_boat": {
+      "interaction": "starcatcher:birch_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:blue_ice": {
+      "interaction": "starcatcher:squidwards_house",
+      "offset": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "scale": 1.0
+    },
+    "minecraft:bone_meal": {
+      "interaction": "starcatcher:bone_meal",
+      "scale": 1.0
+    },
+    "minecraft:brain_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:brain_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:bubble_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:bubble_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:cherry_boat": {
+      "interaction": "starcatcher:cherry_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:chest": {
+      "interaction": "starcatcher:sunken_chest",
+      "offset": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.36
+    },
+    "minecraft:creeper_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "minecraft:dark_oak_boat": {
+      "interaction": "starcatcher:dark_oak_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:dead_brain_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:dead_brain_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:dead_bubble_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:dead_bubble_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:dead_fire_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:dead_fire_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:dead_horn_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:dead_horn_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:dead_tube_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:dead_tube_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:dragon_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "minecraft:dripstone_block": {
+      "interaction": "starcatcher:patricks_house",
+      "offset": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "scale": 1.0
+    },
+    "minecraft:fire_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:fire_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:horn_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:horn_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:jungle_boat": {
+      "interaction": "starcatcher:jungle_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:kelp": {
+      "interaction": "starcatcher:kelp",
+      "random_offset": [
+        0.3,
+        0.0,
+        0.3
+      ],
+      "scale": 1.0
+    },
+    "minecraft:large_amethyst_bud": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:lily_pad": {
+      "interaction": "starcatcher:lily_pad",
+      "offset": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "random_offset": [
+        0.3,
+        0.0,
+        0.3
+      ],
+      "scale": 1.0
+    },
+    "minecraft:mangrove_boat": {
+      "interaction": "starcatcher:mangrove_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:medium_amethyst_bud": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:oak_boat": {
+      "interaction": "starcatcher:oak_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:pale_oak_boat": {
+      "interaction": "starcatcher:pale_oak_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:piglin_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "minecraft:sea_pickle": {
+      "interaction": "starcatcher:sea_pickle",
+      "random_offset": [
+        0.3,
+        0.0,
+        0.3
+      ],
+      "scale": 1.0
+    },
+    "minecraft:seagrass": {
+      "interaction": "starcatcher:seagrass",
+      "random_offset": [
+        0.3,
+        0.0,
+        0.3
+      ],
+      "scale": 1.0
+    },
+    "minecraft:skeleton_skull": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "minecraft:small_amethyst_bud": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:sponge": {
+      "interaction": "starcatcher:spongebobs_house",
+      "offset": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "scale": 1.0
+    },
+    "minecraft:spruce_boat": {
+      "interaction": "starcatcher:spruce_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "minecraft:tnt": {
+      "interaction": "starcatcher:naval_mine",
+      "offset": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "random_offset": [
+        0.4,
+        0.0,
+        0.4
+      ],
+      "scale": 1.0
+    },
+    "minecraft:torch": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:tube_coral": {
+      "interaction": "starcatcher:simple",
+      "scale": 1.0
+    },
+    "minecraft:tube_coral_fan": {
+      "interaction": "starcatcher:coral_fan",
+      "scale": 1.0
+    },
+    "minecraft:wither_skeleton_skull": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "minecraft:zombie_head": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "starcatcher:acacia_tackle_box_boat": {
+      "interaction": "starcatcher:acacia_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:bamboo_tackle_box_boat": {
+      "interaction": "starcatcher:bamboo_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:birch_tackle_box_boat": {
+      "interaction": "starcatcher:birch_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:cherry_tackle_box_boat": {
+      "interaction": "starcatcher:cherry_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:clam": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "starcatcher:conch": {
+      "interaction": "starcatcher:facing",
+      "scale": 1.0
+    },
+    "starcatcher:dark_oak_tackle_box_boat": {
+      "interaction": "starcatcher:dark_oak_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:jungle_tackle_box_boat": {
+      "interaction": "starcatcher:jungle_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:mangrove_tackle_box_boat": {
+      "interaction": "starcatcher:mangrove_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:oak_tackle_box_boat": {
+      "interaction": "starcatcher:oak_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:pale_oak_tackle_box_boat": {
+      "interaction": "starcatcher:pale_oak_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    },
+    "starcatcher:spruce_tackle_box_boat": {
+      "interaction": "starcatcher:spruce_tackle_box_boat",
+      "offset": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "random_offset": [
+        0.5,
+        0.0,
+        0.5
+      ],
+      "scale": 0.2
+    }
+  }
+}

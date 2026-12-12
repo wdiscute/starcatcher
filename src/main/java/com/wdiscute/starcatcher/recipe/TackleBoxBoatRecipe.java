@@ -36,7 +36,7 @@ public class TackleBoxBoatRecipe extends NormalCraftingRecipe
                             Recipe.CommonInfo.MAP_CODEC.forGetter(o -> o.commonInfo),
                             CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(o -> o.bookInfo),
                             ItemStackTemplate.CODEC.fieldOf("result").forGetter(o -> o.result),
-                            Ingredient.CODEC.listOf(2, 2)
+                            Ingredient.CODEC.listOf(1, 2)
                                     .fieldOf("ingredients")
                                     .forGetter(o -> o.ingredients)
                     )
@@ -132,6 +132,16 @@ public class TackleBoxBoatRecipe extends NormalCraftingRecipe
                 SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_ITEMS, items);
                 SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_COLOR,
                         TackleBoxBlock.getColorFromItem(stack.getItem()));
+            }
+
+            //un-crafting a boat, give back the tackle box with the same color and contents (boat is the craft remainder)
+            if (stack.is(SCTags.TACKLE_BOX_BOATS))
+            {
+                var fishes = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.of());
+                var items = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of());
+                result = TackleBoxBlock.getColoredItemStack(SCDataComponents.get(stack, SCDataComponents.TACKLE_BOX_COLOR));
+                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_FISHES, fishes);
+                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_ITEMS, items);
             }
         }
 

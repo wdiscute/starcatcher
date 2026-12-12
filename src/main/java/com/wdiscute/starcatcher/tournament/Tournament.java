@@ -7,6 +7,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
@@ -24,6 +25,11 @@ public class Tournament
     public TournamentScoreSettings scoreSettings;
     public long startTimeEpoch;
     public long durationInTicks;
+    public EndCondition endCondition;
+    public int targetScore;
+    //biggest & fastest records per species, server side
+    public Map<Identifier, CatchRecord> biggestCatches = new HashMap<>();
+    public Map<Identifier, CatchRecord> fastestCatches = new HashMap<>();
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Tournament> STREAM_CODEC = ExtraComposites.composite(
             UUIDUtil.STREAM_CODEC, t -> t.tournamentUUID,
@@ -35,6 +41,8 @@ public class Tournament
             TournamentScoreSettings.STREAM_CODEC, t -> t.scoreSettings,
             ByteBufCodecs.VAR_LONG, t -> t.startTimeEpoch,
             ByteBufCodecs.VAR_LONG, t -> t.durationInTicks,
+            EndCondition.STREAM_CODEC, t -> t.endCondition,
+            ByteBufCodecs.VAR_INT, t -> t.targetScore,
             Tournament::new
     );
 
@@ -48,8 +56,18 @@ public class Tournament
                     PlayerScore.CODEC.listOf().fieldOf("scores").forGetter(t -> t.playerScores),
                     TournamentScoreSettings.CODEC.fieldOf("score_settings").forGetter(t -> t.scoreSettings),
                     Codec.LONG.fieldOf("start_time").forGetter(t -> t.startTimeEpoch),
-                    Codec.LONG.fieldOf("duration").forGetter(t -> t.durationInTicks)
-            ).apply(instance, Tournament::new)
+                    Codec.LONG.fieldOf("duration").forGetter(t -> t.durationInTicks),
+                    EndCondition.CODEC.optionalFieldOf("end_condition", EndCondition.TIME).forGetter(t -> t.endCondition),
+                    Codec.INT.optionalFieldOf("target_score", 50).forGetter(t -> t.targetScore),
+                    CatchRecord.MAP_CODEC.optionalFieldOf("biggest_catches", Map.of()).forGetter(t -> t.biggestCatches),
+                    CatchRecord.MAP_CODEC.optionalFieldOf("fastest_catches", Map.of()).forGetter(t -> t.fastestCatches)
+            ).apply(instance, (uuid, name, status, owner, ownerName, scores, settings, start, duration, endCondition, target, biggest, fastest) ->
+            {
+                Tournament t = new Tournament(uuid, name, status, owner, ownerName, scores, settings, start, duration, endCondition, target);
+                t.biggestCatches.putAll(biggest);
+                t.fastestCatches.putAll(fastest);
+                return t;
+            })
     );
 
 
@@ -61,7 +79,9 @@ public class Tournament
                       List<PlayerScore> playerScore,
                       TournamentScoreSettings scoreSettings,
                       long startTime,
-                      long duration
+                      long duration,
+                      EndCondition endCondition,
+                      int targetScore
     )
     {
         this.tournamentUUID = tournamentUUID;
@@ -73,6 +93,8 @@ public class Tournament
         this.scoreSettings = scoreSettings;
         this.startTimeEpoch = startTime;
         this.durationInTicks = duration;
+        this.endCondition = endCondition;
+        this.targetScore = targetScore;
     }
 
     public static Tournament empty(UUID tournamentUUID, Player owner)
@@ -86,7 +108,9 @@ public class Tournament
                 new ArrayList<>(){{add(new PlayerScore(owner.getUUID(), owner.getName().getString(), 0));}},
                 TournamentScoreSettings.empty(),
                 0L,
-                36000L
+                36000L,
+                EndCondition.TIME,
+                50
         );
     }
 
@@ -101,7 +125,9 @@ public class Tournament
                 new ArrayList<>(),
                 TournamentScoreSettings.empty(),
                 0L,
-                36000L
+                36000L,
+                EndCondition.TIME,
+                50
         );
     }
 
@@ -142,25 +168,86 @@ public class Tournament
         }
     }
 
+    public enum EndCondition implements StringRepresentable
+    {
+        TIME("time"),
+        SCORE("score");
+
+        EndCondition(String name)
+        {
+            this.name = name;
+        }
+
+        public static final Codec<EndCondition> CODEC = StringRepresentable.fromEnum(EndCondition::values);
+        public static final StreamCodec<RegistryFriendlyByteBuf, EndCondition> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(EndCondition.class);
+        private final String name;
+
+        @Override
+        public String getSerializedName()
+        {
+            return this.name;
+        }
+
+        public String getTranslationKey()
+        {
+            return "gui.starcatcher.tournament.end_condition." + name;
+        }
+
+        public EndCondition next()
+        {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
+    //who holds the record for a species and the value (percentile or minigame time, lower is better)
+    public static class CatchRecord
+    {
+        public UUID uuid;
+        public float value;
+
+        public CatchRecord(UUID uuid, float value)
+        {
+            this.uuid = uuid;
+            this.value = value;
+        }
+
+        public static final Codec<CatchRecord> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        UUIDUtil.CODEC.fieldOf("uuid").forGetter(o -> o.uuid),
+                        Codec.FLOAT.fieldOf("value").forGetter(o -> o.value)
+                ).apply(instance, CatchRecord::new));
+
+        public static final Codec<Map<Identifier, CatchRecord>> MAP_CODEC = Codec.unboundedMap(Identifier.CODEC, CODEC);
+    }
+
     public static class PlayerScore
     {
         public UUID uuid;
         public String name;
         public float score;
+        //only used by the unique species mode, server side
+        public List<Identifier> caughtSpecies;
 
         public PlayerScore(UUID uuid, String name, float score)
         {
             this.uuid = uuid;
             this.name = name;
             this.score = score;
+            this.caughtSpecies = new ArrayList<>();
         }
 
         public static final Codec<PlayerScore> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
                         UUIDUtil.CODEC.fieldOf("uuid").forGetter(ps -> ps.uuid),
                         Codec.STRING.fieldOf("name").forGetter(ps -> ps.name),
-                        Codec.FLOAT.fieldOf("score").forGetter(ps -> ps.score)
-                ).apply(instance, PlayerScore::new));
+                        Codec.FLOAT.fieldOf("score").forGetter(ps -> ps.score),
+                        Identifier.CODEC.listOf().optionalFieldOf("caught_species", List.of()).forGetter(ps -> ps.caughtSpecies)
+                ).apply(instance, (uuid, name, score, species) ->
+                {
+                    PlayerScore ps = new PlayerScore(uuid, name, score);
+                    ps.caughtSpecies.addAll(species);
+                    return ps;
+                }));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, PlayerScore> STREAM_CODEC = StreamCodec.composite(
                 UUIDUtil.STREAM_CODEC, ps -> ps.uuid,

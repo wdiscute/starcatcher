@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.registry.items;
 
+import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
@@ -8,8 +9,12 @@ import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -23,9 +28,11 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
-public class StarcaughtBucket extends BucketItem
+public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
 {
     EntityType<FishEntity> entity;
 
@@ -109,6 +116,55 @@ public class StarcaughtBucket extends BucketItem
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack)
     {
         return Optional.of(new BucketTooltip(getFish(stack)));
+    }
+
+    //empty bucket creative tooltips are added in SCTooltipEvents
+    @Override
+    public List<String> getAlwaysTooltips(ItemStack stack)
+    {
+        if (SCDataComponents.has(stack, SCDataComponents.BUCKETED_FISH))
+            return getFishTooltips(getFish(stack), "tooltip.always.", Tooltips.TOOLTIP_ALWAYS.get());
+        else
+            return List.of();
+    }
+
+    @Override
+    public List<String> getShiftTooltips(ItemStack stack)
+    {
+        if (SCDataComponents.has(stack, SCDataComponents.BUCKETED_FISH))
+            return getFishTooltips(getFish(stack), "tooltip.", Tooltips.TOOLTIP_SHIFT.get());
+        else
+            return List.of();
+    }
+
+    private static List<String> getFishTooltips(ItemStack fish, String prefix, DataComponentType<List<String>> component)
+    {
+        List<String> list = new ArrayList<>();
+
+        if (fish.isEmpty())
+            return list;
+
+        //tooltips from data component
+        list.addAll(fish.getOrDefault(component, List.of()));
+
+        //tooltips from translation keys
+        Identifier rl = BuiltInRegistries.ITEM.getKey(fish.getItem());
+        String baseTooltip = prefix + rl.getNamespace() + "." + rl.getPath();
+
+        for (int i = 0; i < 100; i++)
+        {
+            //break if tooltip doesn't exist
+            if (!Language.getInstance().has(baseTooltip + "." + i))
+                break;
+
+            //break if tooltip is "hide"
+            if (Language.getInstance().getOrDefault(baseTooltip + "." + i).equals("hide"))
+                break;
+
+            list.add(baseTooltip + "." + i);
+        }
+
+        return list;
     }
 
     public record BucketTooltip(ItemStack fish) implements TooltipComponent

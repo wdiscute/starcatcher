@@ -1,17 +1,18 @@
 package com.wdiscute.starcatcher.compat.jei;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.WeightedLootTable;
 import com.wdiscute.starcatcher.fish.WeightedStack;
+import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.fish.Treasure;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.utils.ScreenUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.inputs.IJeiInputHandler;
 import mezz.jei.api.gui.inputs.IJeiUserInput;
@@ -99,18 +100,19 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         @Override
         public boolean handleInput(double mouseX, double mouseY, IJeiUserInput input)
         {
-            if (mouseX > 90 && mouseX < 90 + 19 && mouseY > 0 && mouseY < 19)
-            {
+            if (input.isSimulate()) return true;
+
+            //open in the guide if possible, otherwise the isolated page
+            if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp))
                 Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
-                return true;
-            }
-            return IJeiInputHandler.super.handleInput(mouseX, mouseY, input);
+            return true;
         }
 
+        //book icon click
         @Override
         public ScreenRectangle getArea()
         {
-            return new ScreenRectangle(0, 0, 99999, 99999);
+            return new ScreenRectangle(90, 0, 19, 19);
         }
     }
 
@@ -120,37 +122,38 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         Font font = Minecraft.getInstance().font;
         ARROW.render(g, 25, 2);
 
-        if (!recipe.treasureTooltips.isEmpty() && mouseX > 62 && mouseX < 62 + 19 && mouseY > 0 && mouseY < 19)
-            ScreenUtils.Tooltip.set(recipe.treasureTooltips);
+        bookIcon(g, 83, 0);
 
-        bookIcon(g, 83, 0, (int) mouseX, (int) mouseY);
+        //[!]
+        if (recipe.fp.catchInfo().alwaysSpawnEntity())
+            ScreenUtils.text(g, font, Component.literal("[!]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)),
+                    105, 12, 0xff000000, false);
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, Recipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY)
+    {
+        //treasure hover
+        if (!recipe.treasureTooltips.isEmpty() && mouseX > 62 && mouseX < 62 + 19 && mouseY > 0 && mouseY < 19)
+            tooltip.addAll(recipe.treasureTooltips);
+
+        //book hover
+        if (mouseX > 83 && mouseX < 83 + 19 && mouseY > 0 && mouseY < 19)
+            tooltip.add(Component.translatable("emi.starcatcher.open_as_guide_entry"));
 
         //restrictions on arrow hover
         if (mouseX > 25 && mouseX < 25 + 16 && mouseY > 0 && mouseY < 16)
-            ScreenUtils.Tooltip.set(recipe.components);
+            tooltip.addAll(recipe.components);
 
-        //[!] + hover
-        if (recipe.fp.catchInfo().alwaysSpawnEntity())
-        {
-            ScreenUtils.text(g, font, Component.literal("[!]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)),
-                    105, 12, 0x000000, false);
-
-            if (mouseX > 105 && mouseX < 105 + 9 && mouseY > 12 && mouseY < 12 + 9)
-                ScreenUtils.Tooltip.set(Component.translatable("emi.starcatcher.entity_entry", recipe.fp.getDisplayName()));
-        }
-
-        ScreenUtils.Tooltip.render(g, font, (int) mouseX, (int) mouseY);
+        //[!] hover
+        if (recipe.fp.catchInfo().alwaysSpawnEntity() && mouseX > 105 && mouseX < 105 + 9 && mouseY > 12 && mouseY < 12 + 9)
+            tooltip.add(Component.translatable("emi.starcatcher.entity_entry", recipe.fp.getDisplayName()));
     }
 
-    public void bookIcon(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY)
+    public void bookIcon(GuiGraphicsExtractor g, int x, int y)
     {
         SLOT_BACKGROUND_FILLED.render(g, x + 1, y + 1);
         ScreenUtils.item(g, stack, x + 2, y + 2);
-        if (mouseX > x && mouseX < x + 19 && mouseY > y && mouseY < y + 19)
-        {
-            ScreenUtils.Tooltip.set(Component.translatable("emi.starcatcher.open_as_guide_entry"));
-            ScreenUtils.Tooltip.render(g, Minecraft.getInstance().font, mouseX, mouseY);
-        }
     }
 
     @Override

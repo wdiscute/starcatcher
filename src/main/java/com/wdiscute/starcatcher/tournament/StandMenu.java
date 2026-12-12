@@ -34,6 +34,23 @@ public class StandMenu extends AbstractContainerMenu
         this(containerId, inv, inv.player.level().getBlockEntity(extraData.readBlockPos()));
     }
 
+    //complex score settings, 0 is +0.1, 1 is -0.1, 2 is +1, 3 is -1
+    private static float changeSetting(float value, int change, float min)
+    {
+        if (change == 0)
+            value += 0.1f;
+        if (change == 1)
+            value -= 0.1f;
+        if (change == 2)
+            value += 1;
+        if (change == 3)
+            value -= 1;
+
+        //round to one decimal so float steps don't drift
+        value = Math.round(value * 10) / 10f;
+        return Math.clamp(value, min, 9.9f);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id)
     {
@@ -86,61 +103,68 @@ public class StandMenu extends AbstractContainerMenu
                 currentTournament.durationInTicks += 12000;
             }
 
-            //trash
-            if (id == 200)
-                currentTournament.scoreSettings.trashScore = Math.clamp(currentTournament.scoreSettings.trashScore + 0.1f, 0, 9.9f);
+            //end condition
+            if (id == 100)
+                currentTournament.endCondition = currentTournament.endCondition.next();
 
-            if (id == 201)
-                currentTournament.scoreSettings.trashScore = Math.clamp(currentTournament.scoreSettings.trashScore - 0.1f, 0, 9.9f);
+            //target score -
+            if (id == 105)
+                currentTournament.targetScore = Math.clamp(currentTournament.targetScore - 1, 1, 9999);
+
+            //target score --
+            if (id == 106)
+                currentTournament.targetScore = Math.clamp(currentTournament.targetScore - 10, 1, 9999);
+
+            //target score +
+            if (id == 107)
+                currentTournament.targetScore = Math.clamp(currentTournament.targetScore + 1, 1, 9999);
+
+            //target score ++
+            if (id == 108)
+                currentTournament.targetScore = Math.clamp(currentTournament.targetScore + 10, 1, 9999);
+
+            //trash
+            if (id >= 200 && id <= 203)
+                currentTournament.scoreSettings.trashScore = changeSetting(currentTournament.scoreSettings.trashScore, id - 200, 0);
 
             //common
-            if (id == 210)
-                currentTournament.scoreSettings.commonScore = Math.clamp(currentTournament.scoreSettings.commonScore + 0.1f, 0, 9.9f);
-
-            if (id == 211)
-                currentTournament.scoreSettings.commonScore = Math.clamp(currentTournament.scoreSettings.commonScore - 0.1f, 0, 9.9f);
+            if (id >= 210 && id <= 213)
+                currentTournament.scoreSettings.commonScore = changeSetting(currentTournament.scoreSettings.commonScore, id - 210, 0);
 
             //uncommon
-            if (id == 202)
-                currentTournament.scoreSettings.uncommonScore = Math.clamp(currentTournament.scoreSettings.uncommonScore + 0.1f, 0, 9.9f);
-
-            if (id == 221)
-                currentTournament.scoreSettings.uncommonScore = Math.clamp(currentTournament.scoreSettings.uncommonScore - 0.1f, 0, 9.9f);
+            if (id >= 220 && id <= 223)
+                currentTournament.scoreSettings.uncommonScore = changeSetting(currentTournament.scoreSettings.uncommonScore, id - 220, 0);
 
             //rare
-            if (id == 230)
-                currentTournament.scoreSettings.rareScore = Math.clamp(currentTournament.scoreSettings.rareScore + 0.1f, 0, 9.9f);
-
-            if (id == 231)
-                currentTournament.scoreSettings.rareScore = Math.clamp(currentTournament.scoreSettings.rareScore - 0.1f, 0, 9.9f);
+            if (id >= 230 && id <= 233)
+                currentTournament.scoreSettings.rareScore = changeSetting(currentTournament.scoreSettings.rareScore, id - 230, 0);
 
             //epic
-            if (id == 240)
-                currentTournament.scoreSettings.epicScore = Math.clamp(currentTournament.scoreSettings.epicScore + 0.1f, 0, 9.9f);
-
-            if (id == 241)
-                currentTournament.scoreSettings.epicScore = Math.clamp(currentTournament.scoreSettings.epicScore - 0.1f, 0, 9.9f);
+            if (id >= 240 && id <= 243)
+                currentTournament.scoreSettings.epicScore = changeSetting(currentTournament.scoreSettings.epicScore, id - 240, 0);
 
             //legendary
-            if (id == 250)
-                currentTournament.scoreSettings.legendaryScore = Math.clamp(currentTournament.scoreSettings.legendaryScore + 0.1f, 0, 9.9f);
-
-            if (id == 251)
-                currentTournament.scoreSettings.legendaryScore = Math.clamp(currentTournament.scoreSettings.legendaryScore - 0.1f, 0, 9.9f);
+            if (id >= 250 && id <= 253)
+                currentTournament.scoreSettings.legendaryScore = changeSetting(currentTournament.scoreSettings.legendaryScore, id - 250, 0);
 
             //percentile
-            if (id == 260)
-                currentTournament.scoreSettings.percentileMultiplier = Math.clamp(currentTournament.scoreSettings.percentileMultiplier + 0.1f, 0, 9.9f);
+            if (id >= 260 && id <= 263)
+                currentTournament.scoreSettings.percentileMultiplier = changeSetting(currentTournament.scoreSettings.percentileMultiplier, id - 260, 0);
 
-            if (id == 261)
-                currentTournament.scoreSettings.percentileMultiplier = Math.clamp(currentTournament.scoreSettings.percentileMultiplier - 0.1f, 0, 9.9f);
+            //perfect catch, below 1 would make perfect catches worth less
+            if (id >= 270 && id <= 273)
+                currentTournament.scoreSettings.perfectCatchMultiplier = changeSetting(currentTournament.scoreSettings.perfectCatchMultiplier, id - 270, 1);
 
-            //perfect catch
-            if (id == 270)
-                currentTournament.scoreSettings.perfectCatchMultiplier = Math.clamp(currentTournament.scoreSettings.perfectCatchMultiplier + 0.1f, 0, 9.9f);
+            //scoring mode
+            if (id == 280)
+                currentTournament.scoreSettings.mode = currentTournament.scoreSettings.mode.next();
 
-            if (id == 271)
-                currentTournament.scoreSettings.perfectCatchMultiplier = Math.clamp(currentTournament.scoreSettings.perfectCatchMultiplier - 0.1f, 0, 9.9f);
+            if (id == 281)
+                currentTournament.scoreSettings.mode = currentTournament.scoreSettings.mode.previous();
+
+            //perfect catches count double
+            if (id == 290)
+                currentTournament.scoreSettings.perfectCatchDoubles = !currentTournament.scoreSettings.perfectCatchDoubles;
 
             //gold button owner + preparing status
             if (id == 67)
@@ -164,28 +188,31 @@ public class StandMenu extends AbstractContainerMenu
         }
 
 
-        //gold button non owner
-        if (id == 67 && currentTournament.status.equals(Tournament.Status.PREPARING))
+        //gold button non owner, can sign up while preparing and also after it started
+        if (id == 67 && !currentTournament.status.isDone())
         {
-            //if player is not already signed up in another tournament
-            if (TournamentHandler.getTournamentForPlayer(player) == null)
-            {
-                List<Tournament.PlayerScore> list = currentTournament.playerScores.stream().filter(o -> o.uuid.equals(player.getUUID())).toList();
+            List<Tournament.PlayerScore> list = currentTournament.playerScores.stream().filter(o -> o.uuid.equals(player.getUUID())).toList();
 
-                //if player is not registered, add it
-                if (list.isEmpty())
+            //if player is not registered and not already signed up in another tournament, add it
+            if (list.isEmpty())
+            {
+                if (TournamentHandler.getTournamentForPlayer(player) == null)
                 {
                     currentTournament.playerScores = new ArrayList<>(currentTournament.playerScores)
                     {{
                         add(new Tournament.PlayerScore(player.getUUID(), player.getName().getString(), 0));
                     }};
+
+                    //joined after it started
+                    if (currentTournament.status.equals(Tournament.Status.ACTIVE))
+                        TournamentHandler.playerJoinedActiveTournament(player, currentTournament);
                 }
-                //else remove it
-                else
-                {
-                    currentTournament.playerScores = currentTournament.playerScores.stream()
-                            .filter(o -> !o.equals(list.getFirst())).toList();
-                }
+            }
+            //else remove it, only before it starts
+            else if (currentTournament.status.equals(Tournament.Status.PREPARING))
+            {
+                currentTournament.playerScores = currentTournament.playerScores.stream()
+                        .filter(o -> !o.equals(list.getFirst())).toList();
             }
 
             sbe.sync();

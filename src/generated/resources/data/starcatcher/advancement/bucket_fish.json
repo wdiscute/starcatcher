@@ -1,0 +1,35 @@
+{
+  "parent": "starcatcher:catch_living_fish",
+  "criteria": {
+    "starcaught_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": "starcatcher:starcaught_bucket"
+          },
+          {
+            "items": "starcatcher:starcaught_lava_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.bucket_fish.description"
+    },
+    "icon": {
+      "id": "starcatcher:starcaught_bucket"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.bucket_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "starcaught_bucket"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

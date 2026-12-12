@@ -21,7 +21,7 @@ public class TackleBoxInfiniteStorageSlot extends Slot
     @Override
     public boolean mayPlace(ItemStack stack)
     {
-        return container.getItem(index).isEmpty() && stack.is(SCTags.FISHABLE);
+        return stack.is(SCTags.FISHABLE);
     }
 
     @Override

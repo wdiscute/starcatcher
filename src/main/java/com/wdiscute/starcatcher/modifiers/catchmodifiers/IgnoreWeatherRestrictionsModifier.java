@@ -58,4 +58,10 @@ public class IgnoreWeatherRestrictionsModifier extends AbstractCatchModifier imp
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[IgnoreWeatherRestrictionsModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

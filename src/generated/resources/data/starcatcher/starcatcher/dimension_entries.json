@@ -11,6 +11,10 @@
     {
       "dimension": "minecraft:the_end",
       "looks_like": "the_end"
+    },
+    {
+      "dimension": "minecraft:overworld",
+      "looks_like": "constellations"
     }
   ]
 }

@@ -1,11 +1,12 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlock;
+import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Treasure;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
+import com.wdiscute.starcatcher.sky.StarData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -20,9 +21,13 @@ import java.util.List;
 
 public interface SCDataMaps
 {
-    DataMapType<Item, AquariumBlock.Interaction> AQUARIUM_INTERACTION = DataMapType.builder(
-            Starcatcher.rl("aquarium_interaction"), Registries.ITEM, AquariumBlock.Interaction.CODEC)
-            .synced(AquariumBlock.Interaction.CODEC, true).build();
+    DataMapType<Item, Decoration> AQUARIUM_DECORATION = DataMapType.builder(
+            Starcatcher.rl("aquarium_decoration"), Registries.ITEM, Decoration.CODEC)
+            .synced(Decoration.CODEC, true).build();
+
+    DataMapType<Item, Identifier> AQUARIUM_GROUND = DataMapType.builder(
+                    Starcatcher.rl("aquarium_ground"), Registries.ITEM, Identifier.CODEC)
+            .synced(Identifier.CODEC, true).build();
 
     DataMapType<Item, List<Modifier>> ITEM_MODIFIERS = DataMapType.builder(
             Starcatcher.rl("modifiers"), Registries.ITEM, Modifier.CODEC.listOf()
@@ -43,6 +48,10 @@ public interface SCDataMaps
     DataMapType<FishProperties, Treasure> TREASURE = DataMapType.builder(
             Starcatcher.rl("treasures"), Starcatcher.FISH_REGISTRY_KEY, Treasure.CODEC
     ).synced(Treasure.CODEC, true).build();
+
+    DataMapType<FishProperties, StarData> STAR = DataMapType.builder(
+            Starcatcher.rl("star"), Starcatcher.FISH_REGISTRY_KEY, StarData.CODEC
+    ).synced(StarData.CODEC, true).build();
 
     DataMapType<DimensionType, Identifier> MESSAGE_BACKGROUND = DataMapType.builder(
             Starcatcher.rl("message_background"), Registries.DIMENSION_TYPE, Identifier.CODEC

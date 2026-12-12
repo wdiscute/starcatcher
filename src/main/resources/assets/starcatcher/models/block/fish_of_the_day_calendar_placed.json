@@ -1,0 +1,7 @@
+{
+	"parent": "starcatcher:block/fish_of_the_day_calendar",
+	"textures": {
+		"0": "starcatcher:block/fish_of_the_day_calendar_placed",
+		"particle": "starcatcher:block/fish_of_the_day_calendar_placed"
+	}
+}

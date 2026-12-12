@@ -1,0 +1,10 @@
+{
+  "type": "starcatcher:tackle_box_dye",
+  "box": "#starcatcher:tackle_boxes",
+  "category": "misc",
+  "color": "black",
+  "dye": "#c:dyes/black",
+  "result": {
+    "id": "starcatcher:tackle_box_black"
+  }
+}

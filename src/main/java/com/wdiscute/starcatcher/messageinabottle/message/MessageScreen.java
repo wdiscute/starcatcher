@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.messageinabottle.message;
 
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.SCColors;
@@ -30,12 +31,12 @@ public class MessageScreen extends Screen
         super(Component.empty());
         this.message = message;
         this.screenToReturnTo = screenToReturnTo;
-        Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN);
+        Minecraft.getInstance().player.playSound(SCSounds.PAGE_TURN.get());
     }
 
     public static void openMessageScreen(Message message)
     {
-        Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN);
+        Minecraft.getInstance().player.playSound(SCSounds.PAGE_TURN.get());
         Minecraft.getInstance().setScreenAndShow(new MessageScreen(message));
     }
 
@@ -90,7 +91,7 @@ public class MessageScreen extends Screen
         if(screenToReturnTo != null)
         {
             Minecraft.getInstance().setScreenAndShow(screenToReturnTo);
-            Minecraft.getInstance().player.playSound(SoundEvents.BOOK_PAGE_TURN);
+            Minecraft.getInstance().player.playSound(SCSounds.PAGE_TURN.get());
         }
         else
             super.onClose();

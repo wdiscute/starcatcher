@@ -119,7 +119,7 @@ public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEnt
         }
 
 
-        if (state.stack.is(SCTags.BUCKETABLE_FISHES))
+        if (state.stack.is(SCTags.DISPLAYABLE_FISHES))
         {
             ItemStack fish = state.stack;
 

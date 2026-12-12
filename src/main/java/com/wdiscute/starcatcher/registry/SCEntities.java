@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.messageinabottle.letter.BottledLetterEntity;
 import com.wdiscute.starcatcher.messageinabottle.BrokenBottleEntity;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.sky.StarSkyEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -25,7 +26,8 @@ public interface SCEntities
 
     DeferredHolder<EntityType<?>, EntityType<FishingBobEntity>> FISHING_BOB =
             register("fishing_bob", FishingBobEntity::new, MobCategory.MISC,
-                    b -> b.noSummon().noSave().sized(0.3f, 0.3f));
+                    b -> b.noSummon().noSave().sized(0.3f, 0.3f)
+                            .clientTrackingRange(4).updateInterval(5));
 
     DeferredHolder<EntityType<?>, EntityType<FishEntity>> FISH =
             register("fish", FishEntity::new, MobCategory.WATER_AMBIENT,
@@ -46,6 +48,11 @@ public interface SCEntities
                     .sized(1.375F, 0.5625F)
                     .eyeHeight(0.5625F)
                     .clientTrackingRange(10));
+
+    DeferredHolder<EntityType<?>, EntityType<StarSkyEntity>> STAR_SKY =
+            register("star_sky", StarSkyEntity::new, MobCategory.MISC,
+                    b -> b.noSummon().noSave().sized(0.1f, 0.1f)
+                            .clientTrackingRange(0));
 
     static void register(IEventBus eventBus)
     {

@@ -1,0 +1,29 @@
+{
+  "parent": "starcatcher:perfect_catch",
+  "criteria": {
+    "perfect_streak": {
+      "conditions": {
+        "min_perfect_streak": 5
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.perfect_streak_5.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "starcatcher:silverveil_perch"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.perfect_streak_5.title"
+    }
+  },
+  "requirements": [
+    [
+      "perfect_streak"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

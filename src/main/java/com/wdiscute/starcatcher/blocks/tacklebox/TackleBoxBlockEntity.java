@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.blocks.TickableBlockEntity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -25,6 +26,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -77,12 +79,31 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     private final DyeColor color;
     private Component name;
 
+    public final AnimationState openAnimationState = new AnimationState();
+    public final AnimationState closeAnimationState = new AnimationState();
+
     @Override
     public boolean triggerEvent(int id, int type)
     {
         if (id == 1)
         {
             this.openCount = type;
+
+            if (level != null && level.isClientSide())
+            {
+                int tick = (int) level.getGameTime();
+                if (openCount > 0)
+                {
+                    openAnimationState.startIfStopped(tick);
+                    closeAnimationState.stop();
+                }
+                else
+                {
+                    closeAnimationState.startIfStopped(tick);
+                    openAnimationState.stop();
+                }
+            }
+
             return true;
         }
         else
@@ -109,9 +130,9 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount == 1)
             {
                 this.level.gameEvent(player.getLivingEntity(), GameEvent.CONTAINER_OPEN, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
             }
         }
     }
@@ -126,9 +147,9 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount <= 0)
             {
                 this.level.gameEvent(player.getLivingEntity(), GameEvent.CONTAINER_CLOSE, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
-                this.level.playSound(null, this.worldPosition, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1.3F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
+                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
             }
         }
     }
@@ -215,12 +236,14 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         super(SCBlockEntities.TACKLE_BOX.get(), pos, blockState);
         this.color = color;
+        closeAnimationState.startIfStopped(-20);
     }
 
     public TackleBoxBlockEntity(BlockPos pos, BlockState blockState)
     {
         super(SCBlockEntities.TACKLE_BOX.get(), pos, blockState);
         this.color = TackleBoxBlock.getColorFromBlock(blockState.getBlock());
+        closeAnimationState.startIfStopped(-20);
     }
 
     @Override

@@ -1,0 +1,30 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "top_3": {
+      "conditions": {
+        "max_placement": 3,
+        "min_placement": 2
+      },
+      "trigger": "starcatcher:tournament_finished"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.tournament_top_3.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "starcatcher:trophy_iron"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.tournament_top_3.title"
+    }
+  },
+  "requirements": [
+    [
+      "top_3"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

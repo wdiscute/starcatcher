@@ -2,8 +2,8 @@ package com.wdiscute.starcatcher.registry.sweetspotbehaviour;
 
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.client.Minecraft;
-import net.minecraft.sounds.SoundEvents;
 
 public class LeafSweetSpotBehaviour extends NormalSweetSpotBehaviour
 {
@@ -12,6 +12,6 @@ public class LeafSweetSpotBehaviour extends NormalSweetSpotBehaviour
     {
         super.onHit(instance, ass);
         ass.removed = true;
-        Minecraft.getInstance().player.playSound(SoundEvents.BIG_DRIPLEAF_BREAK, 1f, 1.6f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_LEAF_HIT.get(), 1f, 1.6f);
     }
 }

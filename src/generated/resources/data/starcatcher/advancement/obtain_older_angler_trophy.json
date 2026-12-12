@@ -1,0 +1,34 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "trophy": {
+      "conditions": {
+        "items": [
+          {
+            "items": "starcatcher:trophy_of_the_older_angler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.obtain_older_angler_trophy.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "id": "starcatcher:trophy_of_the_older_angler"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.obtain_older_angler_trophy.title"
+    }
+  },
+  "requirements": [
+    [
+      "trophy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

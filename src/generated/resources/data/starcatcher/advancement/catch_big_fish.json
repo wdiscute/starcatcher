@@ -1,0 +1,67 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "common": {
+      "conditions": {
+        "exclude_golden": true,
+        "max_percentile": 5.0,
+        "rarity": "common"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "epic": {
+      "conditions": {
+        "exclude_golden": true,
+        "max_percentile": 5.0,
+        "rarity": "epic"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "legendary": {
+      "conditions": {
+        "exclude_golden": true,
+        "max_percentile": 5.0,
+        "rarity": "legendary"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "rare": {
+      "conditions": {
+        "exclude_golden": true,
+        "max_percentile": 5.0,
+        "rarity": "rare"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "uncommon": {
+      "conditions": {
+        "exclude_golden": true,
+        "max_percentile": 5.0,
+        "rarity": "uncommon"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_big_fish.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "starcatcher:bigeye_tuna"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_big_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "common",
+      "uncommon",
+      "rare",
+      "epic",
+      "legendary"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

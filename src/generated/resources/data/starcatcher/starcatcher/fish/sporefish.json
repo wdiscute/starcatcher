@@ -12,7 +12,40 @@
     "decay": 1.0,
     "hp": 100,
     "missPenalty": 20,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:spawn_sweetspots",
+        "chance": 0.5,
+        "cooldown": 30,
+        "sudoku_vanish": false,
+        "sweetspot": {
+          "color_as_int": -7639493,
+          "hitbox_size_in_pixels": 22,
+          "is_flip": false,
+          "moving_rate": 0.0,
+          "reward": 0,
+          "sweetspot_type": "starcatcher:mushroom",
+          "texture_path": "starcatcher:textures/gui/minigame/spots/brown_mushroom.png",
+          "vanishing_rate": 0.0
+        }
+      },
+      {
+        "type": "starcatcher:spawn_sweetspots",
+        "chance": 0.5,
+        "cooldown": 40,
+        "sudoku_vanish": false,
+        "sweetspot": {
+          "color_as_int": -1617326,
+          "hitbox_size_in_pixels": 22,
+          "is_flip": false,
+          "moving_rate": 0.0,
+          "reward": 0,
+          "sweetspot_type": "starcatcher:mushroom",
+          "texture_path": "starcatcher:textures/gui/minigame/spots/red_mushroom.png",
+          "vanishing_rate": 0.0
+        }
+      }
+    ],
     "speed": 11,
     "sweetspots": [
       {

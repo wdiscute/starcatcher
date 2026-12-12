@@ -1,0 +1,10 @@
+{
+  "type": "starcatcher:tackle_box_dye",
+  "box": "#starcatcher:tackle_boxes",
+  "category": "misc",
+  "color": "pink",
+  "dye": "#c:dyes/pink",
+  "result": {
+    "id": "starcatcher:tackle_box_pink"
+  }
+}

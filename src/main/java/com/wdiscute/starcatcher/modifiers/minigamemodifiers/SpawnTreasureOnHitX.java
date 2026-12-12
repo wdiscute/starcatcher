@@ -68,4 +68,10 @@ public class SpawnTreasureOnHitX extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[SpawnTreasureOnHitX@" + Integer.toHexString(hashCode()) + "] (hitsToSpawn: " + hitsToSpawn + ")";
+    }
 }

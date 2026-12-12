@@ -1,0 +1,468 @@
+{
+  "add": [
+    {
+      "from": "starcatcher:deepjaw_herring",
+      "to": "starcatcher:joel"
+    },
+    {
+      "from": "starcatcher:joel",
+      "to": "starcatcher:redscaled_tuna"
+    },
+    {
+      "from": "starcatcher:redscaled_tuna",
+      "to": "starcatcher:sea_bass"
+    },
+    {
+      "from": "starcatcher:sea_bass",
+      "to": "starcatcher:dusktail_snapper"
+    },
+    {
+      "from": "starcatcher:dusktail_snapper",
+      "to": "starcatcher:blue_herring"
+    },
+    {
+      "from": "starcatcher:blue_herring",
+      "to": "starcatcher:deepjaw_herring"
+    },
+    {
+      "from": "starcatcher:sea_bass",
+      "to": "starcatcher:ironjaw_herring"
+    },
+    {
+      "from": "starcatcher:ironjaw_herring",
+      "to": "starcatcher:bigeye_tuna"
+    },
+    {
+      "from": "starcatcher:lilac_minnow",
+      "to": "starcatcher:king_of_the_frost"
+    },
+    {
+      "from": "starcatcher:king_of_the_frost",
+      "to": "starcatcher:frostbit_jelly"
+    },
+    {
+      "from": "starcatcher:frostbit_jelly",
+      "to": "starcatcher:cryospine"
+    },
+    {
+      "from": "starcatcher:cryospine",
+      "to": "starcatcher:glimmergill"
+    },
+    {
+      "from": "starcatcher:glimmergill",
+      "to": "starcatcher:king_of_the_frost"
+    },
+    {
+      "from": "starcatcher:azure_crystalback_minnow",
+      "to": "starcatcher:crystalback_minnow"
+    },
+    {
+      "from": "starcatcher:crystalback_minnow",
+      "to": "starcatcher:mothfish"
+    },
+    {
+      "from": "starcatcher:mothfish",
+      "to": "starcatcher:blue_crystal_fin"
+    },
+    {
+      "from": "starcatcher:blue_crystal_fin",
+      "to": "starcatcher:frostgill_chub"
+    },
+    {
+      "from": "starcatcher:frostgill_chub",
+      "to": "starcatcher:aurora"
+    },
+    {
+      "from": "starcatcher:oasis_sturgeon",
+      "to": "starcatcher:cactifish"
+    },
+    {
+      "from": "starcatcher:cactifish",
+      "to": "starcatcher:sandtail"
+    },
+    {
+      "from": "starcatcher:sandtail",
+      "to": "starcatcher:mirage_carp"
+    },
+    {
+      "from": "starcatcher:mirage_carp",
+      "to": "starcatcher:scorchfish"
+    },
+    {
+      "from": "starcatcher:scorchfish",
+      "to": "starcatcher:agave_bream"
+    },
+    {
+      "from": "starcatcher:agave_bream",
+      "to": "starcatcher:oasis_sturgeon"
+    },
+    {
+      "from": "starcatcher:petaldrift_carp",
+      "to": "starcatcher:vesani"
+    },
+    {
+      "from": "starcatcher:vesani",
+      "to": "starcatcher:pink_koi"
+    },
+    {
+      "from": "starcatcher:pink_koi",
+      "to": "starcatcher:rose_siamese_fish"
+    },
+    {
+      "from": "starcatcher:rose_siamese_fish",
+      "to": "starcatcher:blossomfish"
+    },
+    {
+      "from": "starcatcher:crystalback_boreal",
+      "to": "starcatcher:wintery_pike"
+    },
+    {
+      "from": "starcatcher:wintery_pike",
+      "to": "starcatcher:blue_ice_pike"
+    },
+    {
+      "from": "starcatcher:blue_ice_pike",
+      "to": "starcatcher:crystalback_sturgeon"
+    },
+    {
+      "from": "starcatcher:crystalback_sturgeon",
+      "to": "starcatcher:boreal"
+    },
+    {
+      "from": "starcatcher:boreal",
+      "to": "starcatcher:crystalback_trout"
+    },
+    {
+      "from": "starcatcher:crystalback_trout",
+      "to": "starcatcher:icetooth_sturgeon"
+    },
+    {
+      "from": "starcatcher:icetooth_sturgeon",
+      "to": "starcatcher:crystalback_sturgeon"
+    },
+    {
+      "from": "starcatcher:boreal",
+      "to": "starcatcher:frostjaw_trout"
+    },
+    {
+      "from": "starcatcher:willow_bream",
+      "to": "starcatcher:carpenjoe"
+    },
+    {
+      "from": "starcatcher:willow_bream",
+      "to": "starcatcher:silverfin_pike"
+    },
+    {
+      "from": "starcatcher:silverfin_pike",
+      "to": "starcatcher:downfall_bream"
+    },
+    {
+      "from": "starcatcher:downfall_bream",
+      "to": "starcatcher:drifting_bream"
+    },
+    {
+      "from": "starcatcher:carpenjoe",
+      "to": "starcatcher:hollowbelly_darter"
+    },
+    {
+      "from": "starcatcher:hollowbelly_darter",
+      "to": "starcatcher:mistback_chub"
+    },
+    {
+      "from": "starcatcher:mistback_chub",
+      "to": "starcatcher:bluegigi"
+    },
+    {
+      "from": "starcatcher:sage_catfish",
+      "to": "starcatcher:sludge_catfish"
+    },
+    {
+      "from": "starcatcher:sludge_catfish",
+      "to": "starcatcher:pale_carp"
+    },
+    {
+      "from": "starcatcher:pale_carp",
+      "to": "starcatcher:pale_pinfish"
+    },
+    {
+      "from": "starcatcher:pale_pinfish",
+      "to": "starcatcher:sage_catfish"
+    },
+    {
+      "from": "starcatcher:pale_carp",
+      "to": "starcatcher:lily_snapper"
+    },
+    {
+      "from": "starcatcher:lily_snapper",
+      "to": "starcatcher:pinfish"
+    },
+    {
+      "from": "starcatcher:pinfish",
+      "to": "starcatcher:pale_carp"
+    },
+    {
+      "from": "starcatcher:pure_strain",
+      "to": "starcatcher:shroomfish"
+    },
+    {
+      "from": "starcatcher:shroomfish",
+      "to": "starcatcher:petal_bass"
+    },
+    {
+      "from": "starcatcher:petal_bass",
+      "to": "starcatcher:sunflower_carp"
+    },
+    {
+      "from": "starcatcher:sunflower_carp",
+      "to": "starcatcher:sporefish"
+    },
+    {
+      "from": "starcatcher:sporefish",
+      "to": "starcatcher:pure_strain"
+    },
+    {
+      "from": "starcatcher:pure_strain",
+      "to": "starcatcher:livid_bamboo"
+    },
+    {
+      "from": "starcatcher:scorched_bloodsucker",
+      "to": "starcatcher:molten_deepslate_crab"
+    },
+    {
+      "from": "starcatcher:scorched_bloodsucker",
+      "to": "starcatcher:molten_shrimp"
+    },
+    {
+      "from": "starcatcher:molten_deepslate_crab",
+      "to": "starcatcher:pyrotrout"
+    },
+    {
+      "from": "starcatcher:pyrotrout",
+      "to": "starcatcher:obsidian_crab"
+    },
+    {
+      "from": "starcatcher:obsidian_crab",
+      "to": "starcatcher:molten_shrimp"
+    },
+    {
+      "from": "starcatcher:molten_shrimp",
+      "to": "starcatcher:suneater"
+    },
+    {
+      "from": "starcatcher:pyrotrout",
+      "to": "starcatcher:obsidian_eel"
+    },
+    {
+      "from": "starcatcher:stonefish",
+      "to": "starcatcher:whiteveil"
+    },
+    {
+      "from": "starcatcher:whiteveil",
+      "to": "starcatcher:geode_eel"
+    },
+    {
+      "from": "starcatcher:geode_eel",
+      "to": "starcatcher:gold_fan"
+    },
+    {
+      "from": "starcatcher:gold_fan",
+      "to": "starcatcher:dripfin"
+    },
+    {
+      "from": "starcatcher:dripfin",
+      "to": "starcatcher:morganite"
+    },
+    {
+      "from": "starcatcher:geode_eel",
+      "to": "starcatcher:black_eel"
+    },
+    {
+      "from": "starcatcher:black_eel",
+      "to": "starcatcher:fossilized_angelfish"
+    },
+    {
+      "from": "starcatcher:fossilized_angelfish",
+      "to": "starcatcher:yellowstone_fish"
+    },
+    {
+      "from": "starcatcher:yellowstone_fish",
+      "to": "starcatcher:stonefish"
+    },
+    {
+      "from": "starcatcher:ghostly_pike",
+      "to": "starcatcher:deepslatefish"
+    },
+    {
+      "from": "starcatcher:deepslatefish",
+      "to": "starcatcher:aquamarine_pike"
+    },
+    {
+      "from": "starcatcher:aquamarine_pike",
+      "to": "starcatcher:dark_amethyst_snapper"
+    },
+    {
+      "from": "starcatcher:dark_amethyst_snapper",
+      "to": "starcatcher:bright_amethyst_snapper"
+    },
+    {
+      "from": "starcatcher:deepslatefish",
+      "to": "starcatcher:amethystback"
+    },
+    {
+      "from": "starcatcher:amethystback",
+      "to": "starcatcher:garnet_mackerel"
+    },
+    {
+      "from": "starcatcher:sculkfish",
+      "to": "starcatcher:ward"
+    },
+    {
+      "from": "starcatcher:ward",
+      "to": "starcatcher:glowing_dark"
+    },
+    {
+      "from": "starcatcher:cloudfin",
+      "to": "starcatcher:sun_seeking_carp"
+    },
+    {
+      "from": "starcatcher:sun_seeking_carp",
+      "to": "starcatcher:peakdweller"
+    },
+    {
+      "from": "starcatcher:sun_seeking_carp",
+      "to": "starcatcher:sunny_sturgeon"
+    },
+    {
+      "from": "starcatcher:sun_seeking_carp",
+      "to": "starcatcher:twilight_koi"
+    },
+    {
+      "from": "starcatcher:twilight_koi",
+      "to": "starcatcher:rockgill"
+    },
+    {
+      "from": "starcatcher:nebula_squid",
+      "to": "starcatcher:voidbiter"
+    },
+    {
+      "from": "starcatcher:voidbiter",
+      "to": "starcatcher:chorus_minnow"
+    },
+    {
+      "from": "starcatcher:chorus_minnow",
+      "to": "starcatcher:nebula_squid"
+    },
+    {
+      "from": "starcatcher:chorus_minnow",
+      "to": "starcatcher:purple_carp"
+    },
+    {
+      "from": "starcatcher:purple_carp",
+      "to": "starcatcher:voidfin"
+    },
+    {
+      "from": "starcatcher:voidfin",
+      "to": "starcatcher:chorus_crab"
+    },
+    {
+      "from": "starcatcher:chorus_crab",
+      "to": "starcatcher:charfish"
+    },
+    {
+      "from": "starcatcher:charfish",
+      "to": "starcatcher:spacejelly"
+    },
+    {
+      "from": "starcatcher:spacejelly",
+      "to": "starcatcher:end_glow"
+    },
+    {
+      "from": "starcatcher:end_glow",
+      "to": "starcatcher:dreamliner"
+    },
+    {
+      "from": "starcatcher:willish",
+      "to": "starcatcher:glowstone_pufferfish"
+    },
+    {
+      "from": "starcatcher:glowstone_pufferfish",
+      "to": "starcatcher:embergill"
+    },
+    {
+      "from": "starcatcher:glowstone_pufferfish",
+      "to": "starcatcher:cerberay"
+    },
+    {
+      "from": "starcatcher:cerberay",
+      "to": "starcatcher:magma_fish"
+    },
+    {
+      "from": "starcatcher:magma_fish",
+      "to": "starcatcher:glowstone_seeker"
+    },
+    {
+      "from": "starcatcher:glowstone_seeker",
+      "to": "starcatcher:cinder_squid"
+    },
+    {
+      "from": "starcatcher:cinder_squid",
+      "to": "starcatcher:scalding_pike"
+    },
+    {
+      "from": "starcatcher:scalding_pike",
+      "to": "starcatcher:lava_crab"
+    },
+    {
+      "from": "starcatcher:lightning_bass",
+      "to": "starcatcher:ripple_catfish"
+    },
+    {
+      "from": "starcatcher:ripple_catfish",
+      "to": "starcatcher:elderscale"
+    },
+    {
+      "from": "starcatcher:elderscale",
+      "to": "starcatcher:silverveil_perch"
+    },
+    {
+      "from": "starcatcher:silverveil_perch",
+      "to": "starcatcher:lightning_bass"
+    },
+    {
+      "from": "starcatcher:elderscale",
+      "to": "starcatcher:obidontiee"
+    },
+    {
+      "from": "starcatcher:obidontiee",
+      "to": "starcatcher:rainfin"
+    },
+    {
+      "from": "starcatcher:rainfin",
+      "to": "starcatcher:thunder_bass"
+    },
+    {
+      "from": "starcatcher:ripple_catfish",
+      "to": "starcatcher:driftfin"
+    },
+    {
+      "from": "starcatcher:lush_pike",
+      "to": "starcatcher:vivid_moss"
+    },
+    {
+      "from": "starcatcher:vivid_moss",
+      "to": "starcatcher:mossfin"
+    },
+    {
+      "from": "starcatcher:mossfin",
+      "to": "starcatcher:the_quarrish"
+    },
+    {
+      "from": "starcatcher:the_quarrish",
+      "to": "starcatcher:shadowfin"
+    },
+    {
+      "from": "starcatcher:shadowfin",
+      "to": "starcatcher:vivid_moss"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "lightning_bass": {
+      "conditions": {
+        "fish": "starcatcher:lightning_bass"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "thunder_bass": {
+      "conditions": {
+        "fish": "starcatcher:thunder_bass"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_storm_basses.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "starcatcher:thunder_bass"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_storm_basses.title"
+    }
+  },
+  "requirements": [
+    [
+      "thunder_bass"
+    ],
+    [
+      "lightning_bass"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

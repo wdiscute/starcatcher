@@ -1,0 +1,559 @@
+{
+  "parent": "starcatcher:catch_lava_fish",
+  "criteria": {
+    "caves_aquamarine_pike": {
+      "conditions": {
+        "fish": "starcatcher:aquamarine_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_black_eel": {
+      "conditions": {
+        "fish": "starcatcher:black_eel"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_bright_amethyst_snapper": {
+      "conditions": {
+        "fish": "starcatcher:bright_amethyst_snapper"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_dark_amethyst_snapper": {
+      "conditions": {
+        "fish": "starcatcher:dark_amethyst_snapper"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_deepslatefish": {
+      "conditions": {
+        "fish": "starcatcher:deepslatefish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_dripfin": {
+      "conditions": {
+        "fish": "starcatcher:dripfin"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_fossilized_angelfish": {
+      "conditions": {
+        "fish": "starcatcher:fossilized_angelfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_garnet_mackerel": {
+      "conditions": {
+        "fish": "starcatcher:garnet_mackerel"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_geode_eel": {
+      "conditions": {
+        "fish": "starcatcher:geode_eel"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_ghostly_pike": {
+      "conditions": {
+        "fish": "starcatcher:ghostly_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_glowing_dark": {
+      "conditions": {
+        "fish": "starcatcher:glowing_dark"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_gold_fan": {
+      "conditions": {
+        "fish": "starcatcher:gold_fan"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_lush_pike": {
+      "conditions": {
+        "fish": "starcatcher:lush_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_morganite": {
+      "conditions": {
+        "fish": "starcatcher:morganite"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_mossfin": {
+      "conditions": {
+        "fish": "starcatcher:mossfin"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_sculkfish": {
+      "conditions": {
+        "fish": "starcatcher:sculkfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_shadowfin": {
+      "conditions": {
+        "fish": "starcatcher:shadowfin"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_stonefish": {
+      "conditions": {
+        "fish": "starcatcher:stonefish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_the_quarrish": {
+      "conditions": {
+        "fish": "starcatcher:the_quarrish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_vivid_moss": {
+      "conditions": {
+        "fish": "starcatcher:vivid_moss"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_ward": {
+      "conditions": {
+        "fish": "starcatcher:ward"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_whiteveil": {
+      "conditions": {
+        "fish": "starcatcher:whiteveil"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "caves_yellowstone_fish": {
+      "conditions": {
+        "fish": "starcatcher:yellowstone_fish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "cherry_blossomfish": {
+      "conditions": {
+        "fish": "starcatcher:blossomfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "cherry_petaldrift_carp": {
+      "conditions": {
+        "fish": "starcatcher:petaldrift_carp"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "cherry_pink_koi": {
+      "conditions": {
+        "fish": "starcatcher:pink_koi"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "cherry_rose_siamese_fish": {
+      "conditions": {
+        "fish": "starcatcher:rose_siamese_fish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "cherry_vesani": {
+      "conditions": {
+        "fish": "starcatcher:vesani"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_charfish": {
+      "conditions": {
+        "fish": "starcatcher:charfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_chorus_crab": {
+      "conditions": {
+        "fish": "starcatcher:chorus_crab"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_chorus_minnow": {
+      "conditions": {
+        "fish": "starcatcher:chorus_minnow"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_dreamliner": {
+      "conditions": {
+        "fish": "starcatcher:dreamliner"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_end_glow": {
+      "conditions": {
+        "fish": "starcatcher:end_glow"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_nebula_squid": {
+      "conditions": {
+        "fish": "starcatcher:nebula_squid"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_purple_carp": {
+      "conditions": {
+        "fish": "starcatcher:purple_carp"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_spacejelly": {
+      "conditions": {
+        "fish": "starcatcher:spacejelly"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_voidbiter": {
+      "conditions": {
+        "fish": "starcatcher:voidbiter"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "end_voidfin": {
+      "conditions": {
+        "fish": "starcatcher:voidfin"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_cerberay": {
+      "conditions": {
+        "fish": "starcatcher:cerberay"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_cinder_squid": {
+      "conditions": {
+        "fish": "starcatcher:cinder_squid"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_embergill": {
+      "conditions": {
+        "fish": "starcatcher:embergill"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_glowstone_pufferfish": {
+      "conditions": {
+        "fish": "starcatcher:glowstone_pufferfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_glowstone_seeker": {
+      "conditions": {
+        "fish": "starcatcher:glowstone_seeker"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_lava_crab": {
+      "conditions": {
+        "fish": "starcatcher:lava_crab"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_magma_fish": {
+      "conditions": {
+        "fish": "starcatcher:magma_fish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_scalding_pike": {
+      "conditions": {
+        "fish": "starcatcher:scalding_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "nether_willish": {
+      "conditions": {
+        "fish": "starcatcher:willish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_aurora": {
+      "conditions": {
+        "fish": "starcatcher:aurora"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_azure_crystalback_minnow": {
+      "conditions": {
+        "fish": "starcatcher:azure_crystalback_minnow"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_blue_crystal_fin": {
+      "conditions": {
+        "fish": "starcatcher:blue_crystal_fin"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_blue_ice_pike": {
+      "conditions": {
+        "fish": "starcatcher:blue_ice_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_boreal": {
+      "conditions": {
+        "fish": "starcatcher:boreal"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_cryospine": {
+      "conditions": {
+        "fish": "starcatcher:cryospine"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_crystalback_boreal": {
+      "conditions": {
+        "fish": "starcatcher:crystalback_boreal"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_crystalback_minnow": {
+      "conditions": {
+        "fish": "starcatcher:crystalback_minnow"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_crystalback_sturgeon": {
+      "conditions": {
+        "fish": "starcatcher:crystalback_sturgeon"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_crystalback_trout": {
+      "conditions": {
+        "fish": "starcatcher:crystalback_trout"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_frostbit_jelly": {
+      "conditions": {
+        "fish": "starcatcher:frostbit_jelly"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_frostgill_chub": {
+      "conditions": {
+        "fish": "starcatcher:frostgill_chub"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_frostjaw_trout": {
+      "conditions": {
+        "fish": "starcatcher:frostjaw_trout"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_glimmergill": {
+      "conditions": {
+        "fish": "starcatcher:glimmergill"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_icetooth_sturgeon": {
+      "conditions": {
+        "fish": "starcatcher:icetooth_sturgeon"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_king_of_the_frost": {
+      "conditions": {
+        "fish": "starcatcher:king_of_the_frost"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_lilac_minnow": {
+      "conditions": {
+        "fish": "starcatcher:lilac_minnow"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_mothfish": {
+      "conditions": {
+        "fish": "starcatcher:mothfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "snowy_wintery_pike": {
+      "conditions": {
+        "fish": "starcatcher:wintery_pike"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "swamp_lily_snapper": {
+      "conditions": {
+        "fish": "starcatcher:lily_snapper"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "swamp_sage_catfish": {
+      "conditions": {
+        "fish": "starcatcher:sage_catfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "swamp_sludge_catfish": {
+      "conditions": {
+        "fish": "starcatcher:sludge_catfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "warm_agave_bream": {
+      "conditions": {
+        "fish": "starcatcher:agave_bream"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "warm_cactifish": {
+      "conditions": {
+        "fish": "starcatcher:cactifish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "warm_mirage_carp": {
+      "conditions": {
+        "fish": "starcatcher:mirage_carp"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "warm_oasis_sturgeon": {
+      "conditions": {
+        "fish": "starcatcher:oasis_sturgeon"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "warm_sandtail": {
+      "conditions": {
+        "fish": "starcatcher:sandtail"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "warm_scorchfish": {
+      "conditions": {
+        "fish": "starcatcher:scorchfish"
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.catch_every_biome.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "starcatcher:aurora"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.catch_every_biome.title"
+    }
+  },
+  "requirements": [
+    [
+      "snowy_frostjaw_trout",
+      "snowy_crystalback_trout",
+      "snowy_crystalback_boreal",
+      "snowy_wintery_pike",
+      "snowy_blue_ice_pike",
+      "snowy_boreal",
+      "snowy_crystalback_sturgeon",
+      "snowy_icetooth_sturgeon",
+      "snowy_aurora",
+      "snowy_cryospine",
+      "snowy_frostbit_jelly",
+      "snowy_glimmergill",
+      "snowy_king_of_the_frost",
+      "snowy_lilac_minnow",
+      "snowy_azure_crystalback_minnow",
+      "snowy_blue_crystal_fin",
+      "snowy_crystalback_minnow",
+      "snowy_frostgill_chub",
+      "snowy_mothfish"
+    ],
+    [
+      "warm_agave_bream",
+      "warm_cactifish",
+      "warm_mirage_carp",
+      "warm_oasis_sturgeon",
+      "warm_sandtail",
+      "warm_scorchfish"
+    ],
+    [
+      "cherry_blossomfish",
+      "cherry_petaldrift_carp",
+      "cherry_pink_koi",
+      "cherry_rose_siamese_fish",
+      "cherry_vesani"
+    ],
+    [
+      "swamp_lily_snapper",
+      "swamp_sage_catfish",
+      "swamp_sludge_catfish"
+    ],
+    [
+      "caves_black_eel",
+      "caves_geode_eel",
+      "caves_gold_fan",
+      "caves_morganite",
+      "caves_stonefish",
+      "caves_whiteveil",
+      "caves_dripfin",
+      "caves_fossilized_angelfish",
+      "caves_yellowstone_fish",
+      "caves_lush_pike",
+      "caves_mossfin",
+      "caves_shadowfin",
+      "caves_the_quarrish",
+      "caves_vivid_moss",
+      "caves_aquamarine_pike",
+      "caves_bright_amethyst_snapper",
+      "caves_dark_amethyst_snapper",
+      "caves_deepslatefish",
+      "caves_garnet_mackerel",
+      "caves_ghostly_pike",
+      "caves_glowing_dark",
+      "caves_sculkfish",
+      "caves_ward"
+    ],
+    [
+      "nether_cerberay",
+      "nether_cinder_squid",
+      "nether_embergill",
+      "nether_glowstone_pufferfish",
+      "nether_glowstone_seeker",
+      "nether_lava_crab",
+      "nether_magma_fish",
+      "nether_scalding_pike",
+      "nether_willish"
+    ],
+    [
+      "end_charfish",
+      "end_chorus_crab",
+      "end_dreamliner",
+      "end_end_glow",
+      "end_purple_carp",
+      "end_voidbiter",
+      "end_voidfin",
+      "end_chorus_minnow",
+      "end_nebula_squid",
+      "end_spacejelly"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

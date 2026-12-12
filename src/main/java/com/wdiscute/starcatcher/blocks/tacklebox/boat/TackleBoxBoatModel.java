@@ -2,14 +2,15 @@ package com.wdiscute.starcatcher.blocks.tacklebox.boat;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import net.minecraft.client.animation.*;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.world.entity.AnimationState;
 
-public class TackleBoxBoatModel extends EntityModel<TackleBoxBoatState>
+public class TackleBoxBoatModel extends Model<TackleBoxBoatModel.AnimatedState>
 {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl("tackle_box"), "main");
     private final ModelPart root;
@@ -27,12 +28,22 @@ public class TackleBoxBoatModel extends EntityModel<TackleBoxBoatState>
     }
 
     @Override
-    public void setupAnim(TackleBoxBoatState state)
+    public void setupAnim(AnimatedState state)
     {
         this.root.getAllParts().forEach(ModelPart::resetPose);
 
-        this.openAnimation.apply(state.openState, state.ageInTicks);
-        this.closeAnimation.apply(state.closedState, state.ageInTicks);
+        this.openAnimation.apply(state.openState(), state.animationTime());
+        this.closeAnimation.apply(state.closeState(), state.animationTime());
+    }
+
+    //shared between the boat entity and the tackle box block entity renderer
+    public interface AnimatedState
+    {
+        AnimationState openState();
+
+        AnimationState closeState();
+
+        float animationTime();
     }
 
     public static LayerDefinition createBodyLayer()
