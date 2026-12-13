@@ -93,6 +93,10 @@
       "required": false
     },
     {
+      "id": "starcatcher:shroomfish",
+      "required": false
+    },
+    {
       "id": "starcatcher:thunder_bass",
       "required": false
     },

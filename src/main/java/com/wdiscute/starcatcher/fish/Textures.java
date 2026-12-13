@@ -21,6 +21,11 @@ public record Textures(
         return new Textures(tank, rod, handle, buttons, treasure, wheels);
     }
 
+    public Textures withWheels(ScreenUtils.Image wheels)
+    {
+        return new Textures(tank, rod, handle, buttons, treasure, wheels);
+    }
+
     public static final ScreenUtils.Image SURFACE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/tanks/surface.png"), 96, 112);
     public static final ScreenUtils.Image SKY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/tanks/sky.png"), 96, 112);
     public static final ScreenUtils.Image LAVA_OVERWORLD = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/tanks/lava_overworld.png"), 96, 112);
@@ -36,6 +41,7 @@ public record Textures(
     public static final ScreenUtils.Image BUTTONS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/buttons.png"), 112, 64);
     public static final ScreenUtils.Image TREASURE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/treasure.png"), 96, 96);
     public static final ScreenUtils.Image WHEELS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/wheels.png"), 160, 64);
+    public static final ScreenUtils.Image MYCELIUM_WHEELS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/mycelium_wheel.png"), 160, 64);
 
     public static final Textures DEFAULT = new Textures(SURFACE, ROD, HANDLE, BUTTONS, TREASURE, WHEELS);
 

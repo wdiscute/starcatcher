@@ -58,15 +58,13 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
     @Override
     public void registerConditions(BiConsumer<ResourceKey<?>, ICondition> consumer)
     {
-        runningOnlyForConditions = true;
+        //null context = only collect conditions, can run at the same time as the real bootstrap
         bootstrap(null);
         conditionsFps.forEach(pair -> consumer.accept(pair.getFirst(), new ModLoadedCondition(pair.getSecond())));
-        runningOnlyForConditions = false;
 
         super.registerConditions(consumer);
     }
 
-    static boolean runningOnlyForConditions = false;
     static List<Pair<ResourceKey<FishProperties>, String>> conditionsFps = new ArrayList<>();
 
     public static final List<String> MODS_TO_ACTUALLY_DATAGEN =
@@ -112,6 +110,10 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
         //DGUpgradeAquaticFishes.bootstrap(context);
         //DGSpawnFishes.bootstrap(context);
         //DGUnusualFishFishes.bootstrap(context);
+
+        //conditions pass doesnt add anything, dont touch the lists the real bootstrap is filling
+        if (context == null)
+            return;
 
         FishRegistration.ALL_FISHABLE.sort(Comparator.comparing(o -> o.catchInfo().fish().identifier().toLanguageKey()));
         FishRegistration.STARCATCHER_FISHABLE.sort(Comparator.comparing(o -> o.catchInfo().fish().identifier().toLanguageKey()));

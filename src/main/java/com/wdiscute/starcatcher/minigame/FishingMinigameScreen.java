@@ -25,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -104,6 +103,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     protected final List<ActiveSweetSpot> activeSweetSpots = new ArrayList<>();
     protected final List<ActiveSweetSpot> spotsToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
+
+    //only one result is sent per minigame, closing after a win doesn't send a fail
+    protected boolean resultSent = false;
 
     protected final List<AbstractCatchModifier> catchModifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiers = new ArrayList<>();
@@ -306,7 +308,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         rod.render(g, centerX - 118, centerY - 116 + (flip ? 130 : 0),
                 16, 0, 96, 112);
 
-        progressSmooth += ((progress - progressSmooth) / 6) * partialTick;
+        //frame time in ticks, the partial tick is a position inside the tick and adds up to more than a tick per tick on high fps
+        progressSmooth += ((progress - progressSmooth) / 6) * Minecraft.getInstance().getDeltaFrameTime();
 
         float yoffset = progressSmooth == 0 ? 0 : (progressSmooth / (float) hp * 77);
 
@@ -639,7 +642,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             consecutiveHits = 0;
 
             if (SCConfig.ENABLE_MISS_SOUND.get() && modifiers.stream().noneMatch(o -> o.skipMissSound(this)))
-                level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
+                level.playLocalSound(pos.x, pos.y, pos.z, SCSounds.MINIGAME_MISS.get(), SoundSource.BLOCKS, 1, 1, false);
 
             activeSweetSpots.forEach(ass -> ass.behaviour.onMiss(this, ass));
 
@@ -736,7 +739,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
                 tackleSkin.onSuccessfulMinigame(Minecraft.getInstance().player);
 
-                PacketDistributorNeo.sendToServer(new SBFishingCompletedPayload(true, tickCount, awardTreasure, perfectCatch, consecutiveHits));
+                sendResult(new SBFishingCompletedPayload(true, tickCount, awardTreasure, perfectCatch, consecutiveHits));
                 this.onClose();
             }
         }
@@ -749,8 +752,15 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     {
         modifiers.forEach(o -> o.onRemove(this));
 
-        PacketDistributorNeo.sendToServer(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
+        sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
         this.minecraft.popGuiLayer();
+    }
+
+    protected void sendResult(SBFishingCompletedPayload payload)
+    {
+        if (resultSent) return;
+        resultSent = true;
+        PacketDistributorNeo.sendToServer(payload);
     }
 
     public void addParticles(float posInDegrees, int count, int color)

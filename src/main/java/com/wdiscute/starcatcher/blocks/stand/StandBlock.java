@@ -111,9 +111,10 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
     {
         if (!state.is(newState.getBlock()) && state.getValue(CENTER)
                 && level.getBlockEntity(pos) instanceof StandBlockEntity sbe
-                && !level.isClientSide() && sbe.tournament != null)
+                && !level.isClientSide())
         {
-            TournamentHandler.cancelTournament(level, sbe.tournament);
+            //cancels it and refunds every entry cost paid
+            TournamentHandler.cancelTournament(level, sbe.getTournamentOrActive());
         }
 
         super.onRemove(state, level, pos, newState, movedByPiston);

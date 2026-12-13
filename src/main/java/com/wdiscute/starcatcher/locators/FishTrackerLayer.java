@@ -107,6 +107,12 @@ public class FishTrackerLayer implements LayeredDraw.Layer
     @Override
     public void render(GuiGraphics g, float v)
     {
+        //f1 hides the gui
+        if (Minecraft.getInstance().options.hideGui) return;
+
+        //f3 debug screen covers it
+        if (Minecraft.getInstance().options.renderDebug) return;
+
         font = Minecraft.getInstance().font;
         uiX = Minecraft.getInstance().getWindow().getGuiScaledWidth() - imageWidth;
         uiY = Minecraft.getInstance().getWindow().getGuiScaledHeight() - imageHeight - 80;
@@ -128,16 +134,18 @@ public class FishTrackerLayer implements LayeredDraw.Layer
         }
 
         //smoothly moves ui in and out of screen
+        //v is the partial tick on 1.20.1, the frame time in ticks is what 1.21's getRealtimeDeltaTicks gives
+        float frameTicks = Minecraft.getInstance().getDeltaFrameTime();
         if (!shouldShow)
             if (offScreen > -250 + SCConfig.TRACKER_X_OFFSET.get())
-                offScreen -= 15F * v;
+                offScreen -= 15F * frameTicks;
             else
             {
                 offScreen = (float) (-250 + SCConfig.TRACKER_X_OFFSET.get());
                 return;
             }
         else if (offScreen < 0)
-            offScreen += 15F * v;
+            offScreen += 15F * frameTicks;
         else
             offScreen = 0;
 

@@ -18,6 +18,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -26,9 +28,9 @@ import java.util.Optional;
 
 public class StarcatcherFishingRodItem extends Item
 {
-    public StarcatcherFishingRodItem()
+    public StarcatcherFishingRodItem(Properties p)
     {
-        super(new Properties()
+        super(p
                 .rarity(Rarity.EPIC)
                 .fireResistant()
                 .durability(128)
@@ -79,8 +81,7 @@ public class StarcatcherFishingRodItem extends Item
             //play cast sound
             tackleSkin.onCast(player);
 
-            //set player <> bobber link
-            fishingBobAttachment.setUuid(player, entity.getUUID());
+            //bobber links itself to the player, tackle skin is synced to the client for rendering
             SCDataAttachments.set(entity, SCDataAttachments.TACKLE_SKIN.get(), Starcatcher.TACKLE_SKIN_REGISTRY.getKey(tackleSkin));
         }
         //if player is fishing
@@ -88,15 +89,17 @@ public class StarcatcherFishingRodItem extends Item
         {
             Entity maybeEntity = ((ServerLevel) level).getEntity(fishingBobAttachment.getUuid());
 
+            //bobber is gone (unloaded or removed without unlinking), unlink so the next use casts
+            if (!(maybeEntity instanceof FishingBobEntity fbe))
+                SCDataAttachments.remove(player, SCDataAttachments.FISHING_BOB.get());
             //if fish is not biting
-            if (maybeEntity instanceof FishingBobEntity fbe && !fbe.checkBiting())
+            else if (!fbe.tryReel())
             {
                 //play retrieve sound
                 tackleSkin.onRetrieve(player);
 
-                //kill bobber
-                fbe.kill();
-                SCDataAttachments.remove(player, SCDataAttachments.FISHING_BOB.get());
+                //pull hooked entity and kill bobber, also unlinks it from the player
+                fbe.retrieve();
             }
 
             //remove fishing bobber uuid data attachment
@@ -110,6 +113,17 @@ public class StarcatcherFishingRodItem extends Item
     public int getEnchantmentValue()
     {
         return 1;
+    }
+
+    //vanilla fishing rod enchantments (lure, luck of the sea) only check for FishingRodItem on 1.20.1
+    //on 1.21 the rods get them from the fishing_enchantable tag instead
+    //forge uses this for both the enchanting table and books in an anvil
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment)
+    {
+        if (enchantment.category == EnchantmentCategory.FISHING_ROD) return true;
+
+        return super.canApplyAtEnchantingTable(stack, enchantment);
     }
 
     @Override

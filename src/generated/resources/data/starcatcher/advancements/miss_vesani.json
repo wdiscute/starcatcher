@@ -1,0 +1,29 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "miss_vesani": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.miss_vesani.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "starcatcher:vesani"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.miss_vesani.title"
+    }
+  },
+  "requirements": [
+    [
+      "miss_vesani"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

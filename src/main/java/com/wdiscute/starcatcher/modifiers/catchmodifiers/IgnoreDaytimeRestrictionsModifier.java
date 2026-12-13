@@ -58,4 +58,10 @@ public class IgnoreDaytimeRestrictionsModifier extends AbstractCatchModifier imp
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[IgnoreDaytimeRestrictionsModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

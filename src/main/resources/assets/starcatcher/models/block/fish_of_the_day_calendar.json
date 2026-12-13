@@ -1,0 +1,89 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "starcatcher:block/fish_of_the_day_calendar",
+		"particle": "starcatcher:block/fish_of_the_day_calendar"
+	},
+	"elements": [
+		{
+			"name": "page",
+			"from": [3, 1, 15],
+			"to": [13, 15, 16],
+			"faces": {
+				"north": {"uv": [3, 1, 13, 15], "texture": "#0"},
+				"east": {"uv": [12, 1, 13, 15], "texture": "#0"},
+				"south": {"uv": [3, 1, 13, 15], "texture": "#0"},
+				"west": {"uv": [3, 1, 4, 15], "texture": "#0"},
+				"up": {"uv": [3, 1, 13, 2], "texture": "#0"},
+				"down": {"uv": [3, 14, 13, 15], "texture": "#0"}
+			}
+		},
+		{
+			"name": "ring_left",
+			"from": [5, 14, 14.5],
+			"to": [6, 16, 15.5],
+			"faces": {
+				"north": {"uv": [0, 0, 1, 2], "texture": "#0"},
+				"east": {"uv": [1, 0, 2, 2], "texture": "#0"},
+				"south": {"uv": [1, 0, 2, 2], "texture": "#0"},
+				"west": {"uv": [1, 0, 2, 2], "texture": "#0"},
+				"up": {"uv": [0, 0, 1, 1], "texture": "#0"},
+				"down": {"uv": [1, 1, 2, 2], "texture": "#0"}
+			}
+		},
+		{
+			"name": "ring_right",
+			"from": [10, 14, 14.5],
+			"to": [11, 16, 15.5],
+			"faces": {
+				"north": {"uv": [0, 0, 1, 2], "texture": "#0"},
+				"east": {"uv": [1, 0, 2, 2], "texture": "#0"},
+				"south": {"uv": [1, 0, 2, 2], "texture": "#0"},
+				"west": {"uv": [1, 0, 2, 2], "texture": "#0"},
+				"up": {"uv": [0, 0, 1, 1], "texture": "#0"},
+				"down": {"uv": [1, 1, 2, 2], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [91.46, 12.96, 4.11],
+			"translation": [-0.5, 3, -1.25],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [91.46, 12.96, 4.11],
+			"translation": [-0.5, 3.25, -1.25],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, -51.25, 0],
+			"translation": [2, 4, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"firstperson_lefthand": {
+			"rotation": [0, -54, 0],
+			"translation": [2.5, 4, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 3, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"translation": [5.5, -2.75, 0]
+		},
+		"head": {
+			"translation": [0, 0, -14.75]
+		},
+		"fixed": {
+			"translation": [0, 0, -4.75],
+			"scale": [0.75, 0.75, 0.75]
+		},
+		"on_shelf": {
+			"translation": [0, 0, -11]
+		}
+	}
+}

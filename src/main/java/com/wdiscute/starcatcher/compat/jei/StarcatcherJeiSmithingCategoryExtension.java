@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.compat.jei;
 
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
+import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipeHolder;
 import com.wdiscute.starcatcher.registry.SCItems;
 import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.common.platform.Services;
@@ -13,7 +14,7 @@ import net.nikdo53.neobackports.utils.recipe.input.SmithingRecipeInput;
 import java.util.Arrays;
 import java.util.List;
 
-public class StarcatcherJeiSmithingCategoryExtension extends SmithingCategoryExtension<StarcatcherRodRecipe>
+public class StarcatcherJeiSmithingCategoryExtension extends SmithingCategoryExtension<StarcatcherRodRecipeHolder>
 {
     public StarcatcherJeiSmithingCategoryExtension()
     {
@@ -21,26 +22,30 @@ public class StarcatcherJeiSmithingCategoryExtension extends SmithingCategoryExt
     }
 
     @Override
-    public <T extends IIngredientAcceptor<T>> void setTemplate(StarcatcherRodRecipe recipe, T ingredientAcceptor)
+    public <T extends IIngredientAcceptor<T>> void setTemplate(StarcatcherRodRecipeHolder holder, T ingredientAcceptor)
     {
+        StarcatcherRodRecipe recipe = holder.getRodRecipe();
         ingredientAcceptor.addItemStack(Arrays.stream(recipe.template().getItems()).findFirst().get());
     }
 
     @Override
-    public <T extends IIngredientAcceptor<T>> void setBase(StarcatcherRodRecipe recipe, T ingredientAcceptor)
+    public <T extends IIngredientAcceptor<T>> void setBase(StarcatcherRodRecipeHolder holder, T ingredientAcceptor)
     {
+        StarcatcherRodRecipe recipe = holder.getRodRecipe();
         ingredientAcceptor.addItemStack(Arrays.stream(recipe.rod().getItems()).findFirst().get());
     }
 
     @Override
-    public <T extends IIngredientAcceptor<T>> void setAddition(StarcatcherRodRecipe recipe, T ingredientAcceptor)
+    public <T extends IIngredientAcceptor<T>> void setAddition(StarcatcherRodRecipeHolder holder, T ingredientAcceptor)
     {
+        StarcatcherRodRecipe recipe = holder.getRodRecipe();
         ingredientAcceptor.addItemStack(Arrays.stream(recipe.material().getItems()).findFirst().get());
     }
 
     @Override
-    public <T extends IIngredientAcceptor<T>> void setOutput(StarcatcherRodRecipe recipe, T ingredientAcceptor)
+    public <T extends IIngredientAcceptor<T>> void setOutput(StarcatcherRodRecipeHolder holder, T ingredientAcceptor)
     {
+        StarcatcherRodRecipe recipe = holder.getRodRecipe();
         Ingredient templateIngredient = recipe.template();
         Ingredient additionIngredient = recipe.material();
 

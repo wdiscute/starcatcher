@@ -1,6 +1,8 @@
 package com.wdiscute.starcatcher.messageinabottle;
 
-import net.minecraft.sounds.SoundEvents;
+import com.wdiscute.starcatcher.registry.SCSounds;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -13,9 +15,9 @@ import net.minecraft.world.level.Level;
 public class BrokenBottleItem extends Item
 {
 
-    public BrokenBottleItem()
+    public BrokenBottleItem(Properties p)
     {
-        super(new Item.Properties().stacksTo(16));
+        super(p.stacksTo(16));
     }
 
     @Override
@@ -26,7 +28,7 @@ public class BrokenBottleItem extends Item
                 player.getX(),
                 player.getY(),
                 player.getZ(),
-                SoundEvents.GLASS_PLACE,
+                SCSounds.BOTTLE_THROW.get(),
                 SoundSource.NEUTRAL,
                 0.5F,
                 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
@@ -37,7 +39,7 @@ public class BrokenBottleItem extends Item
                 player.getX(),
                 player.getY(),
                 player.getZ(),
-                SoundEvents.PLAYER_ATTACK_SWEEP,
+                SCSounds.BOTTLE_THROW_WHOOSH.get(),
                 SoundSource.NEUTRAL,
                 0.5F,
                 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)

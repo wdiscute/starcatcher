@@ -28,11 +28,11 @@ public class DGSCItemModelProvider extends ItemModelProvider
 
         //non bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_BUCKETABLE_FISH_REGISTRY.getEntries())
-            simpleItem((DeferredItem<? extends Item>) item);
+            simpleFish((DeferredItem<? extends Item>) item);
 
         //non fish fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_FISH_FISH_REGISTRY.getEntries())
-            simpleItem((DeferredItem<? extends Item>) item);
+            simpleFish((DeferredItem<? extends Item>) item);
 
         //trash
         simpleItem(BOOT);
@@ -80,6 +80,7 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleItem(OXIDISED_COPPER_HOOK);
         simpleItem(FROZEN_HOOK);
         simpleItem(RUSTY_HOOK);
+        simpleItem(WOOD_HOOK);
         simpleItem(ECHOING_HOOK);
 
         //bobbers
@@ -176,6 +177,9 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleBlockItem(BAMBOO_FISH_PLAQUE.get());
         simpleBlockItem(ACACIA_FISH_PLAQUE.get());
         simpleBlockItem(MANGROVE_FISH_PLAQUE.get());
+
+        simpleBlockItem(FISH_OF_THE_DAY_CALENDAR.get());
+
     }
 
     private ItemModelBuilder simpleItem(DeferredItem<? extends Item> item)

@@ -16,6 +16,9 @@ public class TackleBoxStorageSlot extends Slot
     @Override
     public boolean mayPlace(ItemStack stack)
     {
+        //tackle boxes can never go inside tackle boxes, the held one would end up containing itself
+        if (stack.is(SCTags.TACKLE_BOXES)) return false;
+
         return !SCConfig.RESTRICT_TACKLE_BOX_TO_TAG.get() || stack.is(SCTags.PLACEABLE_IN_TACKLE_BOX);
     }
 

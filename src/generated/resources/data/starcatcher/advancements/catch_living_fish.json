@@ -1,0 +1,32 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "entity": {
+      "conditions": {
+        "require_entity": true
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.catch_living_fish.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "starcatcher:pink_koi"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.catch_living_fish.title"
+    }
+  },
+  "requirements": [
+    [
+      "entity"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,17 @@
+{
+  "type": "starcatcher:tackle_box_dye",
+  "box": {
+    "tag": "starcatcher:tackle_box_boats"
+  },
+  "category": "misc",
+  "color": "magenta",
+  "dye": {
+    "tag": "forge:dyes/magenta"
+  },
+  "result": {
+    "item": "starcatcher:oak_tackle_box_boat",
+    "tag": {
+      "starcatcher:tackle_box_color": "magenta"
+    }
+  }
+}

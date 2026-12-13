@@ -51,4 +51,10 @@ public class FlipSweetSpotsOnMissModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[FlipSweetSpotsOnMissModifier@" + Integer.toHexString(hashCode()) + "] (chance: " + chance + ")";
+    }
 }

@@ -41,11 +41,11 @@
       "required": false
     },
     {
-      "id": "starcatcher:scorched_bloodsucker",
+      "id": "starcatcher:pure_strain",
       "required": false
     },
     {
-      "id": "starcatcher:shroomfish",
+      "id": "starcatcher:scorched_bloodsucker",
       "required": false
     },
     {

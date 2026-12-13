@@ -56,13 +56,16 @@ public class DGSCDataGenerators
         gen.addProvider(event.includeServer(), itp);
 
         //advancements
-        //gen.addProvider(event.includeServer(), new DGSCAdvancementProvider(output, lookupProvider, existingFileHelper));
+        gen.addProvider(event.includeServer(), new DGSCAdvancementProvider(output, lookupProvider, existingFileHelper));
 
         //loot modifiers
         //gen.addProvider(event.includeServer(), new DGSCLootModifiers(output));
 
         //biome tags
         gen.addProvider(event.includeServer(), new DGSCBiomeTagsProvider(output, lookupProvider, existingFileHelper));
+
+        //entity type tags
+        gen.addProvider(event.includeServer(), new DGSCEntityTypeTagsProvider(output, lookupProvider, existingFileHelper));
 
         //loot table
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Collections.emptySet(),
@@ -75,7 +78,7 @@ public class DGSCDataGenerators
         gen.addProvider(event.includeServer(), new DGSCDataMapsProvider(output, lookupProvider));
 
         //data entries
-        SCDGDataEntriesProvider.start(gen, output, event.includeServer());
+        DGSCDataEntriesProvider.start(gen, output, event.includeServer());
 
     }
 }

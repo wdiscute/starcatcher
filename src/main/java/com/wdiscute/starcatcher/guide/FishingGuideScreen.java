@@ -15,6 +15,7 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.fish.*;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.data.network.SBSpeedReaderPayload;
 import com.wdiscute.starcatcher.data.network.SBTrackFishPayload;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageScreen;
@@ -30,21 +31,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -97,6 +96,7 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image HELP_PAGE_AQUARIUM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_aquarium.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_DISPLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_display.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_TROPHIES = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies.png"), 420, 260);
+    private static final ScreenUtils.Image HELP_PAGE_FISH_OF_THE_DAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_fotd_golden.png"), 420, 260);
 
     private static final ScreenUtils.Image ARROW_PREVIOUS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous.png"), 420, 260);
     private static final ScreenUtils.Image ARROW_PREVIOUS_PRESSED = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous_pressed.png"), 420, 260);
@@ -123,7 +123,8 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/entity.png"), 14, 14);
     private static final ScreenUtils.Image ALWAYS_ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/always_entity.png"), 14, 14);
 
-    public static final int MAX_HELP_PAGES = 12;
+    public static final int MAX_HELP_PAGES = 13;
+    public static final String WIKI_URL = "https://cloudywd.dev/mods/starcatcher/wiki/";
 
     private final List<ItemStack> tackleBoxes = new ArrayList<>();
     private final List<ItemStack> baits = new ArrayList<>();
@@ -136,6 +137,7 @@ public class FishingGuideScreen extends Screen
     private final ItemStack missingnoStack;
     private static ItemStack rodIcon;
     private static ItemStack sweetspotsIcon;
+    private static ItemStack fishOfTheDayIcon;
     private static ItemStack treasureIcon;
     private static ItemStack standIcon;
     private static ItemStack letterIcon;
@@ -178,11 +180,18 @@ public class FishingGuideScreen extends Screen
 
     boolean clicked;
 
+    //clicks happen on release, only count it if the press was also in this screen
+    boolean pressedInGuide;
+
     int leftPageScroll = 0;
     int rightPageScroll = 0;
 
     float highlightLeftAlpha = 0;
     float highlightRightAlpha = 0;
+
+    //speed reader advancement
+    long speedReaderStart = -1;
+    boolean turningPageFromScroll;
 
     int arrowPressedFromScrollDecay;
     boolean arrowPreviousPressed;
@@ -211,8 +220,16 @@ public class FishingGuideScreen extends Screen
 
     EditBox signedNameEditBox;
 
+    final TapAnimation compassTap = new TapAnimation();
+
     FishProperties trackedFP;
     ResourceLocation trackedRL;
+
+    //set when opened from jei/emi, jumps to this fish's entry on init
+    FishProperties openOnEntry = null;
+
+    //set when opened from jei/emi, closing goes back to it
+    Screen parent = null;
 
     @Override
     protected void init()
@@ -225,14 +242,15 @@ public class FishingGuideScreen extends Screen
         uiX = (width - imageWidth) / 2;
         uiY = (height - imageHeight) / 2;
 
-        //editbox for cover
+        //editbox for cover, keep whatever was typed if the screen is rebuilt
+        String signedName = signedNameEditBox != null ? signedNameEditBox.getValue() : (signedGuide == null ? "" : signedGuide.signature());
         this.signedNameEditBox = new EditBox(this.font, uiX + 240, uiY + 102, 103, 12, translatable("container.repair"));
         this.signedNameEditBox.setTextColor(0xff937d70);
         this.signedNameEditBox.setBordered(false);
         this.signedNameEditBox.setMaxLength(20);
         this.signedNameEditBox.setTextShadow(false);
         this.signedNameEditBox.setCanLoseFocus(true);
-        this.signedNameEditBox.setValue(signedGuide == null ? "" : signedGuide.signature());
+        this.signedNameEditBox.setValue(signedName);
         this.addWidget(this.signedNameEditBox);
         this.signedNameEditBox.setEditable(signedGuide == null);
 
@@ -307,6 +325,33 @@ public class FishingGuideScreen extends Screen
                 page = i / 2;
             }
         }
+
+        //opened from jei/emi, go to that entry instead of the tracked one
+        if (openOnEntry != null)
+        {
+            goToEntry(openOnEntry);
+
+            //only once, init runs again when the window is resized
+            openOnEntry = null;
+        }
+    }
+
+    //turns to the page of that entry and highlights it, does nothing if it has no entry
+    private void goToEntry(FishProperties fp)
+    {
+        for (int i = 0; i < entries.size(); i++)
+        {
+            if (entries.get(i).equals(fp))
+            {
+                menu = MenuEntry.ENTRY;
+                page = i / 2;
+
+                if (i % 2 == 0)
+                    highlightLeftAlpha = 0.5f;
+                else
+                    highlightRightAlpha = 0.5f;
+            }
+        }
     }
 
     ResourceLocation cachedRL = null;
@@ -371,7 +416,7 @@ public class FishingGuideScreen extends Screen
 
             case INDEX ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 if (page == 0)
                     menu = MenuEntry.COVER;
@@ -381,7 +426,7 @@ public class FishingGuideScreen extends Screen
 
             case HELP ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 if (page == 0)
                 {
@@ -394,7 +439,7 @@ public class FishingGuideScreen extends Screen
 
             case ENTRY ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 if (page == 0)
                 {
@@ -415,7 +460,7 @@ public class FishingGuideScreen extends Screen
 
             case LAST ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
                 page = entries.size() / 2 - 1;
                 menu = MenuEntry.ENTRY;
             }
@@ -429,14 +474,14 @@ public class FishingGuideScreen extends Screen
         {
             case COVER ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
                 menu = MenuEntry.INDEX;
                 page = 0;
             }
 
             case INDEX ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 int entriesOnCurrentAndPreviousPages = (page == 0) ? 49 : 49 + (page * 98);
 
@@ -458,7 +503,7 @@ public class FishingGuideScreen extends Screen
 
             case HELP ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
                 if (page == MAX_HELP_PAGES)
                 {
                     menu = MenuEntry.ENTRY;
@@ -472,7 +517,7 @@ public class FishingGuideScreen extends Screen
 
             case ENTRY ->
             {
-                player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                player.playSound(SCSounds.PAGE_TURN.get());
 
                 int entriesOnCurrentAndPreviousPages = (page + 1) * 2;
 
@@ -496,12 +541,19 @@ public class FishingGuideScreen extends Screen
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button)
     {
+        //ignore releases from a press on another screen, like the "open in browser" button of the wiki link
+        if (!pressedInGuide) return super.mouseReleased(mouseX, mouseY, button);
+        pressedInGuide = false;
+
         double x = mouseX - uiX;
         double y = mouseY - uiY;
 
         arrowIndexPressed = false;
         arrowNextPressed = false;
         arrowPreviousPressed = false;
+
+        //clicking instead of scrolling doesnt count for the speed reader
+        if (!turningPageFromScroll) speedReaderStart = -1;
 
         //previous arrow
         if (x > 49 && x < 69 && y > 203 && y < 217)
@@ -520,7 +572,7 @@ public class FishingGuideScreen extends Screen
         //index arrow
         if (!(menu.equals(MenuEntry.INDEX) && page == 0) && !menu.equals(MenuEntry.COVER) && x > 174 && x < 196 && y > 202 && y < 216)
         {
-            player.playSound(SoundEvents.BOOK_PAGE_TURN);
+            player.playSound(SCSounds.PAGE_TURN.get());
             menu = MenuEntry.INDEX;
             page = 0;
             return true;
@@ -533,8 +585,8 @@ public class FishingGuideScreen extends Screen
             ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fishProperties);
             if (key != null)
                 PacketDistributorNeo.sendToServer(new SBTrackFishPayload(key));
-            player.playSound(SoundEvents.GLASS_HIT);
-            player.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.3f, 0.6f);
+            player.playSound(SCSounds.GUIDE_TRACK_FISH.get());
+            player.playSound(SCSounds.UI_AMETHYST_LAYER.get(), 0.3f, 0.6f);
         }
 
         //track fish right
@@ -544,8 +596,8 @@ public class FishingGuideScreen extends Screen
             ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fishProperties);
             if (key != null)
                 PacketDistributorNeo.sendToServer(new SBTrackFishPayload(key));
-            player.playSound(SoundEvents.GLASS_HIT);
-            player.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.3f, 0.6f);
+            player.playSound(SCSounds.GUIDE_TRACK_FISH.get());
+            player.playSound(SCSounds.UI_AMETHYST_LAYER.get(), 0.3f, 0.6f);
         }
 
         if (button == 0)
@@ -562,7 +614,7 @@ public class FishingGuideScreen extends Screen
 
         //if hovering scrollable on left
         if (x > 53 && x < 189 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
-            (page == 1 || page == 5 || page == 6 || page == 10))
+            (page == 1 || page == 6 || page == 7 || page == 11))
         {
             if (delta < 0)
                 leftPageScroll++;
@@ -573,7 +625,7 @@ public class FishingGuideScreen extends Screen
         {
             //if hovering scrollable on right
             if (x > 212 && x < 356 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
-                (page == 5 || page == 6 || page == 8 || page == 12))
+                (page == 6 || page == 7 || page == 9 || page == 13))
             {
                 if (delta < 0)
                     rightPageScroll++;
@@ -585,15 +637,32 @@ public class FishingGuideScreen extends Screen
                 //if not hovering either scrollables, scroll page
                 if (delta > 0)
                 {
+                    pressedInGuide = true;
+                    turningPageFromScroll = true;
                     mouseReleased(uiX + 50, uiY + 210, 0);
+                    turningPageFromScroll = false;
                     arrowPreviousPressed = true;
                     arrowPressedFromScrollDecay = 2;
                 }
                 else
                 {
+                    //start counting when scrolling away from the cover
+                    if (menu.equals(MenuEntry.COVER)) speedReaderStart = Util.getMillis();
+
+                    pressedInGuide = true;
+                    turningPageFromScroll = true;
                     mouseReleased(uiX + 340, uiY + 210, 0);
+                    turningPageFromScroll = false;
                     arrowNextPressed = true;
                     arrowPressedFromScrollDecay = 2;
+
+                    //reached the last page from the cover fast enough
+                    if (menu.equals(MenuEntry.LAST) && speedReaderStart != -1)
+                    {
+                        if (Util.getMillis() - speedReaderStart <= 3000)
+                            PacketDistributorNeo.sendToServer(SBSpeedReaderPayload.INSTANCE);
+                        speedReaderStart = -1;
+                    }
                 }
             }
         }
@@ -605,6 +674,8 @@ public class FishingGuideScreen extends Screen
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
+        pressedInGuide = true;
+
         double x = mouseX - uiX;
         double y = mouseY - uiY;
 
@@ -630,16 +701,18 @@ public class FishingGuideScreen extends Screen
         //compass bottom
         if (x > 17 && x < 46 && y > 37 && y < 63)
         {
+            compassTap.start(mouseX, mouseY);
+
             if (isCompassOpen)
             {
-                player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.1f, 1.2f + level.getRandom().nextFloat() / 10);
-                player.playSound(SoundEvents.GLASS_STEP, 0.4f, 1.2f);
+                player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.1f, 1.2f + level.getRandom().nextFloat() / 10);
+                player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.4f, 1.2f);
                 compassRotation += Utils.r.nextInt(40) - 20;
             }
             else
             {
-                player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 1.3f);
-                player.playSound(SoundEvents.GLASS_STEP, 0.8f, 1.2f);
+                player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.5f, 1.3f);
+                player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.8f, 1.2f);
                 isCompassOpen = true;
             }
         }
@@ -647,8 +720,9 @@ public class FishingGuideScreen extends Screen
         //compass top
         if (x > 40 && x < 76 && y > 1 && y < 39 && isCompassOpen)
         {
-            player.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 0.6f);
-            player.playSound(SoundEvents.GLASS_STEP, 0.8f, 0.6f);
+            compassTap.start(mouseX, mouseY);
+            player.playSound(SCSounds.GUIDE_COMPASS.get(), 0.5f, 0.6f);
+            player.playSound(SCSounds.UI_GLASS_LAYER.get(), 0.8f, 0.6f);
             isCompassOpen = false;
         }
 
@@ -683,6 +757,7 @@ public class FishingGuideScreen extends Screen
     public void tick()
     {
         super.tick();
+        compassTap.tick();
         highlightLeftAlpha -= 0.025f;
         highlightRightAlpha -= 0.025f;
         arrowPressedFromScrollDecay--;
@@ -875,6 +950,8 @@ public class FishingGuideScreen extends Screen
 
         clicked = false;
 
+        compassTap.render(g, SCColors.WHITE);
+
         ScreenUtils.Tooltip.render(g, font, mouseX, mouseY);
     }
 
@@ -970,22 +1047,83 @@ public class FishingGuideScreen extends Screen
                 renderItemWithHoverAndEmi(g, treasureIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
-            //sweet-spot types
+            //fish of the day & golden fish
             case 3 ->
+            {
+                HELP_PAGE_FISH_OF_THE_DAY.render(g, uiX, uiY);
+                renderItemWithHoverAndEmi(g, fishOfTheDayIcon, uiX + 166, uiY + 39, mouseX, mouseY);
+
+                Level level = Minecraft.getInstance().level;
+                FishProperties fp = level == null ? null : FishOfTheDay.getFP(level);
+
+                //golden fish icon, golden version of today's fish
+                ItemStack goldenStack = fp == null ? new ItemStack(SCItems.PETALDRIFT_CARP.get()) : fp.catchInfo().fish().toStack();
+                SCDataComponents.set(goldenStack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
+                ScreenUtils.item(g, goldenStack, uiX + 321, uiY + 39);
+
+                //today's fish, same layout as the calendar overlay (header, icon, name, caught) centered on the left page
+                int centerX = uiX + 122;
+
+                //moves the whole today's fish block down
+                int fotdOffset = 10;
+
+                ScreenUtils.centeredText(g, font, translatable("gui.guide.fish_of_the_day.today"),
+                        centerX, uiY + 128 + fotdOffset, SCColors.GUIDE_TEXT_DARK, false);
+
+                //no fish today
+                if (fp == null)
+                {
+                    ScreenUtils.centeredText(g, font, translatable("gui.guide.fish_of_the_day.none"),
+                            centerX, uiY + 151 + fotdOffset, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+                    return;
+                }
+
+                FishCaughtCounter fcc = fishCaughtCounterMap.get(fp.toLoc(level));
+
+                //fish icon, click to open its entry
+                int iconX = centerX - 8;
+                int iconY = uiY + 140 + fotdOffset;
+                ItemStack fishStack = fp.catchInfo().fish().toStack();
+                ScreenUtils.fill(g, iconX - 1, iconY - 1, 18, 18, SCColors.GUIDE_WHITE);
+                ScreenUtils.item(g, fishStack, iconX, iconY);
+                if (mouseX > iconX && mouseX < iconX + 16 && mouseY > iconY && mouseY < iconY + 16)
+                {
+                    ScreenUtils.outline(g, iconX - 2, iconY - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
+                    ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc == null ? 0 : fcc.count()));
+
+                    if (clicked)
+                    {
+                        clicked = false;
+                        player.playSound(SCSounds.PAGE_TURN.get());
+                        goToEntry(fp);
+                    }
+                }
+
+                //fish name
+                ScreenUtils.centeredText(g, font, fp.getDisplayName(),
+                        centerX, uiY + 161 + fotdOffset, SCColors.GUIDE_TEXT_DARK, false);
+
+                //times caught, same text as the overlay
+                ScreenUtils.centeredText(g, font, Component.translatable("gui.starcatcher.fish_of_the_day.caught", fcc == null ? 0 : fcc.count()),
+                        centerX, uiY + 172 + fotdOffset, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+            }
+
+            //sweet-spot types (no index entry, only reachable by turning pages)
+            case 4 ->
             {
                 HELP_PAGE_SWEETSPOTS.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, sweetspotsIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //upgrades
-            case 4 ->
+            case 5 ->
             {
                 HELP_PAGE_UPGRADES.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, upgradeIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //hooks & bobbers & baits
-            case 5 ->
+            case 6 ->
             {
                 HELP_PAGE_HOOKS_BOBBERS_BAITS.render(g, uiX, uiY);
 
@@ -1003,7 +1141,7 @@ public class FishingGuideScreen extends Screen
             }
 
             //cosmetics
-            case 6 ->
+            case 7 ->
             {
                 HELP_PAGE_COSMETICS.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, cosmeticsIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1017,14 +1155,14 @@ public class FishingGuideScreen extends Screen
             }
 
             //tournaments
-            case 7 ->
+            case 8 ->
             {
                 HELP_PAGE_TOURNAMENTS.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, standIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //message-in-a-bottle
-            case 8 ->
+            case 9 ->
             {
                 HELP_PAGE_MESSAGES.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, letterIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1052,7 +1190,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll--;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
                 //if clicked on right arrow
@@ -1062,12 +1200,12 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll++;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
 
                 //messages found text
-                ScreenUtils.centeredText(g, font, translatable("gui.guide.page.8.left.messages_found"),
+                ScreenUtils.centeredText(g, font, translatable("gui.guide.page.9.left.messages_found"),
                         uiX + 286, uiY + 157, SCColors.GUIDE_TEXT_DARK, false);
 
                 //scrollable messages icons
@@ -1096,14 +1234,14 @@ public class FishingGuideScreen extends Screen
             }
 
             //selling bin
-            case 9 ->
+            case 10 ->
             {
                 HELP_PAGE_SELLING.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, sellingBinIcon, uiX + 166, uiY + 39, mouseX, mouseY);
             }
 
             //aquariums
-            case 10 ->
+            case 11 ->
             {
                 HELP_PAGE_AQUARIUM.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, aquariumIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1113,7 +1251,7 @@ public class FishingGuideScreen extends Screen
             }
 
             //selling bin
-            case 11 ->
+            case 12 ->
             {
                 HELP_PAGE_DISPLAY.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, displayIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1122,7 +1260,7 @@ public class FishingGuideScreen extends Screen
             }
 
             //stats and trophies
-            case 12 ->
+            case 13 ->
             {
                 HELP_PAGE_TROPHIES.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, letterIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1195,7 +1333,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll--;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
                 //if clicked on right arrow
@@ -1205,7 +1343,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked)
                     {
                         rightPageScroll++;
-                        player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
 
@@ -1257,7 +1395,7 @@ public class FishingGuideScreen extends Screen
                     if (clicked && mouseX > xx + (i * 20) - 2 && mouseX < xx + (i * 20) + 17 && mouseY > uiY + 47 - 2 && mouseY < uiY + 47 + 17)
                     {
                         clicked = false;
-                        player.playSound(SoundEvents.BOOK_PAGE_TURN);
+                        player.playSound(SCSounds.PAGE_TURN.get());
                         menu = MenuEntry.HELP;
                         switch (i)
                         {
@@ -1265,8 +1403,8 @@ public class FishingGuideScreen extends Screen
                             case 1 -> page = 1;
                             case 2 -> page = 2;
                             case 3 -> page = 3;
-                            case 4 -> page = 4;
-                            case 5 -> page = 5;
+                            case 4 -> page = 5;
+                            case 5 -> page = 6;
                         }
                         if (i == 6) menu = MenuEntry.SETTINGS;
                     }
@@ -1285,17 +1423,25 @@ public class FishingGuideScreen extends Screen
                         if (clicked)
                         {
                             clicked = false;
-                            player.playSound(SoundEvents.BOOK_PAGE_TURN);
-                            menu = MenuEntry.HELP;
-                            switch (i)
+                            player.playSound(SCSounds.PAGE_TURN.get());
+
+                            //wiki, opens the link (asks for confirmation first like chat links)
+                            if (i == 13)
                             {
-                                case 7 -> page = 6;
-                                case 8 -> page = 7;
-                                case 9 -> page = 8;
-                                case 10 -> page = 9;
-                                case 11 -> page = 10;
-                                case 12 -> page = 11;
-                                case 13 -> page = 12;
+                                ConfirmLinkScreen.confirmLinkNow(WIKI_URL, this, true);
+                            }
+                            else
+                            {
+                                menu = MenuEntry.HELP;
+                                switch (i)
+                                {
+                                    case 7 -> page = 7;
+                                    case 8 -> page = 8;
+                                    case 9 -> page = 9;
+                                    case 10 -> page = 10;
+                                    case 11 -> page = 11;
+                                    case 12 -> page = 13;
+                                }
                             }
                         }
                     }
@@ -1420,7 +1566,7 @@ public class FishingGuideScreen extends Screen
                     leftPageScroll--;
                 else
                     rightPageScroll--;
-                player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
             }
         }
         //if hovering on right arrow
@@ -1429,7 +1575,7 @@ public class FishingGuideScreen extends Screen
             ARROW_RIGHT_HIGHLIGHT.render(guiGraphics, uiX + 171 + offset, uiY + 170);
             if (clicked)
             {
-                player.playSound(SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, 0.3f, 1f);
+                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                 if (isLeftPage)
                     leftPageScroll++;
                 else
@@ -1475,7 +1621,8 @@ public class FishingGuideScreen extends Screen
         //handle click
         if (clicked && mouseX > xOffset - 3 && mouseX < xOffset + 21 - 3 && mouseY > yOffset - 3 && mouseY < yOffset + 21 - 3)
         {
-            player.playSound(SoundEvents.BOOK_PAGE_TURN);
+            clicked = false;
+            player.playSound(SCSounds.PAGE_TURN.get());
             menu = MenuEntry.ENTRY;
             page = entries.indexOf(fp) / 2;
 
@@ -1620,7 +1767,7 @@ public class FishingGuideScreen extends Screen
 
             //sound on clicking
             if (x > 124 + xOffset && x < 145 + xOffset && y > 44 && y < 64 && clicked)
-                Minecraft.getInstance().player.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.4f, 1.5f);
+                Minecraft.getInstance().player.playSound(SCSounds.UI_AMETHYST_LAYER.get(), 0.4f, 1.5f);
             //render golden spyglass if tracked
             int xxx = -1;
             int yyy = 111;
@@ -1669,7 +1816,12 @@ public class FishingGuideScreen extends Screen
     public void onClose()
     {
         PacketDistributorNeo.sendToServer(new SBFPsSeenPayload(fpsSeen));
-        super.onClose();
+
+        //go back to jei/emi if opened from there
+        if (parent != null)
+            minecraft.setScreen(parent);
+        else
+            super.onClose();
     }
 
     @Override
@@ -1874,6 +2026,32 @@ public class FishingGuideScreen extends Screen
         Minecraft.getInstance().setScreen(new FishingGuideScreen(displayBP, signedGuide));
     }
 
+    //whether the guide can open on this fish entry, caught or not
+    public static boolean canOpenOnEntry(FishProperties fp)
+    {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return false;
+        if (!fp.hasGuideEntry()) return false;
+
+        //guide is available if the keybind is allowed or there's a guide in the inventory
+        if (!SCConfig.ALLOW_GUIDE_KEYBIND.get() && !player.getInventory().hasAnyMatching(o -> o.is(SCItems.GUIDE)))
+            return false;
+
+        return true;
+    }
+
+    //used by jei/emi and the star sky, opens the guide on the fish entry if possible
+    public static boolean tryOpenOnEntry(FishProperties fp)
+    {
+        if (!canOpenOnEntry(fp)) return false;
+
+        FishingGuideScreen screen = new FishingGuideScreen(BlockPos.ZERO, null);
+        screen.openOnEntry = fp;
+        screen.parent = Minecraft.getInstance().screen;
+        Minecraft.getInstance().setScreen(screen);
+        return true;
+    }
+
     public FishingGuideScreen(BlockPos displayBP, SignedGuide signedGuide)
     {
         super(Component.empty());
@@ -1893,12 +2071,16 @@ public class FishingGuideScreen extends Screen
 
         rodIcon = new ItemStack(SCItems.ROD.get());
         sweetspotsIcon = new ItemStack(SCItems.AURORA.get());
+        fishOfTheDayIcon = new ItemStack(SCItems.AURORA.get());
+
+        //golden aurora for the index, the page covers golden fish too
+        var fishOfTheDayIndexIcon = new ItemStack(SCItems.AURORA.get());
+        //SCDataComponents.set(fishOfTheDayIndexIcon, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
         tackleBoxIcon = new ItemStack(SCBlocks.TACKLE_BOX.get());
         treasureIcon = new ItemStack(Items.DIAMOND);
         cosmeticsIcon = new ItemStack(SCBlocks.FISHERMAN_HAT_BLUE.get());
         templateIcon = new ItemStack(SCItems.PEARL_SMITHING_TEMPLATE.get());
         baitIcon = new ItemStack(SCItems.CHERRY_BAIT.get());
-        var auroraIcon = new ItemStack(SCItems.AURORA.get());
         upgradeIcon = new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
         hookIcon = new ItemStack(SCItems.HOOK.get());
         standIcon = new ItemStack(SCBlocks.STAND.get());
@@ -1923,15 +2105,20 @@ public class FishingGuideScreen extends Screen
         BuiltInRegistries.ITEM.getTag(SCTags.EQUIPMENTS).ifPresent(o -> o.stream().forEach(i -> cosmetics.add(i.value().getDefaultInstance())));
         BuiltInRegistries.ITEM.getTag(SCTags.HATS).ifPresent(o -> o.stream().forEach(i -> cosmetics.add(i.value().getDefaultInstance())));
 
-        Optional<HolderSet.Named<Item>> interactions = BuiltInRegistries.ITEM.getTag(SCTags.AQUARIUM_INTERACTIONS);
-        interactions.ifPresent(h -> h.stream().forEach(o -> aquariumInteractions.add(new ItemStack(o.value()))));
+
+        BuiltInRegistries.ITEM.forEach(o ->
+        {
+            if(o.builtInRegistryHolder().getData(SCDataMaps.AQUARIUM_DECORATION) != null)
+                aquariumInteractions.add(o.getDefaultInstance());
+        });
+
         if (aquariumInteractions.isEmpty()) aquariumInteractions.add(ItemStack.EMPTY);
 
         indexEntries = new ArrayList<>(List.of(
                 Pair.of(rodIcon, "gui.guide.index.basics"),
                 Pair.of(tackleBoxIcon, "gui.guide.index.tackle_box"),
                 Pair.of(treasureIcon, "gui.guide.index.treasures"),
-                Pair.of(auroraIcon, "gui.guide.index.sweetspots"),
+                Pair.of(fishOfTheDayIndexIcon, "gui.guide.index.fish_of_the_day"),
                 Pair.of(upgradeIcon, "gui.guide.index.upgrades"),
                 Pair.of(hookIcon, "gui.guide.index.hooks_bobbers_baits"),
                 Pair.of(settingsIcon, "gui.guide.index.settings"),
@@ -1941,8 +2128,8 @@ public class FishingGuideScreen extends Screen
                 Pair.of(letterIcon, "gui.guide.index.messages"),
                 Pair.of(sellingBinIcon, "gui.guide.index.selling_bin"),
                 Pair.of(aquariumIcon, "gui.guide.index.aquarium"),
-                Pair.of(displayIcon, "gui.guide.index.display"),
-                Pair.of(trophyIcon, "gui.guide.index.trophies_and_secrets")
+                Pair.of(trophyIcon, "gui.guide.index.trophies_and_secrets"),
+                Pair.of(guideIcon, "gui.guide.index.wiki")
         ));
 
         bottles = List.of(letterIcon, letterBottleIcon, messageBottleIcon, messageIcon);
@@ -2164,8 +2351,8 @@ public class FishingGuideScreen extends Screen
                 ScreenUtils.Tooltip.set(fishToDisplay);
         }
 
-        //render stats tooltip (at the end because of the scissor bug)
-        if (mouseX > 70 && mouseX < 132 && mouseY > 62 && mouseY < 100 && fcc != null)
+        //render stats tooltip (at the end because of the scissor bug), not for entries only unlocked by a teammate
+        if (mouseX > 70 && mouseX < 132 && mouseY > 62 && mouseY < 100 && fcc != null && fcc.count() > 0)
         {
             List<Component> components = new ArrayList<>();
             float averageTicks = (int) ((fcc.averageTicks() / 20) * 100) / 100.0f;
@@ -2214,7 +2401,8 @@ public class FishingGuideScreen extends Screen
 
     public static void onStructuresReceived()
     {
+        //rebuildWidgets clears the old widgets first, calling init directly left a second invisible editbox stealing the clicks
         if(Minecraft.getInstance().screen instanceof FishingGuideScreen screen)
-            screen.init();
+            screen.rebuildWidgets();
     }
 }

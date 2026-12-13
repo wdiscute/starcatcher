@@ -46,8 +46,8 @@
       "type": "starcatcher:rarity_count",
       "rarities": [
         {
-          "count": 25,
-          "count_type": "total"
+          "count": 10,
+          "count_type": "unique"
         }
       ]
     }

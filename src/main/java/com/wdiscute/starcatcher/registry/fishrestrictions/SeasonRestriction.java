@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.compat.EclipticSeasonsCompat;
 import com.wdiscute.starcatcher.compat.SereneSeasonsCompat;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -64,19 +65,17 @@ public class SeasonRestriction extends AbstractFishRestriction
 
         //Serene Seasons check
         if (ModList.get().isLoaded("sereneseasons"))
-        {
             currentSeason = SereneSeasonsCompat.getSeason(level);
-        }
 
         //Ecliptic Seasons check
         if (ModList.get().isLoaded("eclipticseasons"))
-        {
             currentSeason = EclipticSeasonsCompat.getSeason(level);
-        }
 
-        if (currentSeason.equals(Seasons.ALL)) return 0;
+        if (currentSeason.equals(Seasons.ALL))
+            return 0;
 
-        if (seasons.containsKey(currentSeason)) return seasons.get(currentSeason);
+        if (seasons.containsKey(currentSeason))
+            return seasons.get(currentSeason);
 
         //not in season
         return -9999;
@@ -123,43 +122,31 @@ public class SeasonRestriction extends AbstractFishRestriction
     }
 
 
-    public enum Seasons implements StringRepresentable
+    public enum Seasons implements StringRepresentableAutoForEnums
     {
-        ALL("all"),
+        ALL,
 
-        EARLY_SPRING("early_spring"),
-        MID_SPRING("mid_spring"),
-        LATE_SPRING("late_spring"),
+        EARLY_SPRING,
+        MID_SPRING,
+        LATE_SPRING,
 
-        EARLY_SUMMER("early_summer"),
-        MID_SUMMER("mid_summer"),
-        LATE_SUMMER("late_summer"),
+        EARLY_SUMMER,
+        MID_SUMMER,
+        LATE_SUMMER,
 
-        EARLY_AUTUMN("early_autumn"),
-        MID_AUTUMN("mid_autumn"),
-        LATE_AUTUMN("late_autumn"),
+        EARLY_AUTUMN,
+        MID_AUTUMN,
+        LATE_AUTUMN,
 
-        EARLY_WINTER("early_winter"),
-        MID_WINTER("mid_winter"),
-        LATE_WINTER("late_winter");
+        EARLY_WINTER,
+        MID_WINTER,
+        LATE_WINTER;
 
         public static final Codec<Seasons> CODEC = StringRepresentable.fromEnum(Seasons::values);
-        private final String name;
-
-        Seasons(String name)
-        {
-            this.name = name;
-        }
 
         public String toTranslationKey()
         {
-            return "gui.guide.seasons." + name;
-        }
-
-
-        public String getSerializedName()
-        {
-            return this.name;
+            return "gui.guide.seasons." + getSerializedName();
         }
     }
 

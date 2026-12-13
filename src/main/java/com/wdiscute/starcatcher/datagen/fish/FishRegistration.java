@@ -59,7 +59,7 @@ public final class FishRegistration
                                          String requiredModId)
     {
         //if running during conditions generation, dont register as context is null
-        if (DGSCFishProperties.runningOnlyForConditions)
+        if (context == null)
         {
             //if has a required modid,
             if (!requiredModId.isEmpty())

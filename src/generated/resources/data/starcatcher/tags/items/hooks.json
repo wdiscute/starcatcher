@@ -16,6 +16,7 @@
     "starcatcher:echoing_hook",
     "starcatcher:frozen_hook",
     "starcatcher:rusty_hook",
+    "starcatcher:wood_hook",
     {
       "id": "tide:void_fishing_hook",
       "required": false

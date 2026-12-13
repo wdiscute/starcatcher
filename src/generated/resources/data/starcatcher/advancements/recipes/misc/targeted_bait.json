@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "tag": "starcatcher:starcaught_fishable"
+            "tag": "starcatcher:has_targeted_bait"
           }
         ]
       },

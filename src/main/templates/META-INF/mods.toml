@@ -2,15 +2,15 @@ modLoader="javafml" #mandatory
 
 loaderVersion="[2,]" #mandatory
 
-license="wd's License of Doom and Despair"
+license="${mod_license}"
 
-issueTrackerURL="https://discord.gg/WsuFsGSegD" #optional
+issueTrackerURL="https://github.com/wdiscute/starcatcher/issues" #optional
 
 [[mods]] #mandatory
 modId="starcatcher"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="http://curseforge.com/minecraft/mc-mods/starcatcher"
+displayURL="https://cloudywd.dev/mods/starcatcher/"
 logoFile = "icon.png"
 mod_authors="${mod_authors}" #optional
 description='''A fishing mod with lots of fishes to collect!

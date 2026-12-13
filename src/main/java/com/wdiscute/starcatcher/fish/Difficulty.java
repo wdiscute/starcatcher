@@ -76,6 +76,13 @@ public record Difficulty(
         return new Difficulty(hp, speed, penalty, decay, modifiers, sss);
     }
 
+    public Difficulty mushrooms()
+    {
+        return this
+                .addModifier(new SpawnSweetSpotsModifier(40, 0.5f, SweetSpot.RED_MUSHROOM, false, ""))
+                .addModifier(new SpawnSweetSpotsModifier(30, 0.5f, SweetSpot.BROWN_MUSHROOM, false, ""));
+    }
+
     public Difficulty moving()
     {
         List<SweetSpot> sss = new ArrayList<>();
@@ -300,6 +307,13 @@ public record Difficulty(
             SweetSpot.END_CRAB_LEG, SweetSpot.END_CRAB_LEG, SweetSpot.END_CRAB_LEG,
             SweetSpot.END_CRAB_LEG, SweetSpot.END_CRAB_LEG, SweetSpot.END_CRAB_LEG);
 
+    public static Difficulty PURE_STRAIN = new Difficulty(
+            400, 14, 10, 1,
+            List.of(new MyceliumModifier(6, 1, "")),
+            SweetSpot.PURE_STRAIN_CLAW, SweetSpot.PURE_STRAIN_CLAW,
+            SweetSpot.PURE_STRAIN_LEG, SweetSpot.PURE_STRAIN_LEG, SweetSpot.PURE_STRAIN_LEG,
+            SweetSpot.PURE_STRAIN_LEG, SweetSpot.PURE_STRAIN_LEG, SweetSpot.PURE_STRAIN_LEG);
+
 
     //
     //,--.                                     ,--.
@@ -334,7 +348,7 @@ public record Difficulty(
     );
 
     public static Difficulty SHROOMFISH = new Difficulty(
-            700, 12, 100, 1,
+            400, 10, 40, 1,
             List.of(
                     new SpawnSweetSpotsModifier(40, 0.5f, SweetSpot.RED_MUSHROOM, false, ""),
                     new SpawnSweetSpotsModifier(30, 0.5f, SweetSpot.BROWN_MUSHROOM, false, "")
@@ -409,10 +423,11 @@ public record Difficulty(
                     new BurnOnMissModifier(40, 10, 10, ""),
                     new Nikdo53Modifier(1, ""),
                     new DeepDarkModifier(""),
+                    new MyceliumModifier(6, 1, ""),
                     new SpawnSweetSpotsModifier(100, 0.3f, SweetSpot.MIRAGE_NORMAL, false, ""),
                     new AddLeavesSweetspotsModifier(0.025f, "")
             ),
-            SweetSpot.SCULK, SweetSpot.TNT, SweetSpot.DRIPSTONE, SweetSpot.GLOWING, SweetSpot.FROZEN, SweetSpot.VOIDBITER_SPOT, SweetSpot.DEEPSLATE, SweetSpot.STONE_LOW_REWARD);
+            SweetSpot.SCULK, SweetSpot.TNT, SweetSpot.DRIPSTONE, SweetSpot.GLOWING, SweetSpot.FROZEN, SweetSpot.VOIDBITER_SPOT, SweetSpot.DEEPSLATE, SweetSpot.STONE_LOW_REWARD, SweetSpot.PURE_STRAIN_CLAW, SweetSpot.PURE_STRAIN_LEG);
 
     public static Difficulty KING_OF_THE_FROST = new Difficulty(
             1000, 14, 40, 1.5f,
@@ -495,6 +510,9 @@ public record Difficulty(
 
         private static final ScreenUtils.Image RL_END_CRAB_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/end_crab_leg.png"), 96, 96);
         private static final ScreenUtils.Image RL_END_CRAB_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/end_crab_claw.png"), 96, 96);
+
+        private static final ScreenUtils.Image RL_PURE_STRAIN_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/pure_strain_leg.png"), 96, 96);
+        private static final ScreenUtils.Image RL_PURE_STRAIN_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/pure_strain_claw.png"), 96, 96);
 
         private static final ScreenUtils.Image RL_DEEPSLATE_CRAB_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/deepslate_crab_leg.png"), 96, 96);
         private static final ScreenUtils.Image RL_DEEPSLATE_CRAB_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/deepslate_crab_claw.png"), 96, 96);
@@ -810,6 +828,20 @@ public record Difficulty(
                 RL_END_CRAB_LEG, 15,
                 1,
                 0xffc67ed9
+        );
+
+        public static SweetSpot PURE_STRAIN_CLAW = new SweetSpot(
+                SCSweetSpotsBehaviour.NORMAL,
+                RL_PURE_STRAIN_CLAW, 24,
+                10,
+                0xffd23f3f
+        );
+
+        public static SweetSpot PURE_STRAIN_LEG = new SweetSpot(
+                SCSweetSpotsBehaviour.NORMAL,
+                RL_PURE_STRAIN_LEG, 15,
+                1,
+                0xffd23f3f
         );
 
         public static SweetSpot VOIDBITER_SPOT = new SweetSpot(

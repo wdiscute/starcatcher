@@ -13,9 +13,9 @@ import net.nikdo53.neobackports.io.networking.PacketDistributorNeo;
 
 public class MessageItem extends Item
 {
-    public MessageItem()
+    public MessageItem(Properties p)
     {
-        super(new Properties().stacksTo(1).fireResistant());
+        super(p.stacksTo(1).fireResistant());
     }
 
     @Override

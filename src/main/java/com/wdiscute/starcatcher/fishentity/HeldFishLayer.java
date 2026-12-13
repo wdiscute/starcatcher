@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
-import com.wdiscute.starcatcher.registry.items.FishItem;
+import com.wdiscute.starcatcher.SCTags;
 import dev.ftb.mods.ftbteams.api.event.PlayerLoggedInAfterTeamEvent;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class HeldFishLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>>
@@ -35,8 +34,7 @@ public class HeldFishLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         for (InteractionHand hand : InteractionHand.values())
         {
             ItemStack stack = player.getItemInHand(hand);
-            Item item = stack.getItem();
-            if (!(item instanceof FishItem))
+            if (!stack.is(SCTags.DISPLAYABLE_FISHES))
                 continue;
 
             HumanoidArm mainArm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();

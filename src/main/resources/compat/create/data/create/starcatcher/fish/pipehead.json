@@ -1,12 +1,15 @@
 {
-  "neoforge:conditions": [
+  "forge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
+      "type": "forge:mod_loaded",
       "modid": "create"
     }
   ],
   "base_chance": 5,
   "catch_info": {
+    "fish_bucket": {
+      "identifier": "starcatcher:starcaught_bucket"
+    },
     "item": {
       "identifier": "starcatcher:pipehead"
     }
@@ -51,7 +54,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "#starcatcher:is_ocean"
+        "#starcatcher:is_normal_ocean"
       ],
       "blacklist": []
     },

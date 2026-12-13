@@ -21,5 +21,12 @@ public interface SCColors
 
     int GREEN = 0xff0ff000;
 
+    int SCORE_UP = 0xff7fe36b;
+    int SCORE_DOWN = 0xffff6b5b;
+    int CLOCK_PROGRESS = 0xffa7723e;
+    int PERFECT_CATCH = 0xffffc93c;
+    int CLOCK_POINTER = 0xfffcf084;
+    int CLOCK_HUB = 0xffc7954c;
+
     int BANNER_COLOR = 0xff344545;
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starcatcher:block/fish_of_the_day_calendar_placed"
+    },
+    "facing=east": {
+      "model": "starcatcher:block/fish_of_the_day_calendar_placed",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starcatcher:block/fish_of_the_day_calendar_placed",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starcatcher:block/fish_of_the_day_calendar_placed",
+      "y": 270
+    }
+  }
+}

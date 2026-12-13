@@ -64,4 +64,10 @@ public class AdjustMovingModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[AdjustMovingModifier@" + Integer.toHexString(hashCode()) + "] (multiplier: " + multiplier + ")";
+    }
 }

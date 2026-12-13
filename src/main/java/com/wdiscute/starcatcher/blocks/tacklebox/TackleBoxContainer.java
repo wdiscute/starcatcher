@@ -101,6 +101,28 @@ public abstract class TackleBoxContainer implements WorldlyContainer
         setChanged();
     }
 
+    public void storeIfBlocking(ItemStack incoming)
+    {
+        ItemStack inSlot = getItem(FISH_SLOT);
+        if (!isBlocking(incoming)) return;
+
+        //storage full
+        if (fishes.size() >= SCConfig.MAX_TACKLE_BOX_FISH_STORAGE.get()) return;
+
+        fishes.add(0, inSlot);
+        items.put(FISH_SLOT, ItemStack.EMPTY);
+        setChanged();
+    }
+
+    //if the incoming item can't stack onto the fish slot item
+    public boolean isBlocking(ItemStack incoming)
+    {
+        ItemStack inSlot = getItem(FISH_SLOT);
+        if (inSlot.isEmpty()) return false;
+
+        return !ItemStack.isSameItemSameTags(inSlot, incoming) || inSlot.getCount() >= inSlot.getMaxStackSize();
+    }
+
     @Override
     public ItemStack getItem(int slot)
     {

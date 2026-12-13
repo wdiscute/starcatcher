@@ -9,6 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -100,6 +101,21 @@ public class TackleBoxMenu extends AbstractContainerMenu
 
         container.updateFishSlot();
         return itemstack;
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player)
+    {
+        //stores the fish in the fish slot when placing a different one
+        if (slotId == TackleBoxContainer.FISH_SLOT && clickType == ClickType.PICKUP && !getCarried().isEmpty() && slots.get(TackleBoxContainer.FISH_SLOT).mayPlace(getCarried()))
+        {
+            container.storeIfBlocking(getCarried());
+
+            //storage full, don't swap
+            if (container.isBlocking(getCarried())) return;
+        }
+
+        super.clicked(slotId, button, clickType, player);
     }
 
     public void removed(Player player)

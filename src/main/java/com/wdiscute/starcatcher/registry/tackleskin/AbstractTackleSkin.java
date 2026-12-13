@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.registry.tackleskin;
 
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -40,13 +41,13 @@ public abstract class AbstractTackleSkin
     public void onSuccessfulMinigame(Player player)
     {
         if (FMLLoader.getDist().isClient() && SCConfig.ENABLE_VILLAGER_SOUNDS.get())
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SCSounds.TACKLE_SKIN_CATCH.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     public void onFailedMinigame(Player player)
     {
         if (FMLLoader.getDist().isClient() && SCConfig.ENABLE_VILLAGER_SOUNDS.get())
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SCSounds.TACKLE_SKIN_FAIL.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     public void onTick(FishingBobEntity bobEntity)

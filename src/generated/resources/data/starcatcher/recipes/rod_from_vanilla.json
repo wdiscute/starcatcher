@@ -1,21 +1,21 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "starcatcher:rod_shapeless",
   "category": "equipment",
   "ingredients": [
     {
       "item": "minecraft:fishing_rod"
     },
     {
-      "item": "starcatcher:hook"
+      "tag": "starcatcher:hooks"
     },
     {
-      "item": "starcatcher:bobber"
-    },
-    {
-      "item": "minecraft:string"
+      "tag": "starcatcher:bobbers"
     }
   ],
   "result": {
-    "item": "starcatcher:starcatcher_rod"
+    "item": "starcatcher:starcatcher_rod",
+    "tag": {
+      "Damage": 0
+    }
   }
 }

@@ -24,6 +24,10 @@ public interface SCParticles
     Supplier<SimpleParticleType> FISHING_BITING_LAVA =
             PARTICLE_TYPES.register("fishing_biting_lava", () -> new SimpleParticleType(true));
 
+    //vanilla bubble column particle that doesnt collide with the aquarium
+    Supplier<SimpleParticleType> AQUARIUM_BUBBLE =
+            PARTICLE_TYPES.register("aquarium_bubble", () -> new SimpleParticleType(false));
+
     static void register(IEventBus eventBus)
     {
         PARTICLE_TYPES.register(eventBus);

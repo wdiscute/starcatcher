@@ -1,0 +1,34 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "anglers_might_effect": {
+      "conditions": {
+        "effects": {
+          "starcatcher:anglers_might": {}
+        }
+      },
+      "trigger": "minecraft:effects_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.anglers_might_effect.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "starcatcher:sunny_sturgeon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.anglers_might_effect.title"
+    }
+  },
+  "requirements": [
+    [
+      "anglers_might_effect"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

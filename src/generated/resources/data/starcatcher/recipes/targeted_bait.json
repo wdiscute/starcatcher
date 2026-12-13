@@ -8,11 +8,11 @@
       "item": "starcatcher:seeking_worm"
     },
     {
-      "tag": "starcatcher:starcaught_fishable"
+      "tag": "starcatcher:has_targeted_bait"
     }
   ],
   "result": {
-    "Count": 16,
-    "id": "starcatcher:targeted_bait"
+    "count": 16,
+    "item": "starcatcher:targeted_bait"
   }
 }

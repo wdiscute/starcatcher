@@ -24,7 +24,6 @@ import net.nikdo53.neobackports.io.utils.NeoForgeStreamCodecs;
 import net.nikdo53.neobackports.utils.recipe.RecipeSerializerNeo;
 import net.nikdo53.neobackports.utils.recipe.SmithingRecipeNeo;
 import net.nikdo53.neobackports.utils.recipe.holder.RecipeHolder;
-import net.nikdo53.neobackports.utils.recipe.holder.SmithingRecipeHolder;
 import net.nikdo53.neobackports.utils.recipe.input.SmithingRecipeInput;
 
 import java.util.ArrayList;
@@ -61,21 +60,20 @@ public record StarcatcherRodRecipe(Ingredient template, Ingredient rod, Ingredie
             resultRod.deserializeNBT(compoundTag);
         }
 
-        //get data components already in the rod
-        List<Modifier> modifiers = new ArrayList<>((SCDataMaps.getOrDefault(resultRod, SCDataMaps.ITEM_MODIFIERS, List.of())));
-        //add default template modifiers from DataMap
-        modifiers.addAll(SCDataComponents.getOrDefault(input.template(), SCDataComponents.MODIFIERS, List.of()));
+        //keep modifiers already stored on the rod (from earlier templates like netherite)
+        //the rod's own data map modifiers are not stored, they're already read from the data map
+        List<Modifier> modifiers = new ArrayList<>(SCDataComponents.getOrDefault(input.base(), SCDataComponents.MODIFIERS, List.of()));
         //add data component modifiers from template itemstack
+        modifiers.addAll(SCDataComponents.getOrDefault(input.template(), SCDataComponents.MODIFIERS, List.of()));
+        //add default template modifiers from DataMap
         modifiers.addAll(SCDataMaps.getOrDefault(input.template(), SCDataMaps.ITEM_MODIFIERS, List.of()));
         //set modifiers
         SCDataComponents.set(resultRod, SCDataComponents.MODIFIERS, modifiers);
 
-        //set tackle skin
-        if (applySkin)
-        {
-            AbstractTackleSkin tackleSkin = SCDataMaps.getOrDefault(input.template(), SCDataMaps.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.getValue(Starcatcher.BASE));
+        //set tackle skin, only if the template has one, so rod skins dont reset the current tackle skin
+        AbstractTackleSkin tackleSkin = SCDataMaps.getOrDefault(input.template(), SCDataMaps.TACKLE_SKIN, null);
+        if (applySkin && tackleSkin != null)
             SCDataComponents.set(resultRod, SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.getKey(tackleSkin));
-        }
 
         //set netherite upgrade
         if (addText)
@@ -166,7 +164,7 @@ public record StarcatcherRodRecipe(Ingredient template, Ingredient rod, Ingredie
 
         @Override
         public RecipeHolder<? extends Container, ? extends Recipe<Container>> recipeHolderFactory(StarcatcherRodRecipe fishingRodSkinSmithingRecipe, ResourceLocation resourceLocation) {
-            return new SmithingRecipeHolder(fishingRodSkinSmithingRecipe, resourceLocation);
+            return new StarcatcherRodRecipeHolder(fishingRodSkinSmithingRecipe, resourceLocation);
         }
     }
 }

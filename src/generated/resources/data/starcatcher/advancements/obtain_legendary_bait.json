@@ -1,0 +1,38 @@
+{
+  "parent": "starcatcher:place_tackle_box",
+  "criteria": {
+    "legendary_bait": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starcatcher:legendary_bait"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.obtain_legendary_bait.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "starcatcher:legendary_bait"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.obtain_legendary_bait.title"
+    }
+  },
+  "requirements": [
+    [
+      "legendary_bait"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

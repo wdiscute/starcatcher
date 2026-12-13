@@ -1,0 +1,14 @@
+{
+  "type": "starcatcher:tackle_box_dye",
+  "box": {
+    "tag": "starcatcher:tackle_boxes"
+  },
+  "category": "misc",
+  "color": "light_gray",
+  "dye": {
+    "tag": "forge:dyes/light_gray"
+  },
+  "result": {
+    "item": "starcatcher:tackle_box_light_gray"
+  }
+}

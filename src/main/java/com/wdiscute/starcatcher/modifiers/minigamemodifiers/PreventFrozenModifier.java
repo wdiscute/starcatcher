@@ -30,4 +30,10 @@ public class PreventFrozenModifier extends AbstractMinigameModifier implements C
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[PreventFrozenModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

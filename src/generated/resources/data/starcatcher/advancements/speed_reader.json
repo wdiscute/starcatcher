@@ -1,0 +1,29 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "speed_reader": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.speed_reader.description"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "item": "starcatcher:starcatcher_guide"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.speed_reader.title"
+    }
+  },
+  "requirements": [
+    [
+      "speed_reader"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

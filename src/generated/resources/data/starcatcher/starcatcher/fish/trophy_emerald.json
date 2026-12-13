@@ -50,9 +50,18 @@
           "count_type": "total"
         },
         {
-          "count": 10,
+          "count": 75,
+          "count_type": "unique"
+        },
+        {
+          "count": 6,
           "count_type": "unique",
           "rarity": "legendary"
+        },
+        {
+          "count": 15,
+          "count_type": "unique",
+          "rarity": "golden"
         }
       ]
     }

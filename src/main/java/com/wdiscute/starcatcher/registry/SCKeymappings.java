@@ -17,4 +17,9 @@ public interface SCKeymappings
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(), "key.category.starcatcher.starcatcher");
+
+    KeyMapping OPEN_STAR_IN_GUIDE = new KeyMapping("key.starcatcher.open_star_in_guide",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G, "key.category.starcatcher.starcatcher");
 }

@@ -1,0 +1,32 @@
+{
+  "parent": "starcatcher:perfect_streak_5",
+  "criteria": {
+    "perfect_streak": {
+      "conditions": {
+        "min_perfect_streak": 10
+      },
+      "trigger": "starcatcher:fish_caught"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.perfect_streak_10.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "starcatcher:twilight_koi"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.perfect_streak_10.title"
+    }
+  },
+  "requirements": [
+    [
+      "perfect_streak"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

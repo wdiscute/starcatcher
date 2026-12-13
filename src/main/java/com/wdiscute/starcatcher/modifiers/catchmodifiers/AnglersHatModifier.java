@@ -73,4 +73,10 @@ public class AnglersHatModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[AnglersHatModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

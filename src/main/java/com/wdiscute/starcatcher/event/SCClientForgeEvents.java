@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.minigame.KonamiDetector;
 import com.wdiscute.starcatcher.registry.SCKeymappings;
+import com.wdiscute.starcatcher.sky.StarInfoLayer;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,10 @@ public class SCClientForgeEvents {
 
         if (SCKeymappings.OPEN_GUIDE.consumeClick() && SCConfig.ALLOW_GUIDE_KEYBIND.get())
             Minecraft.getInstance().setScreen(new FishingGuideScreen(BlockPos.ZERO, null));
+
+        //open the guide on the star being looked at through the spyglass
+        if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
+            FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
 
     }
 }

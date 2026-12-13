@@ -1,0 +1,13 @@
+{
+  "type": "starcatcher:tackle_box_boat",
+  "category": "misc",
+  "group": "boat",
+  "ingredients": [
+    {
+      "tag": "starcatcher:tackle_box_boats"
+    }
+  ],
+  "result": {
+    "item": "starcatcher:tackle_box"
+  }
+}

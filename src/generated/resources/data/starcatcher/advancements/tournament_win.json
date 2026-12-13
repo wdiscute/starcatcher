@@ -1,0 +1,33 @@
+{
+  "parent": "starcatcher:tournament_top_3",
+  "criteria": {
+    "first": {
+      "conditions": {
+        "max_placement": 1,
+        "min_placement": 1
+      },
+      "trigger": "starcatcher:tournament_finished"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.tournament_win.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "starcatcher:trophy_gold"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.tournament_win.title"
+    }
+  },
+  "requirements": [
+    [
+      "first"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -21,6 +21,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.RecipeMatcher;
 import net.nikdo53.neobackports.io.StreamCodec;
+import net.nikdo53.neobackports.io.utils.BackportCodecs;
 import net.nikdo53.neobackports.utils.recipe.CraftingRecipeNeo;
 import net.nikdo53.neobackports.utils.recipe.RecipeSerializerNeo;
 import net.nikdo53.neobackports.utils.recipe.holder.CraftingRecipeHolder;
@@ -132,7 +133,7 @@ public class TargetedBaitRecipe implements CraftingRecipeNeo
                 p_340779_ -> p_340779_.group(
                                 Codec.STRING.optionalFieldOf("group", "").forGetter(p_301127_ -> p_301127_.group),
                                 CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(p_301133_ -> p_301133_.category),
-                                ItemStack.CODEC.fieldOf("result").forGetter(p_301142_ -> p_301142_.result),
+                                BackportCodecs.ITEM_STACK_RECIPE.fieldOf("result").forGetter(p_301142_ -> p_301142_.result),
                                 Ingredient.CODEC_NONEMPTY
                                         .listOf()
                                         .fieldOf("ingredients")

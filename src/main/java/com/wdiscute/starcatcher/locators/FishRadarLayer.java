@@ -67,6 +67,12 @@ public class FishRadarLayer implements LayeredDraw.Layer
     @Override
     public void render(GuiGraphics g, float v)
     {
+        //f1 hides the gui
+        if (Minecraft.getInstance().options.hideGui) return;
+
+        //f3 debug screen covers it
+        if (Minecraft.getInstance().options.renderDebug) return;
+
         font = Minecraft.getInstance().font;
         uiX = Minecraft.getInstance().getWindow().getGuiScaledWidth() - imageWidth;
         uiY = Minecraft.getInstance().getWindow().getGuiScaledHeight() - imageHeight - 80;
@@ -91,16 +97,18 @@ public class FishRadarLayer implements LayeredDraw.Layer
                 shouldShow = CuriosCompat.getItems(player).stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER));
 
         //smoothly moves ui in and out of screen
+        //v is the partial tick on 1.20.1, the frame time in ticks is what 1.21's getRealtimeDeltaTicks gives
+        float frameTicks = Minecraft.getInstance().getDeltaFrameTime();
         if (!shouldShow)
             if (offScreen > -150 + SCConfig.RADAR_X_OFFSET.get())
-                offScreen -= 15 * v;
+                offScreen -= 15 * frameTicks;
             else
             {
                 offScreen = (float) (-150 + SCConfig.RADAR_X_OFFSET.get());
                 return;
             }
         else if (offScreen < 0)
-            offScreen += 15 * v;
+            offScreen += 15 * frameTicks;
         else
             offScreen = 0;
 

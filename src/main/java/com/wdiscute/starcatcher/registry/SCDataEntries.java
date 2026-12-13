@@ -10,9 +10,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.nikdo53.neobackports.io.utils.ByteBufCodecs;
 
-import java.util.List;
-import java.util.Map;
-
 public interface SCDataEntries
 {
     static void register(IEventBus eventBus){}
@@ -20,6 +17,11 @@ public interface SCDataEntries
     DataEntry.MultiEntry<Utils.Duo<ResourceLocation, String>> DIMENSION_TAGS = DataEntry.MultiEntry.register(Starcatcher.rl("dimension_entries"),
                     Utils.Duo.codec(ResourceLocation.CODEC, "dimension", Codec.STRING, "looks_like"))
             .sync(Utils.Duo.streamCodec(ByteBufCodecs.RESOURCE_LOCATION, ByteBufCodecs.STRING_UTF8));
+
+    //one entry is one line between two fish stars
+    DataEntry.MultiEntry<Utils.Duo<ResourceLocation, ResourceLocation>> CONSTELLATION_LINES = DataEntry.MultiEntry.register(Starcatcher.rl("constellation_lines"),
+            Utils.Duo.codec(ResourceLocation.CODEC, "from", ResourceLocation.CODEC, "to"))
+            .sync(Utils.Duo.streamCodec(ByteBufCodecs.RESOURCE_LOCATION, ByteBufCodecs.RESOURCE_LOCATION));
 
     //this should be empty as defaults come from datapack!
     DataEntry.MultiEntry<Modifier> DEFAULT_CATCH_MODIFIERS =
@@ -32,5 +34,5 @@ public interface SCDataEntries
                     .sync(ByteBufCodecs.fromCodec(Modifier.CODEC));
 
     DataEntry.MultiEntry<BonemealInteractionEntry> BONEMEAL_INTERACTION_ENTRY = DataEntry.MultiEntry.register(Starcatcher.rl("bonemeal_interaction_drops"), BonemealInteractionEntry.CODEC)
-            .sync(ByteBufCodecs.fromCodec(BonemealInteractionEntry.CODEC));
+            .sync(BonemealInteractionEntry.STREAM_CODEC);
 }

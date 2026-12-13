@@ -37,4 +37,10 @@ public class CancelGoldenModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[CancelGoldenModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

@@ -81,13 +81,13 @@ dependencies {
     modImplementation("net.mcexpanded:Fancy-Tabs-Sections-others:6.3-FORGE-1.20.1")
 
     //selling bin
-    modImplementation("maven.modrinth:wds-selling-bin:1.4.3-FORGE-1.20.1")
+    modImplementation("maven.modrinth:wds-selling-bin:2.0-FORGE-1.20.1")
 
     //tooltips
-    modImplementation("maven.modrinth:libtooltips:2.3.2-FORGE-1.20.1")
+    modImplementation("maven.modrinth:libtooltips:4.0-FORGE-1.20.1")
 
     //wdutils
-    jarJar(modImplementation("com.wdiscute:wdUtils:2.1-FORGE-1.20.1"))
+    jarJar(modImplementation("com.wdiscute:wdUtils:3.1-FORGE-1.20.1"))
     //jarJar(modImplementation("com.wdiscute:wdUtils:1.9.2-FORGE-1.20.1"))
 
     //EMI
@@ -120,6 +120,9 @@ dependencies {
 
     //balm
     modRuntimeOnly("maven.modrinth:balm:7.3.44+forge-1.20.1")
+
+    //oculus, iris' forge port with the same api
+    modCompileOnly("maven.modrinth:oculus:1.20.1-1.8.0")
 
 
     //mixin

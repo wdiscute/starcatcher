@@ -49,4 +49,10 @@ public class SkipMinigameModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[SkipMinigameModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

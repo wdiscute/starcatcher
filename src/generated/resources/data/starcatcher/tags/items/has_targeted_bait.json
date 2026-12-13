@@ -1,5 +1,9 @@
 {
   "values": [
-    "#starcatcher:starcaught_fishable"
+    "#starcatcher:starcaught_fishable",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish"
   ]
 }

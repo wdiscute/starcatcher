@@ -8,7 +8,7 @@ import net.nikdo53.neobackports.io.networking.CustomPacketPayload;
 import net.nikdo53.neobackports.io.networking.IPayloadContext;
 import net.nikdo53.neobackports.io.utils.ByteBufCodecs;
 
-public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast, float percentile, boolean golden) implements CustomPacketPayload
+public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast, float percentile, boolean golden, boolean perfectCatch) implements CustomPacketPayload
 {
 
     public static final Type<CBFishCaughtNotifsPayload> TYPE = new Type<>(Starcatcher.rl("fish_caught_toast"), CBFishCaughtNotifsPayload.class);
@@ -22,6 +22,8 @@ public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast,
             CBFishCaughtNotifsPayload::percentile,
             ByteBufCodecs.BOOL,
             CBFishCaughtNotifsPayload::golden,
+            ByteBufCodecs.BOOL,
+            CBFishCaughtNotifsPayload::perfectCatch,
             CBFishCaughtNotifsPayload::new
     );
 
@@ -36,7 +38,7 @@ public record CBFishCaughtNotifsPayload(FishProperties fp, boolean displayToast,
         context.enqueueWork(() ->
         {
             if (fp.hasGuideEntry())
-                FishCaughtToast.newFish(fp(), displayToast, percentile, golden);
+                FishCaughtToast.newFish(fp(), displayToast, percentile, golden, perfectCatch);
         });
     }
 }

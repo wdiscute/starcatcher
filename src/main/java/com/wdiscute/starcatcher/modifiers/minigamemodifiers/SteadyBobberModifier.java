@@ -51,4 +51,10 @@ public class SteadyBobberModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[SteadyBobberModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

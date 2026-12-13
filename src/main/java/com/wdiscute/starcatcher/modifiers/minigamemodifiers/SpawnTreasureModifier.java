@@ -51,6 +51,6 @@ public class SpawnTreasureModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[SpawnTreasure@" + Integer.toHexString(hashCode()) + "](chance: " + chance + ")";
+        return "[SpawnTreasureModifier@" + Integer.toHexString(hashCode()) + "](chance: " + chance + ")";
     }
 }

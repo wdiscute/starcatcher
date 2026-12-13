@@ -1,0 +1,1321 @@
+{
+  "values": {
+    "starcatcher:agave_bream": {
+      "angle": 213.03,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:piscis_austrinus",
+      "height": 15.05,
+      "moon_phases": [
+        0,
+        1
+      ]
+    },
+    "starcatcher:amethystback": {
+      "angle": 177.76,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:perseus",
+      "height": -26.16,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:aquamarine_pike": {
+      "angle": 181.27,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:perseus",
+      "height": -22.74,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:aurora": {
+      "angle": 183.65,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:pisces",
+      "height": -22.66,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.7
+    },
+    "starcatcher:azure_crystalback_minnow": {
+      "angle": 173.12,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:pisces",
+      "height": -25.94,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.7
+    },
+    "starcatcher:bigeye_tuna": {
+      "angle": 151.13,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:cetus",
+      "height": -10.52,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.3
+    },
+    "starcatcher:black_eel": {
+      "angle": 153.97,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:leo",
+      "height": 18.49,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.8
+    },
+    "starcatcher:blossomfish": {
+      "angle": 217.33,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:dorado",
+      "height": -18.88,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:blue_crystal_fin": {
+      "angle": 186.43,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:pisces",
+      "height": -26.12,
+      "moon_phases": [
+        0,
+        1
+      ]
+    },
+    "starcatcher:blue_herring": {
+      "angle": 143.03,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cetus",
+      "height": -14.53,
+      "moon_phases": [
+        0,
+        1
+      ]
+    },
+    "starcatcher:blue_ice_pike": {
+      "angle": 152.0,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:ursa_major",
+      "height": -15.42,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:bluegigi": {
+      "angle": 152.27,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:gemini",
+      "height": 13.84,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:boreal": {
+      "angle": 148.21,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:ursa_major",
+      "height": -13.92,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:bright_amethyst_snapper": {
+      "angle": 183.17,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:perseus",
+      "height": -30.77,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:cactifish": {
+      "angle": 210.56,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:piscis_austrinus",
+      "height": 19.26,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.3
+    },
+    "starcatcher:carpenjoe": {
+      "angle": 161.4,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:gemini",
+      "height": 20.54,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:cerberay": {
+      "angle": 153.58,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:scorpius",
+      "height": 20.23,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.7
+    },
+    "starcatcher:charfish": {
+      "angle": 148.07,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:draco",
+      "height": -17.48,
+      "moon_phases": [
+        6,
+        7
+      ]
+    },
+    "starcatcher:chorus_crab": {
+      "angle": 150.08,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:draco",
+      "height": -17.04,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:chorus_minnow": {
+      "angle": 153.33,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:draco",
+      "height": -17.64,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:cinder_squid": {
+      "angle": 158.93,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:scorpius",
+      "height": 13.43,
+      "moon_phases": [
+        6,
+        7
+      ]
+    },
+    "starcatcher:cloudfin": {
+      "angle": 215.67,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:cygnus",
+      "height": -7.88,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.7
+    },
+    "starcatcher:cryospine": {
+      "angle": 153.47,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:delphinus",
+      "height": 21.09,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.8
+    },
+    "starcatcher:crystalback_boreal": {
+      "angle": 154.74,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:ursa_major",
+      "height": -16.46,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:crystalback_minnow": {
+      "angle": 175.12,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:pisces",
+      "height": -25.37,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.8
+    },
+    "starcatcher:crystalback_sturgeon": {
+      "angle": 150.54,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:ursa_major",
+      "height": -15.32,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.6
+    },
+    "starcatcher:crystalback_trout": {
+      "angle": 147.82,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:ursa_major",
+      "height": -15.27,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.8
+    },
+    "starcatcher:dark_amethyst_snapper": {
+      "angle": 183.11,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:perseus",
+      "height": -26.57,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:deepjaw_herring": {
+      "angle": 139.5,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cetus",
+      "height": -14.23,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:deepslatefish": {
+      "angle": 179.57,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:perseus",
+      "height": -21.71,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.7
+    },
+    "starcatcher:downfall_bream": {
+      "angle": 150.32,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:gemini",
+      "height": 17.34,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.8
+    },
+    "starcatcher:dreamliner": {
+      "angle": 144.5,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:draco",
+      "height": -11.3,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:driftfin": {
+      "angle": 204.02,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:pegasus",
+      "height": -14.44,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.6
+    },
+    "starcatcher:drifting_bream": {
+      "angle": 149.21,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:gemini",
+      "height": 17.37,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.6
+    },
+    "starcatcher:dripfin": {
+      "angle": 146.3,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:leo",
+      "height": 20.62,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:dusktail_snapper": {
+      "angle": 144.09,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cetus",
+      "height": -13.98,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:elderscale": {
+      "angle": 205.56,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:pegasus",
+      "height": -18.96,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:embergill": {
+      "angle": 150.69,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:scorpius",
+      "height": 20.15,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.6
+    },
+    "starcatcher:end_glow": {
+      "angle": 145.42,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:draco",
+      "height": -12.62,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:fossilized_angelfish": {
+      "angle": 157.63,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:leo",
+      "height": 16.31,
+      "moon_phases": [
+        4,
+        5
+      ]
+    },
+    "starcatcher:frostbit_jelly": {
+      "angle": 149.77,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:delphinus",
+      "height": 20.69,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.3
+    },
+    "starcatcher:frostgill_chub": {
+      "angle": 184.87,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:pisces",
+      "height": -24.35,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:frostjaw_trout": {
+      "angle": 143.51,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:ursa_major",
+      "height": -11.56,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.6
+    },
+    "starcatcher:garnet_mackerel": {
+      "angle": 177.33,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:perseus",
+      "height": -27.21,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:geode_eel": {
+      "angle": 148.81,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:leo",
+      "height": 18.16,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:ghostly_pike": {
+      "angle": 178.03,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:perseus",
+      "height": -19.75,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.8
+    },
+    "starcatcher:glimmergill": {
+      "angle": 151.77,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:delphinus",
+      "height": 18.95,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:glowing_dark": {
+      "angle": 207.93,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:aquila",
+      "height": 16.4,
+      "moon_phases": [
+        4,
+        5
+      ]
+    },
+    "starcatcher:glowstone_pufferfish": {
+      "angle": 150.64,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:scorpius",
+      "height": 21.55,
+      "moon_phases": [
+        6,
+        7
+      ]
+    },
+    "starcatcher:glowstone_seeker": {
+      "angle": 155.58,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:scorpius",
+      "height": 15.72,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.6
+    },
+    "starcatcher:gold_fan": {
+      "angle": 148.52,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:leo",
+      "height": 19.54,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:hollowbelly_darter": {
+      "angle": 158.11,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:gemini",
+      "height": 17.0,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.6
+    },
+    "starcatcher:icetooth_sturgeon": {
+      "angle": 149.73,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:ursa_major",
+      "height": -16.2,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.8
+    },
+    "starcatcher:ironjaw_herring": {
+      "angle": 149.67,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:cetus",
+      "height": -10.82,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.8
+    },
+    "starcatcher:joel": {
+      "angle": 141.32,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cetus",
+      "height": -16.72,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.7
+    },
+    "starcatcher:king_of_the_frost": {
+      "angle": 148.68,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:delphinus",
+      "height": 17.99,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.7
+    },
+    "starcatcher:lava_crab": {
+      "angle": 158.98,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:scorpius",
+      "height": 15.81,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:lightning_bass": {
+      "angle": 209.94,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:pegasus",
+      "height": -14.38,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:lilac_minnow": {
+      "angle": 146.48,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:delphinus",
+      "height": 11.21,
+      "moon_phases": [
+        0,
+        1
+      ]
+    },
+    "starcatcher:lily_snapper": {
+      "angle": 207.93,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:volans",
+      "height": -15.04,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:livid_bamboo": {
+      "angle": 205.46,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:bootes",
+      "height": 10.02,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:lush_pike": {
+      "angle": 207.94,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:lyra",
+      "height": 20.6,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:magma_fish": {
+      "angle": 155.46,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:scorpius",
+      "height": 17.19,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:mirage_carp": {
+      "angle": 209.03,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:piscis_austrinus",
+      "height": 15.27,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.8
+    },
+    "starcatcher:mistback_chub": {
+      "angle": 155.93,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:gemini",
+      "height": 16.17,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.6
+    },
+    "starcatcher:molten_deepslate_crab": {
+      "angle": 143.25,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:orion",
+      "height": -9.22,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:molten_shrimp": {
+      "angle": 145.8,
+      "color": "#9BB0FF",
+      "constellation": "starcatcher:orion",
+      "height": -14.55,
+      "moon_phases": [
+        4,
+        5
+      ]
+    },
+    "starcatcher:morganite": {
+      "angle": 145.6,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:leo",
+      "height": 19.78,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.8
+    },
+    "starcatcher:mossfin": {
+      "angle": 212.29,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:lyra",
+      "height": 12.0,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:mothfish": {
+      "angle": 176.69,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:pisces",
+      "height": -25.1,
+      "moon_phases": [
+        0,
+        1
+      ]
+    },
+    "starcatcher:nebula_squid": {
+      "angle": 152.87,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:draco",
+      "height": -19.06,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:oasis_sturgeon": {
+      "angle": 213.44,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:piscis_austrinus",
+      "height": 17.22,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.7
+    },
+    "starcatcher:obidontiee": {
+      "angle": 203.75,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:pegasus",
+      "height": -20.27,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.6
+    },
+    "starcatcher:obsidian_crab": {
+      "angle": 145.04,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:orion",
+      "height": -14.07,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:obsidian_eel": {
+      "angle": 141.4,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:orion",
+      "height": -18.55,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.7
+    },
+    "starcatcher:pale_carp": {
+      "angle": 205.84,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:volans",
+      "height": -17.59,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.6
+    },
+    "starcatcher:pale_pinfish": {
+      "angle": 203.44,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:volans",
+      "height": -21.93,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:peakdweller": {
+      "angle": 207.58,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cygnus",
+      "height": -16.54,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:petal_bass": {
+      "angle": 213.89,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:bootes",
+      "height": 16.79,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:petaldrift_carp": {
+      "angle": 209.65,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:dorado",
+      "height": -9.52,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.8
+    },
+    "starcatcher:pinfish": {
+      "angle": 211.96,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:volans",
+      "height": -15.92,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.8
+    },
+    "starcatcher:pink_koi": {
+      "angle": 214.68,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:dorado",
+      "height": -13.19,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:pure_strain": {
+      "angle": 207.8,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:bootes",
+      "height": 10.31,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.7
+    },
+    "starcatcher:purple_carp": {
+      "angle": 154.0,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:draco",
+      "height": -14.04,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:pyrotrout": {
+      "angle": 144.35,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:orion",
+      "height": -13.5,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.8
+    },
+    "starcatcher:rainfin": {
+      "angle": 201.12,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:pegasus",
+      "height": -21.61,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.6
+    },
+    "starcatcher:redscaled_tuna": {
+      "angle": 145.45,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:cetus",
+      "height": -16.07,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.8
+    },
+    "starcatcher:ripple_catfish": {
+      "angle": 205.44,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:pegasus",
+      "height": -15.11,
+      "moon_phases": [
+        6,
+        7
+      ]
+    },
+    "starcatcher:rockgill": {
+      "angle": 219.83,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:cygnus",
+      "height": -15.4,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:rose_siamese_fish": {
+      "angle": 216.82,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:dorado",
+      "height": -16.64,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.3
+    },
+    "starcatcher:sage_catfish": {
+      "angle": 200.15,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:volans",
+      "height": -20.03,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:sandtail": {
+      "angle": 201.48,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:piscis_austrinus",
+      "height": 14.1,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:scalding_pike": {
+      "angle": 159.58,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:scorpius",
+      "height": 14.94,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:scorched_bloodsucker": {
+      "angle": 148.1,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:orion",
+      "height": -8.52,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.7
+    },
+    "starcatcher:scorchfish": {
+      "angle": 212.45,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:piscis_austrinus",
+      "height": 14.83,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:sculkfish": {
+      "angle": 201.84,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:aquila",
+      "height": 26.94,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.3
+    },
+    "starcatcher:sea_bass": {
+      "angle": 145.95,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cetus",
+      "height": -14.56,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
+    "starcatcher:shadowfin": {
+      "angle": 213.76,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:lyra",
+      "height": 17.61,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:shroomfish": {
+      "angle": 210.93,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:bootes",
+      "height": 13.86,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:silverfin_pike": {
+      "angle": 153.21,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:gemini",
+      "height": 18.74,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.8
+    },
+    "starcatcher:silverveil_perch": {
+      "angle": 210.92,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:pegasus",
+      "height": -18.63,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:sludge_catfish": {
+      "angle": 200.48,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:volans",
+      "height": -17.2,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 0.8
+    },
+    "starcatcher:spacejelly": {
+      "angle": 146.24,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:draco",
+      "height": -15.27,
+      "moon_phases": [
+        6,
+        7
+      ]
+    },
+    "starcatcher:sporefish": {
+      "angle": 209.64,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:bootes",
+      "height": 18.91,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:stonefish": {
+      "angle": 147.63,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:leo",
+      "height": 15.14,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.7
+    },
+    "starcatcher:sun_seeking_carp": {
+      "angle": 213.88,
+      "color": "#F8F7FF",
+      "constellation": "starcatcher:cygnus",
+      "height": -10.56,
+      "moon_phases": [
+        4,
+        5
+      ]
+    },
+    "starcatcher:suneater": {
+      "angle": 146.99,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:orion",
+      "height": -19.51,
+      "moon_phases": [
+        4,
+        5
+      ]
+    },
+    "starcatcher:sunflower_carp": {
+      "angle": 212.4,
+      "color": "#FFF4EA",
+      "constellation": "starcatcher:bootes",
+      "height": 19.93,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:sunny_sturgeon": {
+      "angle": 210.41,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:cygnus",
+      "height": -7.78,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.8
+    },
+    "starcatcher:the_quarrish": {
+      "angle": 215.3,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:lyra",
+      "height": 10.96,
+      "moon_phases": [
+        6,
+        7
+      ]
+    },
+    "starcatcher:thunder_bass": {
+      "angle": 199.06,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:pegasus",
+      "height": -20.31,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:twilight_koi": {
+      "angle": 216.53,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:cygnus",
+      "height": -13.74,
+      "moon_phases": [
+        4,
+        5
+      ]
+    },
+    "starcatcher:vesani": {
+      "angle": 211.7,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:dorado",
+      "height": -11.67,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 1.7
+    },
+    "starcatcher:vivid_moss": {
+      "angle": 210.52,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:lyra",
+      "height": 18.74,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.6
+    },
+    "starcatcher:voidbiter": {
+      "angle": 154.03,
+      "color": "#FFD2A1",
+      "constellation": "starcatcher:draco",
+      "height": -18.94,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.7
+    },
+    "starcatcher:voidfin": {
+      "angle": 151.27,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:draco",
+      "height": -15.86,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 1.3
+    },
+    "starcatcher:ward": {
+      "angle": 205.0,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:aquila",
+      "height": 22.6,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 1.7
+    },
+    "starcatcher:whiteveil": {
+      "angle": 147.58,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:leo",
+      "height": 17.0,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.6
+    },
+    "starcatcher:willish": {
+      "angle": 151.01,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:scorpius",
+      "height": 22.73,
+      "moon_phases": [
+        6,
+        7
+      ],
+      "size": 0.8
+    },
+    "starcatcher:willow_bream": {
+      "angle": 159.86,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:gemini",
+      "height": 22.66,
+      "moon_phases": [
+        2,
+        3
+      ],
+      "size": 1.3
+    },
+    "starcatcher:wintery_pike": {
+      "angle": 153.2,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:ursa_major",
+      "height": -15.39,
+      "moon_phases": [
+        2,
+        3
+      ]
+    },
+    "starcatcher:yellowstone_fish": {
+      "angle": 154.06,
+      "color": "#CAD7FF",
+      "constellation": "starcatcher:leo",
+      "height": 16.52,
+      "moon_phases": [
+        4,
+        5
+      ],
+      "size": 0.8
+    }
+  }
+}

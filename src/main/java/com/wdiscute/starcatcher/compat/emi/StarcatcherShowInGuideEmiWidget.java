@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.compat.emi;
 
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.utils.ScreenUtils;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.api.widget.Widget;
@@ -26,7 +27,9 @@ public class StarcatcherShowInGuideEmiWidget extends Widget
     {
         if(mouseX > x && mouseX < x + 19 && mouseY > y && mouseY < y + 19)
         {
-            Minecraft.getInstance().setScreen(new IsolatedEmiFPScreen(fp, Minecraft.getInstance().screen));
+            //open in the guide if possible, otherwise the isolated page
+            if (!FishingGuideScreen.tryOpenOnEntry(fp))
+                Minecraft.getInstance().setScreen(new IsolatedEmiFPScreen(fp, Minecraft.getInstance().screen));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);

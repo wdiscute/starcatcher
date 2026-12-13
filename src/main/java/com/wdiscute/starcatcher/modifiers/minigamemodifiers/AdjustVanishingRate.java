@@ -76,4 +76,10 @@ public class AdjustVanishingRate extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[AdjustVanishingRate@" + Integer.toHexString(hashCode()) + "] (multiplier: " + multiplier + ")";
+    }
 }

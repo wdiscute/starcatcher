@@ -2,10 +2,13 @@ package com.wdiscute.starcatcher;
 
 import com.mojang.logging.LogUtils;
 import com.wdiscute.libtooltips.Tooltips;
+import com.wdiscute.starcatcher.registry.SCEffects;
+import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.fishrestrictions.SCFishRestrictions;
+import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.registry.tackleskin.SCTackleSkins;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.SCSweetSpotsBehaviour;
@@ -61,6 +64,9 @@ public class Starcatcher
     public static final ResourceKey<Registry<AbstractTackleSkin>> TACKLE_SKIN =
             ResourceKey.createRegistryKey(Starcatcher.rl("tackle_skin"));
 
+    public static final ResourceKey<Registry<AbstractInteraction>> AQUARIUM_INTERACTION_KEY =
+            ResourceKey.createRegistryKey(Starcatcher.rl("aquarium_interaction"));
+
     //registry
     public static IForgeRegistry<AbstractFishRestriction> FISH_RESTRICTIONS_REGISTRY;
 
@@ -68,6 +74,7 @@ public class Starcatcher
 
     public static IForgeRegistry<AbstractTackleSkin> TACKLE_SKIN_REGISTRY;
 
+    public static IForgeRegistry<AbstractInteraction> AQUARIUM_INTERACTION;
 
     public static ResourceLocation rl(String s)
     {
@@ -97,9 +104,12 @@ public class Starcatcher
         //SCLootModifiers.register(modEventBus);
         SCStats.register(modEventBus);
         SCAttributes.register(modEventBus);
+        SCEffects.register(modEventBus);
+        SCPotions.register(modEventBus);
         SCDataEntries.register(modEventBus);
         SCCriterionTriggers.register(modEventBus);
         SCFeatures.register(modEventBus);
+        SCAquariumInteractions.register(modEventBus);
 
         Modifier.registerCatch();
         Modifier.registerMinigame();

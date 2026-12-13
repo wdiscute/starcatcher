@@ -3,11 +3,11 @@ package com.wdiscute.starcatcher.modifiers.minigamemodifiers;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 
 public class FreezeHandleModifier extends AbstractTimedModifier
 {
@@ -74,8 +74,8 @@ public class FreezeHandleModifier extends AbstractTimedModifier
     public void onMiss(FishingMinigameScreen instance)
     {
         tickCount = 0;
-        Minecraft.getInstance().player.playSound(SoundEvents.GLASS_BREAK, 0.4f, 1f);
-        Minecraft.getInstance().player.playSound(SoundEvents.SNOW_BREAK, 1f, 1f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_FREEZE.get(), 0.4f, 1f);
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_FREEZE_SNOW.get(), 1f, 1f);
     }
 
     @Override

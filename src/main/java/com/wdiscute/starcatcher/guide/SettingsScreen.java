@@ -27,6 +27,7 @@ public class SettingsScreen extends FishingMinigameScreen
     private static final ScreenUtils.Image ARROW_RIGHT = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/arrow_right.png"), 16, 16);
 
     Tournament tournamentCached = null;
+    boolean hasCachedTournament = false;
 
     List<Button> buttons = new ArrayList<>();
 
@@ -44,25 +45,32 @@ public class SettingsScreen extends FishingMinigameScreen
 
         renderBlur = true;
 
-        tournamentCached = TournamentLayer.tournament;
-        TournamentLayer.onTournamentReceived(new Tournament(
-                UUID.randomUUID(),
-                "example",
-                Tournament.Status.ACTIVE,
-                UUID.randomUUID(),
-                "wd",
-                List.of(
-                        new Tournament.PlayerScore(UUID.randomUUID(), "wd", 10),
-                        new Tournament.PlayerScore(UUID.randomUUID(), "nikdo", 67),
-                        new Tournament.PlayerScore(UUID.randomUUID(), "day", 420),
-                        new Tournament.PlayerScore(Minecraft.getInstance().player.getUUID(), "you", 2)
-                ),
-                TournamentScoreSettings.empty(),
-                10,
-                10
-        ));
+        //init runs again when the window is resized, only cache the real tournament once
+        if (!hasCachedTournament)
+        {
+            hasCachedTournament = true;
+            tournamentCached = TournamentLayer.tournament;
+            TournamentLayer.onTournamentReceived(new Tournament(
+                    UUID.randomUUID(),
+                    "example",
+                    Tournament.Status.ACTIVE,
+                    UUID.randomUUID(),
+                    "wd",
+                    List.of(
+                            new Tournament.PlayerScore(UUID.randomUUID(), "wd", 10),
+                            new Tournament.PlayerScore(UUID.randomUUID(), "nikdo", 67),
+                            new Tournament.PlayerScore(UUID.randomUUID(), "day", 420),
+                            new Tournament.PlayerScore(Minecraft.getInstance().player.getUUID(), "you", 2)
+                    ),
+                    TournamentScoreSettings.empty(),
+                    10,
+                    10,
+                    Tournament.EndCondition.TIME,
+                    50
+            ));
+        }
 
-
+        buttons.clear();
         buttons.add(new Button(SCConfig.MINIGAME_X_OFFSET, 70, -110, "x offset: ", 1));
         buttons.add(new Button(SCConfig.MINIGAME_Y_OFFSET, 70, -95, "y offset: ", 1));
         buttons.add(new Button(SCConfig.MINIGAME_RENDER_SCALE, 70, -80, "scale: ", 0.01f));
@@ -162,6 +170,7 @@ public class SettingsScreen extends FishingMinigameScreen
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
         buttons.forEach(o -> o.mouseClicked(mouseX - (double) width / 2, mouseY - (double) height / 2));
+
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -183,12 +192,20 @@ public class SettingsScreen extends FishingMinigameScreen
     public void onClose()
     {
         modifiers.forEach(o -> o.onRemove(this));
+        this.minecraft.popGuiLayer();
+    }
+
+    @Override
+    public void removed()
+    {
+        super.removed();
 
         if (tournamentCached == null)
             TournamentLayer.clear();
         else
             TournamentLayer.onTournamentReceived(tournamentCached);
 
-        this.minecraft.popGuiLayer();
+        //cache again next time the screen is opened
+        hasCachedTournament = false;
     }
 }

@@ -53,4 +53,10 @@ public class SkipMinigameIfTriggerFoundModifier extends AbstractCatchModifier
     public interface SkipsMinigame
     {
     }
+
+    @Override
+    public String toString()
+    {
+        return "[SkipMinigameIfTriggerFoundModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

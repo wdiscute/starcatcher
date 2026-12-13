@@ -6,7 +6,8 @@
         {
           "type": "starcatcher:fishes_processor",
           "golden_multiplier": 10.0,
-          "percentile_increase": 2.0
+          "percentile_increase": 2.0,
+          "fish_of_the_day_multiplier": 10.0
         },
         {
           "type": "selling_bin:quality_foods_processor",
@@ -24,7 +25,8 @@
         {
           "type": "starcatcher:fishes_processor",
           "golden_multiplier": 10.0,
-          "percentile_increase": 2.0
+          "percentile_increase": 2.0,
+          "fish_of_the_day_multiplier": 10.0
         },
         {
           "type": "selling_bin:quality_foods_processor",
@@ -42,7 +44,8 @@
         {
           "type": "starcatcher:fishes_processor",
           "golden_multiplier": 10.0,
-          "percentile_increase": 2.0
+          "percentile_increase": 2.0,
+          "fish_of_the_day_multiplier": 10.0
         },
         {
           "type": "selling_bin:quality_foods_processor",
@@ -60,7 +63,8 @@
         {
           "type": "starcatcher:fishes_processor",
           "golden_multiplier": 10.0,
-          "percentile_increase": 2.0
+          "percentile_increase": 2.0,
+          "fish_of_the_day_multiplier": 10.0
         },
         {
           "type": "selling_bin:quality_foods_processor",
@@ -78,7 +82,8 @@
         {
           "type": "starcatcher:fishes_processor",
           "golden_multiplier": 10.0,
-          "percentile_increase": 2.0
+          "percentile_increase": 2.0,
+          "fish_of_the_day_multiplier": 10.0
         },
         {
           "type": "selling_bin:quality_foods_processor",

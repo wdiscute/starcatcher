@@ -13,6 +13,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.Tags;
@@ -41,6 +42,14 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         for (var item : BUCKETABLE_FISHES_REGISTRY.getEntries())
             tag(SCTags.BUCKETABLE_FISHES).addOptional(BuiltInRegistries.ITEM.getKey(item.value()));
 
+        //fishes with a model that can go on displays, plaques and be held above head
+        tag(SCTags.DISPLAYABLE_FISHES)
+                .addTag(SCTags.BUCKETABLE_FISHES)
+                .addOptional(BuiltInRegistries.ITEM.getKey(CreateCompat.EEL_DYNAMO.value()));
+
+        for (var item : NON_FISH_FISH_REGISTRY.getEntries())
+            tag(SCTags.DISPLAYABLE_FISHES).add(item.value());
+
         //starcatcher fishes to minecraft and common tags
         tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
 
@@ -59,9 +68,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .remove(SCTags.SHRIMPS)
         ;
 
-        //starcaught fishable fish
+        //fish that can be crafted into targeted bait
         tag(SCTags.HAS_TARGETED_BAIT)
                 .addTag(SCTags.STARCAUGHT_FISHABLE)
+                .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
         ;
 
         //cycle every FP
@@ -145,6 +155,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .addOptional(rl("fishofthieves", "grubs"))
                 .addOptional(rl("fishofthieves", "leeches"))
 
+                .addOptional(rl("alexsmobs", "maggot"))
+                .addOptional(rl("alexsmobs", "mosquito_larva"))
+                .addOptional(rl("alexsmobs", "mysterious_worm"))
+
                 .addOptional(rl("tfc", "food/bluegill"))
                 .addOptional(rl("tfc", "food/cod"))
                 .addOptional(rl("tfc", "food/salmon"))
@@ -181,20 +195,6 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         RODS_REGISTRY.getEntries().forEach(o -> tag(SCTags.RODS).add(o.get()));
         RODS_REGISTRY.getEntries().forEach(o -> tag(Tags.Items.TOOLS_FISHING_RODS).add(o.get()));
 
-        tag(SCTags.AQUARIUM_INTERACTIONS)
-                .add(Items.DIAMOND_PICKAXE)
-                .add(Items.DIAMOND_SHOVEL)
-                .add(Items.STONE)
-                .add(Items.GRAVEL)
-                .add(Items.SAND)
-                .add(Items.RED_SAND)
-                .add(Items.KELP)
-                .add(Items.SEAGRASS)
-                .add(Items.BUCKET)
-                .add(AURORA.get())
-                .add(CONCH.asItem())
-                .add(CLAM.asItem())
-        ;
 
         //hats
         HATS.getEntries().forEach(o -> tag(SCTags.HATS).add(((DeferredBlock<?>) o).asItem()));
@@ -208,7 +208,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //        .addTag(SCTags.RODS);
 
         tag(SCTags.PLACEABLE_IN_DISPLAY)
-                .addTag(SCTags.BUCKETABLE_FISHES)
+                .addTag(SCTags.DISPLAYABLE_FISHES)
                 .add(GUIDE.get())
         ;
 
@@ -244,6 +244,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(TACKLE_BOX_WHITE.asItem())
         ;
 
+        //tackle box boats
+        for (var item : TACKLE_BOX_BOAT_REGISTRY.getEntries())
+            tag(SCTags.TACKLE_BOX_BOATS).add(item.value());
+
         //fish plaques
         tag(SCTags.FISH_PLAQUES)
                 .add(OAK_FISH_PLAQUE.asItem())
@@ -262,6 +266,9 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
 
         tag(SCTags.HAS_RADAR_LAYER)
                 .add(FISH_RADAR.get());
+
+        tag(SCTags.HAS_STAR_SKY)
+                .add(Items.SPYGLASS);
 
         tag(SCTags.HAS_TRACKER_LAYER)
                 .add(GUIDE.get())

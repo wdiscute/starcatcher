@@ -381,7 +381,7 @@ public class DGAquacultureFishes
                         .withEntityToSpawn("aquaculture", "brown_shrooma")
                         .withSizeAndWeight(100, 20, 3000, 500)
                         .withRarity(Rarity.EPIC)
-                        .withDifficulty(Difficulty.HARD.moving())
+                        .withDifficulty(Difficulty.HARD.moving().mushrooms())
                 , "aquaculture"
         );
 
@@ -393,7 +393,7 @@ public class DGAquacultureFishes
                         .withEntityToSpawn("aquaculture", "brown_shrooma")
                         .withSizeAndWeight(100, 20, 3000, 500)
                         .withRarity(Rarity.EPIC)
-                        .withDifficulty(Difficulty.HARD.moving())
+                        .withDifficulty(Difficulty.HARD.moving().mushrooms())
                 , "aquaculture"
         );
 

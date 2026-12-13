@@ -37,4 +37,10 @@ public class SurvivesLavaModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[SurvivesLavaModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

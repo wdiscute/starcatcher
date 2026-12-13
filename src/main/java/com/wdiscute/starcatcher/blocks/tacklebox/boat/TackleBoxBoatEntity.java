@@ -3,12 +3,14 @@ package com.wdiscute.starcatcher.blocks.tacklebox.boat;
 import javax.annotation.Nullable;
 
 import com.mojang.serialization.Codec;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxMenu;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxWorldlyContainerHelper;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
@@ -178,6 +180,23 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     @Override
     public InteractionResult interact(Player player, InteractionHand hand)
     {
+        //dye the tackle box (only vanilla colors, modded dye colors have no texture)
+        ItemStack stack = player.getItemInHand(hand);
+        DyeColor dyeColor = DyeColor.getColor(stack);
+        if (TackleBoxBlock.hasTackleBox(dyeColor) && dyeColor.getId() != entityData.get(BOX_COLOR))
+        {
+            if (!level().isClientSide)
+            {
+                entityData.set(BOX_COLOR, dyeColor.getId());
+                level().playSound(null, blockPosition(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+
+                if (!player.getAbilities().instabuild)
+                    stack.shrink(1);
+            }
+
+            return !level().isClientSide ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+        }
+
         if (!player.isSecondaryUseActive())
         {
             InteractionResult interactionresult = super.interact(player, hand);
@@ -246,9 +265,9 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         TackleBoxWorldlyContainerHelper.super.stopOpen(player);
         entityData.set(OPEN_COUNTER, Math.max(entityData.get(OPEN_COUNTER) - 1, 0));
 
-        level().playSound(null, blockPosition(), SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
-        level().playSound(null, blockPosition(), SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 1.3F, level().random.nextFloat() * 0.1F + 0.4F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, level().random.nextFloat() * 0.1F + 0.4F);
     }
 
     @Override
@@ -257,9 +276,9 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         TackleBoxWorldlyContainerHelper.super.startOpen(player);
         entityData.set(OPEN_COUNTER, entityData.get(OPEN_COUNTER) + 1);
 
-        level().playSound(null, blockPosition(), SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
     }
 
     @Override

@@ -30,4 +30,10 @@ public class TriggersSkipMinigameModifier extends AbstractCatchModifier implemen
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[TriggersSkipMinigameModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

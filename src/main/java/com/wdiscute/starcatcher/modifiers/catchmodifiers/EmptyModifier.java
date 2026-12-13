@@ -30,4 +30,10 @@ public class EmptyModifier extends AbstractCatchModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[EmptyModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

@@ -39,4 +39,10 @@ public class MoveSweetSpotsOnMissModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[MoveSweetSpotsOnMissModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

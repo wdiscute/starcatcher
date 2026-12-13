@@ -38,4 +38,10 @@ public class DisableMissSoundsModifier extends AbstractMinigameModifier
     {
         return CODEC;
     }
+
+    @Override
+    public String toString()
+    {
+        return "[DisableMissSoundsModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
 }

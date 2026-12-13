@@ -15,6 +15,7 @@ import com.wdiscute.utils.item.FireResistantBasicItem;
 import com.wdiscute.utils.item.SingleStackBasicItem;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.data.loading.DatagenModLoader;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -47,51 +48,52 @@ public interface SCItems
 
     DeferredItem<Item> GUIDE = ITEMS.registerItem("starcatcher_guide", FishingGuideItem::new);
 
-    DeferredItem<Item> FISH_RADAR = ITEMS.register("fish_radar", SingleStackBasicItem::new);
+    DeferredItem<Item> FISH_RADAR = ITEMS.registerItem("fish_radar", SingleStackBasicItem::new);
 
     DeferredItem<Item> SETTINGS = ITEMS.registerItem("settings", BasicItem::new);
     DeferredItem<Item> TREASURE = ITEMS.registerItem("treasure", BasicItem::new);
 
     //tackle box boats
-    DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.OAK));
-    DeferredItem<Item> SPRUCE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("spruce_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.SPRUCE));
-    DeferredItem<Item> BIRCH_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("birch_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.BIRCH));
-    DeferredItem<Item> JUNGLE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("jungle_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.JUNGLE));
-    DeferredItem<Item> ACACIA_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("acacia_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.ACACIA));
-    DeferredItem<Item> CHERRY_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("cherry_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.CHERRY));
-    DeferredItem<Item> DARK_OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("dark_oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.DARK_OAK));
-    DeferredItem<Item> MANGROVE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("mangrove_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.MANGROVE));
-    DeferredItem<Item> BAMBOO_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("bamboo_tackle_box_boat", (p) -> new TackleBoxBoatItem(p, Boat.Type.BAMBOO));
+    DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.OAK_BOAT), Boat.Type.OAK));
+    DeferredItem<Item> SPRUCE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("spruce_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.SPRUCE_BOAT), Boat.Type.SPRUCE));
+    DeferredItem<Item> BIRCH_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("birch_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.BIRCH_BOAT), Boat.Type.BIRCH));
+    DeferredItem<Item> JUNGLE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("jungle_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.JUNGLE_BOAT), Boat.Type.JUNGLE));
+    DeferredItem<Item> ACACIA_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("acacia_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.ACACIA_BOAT), Boat.Type.ACACIA));
+    DeferredItem<Item> CHERRY_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("cherry_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.CHERRY_BOAT), Boat.Type.CHERRY));
+    DeferredItem<Item> DARK_OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("dark_oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.DARK_OAK_BOAT), Boat.Type.DARK_OAK));
+    DeferredItem<Item> MANGROVE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("mangrove_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.MANGROVE_BOAT), Boat.Type.MANGROVE));
+    DeferredItem<Item> BAMBOO_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("bamboo_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.BAMBOO_RAFT), Boat.Type.BAMBOO));
 
     //hooks
-    DeferredItem<Item> HOOK = HOOKS_REGISTRY.register("hook", SingleStackBasicItem::new);
-    DeferredItem<Item> AMETHYST_HOOK = HOOKS_REGISTRY.register("amethyst_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> SHINY_HOOK = HOOKS_REGISTRY.register("shiny_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> GOLD_HOOK = HOOKS_REGISTRY.register("gold_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> MOSSY_HOOK = HOOKS_REGISTRY.register("mossy_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> STONE_HOOK = HOOKS_REGISTRY.register("stone_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> SPLIT_HOOK = HOOKS_REGISTRY.register("split_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> HEAVY_HOOK = HOOKS_REGISTRY.register("heavy_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> VANILLA_HOOK = HOOKS_REGISTRY.register("vanilla_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> COPPER_HOOK = HOOKS_REGISTRY.register("copper_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> EXPOSED_COPPER_HOOK = HOOKS_REGISTRY.register("exposed_copper_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> WEATHERED_COPPER_HOOK = HOOKS_REGISTRY.register("weathered_copper_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> OXIDISED_COPPER_HOOK = HOOKS_REGISTRY.register("oxidised_copper_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> ECHOING_HOOK = HOOKS_REGISTRY.register("echoing_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> FROZEN_HOOK = HOOKS_REGISTRY.register("frozen_hook", SingleStackBasicItem::new);
-    DeferredItem<Item> RUSTY_HOOK = HOOKS_REGISTRY.register("rusty_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> HOOK = HOOKS_REGISTRY.registerItem("hook", SingleStackBasicItem::new);
+    DeferredItem<Item> AMETHYST_HOOK = HOOKS_REGISTRY.registerItem("amethyst_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> SHINY_HOOK = HOOKS_REGISTRY.registerItem("shiny_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> GOLD_HOOK = HOOKS_REGISTRY.registerItem("gold_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> MOSSY_HOOK = HOOKS_REGISTRY.registerItem("mossy_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> STONE_HOOK = HOOKS_REGISTRY.registerItem("stone_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> SPLIT_HOOK = HOOKS_REGISTRY.registerItem("split_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> HEAVY_HOOK = HOOKS_REGISTRY.registerItem("heavy_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> VANILLA_HOOK = HOOKS_REGISTRY.registerItem("vanilla_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> COPPER_HOOK = HOOKS_REGISTRY.registerItem("copper_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> EXPOSED_COPPER_HOOK = HOOKS_REGISTRY.registerItem("exposed_copper_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> WEATHERED_COPPER_HOOK = HOOKS_REGISTRY.registerItem("weathered_copper_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> OXIDISED_COPPER_HOOK = HOOKS_REGISTRY.registerItem("oxidised_copper_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> ECHOING_HOOK = HOOKS_REGISTRY.registerItem("echoing_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> FROZEN_HOOK = HOOKS_REGISTRY.registerItem("frozen_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> RUSTY_HOOK = HOOKS_REGISTRY.registerItem("rusty_hook", SingleStackBasicItem::new);
+    DeferredItem<Item> WOOD_HOOK = HOOKS_REGISTRY.registerItem("wood_hook", SingleStackBasicItem::new);
 
     //bobbers
-    DeferredItem<Item> BOBBER = BOBBERS_REGISTRY.register("bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> STEADY_BOBBER = BOBBERS_REGISTRY.register("steady_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> CLEAR_BOBBER = BOBBERS_REGISTRY.register("clear_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> DRIPSTONE_BOBBER = BOBBERS_REGISTRY.register("dripstone_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> VANILLA_BOBBER = BOBBERS_REGISTRY.register("vanilla_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> LEAF_BOBBER = BOBBERS_REGISTRY.register("leaf_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> SLIMEY_BOBBER = BOBBERS_REGISTRY.register("slimey_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> GLOWING_BOBBER = BOBBERS_REGISTRY.register("glowing_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> GOLDEN_BOBBER = BOBBERS_REGISTRY.register("golden_bobber", SingleStackBasicItem::new);
-    DeferredItem<Item> CLOUD_BOBBER = BOBBERS_REGISTRY.register("cloud_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> BOBBER = BOBBERS_REGISTRY.registerItem("bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> STEADY_BOBBER = BOBBERS_REGISTRY.registerItem("steady_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> CLEAR_BOBBER = BOBBERS_REGISTRY.registerItem("clear_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> DRIPSTONE_BOBBER = BOBBERS_REGISTRY.registerItem("dripstone_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> VANILLA_BOBBER = BOBBERS_REGISTRY.registerItem("vanilla_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> LEAF_BOBBER = BOBBERS_REGISTRY.registerItem("leaf_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> SLIMEY_BOBBER = BOBBERS_REGISTRY.registerItem("slimey_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> GLOWING_BOBBER = BOBBERS_REGISTRY.registerItem("glowing_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> GOLDEN_BOBBER = BOBBERS_REGISTRY.registerItem("golden_bobber", SingleStackBasicItem::new);
+    DeferredItem<Item> CLOUD_BOBBER = BOBBERS_REGISTRY.registerItem("cloud_bobber", SingleStackBasicItem::new);
 
     //baits
     DeferredItem<Item> WORM = ITEMS.registerItem("worm", BasicItem::new);
@@ -135,28 +137,28 @@ public interface SCItems
 
 
     //rods
-    DeferredItem<Item> ROD = RODS_REGISTRY.register("starcatcher_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> NATURALIST_ROD = RODS_REGISTRY.register("naturalist_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> ICEBORN_ROD = RODS_REGISTRY.register("iceborn_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> MAGMAFORGED_ROD = RODS_REGISTRY.register("magmaforged_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> SLIMED_ROD = RODS_REGISTRY.register("slimed_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> SHARKTOOTH_ROD = RODS_REGISTRY.register("sharktooth_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> AZURE_CRYSTAL_ROD = RODS_REGISTRY.register("azure_crystal_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> BAMBOO_ROD = RODS_REGISTRY.register("bamboo_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> OBSIDIAN_ROD = RODS_REGISTRY.register("obsidian_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> BONER_ROD = RODS_REGISTRY.register("boner_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> SKY_ROD = RODS_REGISTRY.register("sky_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> LUSH_GLOWBERRY_ROD = RODS_REGISTRY.register("lush_glowberry_rod", StarcatcherFishingRodItem::new);
-    DeferredItem<Item> HUMBLE_ROD = RODS_REGISTRY.register("humble_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> ROD = RODS_REGISTRY.registerItem("starcatcher_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> NATURALIST_ROD = RODS_REGISTRY.registerItem("naturalist_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> ICEBORN_ROD = RODS_REGISTRY.registerItem("iceborn_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> MAGMAFORGED_ROD = RODS_REGISTRY.registerItem("magmaforged_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> SLIMED_ROD = RODS_REGISTRY.registerItem("slimed_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> SHARKTOOTH_ROD = RODS_REGISTRY.registerItem("sharktooth_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> AZURE_CRYSTAL_ROD = RODS_REGISTRY.registerItem("azure_crystal_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> BAMBOO_ROD = RODS_REGISTRY.registerItem("bamboo_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> OBSIDIAN_ROD = RODS_REGISTRY.registerItem("obsidian_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> BONER_ROD = RODS_REGISTRY.registerItem("boner_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> SKY_ROD = RODS_REGISTRY.registerItem("sky_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> LUSH_GLOWBERRY_ROD = RODS_REGISTRY.registerItem("lush_glowberry_rod", StarcatcherFishingRodItem::new);
+    DeferredItem<Item> HUMBLE_ROD = RODS_REGISTRY.registerItem("humble_rod", StarcatcherFishingRodItem::new);
 
     //secrets
-    DeferredItem<Item> LETTER = ITEMS.register("letter", LetterItem::new);
-    DeferredItem<Item> BOTTLED_LETTER = ITEMS.register("bottled_letter", BottledLetterItem::new);
+    DeferredItem<Item> LETTER = ITEMS.registerItem("letter", LetterItem::new);
+    DeferredItem<Item> BOTTLED_LETTER = ITEMS.registerItem("bottled_letter", BottledLetterItem::new);
 
-    DeferredItem<Item> MESSAGE_IN_A_BOTTLE = ITEMS.register("message_in_a_bottle", MessageInABottleItem::new);
-    DeferredItem<Item> MESSAGE = ITEMS.register("message", MessageItem::new);
+    DeferredItem<Item> MESSAGE_IN_A_BOTTLE = ITEMS.registerItem("message_in_a_bottle", MessageInABottleItem::new);
+    DeferredItem<Item> MESSAGE = ITEMS.registerItem("message", MessageItem::new);
 
-    DeferredItem<Item> BROKEN_BOTTLE = ITEMS.register("broken_bottle", BrokenBottleItem::new);
+    DeferredItem<Item> BROKEN_BOTTLE = ITEMS.registerItem("broken_bottle", BrokenBottleItem::new);
 
 
     DeferredItem<Item> FISH_BONES = ITEMS.registerItem("fish_bones", BasicItem::new);
@@ -291,6 +293,7 @@ public interface SCItems
     //mushroom islands
     DeferredItem<Item> SHROOMFISH = registerBucketFish("shroomfish");
     DeferredItem<Item> SPOREFISH = registerBucketFish("sporefish");
+    DeferredItem<Item> PURE_STRAIN = registerBucketFish("pure_strain");
 
     //underground
     DeferredItem<Item> GOLD_FAN = registerBucketFish("gold_fan");
@@ -355,7 +358,7 @@ public interface SCItems
 
     DeferredItem<Item> CERBERAY = registerLavaBucketFish("cerberay"); //nikdo53 <3
 
-    DeferredItem<Item> LAVA_CRAB_CLAW = ITEMS.register("lava_crab_claw", FireResistantBasicItem::new);
+    DeferredItem<Item> LAVA_CRAB_CLAW = ITEMS.registerItem("lava_crab_claw", FireResistantBasicItem::new);
 
     //the end
     DeferredItem<Item> CHARFISH = registerBucketFish("charfish"); //char-something on twitch
@@ -384,9 +387,9 @@ public interface SCItems
     static DeferredItem<Item> registerNonFishFish(String name, boolean fireResistant)
     {
         if (fireResistant)
-            return NON_FISH_FISH_REGISTRY.register(name, FireResistantBasicItem::new);
+            return NON_FISH_FISH_REGISTRY.registerItem(name, o -> new NonFishFishItem(o.fireResistant()));
         else
-            return NON_FISH_FISH_REGISTRY.registerItem(name, BasicItem::new);
+            return NON_FISH_FISH_REGISTRY.registerItem(name, NonFishFishItem::new);
     }
 
     static DeferredItem<Item> registerBucketFish(String name)

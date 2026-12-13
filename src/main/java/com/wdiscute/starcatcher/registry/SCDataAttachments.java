@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.registry;
 
+import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.attachments.FishingBobAttachment;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
@@ -68,6 +69,18 @@ public interface SCDataAttachments
                     .canAttachTo(AdvancedCapabilityType.PLAYER)
                     .copyOnDeath()
                     .build()
+    );
+
+    class PerfectStreakAttachmentCap extends DataAttachment<Integer>{}
+    Capability<PerfectStreakAttachmentCap> PERFECT_STREAK_CAP = CapabilityManager.get(new CapabilityToken<>() {});
+
+    Supplier<AttachmentType<Integer>> PERFECT_STREAK = ATTACHMENT_TYPES.register(
+            "perfect_streak", () ->
+                    AttachmentType.builder(PERFECT_STREAK_CAP, () -> 0)
+                            .serialize(Codec.INT)
+                            .canAttachTo(AdvancedCapabilityType.PLAYER)
+                            .copyOnDeath()
+                            .build()
     );
 
     class TackleSkinAttachmentCap extends DataAttachment<ResourceLocation>{}

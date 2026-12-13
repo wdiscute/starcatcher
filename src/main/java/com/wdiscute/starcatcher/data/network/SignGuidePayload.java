@@ -18,6 +18,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.nikdo53.neobackports.io.StreamCodec;
 import net.nikdo53.neobackports.io.networking.CustomPacketPayload;
 import net.nikdo53.neobackports.io.networking.IPayloadContext;
@@ -56,6 +57,9 @@ public record SignGuidePayload(String signature, BlockPos bp) implements CustomP
                 SignedGuide.signGuide(signature, player);
             else
             {
+                //dont trust a display position the player cant reach
+                if (player.getEyePosition().distanceToSqr(Vec3.atCenterOf(bp)) > 64) return;
+
                 Level level = player.level();
                 if(level.getBlockEntity(bp) instanceof DisplayBlockEntity dbe)
                 {
@@ -87,6 +91,9 @@ public record SignGuidePayload(String signature, BlockPos bp) implements CustomP
                                             statsData,
                                             List.of()
                                     ));
+
+                            //the item is a copy, put the signed guide back in the display
+                            dbe.setItem(guide);
                         }
                     }
                 }
