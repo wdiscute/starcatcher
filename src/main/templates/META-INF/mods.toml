@@ -53,13 +53,13 @@ side="BOTH"
 [[dependencies.starcatcher]]
 modId="selling_bin"
 mandatory=true
-versionRange="[0,)"
+versionRange="[2.0,)"
 referralUrl="https://modrinth.com/mod/wds-selling-bin"
 
 [[dependencies.starcatcher]]
 modId="libtooltips"
 mandatory=true
-versionRange="[0,)"
+versionRange="[4.0,)"
 referralUrl="https://modrinth.com/mod/libtooltips"
 
 [[dependencies.starcatcher]]
