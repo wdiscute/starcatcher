@@ -95,7 +95,7 @@ dependencies {
 
 
     //selling bin
-    jarJar(implementation("maven.modrinth:wds-selling-bin:1.6-NEOFORGE-1.21.1"))
+    jarJar(implementation("maven.modrinth:wds-selling-bin:2.0-NEOFORGE-1.21.1"))
 
     //tiny multiblock lib
     jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-1.21.1:4.0.1"))
