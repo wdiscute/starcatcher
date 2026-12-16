@@ -53,6 +53,12 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
         BOB_MODELS.put(Starcatcher.rl("pearl"), new PearlModel(modelSet.bakeLayer(PearlModel.LAYER_LOCATION)));
     }
 
+    @Override
+    public boolean shouldRender(FishingBobEntity entity, Frustum culler, double camX, double camY, double camZ, float partialTicks)
+    {
+        return true;
+    }
+
     public void submit(FishingBobRenderState state, PoseStack poseStack, SubmitNodeCollector node, CameraRenderState camera)
     {
         //render line
