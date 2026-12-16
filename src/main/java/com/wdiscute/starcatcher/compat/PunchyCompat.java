@@ -99,7 +99,7 @@ public class PunchyCompat
         ps.translate(-0.5, -0.5, -0.5);
 
         //top right pixel of the rod sprite
-        Vector3f tip = ps.last().pose().transformPosition(new Vector3f(14.5f / 16, 15.5f / 16, 0.5f));
+        Vector3f tip = ps.last().pose().transformPosition(new Vector3f(12.5f / 16, 20.5f / 16, 0.5f));
 
         double[] out = new double[3];
         if (!PunchyApi.handPointInWorld(leftArm, true, tip.x, tip.y, tip.z, out)) return null;
