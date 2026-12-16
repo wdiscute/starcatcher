@@ -50,7 +50,7 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
 
     public static Item getBucketForStack(Item item)
     {
-        return item instanceof BucketItem bucketItem && bucketItem.content.equals(Fluids.LAVA)
+        return item instanceof BucketItem bucketItem && bucketItem.getContent().equals(Fluids.LAVA)
                 ? SCItems.STARCAUGHT_LAVA_BUCKET.get() : SCItems.STARCAUGHT_BUCKET.get();
     }
 

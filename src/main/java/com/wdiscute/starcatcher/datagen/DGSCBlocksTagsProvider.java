@@ -15,10 +15,9 @@ import java.util.concurrent.CompletableFuture;
 public class DGSCBlocksTagsProvider extends BlockTagsProvider
 {
 
-    public DGSCBlocksTagsProvider(PackOutput output,
-                                  CompletableFuture<HolderLookup.Provider> lookupProvider)
+    public DGSCBlocksTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider)
     {
-        super(output, lookupProvider, Starcatcher.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

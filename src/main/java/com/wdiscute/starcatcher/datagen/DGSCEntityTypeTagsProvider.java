@@ -17,7 +17,7 @@ public class DGSCEntityTypeTagsProvider extends EntityTypeTagsProvider
 {
     public DGSCEntityTypeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider)
     {
-        super(output, lookupProvider, Starcatcher.MOD_ID);
+        super(output, lookupProvider);
     }
 
 

@@ -18,7 +18,7 @@ public class DGSCFPTagsProvider extends TagsProvider<FishProperties>
 {
     public DGSCFPTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider)
     {
-        super(output, Starcatcher.FISH_REGISTRY_KEY, lookupProvider, Starcatcher.MOD_ID);
+        super(output, Starcatcher.FISH_REGISTRY_KEY, lookupProvider);
     }
 
     @Override

@@ -32,7 +32,7 @@ public class DGSCModelProvider extends ModelProvider
 {
     public DGSCModelProvider(PackOutput output)
     {
-        super(output, Starcatcher.MOD_ID);
+        super(output);
     }
 
     private ItemModelGenerators itemModels;

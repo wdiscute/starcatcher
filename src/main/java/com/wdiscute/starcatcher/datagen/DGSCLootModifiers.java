@@ -28,7 +28,7 @@ public class DGSCLootModifiers extends GlobalLootModifierProvider
 
     public DGSCLootModifiers(PackOutput output, CompletableFuture<HolderLookup.Provider> registries)
     {
-        super(output, registries, Starcatcher.MOD_ID);
+        super(output, registries);
     }
 
     @Override
