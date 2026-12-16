@@ -18,6 +18,7 @@ import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatRenderer;
 import com.wdiscute.starcatcher.bobentity.FishingBobRenderer;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
@@ -106,9 +107,10 @@ public class SCClientEvents
         event.enqueueWork(SCItemProperties::addCustomItemProperties);
 
         if (ModList.get().isLoaded("curios"))
-        {
             CuriosEvents.registerRenderers();
-        }
+
+        if (PunchyCompat.isLoaded())
+            event.enqueueWork(PunchyCompat::register);
     }
 
     @SubscribeEvent

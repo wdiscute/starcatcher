@@ -111,6 +111,10 @@ dependencies {
     //ftb teams
     compileOnly files(".compatmods/ftb-teams-forge-2001.3.2.jar")
 
+    //punchy 3.2c
+    modCompileOnly "maven.modrinth:punchy-fpa:wZ4NknFG"
+    modRuntimeOnly "maven.modrinth:punchy-fpa:wZ4NknFG"
+
     //quality food
     compileOnly files(".compatmods/quality_food-1.20.1-2.4.3-all.jar")
 

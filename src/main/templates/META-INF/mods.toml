@@ -65,5 +65,5 @@ referralUrl="https://modrinth.com/mod/libtooltips"
 [[dependencies.starcatcher]]
 modId="fancytabsections"
 mandatory=true
-versionRange="[0,)"
+versionRange="[6.2,)"
 referralUrl="https://modrinth.com/mod/fancytabsections"
