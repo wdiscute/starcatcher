@@ -94,8 +94,8 @@ dependencies {
     //runtimeOnly "top.theillusivec4.curios:curios-neoforge:16.0.0+26.2"
 
     //punchy 3.2c
-    compileOnly "maven.modrinth:punchy-fpa:vvfErUEM"
-    runtimeOnly "maven.modrinth:punchy-fpa:vvfErUEM"
+    compileOnly "maven.modrinth:punchy-fpa:EEHtVZcB"
+    runtimeOnly "maven.modrinth:punchy-fpa:EEHtVZcB"
 
     //EclipticSeasons
     compileOnly files(".compatmods/EclipticSeasons-26.2-neoforge-0.15.0-rc-3.jar")
