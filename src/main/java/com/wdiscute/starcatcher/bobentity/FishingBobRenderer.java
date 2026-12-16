@@ -55,7 +55,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
 
     public boolean shouldRender(FishingBobEntity entity, Frustum culler, double camX, double camY, double camZ)
     {
-        return super.shouldRender(entity, culler, camX, camY, camZ) && entity.getOwner() != null;
+        return true;
     }
 
     public void submit(FishingBobRenderState state, PoseStack poseStack, SubmitNodeCollector node, CameraRenderState camera)
