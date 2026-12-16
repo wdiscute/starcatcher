@@ -96,6 +96,10 @@ dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:17.0.0-beta.2+26.3:api"
     //runtimeOnly "top.theillusivec4.curios:curios-neoforge:16.0.0+26.2"
 
+    //punchy 3.2c
+    compileOnly "maven.modrinth:punchy-fpa:fInEYfQR"
+    runtimeOnly "maven.modrinth:punchy-fpa:fInEYfQR"
+
     //EclipticSeasons
     compileOnly "maven.modrinth:ecliptic-seasons:0.15.3.1"
 
