@@ -40,6 +40,7 @@ import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
+import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
 import com.wdiscute.starcatcher.sky.StarInfoLayer;
 import com.wdiscute.starcatcher.sky.StarSkyRenderer;
@@ -141,6 +142,9 @@ public class SCClientEvents
 
         if (ModList.get().isLoaded("curios"))
             CuriosEvents.registerRenderers();
+
+        if (PunchyCompat.isLoaded())
+            PunchyCompat.register();
     }
 
     @SubscribeEvent

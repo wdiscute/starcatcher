@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -101,6 +102,15 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
     private Vec3 getPlayerHandPos(Player owner, float swing, float partialTicks)
     {
         int invert = getHoldingArm(owner) == HumanoidArm.RIGHT ? 1 : -1;
+
+        //animated rod tip from punchy
+        if (PunchyCompat.isLoaded())
+        {
+            HumanoidArm arm = invert == 1 ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
+            Vec3 tip = PunchyCompat.rodTip(Minecraft.getInstance().player, arm);
+            if (tip != null) return tip;
+        }
+
         if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner == Minecraft.getInstance().player)
         {
             float fov = this.entityRenderDispatcher.options.fov().get().intValue();
