@@ -123,6 +123,10 @@ dependencies {
     compileOnly files(".compatmods/architectury-13.0.8-neoforge.jar")
     //runtimeOnly files(".compatmods/architectury-13.0.8-neoforge.jar")
 
+    //punchy 3.2c
+    compileOnly "maven.modrinth:punchy-fpa:UdhuOSin"
+    runtimeOnly "maven.modrinth:punchy-fpa:UdhuOSin"
+
     //kambrik
     //compileOnly "maven.modrinth:zfbCkvdZ:rCSmCZpX"
     runtimeOnly "maven.modrinth:zfbCkvdZ:rCSmCZpX"

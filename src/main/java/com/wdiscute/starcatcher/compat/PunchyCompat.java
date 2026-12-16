@@ -1,0 +1,195 @@
+package com.wdiscute.starcatcher.compat;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.fishentity.FishRenderer;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
+import org.joml.Vector3f;
+import punchy.api.PunchyApi;
+
+public class PunchyCompat
+{
+    public static boolean isLoaded()
+    {
+        return ModList.get().isLoaded("punchy");
+    }
+
+    public static void register()
+    {
+        //rod drawn from the stack in hand
+        PunchyApi.heldItemLook(Starcatcher.MOD_ID, PunchyCompat::heldRod);
+
+        //fish and tackle box drawn by starcatcher
+        PunchyApi.drawItem(Starcatcher.MOD_ID, PunchyCompat::drawItem);
+
+        //arm raised when holding a fish or tackle box
+        PunchyApi.armPose(Starcatcher.MOD_ID, "final", PunchyCompat::raiseArm);
+    }
+
+    private static void raiseArm(PunchyApi.ArmPose pose)
+    {
+        if (!(pose.stack() instanceof ItemStack stack)) return;
+
+        //fish
+        if (stack.is(SCTags.DISPLAYABLE_FISHES))
+        {
+            //up and a bit forward
+            pose.moveView(0, 0.25f, -0.15f);
+
+            //tilted up from the shoulder
+            pose.pivot("shoulder").turnView(15, 0, 0);
+        }
+
+        //tackle box
+        if(stack.getItem() instanceof TackleBoxBlockItem)
+        {
+            //up and a bit forward
+            pose.moveView(0, 0.25f, -0.15f);
+
+            //tilted up from the shoulder
+            //pose.pivot("shoulder").turnView(15, 0, 0);
+        }
+    }
+
+    private static Object heldRod(Object o, boolean leftArm, Object drawn)
+    {
+        if (!(o instanceof Player player)) return null;
+        if (!(drawn instanceof ItemStack stack)) return null;
+        if (!(stack.getItem() instanceof StarcatcherFishingRodItem)) return null;
+
+        HumanoidArm arm = leftArm ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+
+        ItemStack held = player.getItemInHand(handOf(player, arm));
+        if (!held.is(stack.getItem())) return null;
+
+        return held;
+    }
+
+    public static Vec3 rodTip(Player player, HumanoidArm arm)
+    {
+        boolean leftArm = arm == HumanoidArm.LEFT;
+        ItemStack stack = player.getItemInHand(handOf(player, arm));
+
+        ItemDisplayContext context = ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        if (leftArm)
+            context = ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+
+        //rod model display transform
+        BakedModel model = Minecraft.getInstance().getItemRenderer().getModel(stack, player.level(), player, 0);
+        PoseStack ps = new PoseStack();
+        model.applyTransform(context, ps, leftArm);
+        ps.translate(-0.5, -0.5, -0.5);
+
+        //top right pixel of the rod sprite
+        Vector3f tip = ps.last().pose().transformPosition(new Vector3f(14.5f / 16, 15.5f / 16, 0.5f));
+
+        double[] out = new double[3];
+        if (!PunchyApi.handPointInWorld(leftArm, true, tip.x, tip.y, tip.z, out)) return null;
+
+        return new Vec3(out[0], out[1], out[2]);
+    }
+
+    private static InteractionHand handOf(Player player, HumanoidArm arm)
+    {
+        if (arm == player.getMainArm()) return InteractionHand.MAIN_HAND;
+        return InteractionHand.OFF_HAND;
+    }
+
+    private static boolean drawItem(PunchyApi.ItemDraw draw)
+    {
+        if (!(draw.stack() instanceof ItemStack stack)) return false;
+
+        if (stack.is(SCTags.DISPLAYABLE_FISHES))
+            return drawFish(draw, stack);
+
+        if (stack.getItem() instanceof TackleBoxBlockItem)
+            return drawTackleBox(draw, stack);
+
+        return false;
+    }
+
+    private static boolean drawTackleBox(PunchyApi.ItemDraw draw, ItemStack stack)
+    {
+        if (!(draw.player() instanceof Player player)) return false;
+        if (!(draw.poseStack() instanceof PoseStack ps)) return false;
+        if (!(draw.sink() instanceof MultiBufferSource buffer)) return false;
+
+        ps.pushPose();
+
+        //hand position without the hand rotation
+        Vector3f hand = ps.last().pose().getTranslation(new Vector3f());
+        ps.last().pose().translation(hand);
+        ps.last().normal().identity();
+
+        //level with the world
+        ps.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(draw.partialTick())));
+
+        //handle pointing forward
+        ps.mulPose(Axis.YP.rotationDegrees(180));
+
+        ps.scale(0.6f, 0.6f, 0.6f);
+
+        //handle in the hand
+        ps.translate(0, -0.544, -0.0625);
+
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, draw.light(), draw.overlay(), ps, buffer, player.level(), 0);
+        ps.popPose();
+        return true;
+    }
+
+    private static boolean drawFish(PunchyApi.ItemDraw draw, ItemStack stack)
+    {
+        if (!(draw.player() instanceof Player player)) return false;
+        if (!(draw.poseStack() instanceof PoseStack ps)) return false;
+        if (!(draw.sink() instanceof MultiBufferSource buffer)) return false;
+
+        float scale = SCDataComponents.getOrDefault(
+                stack, SCDataComponents.CAUGHT_FISH_INFO,
+                CaughtFishInfo.AVERAGE
+        ).getScale();
+
+        ps.pushPose();
+
+        //hand position without the hand rotation
+        Vector3f hand = ps.last().pose().getTranslation(new Vector3f());
+        ps.last().pose().translation(hand);
+        ps.last().normal().identity();
+
+        //level with the world
+        ps.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(draw.partialTick())));
+
+        //side faces the camera
+        ps.mulPose(Axis.YP.rotationDegrees(90));
+
+        //head down
+        ps.mulPose(Axis.XP.rotationDegrees(-90));
+
+        ps.scale(scale, scale, scale);
+
+        //tail in the hand
+        ps.translate(0, -0.47, -0.5);
+
+        //entity model space
+        ps.scale(-1, -1, 1);
+        ps.translate(0, -1.45, 0);
+
+        FishRenderer.renderFishFromItem(stack, buffer, ps, draw.light(), draw.overlay());
+        ps.popPose();
+        return true;
+    }
+}
