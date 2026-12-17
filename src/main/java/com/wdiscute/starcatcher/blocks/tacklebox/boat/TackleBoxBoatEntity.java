@@ -16,6 +16,7 @@ import com.wdiscute.utils.Utils;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -215,7 +216,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         }
         else
         {
-            player.openMenu(this);
+            openCustomInventoryScreen(player);
             return !player.level().isClientSide ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
         }
     }
@@ -223,7 +224,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     @Override
     public void openCustomInventoryScreen(Player player)
     {
-        player.openMenu(this);
+        player.openMenu(this, o -> o.writeNullable(DyeColor.byId(entityData.get(BOX_COLOR)), FriendlyByteBuf::writeEnum));
     }
 
     @Override
@@ -254,7 +255,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player)
     {
         if (!player.isSpectator())
-            return new TackleBoxMenu(containerId, playerInventory, container);
+            return new TackleBoxMenu(containerId, playerInventory, container, DyeColor.byId(entityData.get(BOX_COLOR)));
         else
             return null;
     }

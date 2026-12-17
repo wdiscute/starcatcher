@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -13,6 +14,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -72,9 +74,11 @@ public class TackleBoxBlockItem extends BlockItem
             for (Utils.Duo<Integer, MaybeStack> duo : SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.<Utils.Duo<Integer, MaybeStack>>of()))
                 container.items.put(duo.first(), duo.second().toStack());
 
+            DyeColor color = TackleBoxBlock.getColorFromItem(stack.getItem());
             player.openMenu(new SimpleMenuProvider(
-                    (id, inv, p) -> new TackleBoxMenu(id, inv, container),
-                    Component.translatable("block.starcatcher.tackle_box")));
+                    (id, inv, p) -> new TackleBoxMenu(id, inv, container, color),
+                    Component.translatable("block.starcatcher.tackle_box")),
+                    o -> o.writeNullable(color, FriendlyByteBuf::writeEnum));
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

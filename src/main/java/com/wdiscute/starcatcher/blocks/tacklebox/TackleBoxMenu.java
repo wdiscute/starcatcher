@@ -11,11 +11,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+
+import javax.annotation.Nullable;
 
 public class TackleBoxMenu extends AbstractContainerMenu
 {
     private final TackleBoxContainer container;
+    @Nullable
+    public final DyeColor color;
 
     public TackleBoxMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData)
     {
@@ -32,13 +37,14 @@ public class TackleBoxMenu extends AbstractContainerMenu
             {
                 return true;
             }
-        });
+        }, extraData.readNullable(o -> o.readEnum(DyeColor.class)));
     }
 
-    public TackleBoxMenu(int containerId, Inventory playerInventory, TackleBoxContainer container)
+    public TackleBoxMenu(int containerId, Inventory playerInventory, TackleBoxContainer container, @Nullable DyeColor color)
     {
         super(SCMenuTypes.TACKLE_BOX.get(), containerId);
         this.container = container;
+        this.color = color;
         container.startOpen(playerInventory.player);
 
 

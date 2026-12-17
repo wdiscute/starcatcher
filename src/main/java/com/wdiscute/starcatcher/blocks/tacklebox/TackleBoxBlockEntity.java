@@ -241,7 +241,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     public @org.jetbrains.annotations.Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player)
     {
         if (!player.isSpectator())
-            return new TackleBoxMenu(containerId, playerInventory, container);
+            return new TackleBoxMenu(containerId, playerInventory, container, color);
         else
             return null;
     }
