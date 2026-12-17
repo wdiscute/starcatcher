@@ -2,14 +2,20 @@ package com.wdiscute.starcatcher.blocks.calendar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.wdiscute.starcatcher.SCConfig;
+import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -31,6 +37,15 @@ public class CalendarBlockRenderer implements BlockEntityRenderer<CalendarBlockE
 
         ItemStack fish = fp.catchInfo().fish().toStack();
         if (fish.isEmpty()) return;
+
+        //unknown fish until found, same as the guide entries
+        Player player = Minecraft.getInstance().player;
+        if (player != null && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
+        {
+            FishCaughtCounter fcc = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.get(fp.toLoc(player.level()));
+            if (fcc == null || fcc.count() == 0)
+                fish = new ItemStack(SCItems.UNKNOWN_FISH.get());
+        }
 
         Direction facing = be.getBlockState().getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(Direction.NORTH);
 

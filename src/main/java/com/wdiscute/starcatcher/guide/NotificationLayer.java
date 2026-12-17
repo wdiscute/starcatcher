@@ -33,6 +33,7 @@ public class NotificationLayer implements LayeredDraw.Layer
     public static String tournamentScore = "";
     public static boolean perfectCatch = false;
     public static boolean newRecord = false;
+    public static boolean silhouette = false;
 
     //line above the fish, used by the fish of the day calendar (empty for normal catches)
     public static Component header = Component.empty();
@@ -68,6 +69,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         tournamentScore = "";
         perfectCatch = perfect;
         newRecord = record;
+        silhouette = false;
         header = Component.empty();
         durationMS = 9000;
         caughtMS = System.currentTimeMillis();
@@ -84,6 +86,12 @@ public class NotificationLayer implements LayeredDraw.Layer
 
         fish = fp.catchInfo().fish().toStack();
         name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
+
+        //silhouette and ??? until found, same as the guide entries
+        silhouette = caught == 0 && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get();
+        if (silhouette)
+            name = Component.translatable("gui.guide.not_caught_fish_name");
+
         sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
         tournamentScore = "";
         perfectCatch = false;
@@ -232,7 +240,10 @@ public class NotificationLayer implements LayeredDraw.Layer
         g.pose().pushPose();
         g.pose().translate(x, y - 26, 0);
         g.pose().scale(scale, scale, 1);
-        ScreenUtils.item(g, fish, -8, -8);
+        if (silhouette)
+            ScreenUtils.itemSilhouette(g, fish, -8, -8, 1);
+        else
+            ScreenUtils.item(g, fish, -8, -8);
         g.pose().popPose();
 
         //new record, wavy gray text above the fish

@@ -140,6 +140,7 @@ public class FishingGuideScreen extends Screen
     private static ItemStack rodIcon;
     private static ItemStack sweetspotsIcon;
     private static ItemStack fishOfTheDayIcon;
+    private static ItemStack goldenFishIcon;
     private static ItemStack treasureIcon;
     private static ItemStack standIcon;
     private static ItemStack letterIcon;
@@ -1040,14 +1041,14 @@ public class FishingGuideScreen extends Screen
             {
                 HELP_PAGE_FISH_OF_THE_DAY.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, fishOfTheDayIcon, uiX + 166, uiY + 39, mouseX, mouseY);
+                renderItemWithHoverAndEmi(g, goldenFishIcon, uiX + 321, uiY + 39, mouseX, mouseY);
 
                 Level level = Minecraft.getInstance().level;
                 FishProperties fp = level == null ? null : FishOfTheDay.getFP(level);
+                FishCaughtCounter fcc = fp == null ? null : fishCaughtCounterMap.get(fp.toLoc(level));
 
-                //golden fish icon, golden version of today's fish
-                ItemStack goldenStack = fp == null ? new ItemStack(SCItems.PETALDRIFT_CARP.get()) : fp.catchInfo().fish().toStack();
-                SCDataComponents.set(goldenStack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
-                ScreenUtils.item(g, goldenStack, uiX + 321, uiY + 39);
+                //silhouette until found, same as the entries
+                boolean hidden = fp != null && (fcc == null || fcc.count() == 0) && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get();
 
                 //today's fish, same layout as the calendar overlay (header, icon, name, caught) centered on the left page
                 int centerX = uiX + 122;
@@ -1066,14 +1067,15 @@ public class FishingGuideScreen extends Screen
                     return;
                 }
 
-                FishCaughtCounter fcc = fishCaughtCounterMap.get(fp.toLoc(level));
-
                 //fish icon, click to open its entry
                 int iconX = centerX - 8;
                 int iconY = uiY + 140 + fotdOffset;
                 ItemStack fishStack = fp.catchInfo().fish().toStack();
                 ScreenUtils.fill(g, iconX - 1, iconY - 1, 18, 18, SCColors.GUIDE_WHITE);
-                ScreenUtils.item(g, fishStack, iconX, iconY);
+                if (hidden)
+                    ScreenUtils.itemSilhouette(g, fishStack, iconX, iconY, 1);
+                else
+                    ScreenUtils.item(g, fishStack, iconX, iconY);
                 if (mouseX > iconX && mouseX < iconX + 16 && mouseY > iconY && mouseY < iconY + 16)
                 {
                     ScreenUtils.outline(g, iconX - 2, iconY - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
@@ -1087,8 +1089,11 @@ public class FishingGuideScreen extends Screen
                     }
                 }
 
-                //fish name
-                ScreenUtils.centeredText(g, font, fp.getDisplayName(),
+                //fish name, ??? until found
+                Component name = fp.getDisplayName();
+                if (hidden)
+                    name = translatable("gui.guide.not_caught_fish_name");
+                ScreenUtils.centeredText(g, font, name,
                         centerX, uiY + 161 + fotdOffset, SCColors.GUIDE_TEXT_DARK, false);
 
                 //times caught, same text as the overlay
@@ -2058,11 +2063,9 @@ public class FishingGuideScreen extends Screen
 
         rodIcon = new ItemStack(SCItems.ROD.get());
         sweetspotsIcon = new ItemStack(SCItems.AURORA.get());
-        fishOfTheDayIcon = new ItemStack(SCItems.AURORA.get());
-
-        //golden aurora for the index, the page covers golden fish too
-        var fishOfTheDayIndexIcon = new ItemStack(SCItems.AURORA.get());
-        //SCDataComponents.set(fishOfTheDayIndexIcon, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
+        fishOfTheDayIcon = new ItemStack(Items.SPYGLASS);
+        goldenFishIcon = new ItemStack(SCItems.DOWNFALL_BREAM.get());
+        SCDataComponents.set(goldenFishIcon, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
         tackleBoxIcon = new ItemStack(SCBlocks.TACKLE_BOX.get());
         treasureIcon = new ItemStack(Items.DIAMOND);
         cosmeticsIcon = new ItemStack(SCBlocks.FISHERMAN_HAT_BLUE.get());
@@ -2109,7 +2112,7 @@ public class FishingGuideScreen extends Screen
                 Pair.of(rodIcon, "gui.guide.index.basics"),
                 Pair.of(tackleBoxIcon, "gui.guide.index.tackle_box"),
                 Pair.of(treasureIcon, "gui.guide.index.treasures"),
-                Pair.of(fishOfTheDayIndexIcon, "gui.guide.index.fish_of_the_day"),
+                Pair.of(fishOfTheDayIcon, "gui.guide.index.fish_of_the_day"),
                 Pair.of(upgradeIcon, "gui.guide.index.upgrades"),
                 Pair.of(hookIcon, "gui.guide.index.hooks_bobbers_baits"),
                 Pair.of(settingsIcon, "gui.guide.index.settings"),
