@@ -18,6 +18,8 @@ import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatRenderer;
 import com.wdiscute.starcatcher.bobentity.FishingBobRenderer;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
+import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
@@ -171,6 +173,13 @@ public class SCClientEvents
         event.registerLayerDefinition(ValleyModel.LAYER_LOCATION, ValleyModel::createBodyLayer);
         event.registerLayerDefinition(SurvivorModel.LAYER_LOCATION, SurvivorModel::createBodyLayer);
         event.registerLayerDefinition(TackleBoxBoatModel.LAYER_LOCATION, TackleBoxBoatModel::createBodyLayer);
+
+        //bobbers
+        event.registerLayerDefinition(BobberModel.LAYER_LOCATION, BobberModel::createBodyLayer);
+        event.registerLayerDefinition(LeafBobberModel.LAYER_LOCATION, LeafBobberModel::createBodyLayer);
+
+        //hooks
+        event.registerLayerDefinition(HookModel.LAYER_LOCATION, HookModel::createBodyLayer);
 
         //tackle box
         //event.registerLayerDefinition(TackleBoxRenderer.LAYER_LOCATION, TackleBoxRenderer::createBodyLayer);

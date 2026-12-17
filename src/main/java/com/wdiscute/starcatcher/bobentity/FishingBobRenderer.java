@@ -6,9 +6,12 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
+import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -18,6 +21,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -33,6 +37,8 @@ import static java.lang.Float.NaN;
 public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
 {
     public static final Map<ResourceLocation, EntityModel<FishEntity>> BOB_MODELS = new HashMap<>();
+    public static final Map<ResourceLocation, EntityModel<FishEntity>> BOBBER_MODELS = new HashMap<>();
+    public static final Map<ResourceLocation, EntityModel<FishEntity>> HOOK_MODELS = new HashMap<>();
 
     public static void createMap(EntityModelSet modelSet)
     {
@@ -47,6 +53,39 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         BOB_MODELS.put(Starcatcher.rl("pearl"), new PearlModel<>(modelSet.bakeLayer(PearlModel.LAYER_LOCATION)));
         BOB_MODELS.put(Starcatcher.rl("valley"), new ValleyModel<>(modelSet.bakeLayer(ValleyModel.LAYER_LOCATION)));
         BOB_MODELS.put(Starcatcher.rl("survivor"), new SurvivorModel<>(modelSet.bakeLayer(SurvivorModel.LAYER_LOCATION)));
+
+        //bobbers, retextures of the base bobber
+        EntityModel<FishEntity> bobber = new BobberModel<>(modelSet.bakeLayer(BobberModel.LAYER_LOCATION));
+        BOBBER_MODELS.put(SCItems.BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.STEADY_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.CLEAR_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.DRIPSTONE_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.VANILLA_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.SLIMEY_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.GLOWING_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.GOLDEN_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.CLOUD_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.LEAF_BOBBER.getId(), new LeafBobberModel<>(modelSet.bakeLayer(LeafBobberModel.LAYER_LOCATION)));
+
+        //hooks, retextures of the base hook
+        EntityModel<FishEntity> hook = new HookModel<>(modelSet.bakeLayer(HookModel.LAYER_LOCATION));
+        HOOK_MODELS.put(SCItems.HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.AMETHYST_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.SHINY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.GOLD_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.MOSSY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.STONE_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.SPLIT_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.HEAVY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.VANILLA_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.EXPOSED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.WEATHERED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.OXIDISED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.ECHOING_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.FROZEN_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.RUSTY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.WOOD_HOOK.getId(), hook);
     }
 
     public FishingBobRenderer(EntityRendererProvider.Context context)
@@ -75,10 +114,20 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         //data attachment returns starcatcher:base if there's no attachment
         ResourceLocation tackleRl = SCDataAttachments.get(fishingBobEntity, SCDataAttachments.TACKLE_SKIN);
 
-        EntityModel<FishEntity> model = BOB_MODELS.getOrDefault(tackleRl, BOB_MODELS.get(Starcatcher.BASE));
-        VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(Utils.rl(tackleRl.getNamespace(),
-                "textures/entity/tackle/" + tackleRl.getPath() + ".png")));
-        model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        //base tackle skin, rod's bobber with its hook hanging under it
+        if (tackleRl.equals(Starcatcher.BASE))
+        {
+            renderTacklePart(BOBBER_MODELS, fishingBobEntity.bobber.toStack(), SCItems.BOBBER.getId(), "bobber", poseStack, buffer, packedLight);
+            renderTacklePart(HOOK_MODELS, fishingBobEntity.hook.toStack(), SCItems.HOOK.getId(), "hook", poseStack, buffer, packedLight);
+        }
+        //other tackle skins replace both
+        else
+        {
+            EntityModel<FishEntity> model = BOB_MODELS.getOrDefault(tackleRl, BOB_MODELS.get(Starcatcher.BASE));
+            VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(Utils.rl(tackleRl.getNamespace(),
+                    "textures/entity/tackle/" + tackleRl.getPath() + ".png")));
+            model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        }
         poseStack.popPose();
 
 
@@ -108,6 +157,18 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
             super.render(fishingBobEntity, entityYaw, partialTicks, poseStack, buffer, packedLight);
 
         }
+    }
+
+    //bobber or hook model of the item, items without one use the default model
+    private static void renderTacklePart(Map<ResourceLocation, EntityModel<FishEntity>> models, ItemStack stack, ResourceLocation defaultRl, String folder, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
+    {
+        ResourceLocation rl = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!models.containsKey(rl))
+            rl = defaultRl;
+
+        EntityModel<FishEntity> model = models.get(rl);
+        VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(Utils.rl(rl.getNamespace(), "textures/entity/tackle/" + folder + "/" + rl.getPath() + ".png")));
+        model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
     }
 
     private static void stringVertex(int color, float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction)

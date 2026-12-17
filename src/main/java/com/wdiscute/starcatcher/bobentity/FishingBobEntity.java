@@ -12,9 +12,12 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -47,7 +50,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FishingBobEntity extends Projectile
+public class FishingBobEntity extends Projectile implements SyncedSavedDataEntity
 {
     public static final EntityDataAccessor<Integer> HOOKED_ENTITY = SynchedEntityData.defineId(FishingBobEntity.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Boolean> BITING = SynchedEntityData.defineId(FishingBobEntity.class, EntityDataSerializers.BOOLEAN);
@@ -57,6 +60,8 @@ public class FishingBobEntity extends Projectile
     public Player player;
     public ItemStack rod = ItemStack.EMPTY;
     public AbstractTackleSkin tackleSkin;
+    public MaybeStack bobber = MaybeStack.EMPTY;
+    public MaybeStack hook = MaybeStack.EMPTY;
     public final List<AbstractCatchModifier> modifiers;
 
     //picked when reeling in
@@ -125,6 +130,10 @@ public class FishingBobEntity extends Projectile
 
         noGravity = modifiers.stream().anyMatch(o -> o.noGravity(this));
         entityData.set(VOID, noGravity);
+
+        //bobber and hook for the base tackle skin
+        bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY);
+        hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY);
 
         survivesLava = SCDataComponents.getOrDefault(rod, SCDataComponents.NETHERITE_UPGRADE, false) || modifiers.stream().anyMatch(o -> o.survivesLava(this));
 
@@ -598,6 +607,21 @@ public class FishingBobEntity extends Projectile
     public AABB getBoundingBoxForCulling()
     {
         return new AABB(-100, -100, -100, 100, 100, 100).move(position());
+    }
+
+    //only the bobber and hook are synced
+    @Override
+    public void writeSyncedSavedData(CompoundTag tag)
+    {
+        tag.put("bobber", MaybeStack.CODEC.encodeStart(NbtOps.INSTANCE, bobber).getOrThrow());
+        tag.put("hook", MaybeStack.CODEC.encodeStart(NbtOps.INSTANCE, hook).getOrThrow());
+    }
+
+    @Override
+    public void readSyncedSavedData(CompoundTag tag)
+    {
+        bobber = MaybeStack.CODEC.parse(NbtOps.INSTANCE, tag.get("bobber")).getOrThrow();
+        hook = MaybeStack.CODEC.parse(NbtOps.INSTANCE, tag.get("hook")).getOrThrow();
     }
 
     @Override
