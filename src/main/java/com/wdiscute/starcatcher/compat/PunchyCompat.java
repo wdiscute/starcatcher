@@ -147,8 +147,8 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //level with the world
-        ps.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(draw.partialTick())));
+        //rotate with the player
+        ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
 
         //handle pointing forward
         ps.mulPose(Axis.YP.rotationDegrees(180));
@@ -213,8 +213,8 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //level with the world
-        ps.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(draw.partialTick())));
+        //rotate with the player
+        ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
 
         //side faces the camera
         ps.mulPose(Axis.YP.rotationDegrees(90));
