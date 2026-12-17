@@ -43,7 +43,6 @@ public class FishTrackerLayer implements LayeredDraw.Layer
 {
 
     private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(Starcatcher.rl("textures/gui/fish_tracker/background.png"), 155, 135);
-    private static final ScreenUtils.Image EMPTY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/fish_tracker/empty.png"), 34, 34);
 
     int uiX;
     int uiY;
@@ -191,9 +190,7 @@ public class FishTrackerLayer implements LayeredDraw.Layer
             ScreenUtils.item(g, cachedFP.catchInfo().fish().toStack(), uiX + 42, uiY + 15, g.pose(), 2);
         }
         else
-        {
-            EMPTY.render(g, uiX + 34, uiY + 7);
-        }
+            ScreenUtils.itemSilhouette(g, cachedFP.catchInfo().fish().toStack(), uiX + 34, uiY + 7, 2);
 
         //render weight
         double percentage = (double) cachedChance / cachedTotalChance * 100;

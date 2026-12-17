@@ -134,7 +134,6 @@ public class FishingGuideScreen extends Screen
     private final List<ItemStack> templates = new ArrayList<>();
     private final List<ItemStack> bottles;
 
-    private final ItemStack missingnoStack;
     private static ItemStack rodIcon;
     private static ItemStack sweetspotsIcon;
     private static ItemStack fishOfTheDayIcon;
@@ -1634,11 +1633,11 @@ public class FishingGuideScreen extends Screen
         ScreenUtils.setColor(color);
         GLOW.render(guiGraphics, xOffset - 1, yOffset - 1);
 
-        //render fish with missingno if not caught
+        //render fish with black silhouette if not caught
         if (caught != 0 || !SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
             ScreenUtils.item(guiGraphics, is, xOffset, yOffset);
         else
-            ScreenUtils.item(guiGraphics, missingnoStack, xOffset, yOffset);
+            ScreenUtils.itemSilhouette(guiGraphics, is, xOffset, yOffset, 1);
 
         //render fish notification icon
         if (fcc != null && fcc.hasGuideNotification() && !fpsSeen.contains(FishApi.getKey(level, fp)))
@@ -2042,8 +2041,6 @@ public class FishingGuideScreen extends Screen
             menu = MenuEntry.COVER;
 
 
-        missingnoStack = SCItems.MISSINGNO.toStack();
-
         rodIcon = new ItemStack(SCItems.ROD.get());
         sweetspotsIcon = new ItemStack(SCItems.AURORA.get());
         fishOfTheDayIcon = new ItemStack(SCItems.AURORA.get());
@@ -2277,6 +2274,8 @@ public class FishingGuideScreen extends Screen
             ScreenUtils.item(g, fishToDisplay, x + 19, y + 64, g.pose(), 3);
             ScreenUtils.scrollingText(g, font, fp.getDisplayName(), x + 28, x + 141, y + 36, SCColors.GUIDE_TEXT_DARK, false);
         }
+        else
+            ScreenUtils.itemSilhouette(g, fp.catchInfo().fish().toStack(), x + 11, y + 56, 3);
 
         //render new fish icon
         if (fcc != null && fcc.hasGuideNotification())

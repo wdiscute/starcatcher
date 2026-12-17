@@ -6,7 +6,6 @@ import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
-import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.fish.FishProperties;
@@ -140,14 +139,12 @@ public class FishRadarLayer implements LayeredDraw.Layer
 
         for (int i = 0; i < fpsInArea.size(); i++)
         {
-            ItemStack is = new ItemStack(SCItems.MISSINGNO.get());
+            ItemStack is = fpsInArea.get(i).catchInfo().fish().toStack();
 
             if (fishesCaught.contains(fpsInArea.get(i)))
-                is = fpsInArea.get(i).catchInfo().fish().toStack();
-
-            ScreenUtils.item(g, is,
-                    uiX + 9 + i * 18 % 90,
-                    uiY + 48 + i / 5 * 18);
+                ScreenUtils.item(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18);
+            else
+                ScreenUtils.itemSilhouette(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18, 1);
         }
 
         g.pose().popPose();
