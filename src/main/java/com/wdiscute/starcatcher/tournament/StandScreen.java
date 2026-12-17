@@ -225,11 +225,11 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         ScreenUtils.scrollingText(g, this.font, Component.literal(currentTournament.ownerName),
                 uiX + 55, uiX + 116, uiY + 56, SCColors.GUIDE_TEXT_DARK, false);
 
-        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.organizer"), uiX + 55, uiY + 68, 0xff9c897c, false);
+        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.organizer"), uiX + 55, uiY + 68, SCColors.GUIDE_TEXT_LIGHT, false);
 
         //status
         ScreenUtils.text(g, this.font, translatable(currentTournament.status.getSerializedName()), uiX + 130, uiY + 56, SCColors.GUIDE_TEXT_DARK, false);
-        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.status"), uiX + 130, uiY + 68, 0xff9c897c, false);
+        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.status"), uiX + 130, uiY + 68, SCColors.GUIDE_TEXT_LIGHT, false);
 
         boolean editing = isOwner && currentTournament.status.equals(Tournament.Status.PREPARING);
         Tournament.EndCondition endCondition = currentTournament.endCondition;
@@ -261,7 +261,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         else
         {
             ScreenUtils.text(g, this.font, translatable(endCondition.getTranslationKey()),
-                    uiX + 55, uiY + 100, 0xff9c897c, false);
+                    uiX + 55, uiY + 100, SCColors.GUIDE_TEXT_LIGHT, false);
         }
 
         //duration hover
@@ -684,9 +684,6 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         double x = mouseX - uiX;
         double y = mouseY - uiY;
 
-        //System.out.println(x);
-        //System.out.println(y);
-
         //entry cost amount, scrolling up increases, shift does x10
         if (canEditEntryCost() && isOverEntryCost(x, y))
         {
@@ -792,9 +789,6 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             return true;
         }
         if (button != 0) super.mouseClicked(mouseX, mouseY, button);
-
-        //System.out.println("clicked relative x: " + x);
-        //System.out.println("clicked relative y: " + y);
 
         //gold button click
         if (x > 79 && x < 163 && y > 192 && y < 208)

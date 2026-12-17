@@ -89,7 +89,7 @@ public class StarInfoLayer implements LayeredDraw.Layer
 
         //golden fish show the golden item and name
         Rarity rarity = fp.rarity();
-        if (counter != null && counter.caughtGolden())
+        if (counter != null && counter.goldenCatches() > 0)
             rarity = Rarity.GOLDEN;
 
         //same anchor as NotificationLayer, moves up when the health/armor/air bars are taller

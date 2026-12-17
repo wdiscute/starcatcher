@@ -11,7 +11,13 @@ public interface SCColors
     int GUIDE_TEXT_DARK = 0xff635040;
     int GUIDE_TEXT_SEMI_DARK = 0xff756253;
     int GUIDE_TEXT = 0xff9a877b;
+    int GUIDE_TEXT_LIGHT = 0xff9c897c;
+    int GUIDE_TEXT_FADED = 0xff937d70;
     int GUIDE_WHITE = 0xffe4e0d8;
+    int GUIDE_NOTIFICATION = 0xffc58c44;
+    int GUIDE_GLOW_UNCOMMON = 0xff92f28d;
+    int GUIDE_GLOW_RARE = 0xff78c8ff;
+    int GUIDE_GLOW_EPIC = 0xffc060ff;
 
     int TOOLTIP_GRAY = 0xff777777;
 
@@ -20,6 +26,8 @@ public interface SCColors
     int BLACK = 0xff000000;
 
     int GREEN = 0xff0ff000;
+
+    int MINIGAME_KEY_TEXT = 0xff546170;
 
     int SCORE_UP = 0xff7fe36b;
     int SCORE_DOWN = 0xffff6b5b;

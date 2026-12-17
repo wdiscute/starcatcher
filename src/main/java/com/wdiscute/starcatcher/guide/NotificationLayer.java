@@ -24,7 +24,6 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-//everything that shows on screen and doesn't belong to another layer, caught fish, fish of the day and tournament announcements
 public class NotificationLayer implements LayeredDraw.Layer
 {
     public static ItemStack fish = ItemStack.EMPTY;
@@ -33,6 +32,7 @@ public class NotificationLayer implements LayeredDraw.Layer
     public static long caughtMS = 0;
     public static String tournamentScore = "";
     public static boolean perfectCatch = false;
+    public static boolean newRecord = false;
 
     //line above the fish, used by the fish of the day calendar (empty for normal catches)
     public static Component header = Component.empty();
@@ -52,7 +52,7 @@ public class NotificationLayer implements LayeredDraw.Layer
 
     Font font;
 
-    public static void show(ItemStack stack, Rarity rarity, String size, String weight, float percentile, boolean perfect)
+    public static void show(ItemStack stack, Rarity rarity, String size, String weight, float percentile, boolean perfect, boolean record)
     {
         fish = stack.copy();
 
@@ -67,6 +67,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         sizeAndWeight = Component.literal(size + " / " + weight + " (" + (int) percentile + "%)");
         tournamentScore = "";
         perfectCatch = perfect;
+        newRecord = record;
         header = Component.empty();
         durationMS = 9000;
         caughtMS = System.currentTimeMillis();
@@ -86,6 +87,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
         tournamentScore = "";
         perfectCatch = false;
+        newRecord = false;
         header = Component.translatable("gui.starcatcher.fish_of_the_day.header");
         durationMS = 10000;
         caughtMS = System.currentTimeMillis();
@@ -233,9 +235,17 @@ public class NotificationLayer implements LayeredDraw.Layer
         ScreenUtils.item(g, fish, -8, -8);
         g.pose().popPose();
 
-        //perfect catch, wavy gold text above the fish
+        //new record, wavy gray text above the fish
+        if (newRecord)
+            renderMotionText(g, Tooltips.resolveTagsToComponentFromTranslationKey("gui.starcatcher.new_record"), x, y - 47, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY));
+
+        //perfect catch, wavy gold text above the fish (or above the new record)
+        int perfectY = y - 47;
+        if (newRecord)
+            perfectY = y - 58;
+
         if (perfectCatch)
-            renderMotionText(g, Tooltips.resolveTagsToComponentFromTranslationKey("gui.starcatcher.perfect_catch"), x, y - 47, FastColor.ARGB32.color(alpha, SCColors.PERFECT_CATCH));
+            renderMotionText(g, Tooltips.resolveTagsToComponentFromTranslationKey("gui.starcatcher.perfect_catch"), x, perfectY, FastColor.ARGB32.color(alpha, SCColors.PERFECT_CATCH));
 
         //fish of the day, same spot as the perfect catch text
         if (fishOfTheDay)

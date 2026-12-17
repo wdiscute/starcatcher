@@ -14,6 +14,8 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.fish.*;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.data.LeaderboardSavedData;
+import com.wdiscute.starcatcher.data.network.SBRequestLeaderboardPayload;
 import com.wdiscute.starcatcher.data.network.SBSpeedReaderPayload;
 import com.wdiscute.starcatcher.data.network.SBTrackFishPayload;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
@@ -95,7 +97,8 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image HELP_PAGE_SELLING = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_selling.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_AQUARIUM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_aquarium.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_DISPLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_display.png"), 420, 260);
-    private static final ScreenUtils.Image HELP_PAGE_TROPHIES = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies.png"), 420, 260);
+    private static final ScreenUtils.Image HELP_PAGE_TROPHIES_SIGNING = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies_signing.png"), 420, 260);
+    private static final ScreenUtils.Image HELP_PAGE_STATS_LEADERBOARD = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_stats_leaderboard.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_FISH_OF_THE_DAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_fotd_golden.png"), 420, 260);
 
     private static final ScreenUtils.Image ARROW_PREVIOUS = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/arrow_previous.png"), 420, 260);
@@ -123,7 +126,7 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/entity.png"), 14, 14);
     private static final ScreenUtils.Image ALWAYS_ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/always_entity.png"), 14, 14);
 
-    public static final int MAX_HELP_PAGES = 13;
+    public static final int MAX_HELP_PAGES = 14;
     public static final String WIKI_URL = "https://cloudywd.dev/mods/starcatcher/wiki/";
 
     private final List<ItemStack> tackleBoxes = new ArrayList<>();
@@ -143,8 +146,10 @@ public class FishingGuideScreen extends Screen
     private static ItemStack aquariumIcon;
     private static ItemStack displayIcon;
     private static ItemStack guideIcon;
+    private static ItemStack lightningRodIcon;
     private static ItemStack sellingBinIcon;
     private static ItemStack trophyIcon;
+    private static ItemStack leaderboardIcon;
     private static ItemStack cosmeticsIcon;
     private static ItemStack tackleBoxIcon;
     private static ItemStack hookIcon;
@@ -168,6 +173,10 @@ public class FishingGuideScreen extends Screen
     private int fishMissed;
     private int baitUsed;
     private int timeSpent;
+
+    //server leaderboards, sent by the server when the guide opens
+    public static Map<LeaderboardSavedData.Type, LeaderboardSavedData.Board> leaderboards = Map.of();
+    public static LeaderboardSavedData.Type leaderboardType = LeaderboardSavedData.Type.ANGLER_SCORE;
 
     private final List<Pair<ItemStack, String>> indexEntries;
 
@@ -244,7 +253,7 @@ public class FishingGuideScreen extends Screen
         //editbox for cover, keep whatever was typed if the screen is rebuilt
         String signedName = signedNameEditBox != null ? signedNameEditBox.getValue() : (signedGuide == null ? "" : signedGuide.signature());
         this.signedNameEditBox = new EditBox(this.font, uiX + 240, uiY + 102, 103, 12, translatable("container.repair"));
-        this.signedNameEditBox.setTextColor(0xff937d70);
+        this.signedNameEditBox.setTextColor(SCColors.GUIDE_TEXT_FADED);
         this.signedNameEditBox.setBordered(false);
         this.signedNameEditBox.setMaxLength(20);
         this.signedNameEditBox.setTextShadow(false);
@@ -614,7 +623,7 @@ public class FishingGuideScreen extends Screen
 
         //if hovering scrollable on left
         if (x > 53 && x < 189 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
-            (page == 1 || page == 6 || page == 7 || page == 11))
+            (page == 1 || page == 6 || page == 7 || page == 11 || page == 14))
         {
             if (scrollY < 0)
                 leftPageScroll++;
@@ -625,7 +634,7 @@ public class FishingGuideScreen extends Screen
         {
             //if hovering scrollable on right
             if (x > 212 && x < 356 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
-                (page == 6 || page == 7 || page == 9 || page == 13))
+                (page == 6 || page == 7 || page == 9))
             {
                 if (scrollY < 0)
                     rightPageScroll++;
@@ -667,7 +676,6 @@ public class FishingGuideScreen extends Screen
             }
         }
 
-
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
@@ -678,9 +686,6 @@ public class FishingGuideScreen extends Screen
 
         double x = mouseX - uiX;
         double y = mouseY - uiY;
-
-        //System.out.println("clicked on x :" + x);
-        //System.out.println("clicked on y :" + y);
 
         //compass bottom
         if (x > 17 && x < 46 && y > 37 && y < 63)
@@ -841,7 +846,7 @@ public class FishingGuideScreen extends Screen
                 RenderSystem.enableBlend();
                 BACKGROUND_BASICS.render(g, uiX, uiY);
                 RenderSystem.disableBlend();
-                renderTheBasics(g, mouseX, mouseY);
+                renderHelpPages(g, mouseX, mouseY);
             }
 
             //entries pages
@@ -874,7 +879,7 @@ public class FishingGuideScreen extends Screen
 
                 renderEntry(g, mouseX, mouseY, 52, page * 2);
                 renderEntry(g, mouseX, mouseY, 212, page * 2 + 1);
-                ScreenUtils.text(g, this.font, page + 1 + "/" + ((entries.size() + 1) / 2), uiX + 213, uiY + 206, 0xff9c897c, false);
+                ScreenUtils.text(g, this.font, page + 1 + "/" + ((entries.size() + 1) / 2), uiX + 213, uiY + 206, SCColors.GUIDE_TEXT_LIGHT, false);
             }
 
             case LAST ->
@@ -978,14 +983,14 @@ public class FishingGuideScreen extends Screen
         {
             if (!I18n.exists("gui.guide.page." + page + ".left." + i)) break;
             Component comp = translatable("gui.guide.page." + page + ".left." + i).copy().withStyle(Style.EMPTY.withColor(SCColors.GUIDE_TEXT_SEMI_DARK));
-            ScreenUtils.text(guiGraphics, font, comp, uiX + 52, uiY + 10 * i + 13, 0xff000000, false);
+            ScreenUtils.text(guiGraphics, font, comp, uiX + 52, uiY + 10 * i + 13, SCColors.BLACK, false);
         }
 
         for (int i = 0; i < 40; i++)
         {
             if (!I18n.exists("gui.guide.page." + page + ".right." + i)) break;
             Component comp = translatable("gui.guide.page." + page + ".right." + i).copy().withStyle(Style.EMPTY.withColor(SCColors.GUIDE_TEXT_SEMI_DARK));
-            ScreenUtils.text(guiGraphics, this.font, comp, uiX + 213, uiY + 10 * i + 13, 0xff000000, false);
+            ScreenUtils.text(guiGraphics, this.font, comp, uiX + 213, uiY + 10 * i + 13, SCColors.BLACK, false);
         }
 
         if (I18n.exists("gui.guide.page." + page + ".left.title"))
@@ -995,10 +1000,10 @@ public class FishingGuideScreen extends Screen
             ScreenUtils.centeredText(guiGraphics, this.font, translatable("gui.guide.page." + page + ".right.title"), uiX + 270, uiY + 45, SCColors.GUIDE_TEXT_DARK, false);
     }
 
-    private void renderTheBasics(GuiGraphics g, int mouseX, int mouseY)
+    private void renderHelpPages(GuiGraphics g, int mouseX, int mouseY)
     {
         //shitty workaround for signed guides
-        ScreenUtils.text(g, this.font, page + "/" + MAX_HELP_PAGES, uiX + 213, uiY + 206, 0xff9c897c, false);
+        ScreenUtils.text(g, this.font, page + "/" + MAX_HELP_PAGES, uiX + 213, uiY + 206, SCColors.GUIDE_TEXT_LIGHT, false);
 
         renderHelpText(g, page);
 
@@ -1156,36 +1161,13 @@ public class FishingGuideScreen extends Screen
                     if (mouseX > uiX + 241 + (i * 24) && mouseX < uiX + 241 + 16 + (i * 24) && mouseY > uiY + 130 && mouseY < uiY + 130 + 16)
                         ScreenUtils.outline(g, uiX + 241 + (i * 24) - 2, uiY + 128, 20, 20, SCColors.GUIDE_HIGHLIGHT);
                     else
-                        ScreenUtils.outline(g, uiX + 239 + (i * 24), uiY + 128, 20, 20, 0xff9c897c);
+                        ScreenUtils.outline(g, uiX + 239 + (i * 24), uiY + 128, 20, 20, SCColors.GUIDE_TEXT_LIGHT);
 
                     renderItemWithHoverAndEmi(g, bottles.get(i), uiX + 241 + (i * 24), uiY + 130, mouseX, mouseY);
                 }
 
                 //scrollable found messages
-                //right page scroll arrows
-                ARROW_LEFT.render(g, uiX + 219, uiY + 170);
-                ARROW_RIGHT.render(g, uiX + 337, uiY + 170);
-
-                //if clicked on left arrow
-                if (mouseX > uiX + 219 && mouseX < uiX + 235 && mouseY > uiY + 170 && mouseY < uiY + 170 + 16)
-                {
-                    ARROW_LEFT_HIGHLIGHT.render(g, uiX + 219, uiY + 170);
-                    if (clicked)
-                    {
-                        rightPageScroll--;
-                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
-                    }
-                }
-                //if clicked on right arrow
-                if (mouseX > uiX + 337 && mouseX < uiX + 353 && mouseY > uiY + 170 && mouseY < uiY + 170 + 16)
-                {
-                    ARROW_RIGHT_HIGHLIGHT.render(g, uiX + 337, uiY + 170);
-                    if (clicked)
-                    {
-                        rightPageScroll++;
-                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
-                    }
-                }
+                renderScrollArrows(g, uiX + 219, uiX + 337, mouseX, mouseY, false);
 
                 //messages found text
                 ScreenUtils.centeredText(g, font, translatable("gui.guide.page.9.left.messages_found"),
@@ -1212,7 +1194,7 @@ public class FishingGuideScreen extends Screen
                                     new MessageScreen(message, this));
                     }
                     //scrollable background fill
-                    ScreenUtils.fill(g, x - 1, y - 1, 18, 18, 0xffb4a697);
+                    ScreenUtils.fill(g, x - 1, y - 1, 18, 18, SCColors.GUIDE_SCROLLABLE_ITEM_BACKGROUND);
                 }
             }
 
@@ -1233,110 +1215,107 @@ public class FishingGuideScreen extends Screen
                 renderScrollableItems(g, aquariumInteractions, mouseX, mouseY, true);
             }
 
-            //selling bin
+            //display and fish reviving
             case 12 ->
             {
                 HELP_PAGE_DISPLAY.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, displayIcon, uiX + 166, uiY + 39, mouseX, mouseY);
-
-                renderItemWithHoverAndEmi(g, guideIcon, uiX + 321, uiY + 39, mouseX, mouseY);
+                renderItemWithHoverAndEmi(g, lightningRodIcon, uiX + 321, uiY + 39, mouseX, mouseY);
             }
 
-            //stats and trophies
+            //stats and leaderboard
             case 13 ->
             {
-                HELP_PAGE_TROPHIES.render(g, uiX, uiY);
+                HELP_PAGE_STATS_LEADERBOARD.render(g, uiX, uiY);
                 renderItemWithHoverAndEmi(g, letterIcon, uiX + 166, uiY + 39, mouseX, mouseY);
 
                 //stats
-                //fishes caught
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.fishes_caught"), uiX + 53, uiY + 63, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, fishesCaught + "", uiX + 165, uiY + 63, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //trash
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.trash_caught"), uiX + 53, uiY + 73, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, trashCaught + "", uiX + 165, uiY + 73, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //common
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.common_caught"), uiX + 53, uiY + 83, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, commonCaught + "", uiX + 165, uiY + 83, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //uncommon
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.uncommon_caught"), uiX + 53, uiY + 93, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, uncommonCaught + "", uiX + 165, uiY + 93, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //rare
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.rare_caught"), uiX + 53, uiY + 103, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, rareCaught + "", uiX + 165, uiY + 103, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //epic
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.epic_caught"), uiX + 53, uiY + 113, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, epicCaught + "", uiX + 165, uiY + 113, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //rare
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.legendary_caught"), uiX + 53, uiY + 123, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, legendaryCaught + "", uiX + 165, uiY + 123, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //golden fishes caught
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.golden_fishes_caught"), uiX + 53, uiY + 133, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, goldenFishesCaught + "", uiX + 165, uiY + 133, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //perfect fishes caught
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.perfect_fishes_caught"), uiX + 53, uiY + 143, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, perfectFishesCaught + "", uiX + 165, uiY + 143, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //fishes missed
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.starcaught_fish_missed"), uiX + 53, uiY + 153, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, fishMissed + "", uiX + 165, uiY + 153, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //treasures caught
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.treasures_caught"), uiX + 53, uiY + 163, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, treasuresCaught + "", uiX + 165, uiY + 163, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-
-                //bait used
-                ScreenUtils.text(g, font, translatable("gui.guide.stats.bait_used"), uiX + 53, uiY + 173, SCColors.GUIDE_TEXT_SEMI_DARK, false);
-                ScreenUtils.text(g, font, baitUsed + "", uiX + 165, uiY + 173, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+                renderStat(g, "gui.guide.stats.fishes_caught", fishesCaught, uiY + 63);
+                renderStat(g, "gui.guide.stats.trash_caught", trashCaught, uiY + 73);
+                renderStat(g, "gui.guide.stats.common_caught", commonCaught, uiY + 83);
+                renderStat(g, "gui.guide.stats.uncommon_caught", uncommonCaught, uiY + 93);
+                renderStat(g, "gui.guide.stats.rare_caught", rareCaught, uiY + 103);
+                renderStat(g, "gui.guide.stats.epic_caught", epicCaught, uiY + 113);
+                renderStat(g, "gui.guide.stats.legendary_caught", legendaryCaught, uiY + 123);
+                renderStat(g, "gui.guide.stats.golden_fishes_caught", goldenFishesCaught, uiY + 133);
+                renderStat(g, "gui.guide.stats.perfect_fishes_caught", perfectFishesCaught, uiY + 143);
+                renderStat(g, "gui.guide.stats.starcaught_fish_missed", fishMissed, uiY + 153);
+                renderStat(g, "gui.guide.stats.treasures_caught", treasuresCaught, uiY + 163);
+                renderStat(g, "gui.guide.stats.bait_used", baitUsed, uiY + 173);
 
                 //time spent
                 ScreenUtils.text(g, font, translatable("gui.guide.stats.time_spent"), uiX + 53, uiY + 183, SCColors.GUIDE_TEXT_SEMI_DARK, false);
                 String text = Utils.calculateRealLifeTimeFromTicks(timeSpent);
                 ScreenUtils.text(g, font, text.isEmpty() ? "---" : text, uiX + 130, uiY + 183, SCColors.GUIDE_TEXT_SEMI_DARK, false);
 
-                //trophy icon
-                renderItemWithHoverAndEmi(g, trophyIcon, uiX + 321, uiY + 39, mouseX, mouseY);
+                //leaderboard icon
+                renderItemWithHoverAndEmi(g, leaderboardIcon, uiX + 321, uiY + 39, mouseX, mouseY);
 
-                //right page scroll arrows
-                ARROW_LEFT.render(g, uiX + 219, uiY + 170);
-                ARROW_RIGHT.render(g, uiX + 337, uiY + 170);
-
-                //if clicked on left arrow
-                if (mouseX > uiX + 219 && mouseX < uiX + 235 && mouseY > uiY + 170 && mouseY < uiY + 170 + 16)
+                //leaderboard type as the title, click to show the next one
+                Component typeName = translatable(leaderboardType.getTranslationKey());
+                int typeWidth = font.width(typeName);
+                ScreenUtils.centeredText(g, font, typeName, uiX + 270, uiY + 45, SCColors.GUIDE_TEXT_DARK, false);
+                if (mouseX > uiX + 270 - typeWidth / 2 - 2 && mouseX < uiX + 270 + typeWidth / 2 + 2 && mouseY > uiY + 43 && mouseY < uiY + 55)
                 {
-                    ARROW_LEFT_HIGHLIGHT.render(g, uiX + 219, uiY + 170);
+                    ScreenUtils.Tooltip.add(translatable("gui.guide.leaderboard.change"));
                     if (clicked)
                     {
-                        rightPageScroll--;
+                        leaderboardType = leaderboardType.next();
                         player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
-                //if clicked on right arrow
-                if (mouseX > uiX + 337 && mouseX < uiX + 353 && mouseY > uiY + 170 && mouseY < uiY + 170 + 16)
+
+                LeaderboardSavedData.Board board = leaderboards.getOrDefault(leaderboardType, new LeaderboardSavedData.Board(List.of(), 0, 0));
+
+                //nobody has a score yet
+                if (board.top().isEmpty())
+                    ScreenUtils.text(g, font, translatable("gui.guide.leaderboard.empty"), uiX + 236, uiY + 63, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+
+                //top 12, same rows as the stats
+                for (int i = 0; i < board.top().size(); i++)
                 {
-                    ARROW_RIGHT_HIGHLIGHT.render(g, uiX + 337, uiY + 170);
-                    if (clicked)
-                    {
-                        rightPageScroll++;
-                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
-                    }
+                    LeaderboardSavedData.Row row = board.top().get(i);
+                    int color = SCColors.GUIDE_TEXT_SEMI_DARK;
+                    if (i + 1 == board.rank())
+                        color = SCColors.GUIDE_TEXT_DARK;
+
+                    renderLeaderboardRow(g, "#" + (i + 1), row.name(), getLeaderboardScoreText(row.score()), uiY + 63 + i * 10, color);
                 }
+
+                //own rank on the last row, next to time spent
+                String you = translatable("gui.guide.leaderboard.you").getString();
+                if (board.rank() == 0 && leaderboardType == LeaderboardSavedData.Type.CATCH_RATE)
+                {
+                    //attempts still needed to be ranked
+                    int attempts = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH.get()))
+                            + player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get()));
+                    renderLeaderboardRow(g, "-", you, attempts + "/" + LeaderboardSavedData.CATCH_RATE_MIN_ATTEMPTS, uiY + 183, SCColors.GUIDE_TEXT_DARK);
+                }
+                else if (board.rank() == 0)
+                    renderLeaderboardRow(g, "-", you, "---", uiY + 183, SCColors.GUIDE_TEXT_DARK);
+                else
+                    renderLeaderboardRow(g, "#" + board.rank(), you, getLeaderboardScoreText(board.score()), uiY + 183, SCColors.GUIDE_TEXT_DARK);
+            }
+
+            //trophies and book signing
+            case 14 ->
+            {
+                HELP_PAGE_TROPHIES_SIGNING.render(g, uiX, uiY);
+
+                //trophy and guide icons
+                renderItemWithHoverAndEmi(g, trophyIcon, uiX + 166, uiY + 39, mouseX, mouseY);
+                renderItemWithHoverAndEmi(g, guideIcon, uiX + 321, uiY + 39, mouseX, mouseY);
+
+                //left page scroll arrows
+                renderScrollArrows(g, uiX + 53, uiX + 171, mouseX, mouseY, true);
 
                 //scrollable trophy icons
                 for (int i = 0; i < 5; i++)
                 {
-                    int x = uiX + 238 + (i * 20);
+                    int x = uiX + 72 + (i * 20);
                     int y = uiY + 170;
-                    ItemStack stack = trophiesIS.get(Math.abs((rightPageScroll + i) % trophiesIS.size()));
-                    FishProperties fp = trophies.get(Math.abs((rightPageScroll + i) % trophies.size()));
+                    ItemStack stack = trophiesIS.get(Math.abs((leftPageScroll + i) % trophiesIS.size()));
+                    FishProperties fp = trophies.get(Math.abs((leftPageScroll + i) % trophies.size()));
                     //render item
                     ScreenUtils.item(g, stack, x, y);
                     //render hover item tooltip
@@ -1353,10 +1332,43 @@ public class FishingGuideScreen extends Screen
                             Minecraft.getInstance().setScreen(new IsolatedFPScreen(fp, this));
                     }
                     //scrollable background fill
-                    ScreenUtils.fill(g, x - 1, y - 1, 18, 18, 0xffb4a697);
+                    ScreenUtils.fill(g, x - 1, y - 1, 18, 18, SCColors.GUIDE_SCROLLABLE_ITEM_BACKGROUND);
                 }
             }
         }
+    }
+
+    //stat name on the left, value on the right
+    private void renderStat(GuiGraphics g, String key, int value, int y)
+    {
+        ScreenUtils.text(g, font, translatable(key), uiX + 53, y, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+        ScreenUtils.text(g, font, value + "", uiX + 165, y, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+    }
+
+    //catch rate as a percent, time fishing shows only its biggest unit to fit the score column
+    private String getLeaderboardScoreText(int score)
+    {
+        if (leaderboardType == LeaderboardSavedData.Type.CATCH_RATE)
+        {
+            //tenths of a percent, no decimal at 100%
+            if (score == 1000) return "100%";
+            return score / 10 + "." + score % 10 + "%";
+        }
+
+        if (leaderboardType != LeaderboardSavedData.Type.TIME_FISHING) return score + "";
+
+        int seconds = score / 20;
+        if (seconds >= 3600) return seconds / 3600 + "h";
+        if (seconds >= 60) return seconds / 60 + "m";
+        return seconds + "s";
+    }
+
+    //rank, name cut to fit its column and score, one grid row
+    private void renderLeaderboardRow(GuiGraphics g, String rank, String name, String score, int y, int color)
+    {
+        ScreenUtils.text(g, font, rank, uiX + 214, y, color, false);
+        ScreenUtils.text(g, font, font.plainSubstrByWidth(name, 79), uiX + 236, y, color, false);
+        ScreenUtils.text(g, font, score, uiX + 322, y, color, false);
     }
 
     private void renderIndex(GuiGraphics guiGraphics, int mouseX, int mouseY)
@@ -1439,11 +1451,10 @@ public class FishingGuideScreen extends Screen
                     SCColors.GUIDE_TEXT, false);
         }
 
-
         //[sort] text
         if (page == 0)
         {
-            ScreenUtils.centeredText(guiGraphics, this.font, translatable("gui.guide.sort"), uiX + 171, uiY + 88, 0xff937d70, false);
+            ScreenUtils.centeredText(guiGraphics, this.font, translatable("gui.guide.sort"), uiX + 171, uiY + 88, SCColors.GUIDE_TEXT_FADED, false);
             if (mouseX > uiX + 145 && mouseX < uiX + 190 && mouseY > uiY + 86 && mouseY < uiY + 96)
             {
                 ScreenUtils.Tooltip.add(translatable(SCConfig.SORT.get().getTranslationKey()));
@@ -1484,7 +1495,6 @@ public class FishingGuideScreen extends Screen
                     //render bottom decoration if there's space
                     if (numberOfRows < 3)
                         FISHES_IN_AREA_BOTTOM_DECORATION.render(guiGraphics, uiX, uiY);
-
 
                     //render bottom left thingy, offset by the number of rows
                     if (!fishInArea.isEmpty() && numberOfRows < 5)
@@ -1531,18 +1541,17 @@ public class FishingGuideScreen extends Screen
         }
     }
 
-    private void renderScrollableItems(GuiGraphics guiGraphics, List<ItemStack> stacks, int mouseX,
-                                       int mouseY, boolean isLeftPage)
+    //left and right arrows at the bottom of a page, clicking scrolls that page's items
+    private void renderScrollArrows(GuiGraphics g, int leftX, int rightX, int mouseX, int mouseY, boolean isLeftPage)
     {
-        int offset = isLeftPage ? 0 : 161;
-        //left page scroll arrows
-        ARROW_LEFT.render(guiGraphics, uiX + 53 + offset, uiY + 170);
-        ARROW_RIGHT.render(guiGraphics, uiX + 171 + offset, uiY + 170);
+        int y = uiY + 170;
+        ARROW_LEFT.render(g, leftX, y);
+        ARROW_RIGHT.render(g, rightX, y);
 
-        //if hovering on left arrow
-        if (mouseX > uiX + 53 + offset && mouseX < uiX + 69 + offset && mouseY > uiY + 170 && mouseY < uiY + 170 + 16)
+        //left arrow
+        if (mouseX > leftX && mouseX < leftX + 16 && mouseY > y && mouseY < y + 16)
         {
-            ARROW_LEFT_HIGHLIGHT.render(guiGraphics, uiX + 53 + offset, uiY + 170);
+            ARROW_LEFT_HIGHLIGHT.render(g, leftX, y);
             if (clicked)
             {
                 if (isLeftPage)
@@ -1552,21 +1561,31 @@ public class FishingGuideScreen extends Screen
                 player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
             }
         }
-        //if hovering on right arrow
-        if (mouseX > uiX + 171 + offset && mouseX < uiX + 185 + offset && mouseY > uiY + 170 && mouseY < uiY + 170 + 16)
+
+        //right arrow
+        if (mouseX > rightX && mouseX < rightX + 16 && mouseY > y && mouseY < y + 16)
         {
-            ARROW_RIGHT_HIGHLIGHT.render(guiGraphics, uiX + 171 + offset, uiY + 170);
+            ARROW_RIGHT_HIGHLIGHT.render(g, rightX, y);
             if (clicked)
             {
-                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                 if (isLeftPage)
                     leftPageScroll++;
                 else
                     rightPageScroll++;
+                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
             }
         }
+    }
 
-        //scrollable tackle boxes icons
+    private void renderScrollableItems(GuiGraphics guiGraphics, List<ItemStack> stacks, int mouseX,
+                                       int mouseY, boolean isLeftPage)
+    {
+        int offset = isLeftPage ? 0 : 161;
+
+        //scroll arrows
+        renderScrollArrows(guiGraphics, uiX + 53 + offset, uiX + 171 + offset, mouseX, mouseY, isLeftPage);
+
+        //scrollable icons
         for (int i = 0; i < 5; i++)
         {
             int x = uiX + 72 + offset + (i * 20);
@@ -1579,7 +1598,6 @@ public class FishingGuideScreen extends Screen
             {
                 ScreenUtils.outline(guiGraphics, x - 2, y - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
                 ScreenUtils.Tooltip.set(stack);
-                ;
                 if (clicked)
                     ScreenUtils.displayRecipe(stack);
             }
@@ -1595,7 +1613,7 @@ public class FishingGuideScreen extends Screen
         FishCaughtCounter fcc = fishCaughtCounterMap.get(rl);
         ItemStack is = fp.catchInfo().fish().toStack();
 
-        if (fcc != null && fcc.caughtGolden())
+        if (fcc != null && fcc.goldenCatches() > 0)
             SCDataComponents.set(is, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
 
         //calculate caught counter
@@ -1621,10 +1639,10 @@ public class FishingGuideScreen extends Screen
         //glow color
         int color = switch (fp.rarity())
         {
-            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(50, 0xff000000);
-            case Rarity.UNCOMMON -> FastColor.ARGB32.color(255, 0xff92f28d);
-            case Rarity.RARE -> FastColor.ARGB32.color(255, 0xff78c8ff);
-            case Rarity.EPIC -> FastColor.ARGB32.color(255, 0xffc060ff);
+            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(50, SCColors.BLACK);
+            case Rarity.UNCOMMON -> FastColor.ARGB32.color(255, SCColors.GUIDE_GLOW_UNCOMMON);
+            case Rarity.RARE -> FastColor.ARGB32.color(255, SCColors.GUIDE_GLOW_RARE);
+            case Rarity.EPIC -> FastColor.ARGB32.color(255, SCColors.GUIDE_GLOW_EPIC);
             case Rarity.LEGENDARY, Rarity.GOLDEN ->
                     FastColor.ARGB32.color(175, Color.HSBtoRGB((float) Util.getMillis() / 10000, 1, 1));
         };
@@ -1641,7 +1659,7 @@ public class FishingGuideScreen extends Screen
 
         //render fish notification icon
         if (fcc != null && fcc.hasGuideNotification() && !fpsSeen.contains(FishApi.getKey(level, fp)))
-            ScreenUtils.outline(guiGraphics, xOffset - 1, yOffset - 1, 18, 18, 0xffc58c44);
+            ScreenUtils.outline(guiGraphics, xOffset - 1, yOffset - 1, 18, 18, SCColors.GUIDE_NOTIFICATION);
 
         //render tooltip
         if (mouseX > xOffset - 3 && mouseX < xOffset + 21 - 3 && mouseY > yOffset - 3 && mouseY < yOffset + 21 - 3)
@@ -1725,7 +1743,7 @@ public class FishingGuideScreen extends Screen
         FishCaughtCounter fcc = fishCaughtCounterMap.get(loc);
 
         ItemStack is = fcc == null && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get() ? ItemStack.EMPTY : entries.get(entry).catchInfo().fish().toStack();
-        if (fcc != null && fcc.caughtGolden())
+        if (fcc != null && fcc.goldenCatches() > 0)
             SCDataComponents.set(is, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
 
         renderFishEntryPage(guiGraphics, fp, is, fcc, uiX + xOffset, uiY, mouseX, mouseY);
@@ -1940,7 +1958,6 @@ public class FishingGuideScreen extends Screen
                     hasNotCaught.add(fp);
             });
 
-
             if (sort.equals(Sort.CAUGHT_UP))
             {
                 toReturn.addAll(hasCaught);
@@ -1971,12 +1988,11 @@ public class FishingGuideScreen extends Screen
             //populate hasCaught and hasNotCaught
             entriesToSort.forEach(fp ->
             {
-                if (fp.hasGuideEntry() && fishesCaught.containsKey(fp.toLoc(level)) && fishesCaught.get(fp.toLoc(level)).caughtGolden())
+                if (fp.hasGuideEntry() && fishesCaught.containsKey(fp.toLoc(level)) && fishesCaught.get(fp.toLoc(level)).goldenCatches() > 0)
                     hasCaught.add(fp);
                 else
                     hasNotCaught.add(fp);
             });
-
 
             if (sort.equals(Sort.CAUGHT_GOLDEN_UP))
             {
@@ -2040,7 +2056,6 @@ public class FishingGuideScreen extends Screen
         if (!shouldUseLocalMap)
             menu = MenuEntry.COVER;
 
-
         rodIcon = new ItemStack(SCItems.ROD.get());
         sweetspotsIcon = new ItemStack(SCItems.AURORA.get());
         fishOfTheDayIcon = new ItemStack(SCItems.AURORA.get());
@@ -2066,7 +2081,12 @@ public class FishingGuideScreen extends Screen
         aquariumIcon = new ItemStack(SCBlocks.AQUARIUM.get());
         displayIcon = new ItemStack(SCBlocks.DISPLAY.get());
         guideIcon = new ItemStack(SCItems.GUIDE.get());
+        lightningRodIcon = new ItemStack(Items.LIGHTNING_ROD);
         trophyIcon = new ItemStack(SCBlocks.TROPHY_GOLD.get());
+        leaderboardIcon = new ItemStack(Items.PAPER);
+
+        //ask the server for the leaderboard
+        PacketDistributor.sendToServer(SBRequestLeaderboardPayload.INSTANCE);
 
         //populate lists
         BuiltInRegistries.ITEM.getTag(SCTags.TACKLE_BOXES).ifPresent(o -> o.stream().forEach(i -> tackleBoxes.add(i.value().getDefaultInstance())));
@@ -2076,7 +2096,6 @@ public class FishingGuideScreen extends Screen
         BuiltInRegistries.ITEM.getTag(SCTags.TEMPLATES).ifPresent(o -> o.stream().forEach(i -> templates.add(i.value().getDefaultInstance())));
         BuiltInRegistries.ITEM.getTag(SCTags.EQUIPMENTS).ifPresent(o -> o.stream().forEach(i -> cosmetics.add(i.value().getDefaultInstance())));
         BuiltInRegistries.ITEM.getTag(SCTags.HATS).ifPresent(o -> o.stream().forEach(i -> cosmetics.add(i.value().getDefaultInstance())));
-
 
         BuiltInRegistries.ITEM.forEach(o ->
         {
@@ -2100,7 +2119,7 @@ public class FishingGuideScreen extends Screen
                 Pair.of(letterIcon, "gui.guide.index.messages"),
                 Pair.of(sellingBinIcon, "gui.guide.index.selling_bin"),
                 Pair.of(aquariumIcon, "gui.guide.index.aquarium"),
-                Pair.of(trophyIcon, "gui.guide.index.trophies_and_secrets"),
+                Pair.of(trophyIcon, "gui.guide.index.stats_leaderboard_trophies"),
                 Pair.of(guideIcon, "gui.guide.index.wiki")
         ));
 
@@ -2143,10 +2162,10 @@ public class FishingGuideScreen extends Screen
             }
 
             FishCaughtCounter ffc = entry.getSecond();
-            if (ffc.caughtGolden())
+            if (ffc.goldenCatches() > 0)
                 goldenFishesCaught++;
 
-            if (ffc.perfectCatch())
+            if (ffc.perfectCatches() > 0)
                 perfectFishesCaught++;
 
             fishesCaught += ffc.count();
@@ -2191,18 +2210,18 @@ public class FishingGuideScreen extends Screen
 
         //render caught:
         //caught:
-        ScreenUtils.text(g, font, translatable("gui.guide.caught"), x + 73, y + 64, 0xff9c897c, false);
+        ScreenUtils.text(g, font, translatable("gui.guide.caught"), x + 73, y + 64, SCColors.GUIDE_TEXT_LIGHT, false);
 
         //render caught count
         if (fcc == null)
         {
             //------
-            ScreenUtils.text(g, font, translatable("gui.guide.not_caught"), x + 73, y + 73, 0xff9c897c, false);
+            ScreenUtils.text(g, font, translatable("gui.guide.not_caught"), x + 73, y + 73, SCColors.GUIDE_TEXT_LIGHT, false);
         }
         else
         {
             //[324]
-            Component c = Component.literal("[" + fcc.count() + "]").withStyle(Style.EMPTY.withColor(0xff635040));
+            Component c = Component.literal("[" + fcc.count() + "]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_TEXT_DARK));
             ScreenUtils.text(g, font, Component.empty().append(c), x + 73, y + 73, 0, false);
         }
 
@@ -2210,7 +2229,7 @@ public class FishingGuideScreen extends Screen
         //rarity:
         ScreenUtils.text(g,
                 font, translatable("gui.guide.rarity"),
-                x + 73, y + 84, 0xff9c897c, false);
+                x + 73, y + 84, SCColors.GUIDE_TEXT_LIGHT, false);
 
         //common
         ScreenUtils.text(g,
@@ -2253,10 +2272,10 @@ public class FishingGuideScreen extends Screen
 
         int color = switch (fp.rarity())
         {
-            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(60, 0xff000000);
-            case Rarity.UNCOMMON -> FastColor.ARGB32.color(200, 0xff92f28d);
-            case Rarity.RARE -> FastColor.ARGB32.color(200, 0xff78c8ff);
-            case Rarity.EPIC -> FastColor.ARGB32.color(200, 0xffc060ff);
+            case Rarity.TRASH, Rarity.COMMON, Rarity.NONE -> FastColor.ARGB32.color(60, SCColors.BLACK);
+            case Rarity.UNCOMMON -> FastColor.ARGB32.color(200, SCColors.GUIDE_GLOW_UNCOMMON);
+            case Rarity.RARE -> FastColor.ARGB32.color(200, SCColors.GUIDE_GLOW_RARE);
+            case Rarity.EPIC -> FastColor.ARGB32.color(200, SCColors.GUIDE_GLOW_EPIC);
             case Rarity.LEGENDARY, GOLDEN ->
                     FastColor.ARGB32.color(175, Color.HSBtoRGB((float) Util.getMillis() / 10000, 1, 1));
         };
@@ -2283,7 +2302,6 @@ public class FishingGuideScreen extends Screen
 
         int yOffset = y + 132;
         int counter = 0;
-
 
         //render restrictions
         for (var restriction : fp.restrictions())

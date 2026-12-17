@@ -1,0 +1,252 @@
+package com.wdiscute.starcatcher.data;
+
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.data.network.CBLeaderboardPayload;
+import com.wdiscute.starcatcher.fish.CatchInfo;
+import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.registry.SCStats;
+import com.wdiscute.utils.StringRepresentableAutoForEnums;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+
+import java.util.*;
+
+public class LeaderboardSavedData extends SavedData
+{
+    public static final Codec<Map<UUID, Entry>> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Entry.CODEC);
+    public static final String NAME = "starcatcher_leaderboard";
+
+    //catch rate only ranks players with at least this many catches and misses
+    public static final int CATCH_RATE_MIN_ATTEMPTS = 50;
+
+    private Map<UUID, Entry> scores = new HashMap<>();
+
+    public enum Type implements StringRepresentableAutoForEnums
+    {
+        UNIQUE_CAUGHT,
+        TOTAL_CAUGHT,
+        ANGLER_SCORE,
+        GOLDEN_CAUGHT,
+        PERFECT_CAUGHT,
+        CATCH_RATE,
+        TIME_FISHING;
+
+        public static final StreamCodec<FriendlyByteBuf, Type> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Type.class);
+
+        public Type next()
+        {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        public String getTranslationKey()
+        {
+            return "gui.guide.leaderboard.type." + getSerializedName();
+        }
+    }
+
+    //every score of one player
+    public record Entry(String name, int uniqueCaught, int totalCaught, int anglerScore, int goldenCaught, int perfectCaught, int catches, int misses, int ticksFishing)
+    {
+        public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        Codec.STRING.fieldOf("name").forGetter(Entry::name),
+                        Codec.INT.optionalFieldOf("unique_caught", 0).forGetter(Entry::uniqueCaught),
+                        Codec.INT.optionalFieldOf("total_caught", 0).forGetter(Entry::totalCaught),
+                        Codec.INT.optionalFieldOf("angler_score", 0).forGetter(Entry::anglerScore),
+                        Codec.INT.optionalFieldOf("golden_caught", 0).forGetter(Entry::goldenCaught),
+                        Codec.INT.optionalFieldOf("perfect_caught", 0).forGetter(Entry::perfectCaught),
+                        Codec.INT.optionalFieldOf("catches", 0).forGetter(Entry::catches),
+                        Codec.INT.optionalFieldOf("misses", 0).forGetter(Entry::misses),
+                        Codec.INT.optionalFieldOf("ticks_fishing", 0).forGetter(Entry::ticksFishing)
+                ).apply(instance, Entry::new));
+
+        public int get(Type type)
+        {
+            return switch (type)
+            {
+                case UNIQUE_CAUGHT -> uniqueCaught;
+                case TOTAL_CAUGHT -> totalCaught;
+                case ANGLER_SCORE -> anglerScore;
+                case GOLDEN_CAUGHT -> goldenCaught;
+                case PERFECT_CAUGHT -> perfectCaught;
+                case CATCH_RATE -> getCatchRate();
+                case TIME_FISHING -> ticksFishing;
+            };
+        }
+
+        public int getAttempts()
+        {
+            return catches + misses;
+        }
+
+        //tenths of a percent, 873 is 87.3%
+        public int getCatchRate()
+        {
+            if (getAttempts() == 0) return 0;
+            return catches * 1000 / getAttempts();
+        }
+    }
+
+    //one line of a leaderboard
+    public record Row(String name, int score)
+    {
+        public static final StreamCodec<ByteBuf, Row> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Row::name,
+                ByteBufCodecs.VAR_INT, Row::score,
+                Row::new
+        );
+    }
+
+    //top 12 of one type and the player's own rank and score, rank 0 when not on the leaderboard
+    public record Board(List<Row> top, int rank, int score)
+    {
+        public static final StreamCodec<ByteBuf, Board> STREAM_CODEC = StreamCodec.composite(
+                Row.STREAM_CODEC.apply(ByteBufCodecs.list()), Board::top,
+                ByteBufCodecs.VAR_INT, Board::rank,
+                ByteBufCodecs.VAR_INT, Board::score,
+                Board::new
+        );
+    }
+
+    public LeaderboardSavedData(Map<UUID, Entry> scores)
+    {
+        this.scores = new HashMap<>(scores);
+    }
+
+    public LeaderboardSavedData()
+    {
+
+    }
+
+    //saved on the overworld
+    public static LeaderboardSavedData get(MinecraftServer server)
+    {
+        return server.overworld().getDataStorage().computeIfAbsent(factory(), NAME);
+    }
+
+    //saves the current name and scores of the player, counts every guide fish
+    public static void update(ServerPlayer player)
+    {
+        int unique = 0;
+        int total = 0;
+        int angler = 0;
+        int golden = 0;
+        int perfect = 0;
+
+        for (Map.Entry<ResourceLocation, FishCaughtCounter> entry : FishingGuideAttachment.getFishesCaught(player).entrySet())
+        {
+            FishProperties fp = FishApi.getFP(player.level(), entry.getKey());
+            if (fp == null) continue;
+            if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) continue;
+            if (!fp.hasGuideEntry()) continue;
+
+            FishCaughtCounter counter = entry.getValue();
+
+            //count of 0 was only unlocked by a teammate
+            if (counter.count() > 0)
+                unique++;
+
+            total += counter.count();
+            angler += counter.getAnglerScore(fp.rarity());
+            golden += counter.goldenCatches();
+            perfect += counter.perfectCatches();
+        }
+
+        //minigame catches and misses, time spent fishing
+        int catches = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH.get()));
+        int misses = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get()));
+        int ticksFishing = player.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get()));
+
+        LeaderboardSavedData data = get(player.server);
+        data.scores.put(player.getUUID(), new Entry(player.getGameProfile().getName(), unique, total, angler, golden, perfect, catches, misses, ticksFishing));
+        data.setDirty();
+    }
+
+    //one board per type
+    public static void sendToPlayer(ServerPlayer player)
+    {
+        Map<Type, Board> boards = new HashMap<>();
+
+        for (Type type : Type.values())
+        {
+            List<Map.Entry<UUID, Entry>> sorted = new ArrayList<>(get(player.server).scores.entrySet());
+
+            //catch rate skips players without enough attempts
+            if (type == Type.CATCH_RATE)
+                sorted.removeIf(o -> o.getValue().getAttempts() < CATCH_RATE_MIN_ATTEMPTS);
+
+            //highest first, ties go to whoever has more attempts
+            sorted.sort(Comparator.comparingInt((Map.Entry<UUID, Entry> o) -> o.getValue().get(type))
+                    .thenComparingInt(o -> o.getValue().getAttempts())
+                    .reversed());
+
+            List<Row> top = new ArrayList<>();
+            int rank = 0;
+            int score = 0;
+
+            for (int i = 0; i < sorted.size(); i++)
+            {
+                Entry entry = sorted.get(i).getValue();
+
+                if (i < 12)
+                    top.add(new Row(entry.name(), entry.get(type)));
+
+                if (sorted.get(i).getKey().equals(player.getUUID()))
+                {
+                    rank = i + 1;
+                    score = entry.get(type);
+                }
+            }
+
+            boards.put(type, new Board(top, rank, score));
+        }
+
+        PacketDistributor.sendToPlayer(player, new CBLeaderboardPayload(boards));
+    }
+
+    public static Factory<LeaderboardSavedData> factory()
+    {
+        return new Factory<>(LeaderboardSavedData::new, LeaderboardSavedData::load);
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider registries)
+    {
+        CODEC.encodeStart(NbtOps.INSTANCE, scores)
+                .resultOrPartial(Starcatcher.LOGGER::error)
+                .ifPresent(tag -> compoundTag.put(NAME, tag));
+
+        return compoundTag;
+    }
+
+    public static LeaderboardSavedData load(CompoundTag compoundTag, HolderLookup.Provider registries)
+    {
+        Tag tag = compoundTag.get(NAME);
+
+        Map<UUID, Entry> scoresNew = CODEC.decode(NbtOps.INSTANCE, tag)
+                .resultOrPartial(Starcatcher.LOGGER::error)
+                .map(Pair::getFirst)
+                .orElseGet(HashMap::new);
+
+        return new LeaderboardSavedData(scoresNew);
+    }
+}

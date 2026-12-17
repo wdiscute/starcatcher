@@ -70,6 +70,9 @@ public interface SCFishRestrictions
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> STRUCTURE_RESTRICTION =
             registerFishRestriction("structure_restriction", () -> new StructureRestriction(List.of(), ""));
 
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> SCORE_RESTRICTION =
+            registerFishRestriction("score_restriction", ScoreRestriction::new);
+
     static DeferredHolder<AbstractFishRestriction, AbstractFishRestriction>
     registerFishRestriction(String name, Supplier<AbstractFishRestriction> sup)
     {

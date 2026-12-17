@@ -281,7 +281,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         //render spacebar keybind name
         ScreenUtils.centeredText(g, font, SCKeymappings.MINIGAME_HIT.getKey().getDisplayName(),
                 centerX, centerY + 42 + (modifiers.stream().anyMatch(Nikdo53Modifier.class::isInstance) ? 10 : 0) + (isHoldingKey ? 2 : 0),
-                0xff546170, false);
+                SCColors.MINIGAME_KEY_TEXT, false);
 
         //render all sweet spots
         activeSweetSpots.forEach(ass -> renderSweetSpot(ass, g, partialTick, poseStack));
@@ -347,31 +347,31 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         {
             int yOffsetMod = 10;
             ScreenUtils.text(g, font,
-                    "active minigame modifiers: " + modifiers.size(), 10, yOffsetMod, 0xffffff00);
+                    "active minigame modifiers: " + modifiers.size(), 10, yOffsetMod, SCColors.YELLOW);
 
             for (AbstractMinigameModifier modifier : modifiers)
             {
                 yOffsetMod = yOffsetMod + 10;
                 ScreenUtils.text(g, font,
-                        modifier.toString(), 10, yOffsetMod, 0xffffffff);
+                        modifier.toString(), 10, yOffsetMod, SCColors.WHITE);
             }
 
             yOffsetMod = yOffsetMod + 10;
             yOffsetMod = yOffsetMod + 10;
             ScreenUtils.text(g, font,
-                    "active catch modifiers: " + catchModifiers.size() + " (server might disagree!)", 10, yOffsetMod, 0xffffff00);
+                    "active catch modifiers: " + catchModifiers.size() + " (server might disagree!)", 10, yOffsetMod, SCColors.YELLOW);
 
 
             for (AbstractCatchModifier modifier : catchModifiers)
             {
                 yOffsetMod = yOffsetMod + 10;
                 ScreenUtils.text(g, font,
-                        modifier.toString(), 10, yOffsetMod, 0xffffffff);
+                        modifier.toString(), 10, yOffsetMod, SCColors.WHITE);
             }
 
             int yOffsetASS = 10;
             ScreenUtils.text(g, font,
-                    "active sweet-spots: " + activeSweetSpots.size(), width / 2 + 90, yOffsetASS, 0xffffff00);
+                    "active sweet-spots: " + activeSweetSpots.size(), width / 2 + 90, yOffsetASS, SCColors.YELLOW);
 
             for (ActiveSweetSpot ass : activeSweetSpots)
             {
@@ -381,61 +381,61 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                                 ass.texture.id().getPath().contains("/")
                                         ? ass.texture.id().getPath().substring(ass.texture.id().getPath().lastIndexOf('/') + 1)
                                         : ass.texture.id().getPath()
-                        ), width / 2 + 90, yOffsetASS, 0xffffffff);
+                        ), width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
                 ScreenUtils.text(g, font,
-                        "rew: " + ass.reward + " / van: " + ass.vanishingRate + " / mov: " + ass.movingRate + " / pos: " + ass.pos, width / 2 + 90, yOffsetASS, 0xffffffff);
+                        "rew: " + ass.reward + " / van: " + ass.vanishingRate + " / mov: " + ass.movingRate + " / pos: " + ass.pos, width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
                 ScreenUtils.text(g, font,
-                        "col: " + ass.particleColor + " / thick:" + ass.thickness + " / alpha: " + ass.alpha, width / 2 + 90, yOffsetASS, 0xffffffff);
+                        "col: " + ass.particleColor + " / thick:" + ass.thickness + " / alpha: " + ass.alpha, width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
                 ScreenUtils.text(g, font,
                         "behaviour: " + (
                                 ass.behaviour.toString().contains(".")
                                         ? ass.behaviour.toString().substring(ass.behaviour.toString().lastIndexOf('.') + 1)
                                         : ass.behaviour.toString()
-                        ), width / 2 + 90, yOffsetASS, 0xffffffff);
+                        ), width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
             }
 
             //fish
             ScreenUtils.text(g, font,
-                    "fish: ", width / 2 - 100, height / 2 + 80, 0xffffff00);
+                    "fish: ", width / 2 - 100, height / 2 + 80, SCColors.YELLOW);
             ScreenUtils.text(g, font,
-                    "item: " + itemBeingFished, width / 2 - 100, height / 2 + 90, 0xffffffff);
+                    "item: " + itemBeingFished, width / 2 - 100, height / 2 + 90, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "progress: " + progress + "/" + hp, width / 2 - 100, height / 2 + 100, 0xffffffff);
+                    "progress: " + progress + "/" + hp, width / 2 - 100, height / 2 + 100, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "rarity: " + rarity, width / 2 - 100, height / 2 + 110, 0xffffffff);
+                    "rarity: " + rarity, width / 2 - 100, height / 2 + 110, SCColors.WHITE);
 
             //treasure
             ScreenUtils.text(g, font,
-                    "treasure: " + (treasureActive ? "active" : "not active"), width / 2 - 100, height / 2 + 130, 0xffffff00);
+                    "treasure: " + (treasureActive ? "active" : "not active"), width / 2 - 100, height / 2 + 130, SCColors.YELLOW);
             ScreenUtils.text(g, font,
-                    "item: " + treasureIS.toString(), width / 2 - 100, height / 2 + 140, 0xffffffff);
+                    "item: " + treasureIS.toString(), width / 2 - 100, height / 2 + 140, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "progress: " + treasureProgress + "/100", width / 2 - 100, height / 2 + 150, 0xffffffff);
+                    "progress: " + treasureProgress + "/100", width / 2 - 100, height / 2 + 150, SCColors.WHITE);
 
             ScreenUtils.text(g, font,
-                    "fp: ", 10, height - 100, 0xffffff00);
+                    "fp: ", 10, height - 100, SCColors.YELLOW);
             ScreenUtils.text(g, font,
-                    "penalty: " + penalty, 10, height - 90, 0xffffffff);
+                    "penalty: " + penalty, 10, height - 90, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "handle speed: " + handleSpeed, 10, height - 80, 0xffffffff);
+                    "handle speed: " + handleSpeed, 10, height - 80, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "handle pos: " + handlePos, 10, height - 70, 0xffffffff);
+                    "handle pos: " + handlePos, 10, height - 70, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "decay: " + decay, 10, height - 60, 0xffffffff);
+                    "decay: " + decay, 10, height - 60, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "perfect catch: " + perfectCatch, 10, height - 50, 0xffffffff);
+                    "perfect catch: " + perfectCatch, 10, height - 50, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "cons. hits: " + consecutiveHits, 10, height - 40, 0xffffffff);
+                    "cons. hits: " + consecutiveHits, 10, height - 40, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "particles: " + hitParticles.size(), 10, height - 30, 0xffffffff);
+                    "particles: " + hitParticles.size(), 10, height - 30, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "grace: " + gracePeriod, 10, height - 20, 0xffffffff);
+                    "grace: " + gracePeriod, 10, height - 20, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "tick: " + tickCount, 10, height - 10, 0xffffffff);
+                    "tick: " + tickCount, 10, height - 10, SCColors.WHITE);
         }
     }
 

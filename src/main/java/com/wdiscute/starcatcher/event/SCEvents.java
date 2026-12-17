@@ -11,6 +11,7 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
+import com.wdiscute.starcatcher.data.LeaderboardSavedData;
 import com.wdiscute.starcatcher.data.TournamentSavedData;
 import com.wdiscute.utils.MaybeStack;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
@@ -332,6 +333,9 @@ public class SCEvents
             //fish of the day for guide
             FishOfTheDay.syncToPlayer(sp);
 
+            //angler score for the leaderboard
+            LeaderboardSavedData.update(sp);
+
             //guide
             if (SCConfig.GIVE_GUIDE.get() && !FishingGuideAttachment.getReceivedGuide(player))
             {
@@ -519,6 +523,18 @@ public class SCEvents
                 CBPlayerStructuresPayload.TYPE,
                 CBPlayerStructuresPayload.STREAM_CODEC,
                 CBPlayerStructuresPayload::handle
+        );
+
+        registrar.playToServer(
+                SBRequestLeaderboardPayload.TYPE,
+                SBRequestLeaderboardPayload.STREAM_CODEC,
+                SBRequestLeaderboardPayload::handle
+        );
+
+        registrar.playToClient(
+                CBLeaderboardPayload.TYPE,
+                CBLeaderboardPayload.STREAM_CODEC,
+                CBLeaderboardPayload::handle
         );
     }
 }

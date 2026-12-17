@@ -12,24 +12,26 @@ import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 public enum Rarity implements StringRepresentable
 {
-    NONE("none", 0),
-    TRASH("trash", 0),
-    COMMON("common", 4),
-    UNCOMMON("uncommon", 8),
-    RARE("rare", 12),
-    EPIC("epic", 20),
-    LEGENDARY("legendary", 0),
-    GOLDEN("golden", 0);
+    NONE("none", 0, 0),
+    TRASH("trash", 0, 0),
+    COMMON("common", 4, 1),
+    UNCOMMON("uncommon", 8, 2),
+    RARE("rare", 12, 3),
+    EPIC("epic", 20, 4),
+    LEGENDARY("legendary", 0, 5),
+    GOLDEN("golden", 0, 0);
 
     public static final Codec<Rarity> CODEC = StringRepresentable.fromEnum(Rarity::values);
     public static final StreamCodec<FriendlyByteBuf, Rarity> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Rarity.class);
     private final String key;
     private final int xp;
+    private final int anglerScore;
 
-    Rarity(String key, int xp)
+    Rarity(String key, int xp, int anglerScore)
     {
         this.key = key;
         this.xp = xp;
+        this.anglerScore = anglerScore;
     }
 
     public Component wrapWithRarityMarkdown(String s)
@@ -55,6 +57,11 @@ public enum Rarity implements StringRepresentable
     public int getXp()
     {
         return xp;
+    }
+
+    public int getAnglerScore()
+    {
+        return anglerScore;
     }
 
     public static boolean isGolden(ItemStack stack)

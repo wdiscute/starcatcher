@@ -8,7 +8,9 @@ import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.data.network.CBFishCaughtNotifsPayload;
 import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCStats;
 import net.minecraft.Util;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,8 +32,8 @@ public record FishCaughtCounter(
         float averageTicks,
         float percentile,
         long firstCatch,
-        boolean caughtGolden,
-        boolean perfectCatch,
+        int goldenCatches,
+        int perfectCatches,
         boolean hasGuideNotification
 )
 {
@@ -58,18 +60,50 @@ public record FishCaughtCounter(
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
         ResourceLocation loc = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKeyOrNull(fp);
         if (!fishesCaught.containsKey(loc)) return true;
-        return !fishesCaught.get(loc).caughtGolden;
+        return fishesCaught.get(loc).goldenCatches == 0;
+    }
+
+    //rarity points per catch, perfect catches count twice, each golden adds 10x
+    public int getAnglerScore(Rarity rarity)
+    {
+        return rarity.getAnglerScore() * (count + perfectCatches + goldenCatches * 10);
+    }
+
+    //sum of every guide fish the player caught
+    public static int getAnglerScore(Player player)
+    {
+        int score = 0;
+
+        for (Map.Entry<ResourceLocation, FishCaughtCounter> entry : FishingGuideAttachment.getFishesCaught(player).entrySet())
+        {
+            FishProperties fp = FishApi.getFP(player.level(), entry.getKey());
+            if (fp == null) continue;
+            if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) continue;
+            if (!fp.hasGuideEntry()) continue;
+
+            score += entry.getValue().getAnglerScore(fp.rarity());
+        }
+
+        return score;
     }
 
     public FishCaughtCounter removeNotification()
     {
-        return new FishCaughtCounter(this.count, this.fastestTicks, this.averageTicks, this.percentile, this.firstCatch, this.caughtGolden, perfectCatch, false);
+        return new FishCaughtCounter(this.count, this.fastestTicks, this.averageTicks, this.percentile, this.firstCatch, this.goldenCatches, this.perfectCatches, false);
     }
 
     @Nonnull
     public static FishCaughtCounter create(int ticks, float percentile, boolean perfectCatch, boolean golden, boolean hasGuideNotification)
     {
-        return new FishCaughtCounter(1, ticks, (float) ticks, percentile, Util.getEpochMillis() / 1000, golden, perfectCatch, hasGuideNotification);
+        int perfectCatches = 0;
+        if (perfectCatch)
+            perfectCatches = 1;
+
+        int goldenCatches = 0;
+        if (golden)
+            goldenCatches = 1;
+
+        return new FishCaughtCounter(1, ticks, (float) ticks, percentile, Util.getEpochMillis() / 1000, goldenCatches, perfectCatches, hasGuideNotification);
     }
 
     public FishCaughtCounter getUpdated(int ticks, float percentile, boolean perfectCatch, boolean goldenCatch, boolean hasGuideNotification)
@@ -77,8 +111,13 @@ public record FishCaughtCounter(
         int fastestToSave = Math.min(this.fastestTicks, ticks);
         float averageToSave = (this.averageTicks * this.count + ticks) / (this.count + 1);
         int countToSave = this.count;
-        boolean perfect = perfectCatch || this.perfectCatch;
-        boolean golden = goldenCatch || this.caughtGolden;
+        int perfectToSave = this.perfectCatches;
+        if (perfectCatch)
+            perfectToSave++;
+
+        int goldenToSave = this.goldenCatches;
+        if (goldenCatch)
+            goldenToSave++;
 
         //if cheated in, fixes trackers
         if (this.fastestTicks == 0) fastestToSave = ticks;
@@ -93,8 +132,8 @@ public record FishCaughtCounter(
                 averageToSave,
                 percentileToSave,
                 this.firstCatch,
-                golden,
-                perfect,
+                goldenToSave,
+                perfectToSave,
                 hasGuideNotification);
     }
 
@@ -141,6 +180,9 @@ public record FishCaughtCounter(
             //count of 0 means it was only unlocked by a teammate, so this is the first real catch
             boolean newFish = fishCaughtCounter == null || fishCaughtCounter.count() == 0;
 
+            //lower percentile than the best one saved
+            boolean newRecord = !newFish && percentile < fishCaughtCounter.percentile();
+
             if (newFish)
                 fishCaughtCounter = FishCaughtCounter.create(ticks, percentile, perfectCatch, golden, isFish && fpCaught.hasGuideEntry());
             else
@@ -150,9 +192,13 @@ public record FishCaughtCounter(
 
             //send packet to client to display message above exp bar and fish caught toast, unless it alwaysSpawnEntity() (where sw and caught doesn't make sense)
             if (!fpCaught.catchInfo().alwaysSpawnEntity() && fpCaught.hasGuideEntry())
-                PacketDistributor.sendToPlayer(((ServerPlayer) player), new CBFishCaughtNotifsPayload(fpCaught, displayToast && newFish, percentile, golden, perfectCatch));
+                PacketDistributor.sendToPlayer(((ServerPlayer) player), new CBFishCaughtNotifsPayload(fpCaught, displayToast && newFish, percentile, golden, perfectCatch, newRecord));
 
             FishingGuideAttachment.setFishesCaught(player, fishesCaught);
+
+            //angler score for the leaderboard
+            if (player instanceof ServerPlayer sp)
+                LeaderboardSavedData.update(sp);
         }
     }
 
@@ -167,7 +213,7 @@ public record FishCaughtCounter(
         boolean isFish = fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
 
         //count of 0 marks it as unlocked but not caught, the first real catch replaces it
-        fishesCaught.put(loc, new FishCaughtCounter(0, 0, 0, 100, Util.getEpochMillis() / 1000, false, false, isFish && fp.hasGuideEntry()));
+        fishesCaught.put(loc, new FishCaughtCounter(0, 0, 0, 100, Util.getEpochMillis() / 1000, 0, 0, isFish && fp.hasGuideEntry()));
         FishingGuideAttachment.setFishesCaught(player, fishesCaught);
     }
 
@@ -178,12 +224,29 @@ public record FishCaughtCounter(
                     Codec.FLOAT.optionalFieldOf("average_ticks", 0.0f).forGetter(FishCaughtCounter::averageTicks),
                     Codec.FLOAT.optionalFieldOf("best_percentile", 0f).forGetter(FishCaughtCounter::percentile),
                     Codec.LONG.optionalFieldOf("first_catch", 0L).forGetter(FishCaughtCounter::firstCatch),
-                    Codec.BOOL.optionalFieldOf("caught_golden", false).forGetter(FishCaughtCounter::caughtGolden),
-                    Codec.BOOL.optionalFieldOf("perfect_catch", false).forGetter(FishCaughtCounter::perfectCatch),
+                    Codec.INT.optionalFieldOf("golden_catches", 0).forGetter(FishCaughtCounter::goldenCatches),
+                    Codec.INT.optionalFieldOf("perfect_catches", 0).forGetter(FishCaughtCounter::perfectCatches),
+                    //old saves only stored if it was ever golden or perfect caught, read only
+                    Codec.BOOL.optionalFieldOf("caught_golden", false).forGetter(o -> false),
+                    Codec.BOOL.optionalFieldOf("perfect_catch", false).forGetter(o -> false),
                     Codec.BOOL.optionalFieldOf("has_guide_notification", false).forGetter(FishCaughtCounter::hasGuideNotification)
 
-            ).apply(instance, FishCaughtCounter::new)
+            ).apply(instance, FishCaughtCounter::fromCodec)
     );
+
+    private static FishCaughtCounter fromCodec(int count, int fastestTicks, float averageTicks, float percentile, long firstCatch,
+                                               int goldenCatches, int perfectCatches, boolean oldCaughtGolden, boolean oldPerfectCatch, boolean hasGuideNotification)
+    {
+        //old golden catch counts as 1
+        if (goldenCatches == 0 && oldCaughtGolden)
+            goldenCatches = 1;
+
+        //old perfect catch counts as 1
+        if (perfectCatches == 0 && oldPerfectCatch)
+            perfectCatches = 1;
+
+        return new FishCaughtCounter(count, fastestTicks, averageTicks, percentile, firstCatch, goldenCatches, perfectCatches, hasGuideNotification);
+    }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FishCaughtCounter> STREAM_CODEC = ExtraComposites.composite(
             ByteBufCodecs.VAR_INT, FishCaughtCounter::count,
@@ -191,8 +254,8 @@ public record FishCaughtCounter(
             ByteBufCodecs.FLOAT, FishCaughtCounter::averageTicks,
             ByteBufCodecs.FLOAT, FishCaughtCounter::percentile,
             ByteBufCodecs.VAR_LONG, FishCaughtCounter::firstCatch,
-            ByteBufCodecs.BOOL, FishCaughtCounter::caughtGolden,
-            ByteBufCodecs.BOOL, FishCaughtCounter::perfectCatch,
+            ByteBufCodecs.VAR_INT, FishCaughtCounter::goldenCatches,
+            ByteBufCodecs.VAR_INT, FishCaughtCounter::perfectCatches,
             ByteBufCodecs.BOOL, FishCaughtCounter::hasGuideNotification,
 
             FishCaughtCounter::new

@@ -137,7 +137,7 @@ public class RarityCountRestriction extends AbstractFishRestriction
             {
                 //total counts every catch, all and unique count each fish once
                 playerCount = type == RarityCount.CountType.TOTAL ? counter.count() : 1;
-                golden = counter.caughtGolden();
+                golden = counter.goldenCatches() > 0;
             }
 
             addToMap(map, Rarity.NONE, playerCount);
