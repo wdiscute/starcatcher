@@ -177,7 +177,9 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(COLORFUL_SMITHING_TEMPLATE.get())
                 .add(CLEAR_SMITHING_TEMPLATE.get())
                 .add(FROG_SMITHING_TEMPLATE.get())
-                .add(PEARL_SMITHING_TEMPLATE.get())
+                .add(KIMBE_SMITHING_TEMPLATE.get())
+                .add(VALLEY_SMITHING_TEMPLATE.get())
+                .add(SURVIVOR_SMITHING_TEMPLATE.get())
         ;
 
         //Equipment tag
