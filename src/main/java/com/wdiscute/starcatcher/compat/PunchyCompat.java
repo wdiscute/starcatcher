@@ -4,18 +4,24 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxMenu;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
@@ -24,6 +30,11 @@ import punchy.api.PunchyApi;
 
 public class PunchyCompat
 {
+    public static TackleBoxBoatModel tackleBoxModel;
+    public static final AnimationState tackleBoxOpenState = new AnimationState();
+    public static final AnimationState tackleBoxCloseState = new AnimationState();
+    public static boolean tackleBoxOpen;
+
     public static boolean isLoaded()
     {
         return ModList.get().isLoaded("punchy");
@@ -147,7 +158,39 @@ public class PunchyCompat
         //handle in the hand
         ps.translate(0, -0.544, -0.0625);
 
-        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, draw.light(), draw.overlay(), ps, buffer, player.level(), 0);
+        if (tackleBoxModel == null)
+            tackleBoxModel = new TackleBoxBoatModel(Minecraft.getInstance().getEntityModels().bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
+
+        //open while the tackle box menu is open
+        boolean open = player.containerMenu instanceof TackleBoxMenu;
+        if (open != tackleBoxOpen)
+        {
+            tackleBoxOpen = open;
+            if (open)
+            {
+                tackleBoxOpenState.start(player.tickCount);
+                tackleBoxCloseState.stop();
+            }
+            else
+            {
+                tackleBoxCloseState.start(player.tickCount);
+                tackleBoxOpenState.stop();
+            }
+        }
+
+        //closed from the start
+        tackleBoxCloseState.startIfStopped(-20);
+
+        //entity model space
+        ps.translate(0, 1, 0);
+        ps.scale(-1, -1, 1);
+
+        DyeColor color = TackleBoxBlock.getColorFromItem(stack.getItem());
+        if (color == null)
+            color = DyeColor.CYAN;
+
+        tackleBoxModel.setupAnim(tackleBoxOpenState, tackleBoxCloseState, player.tickCount + draw.partialTick());
+        tackleBoxModel.renderToBuffer(ps, buffer.getBuffer(RenderType.entityTranslucent(Starcatcher.rl("textures/entity/tackle_box_boat/tackle_box_" + color + ".png"))), draw.light(), draw.overlay(), 0xffffffff);
         ps.popPose();
         return true;
     }
