@@ -55,7 +55,9 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "#starcatcher:is_cold_ocean"
+        "#starcatcher:is_frozen_ocean",
+        "minecraft:cold_ocean",
+        "minecraft:deep_cold_ocean"
       ],
       "blacklist": []
     },
