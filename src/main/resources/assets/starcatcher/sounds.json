@@ -333,6 +333,13 @@
     ]
   },
 
+  "conch_horn": {
+    "subtitle": "sounds.starcatcher.conch_horn",
+    "sounds": [
+      { "name": "minecraft:item.goat_horn.sound.0", "type": "event", "pitch": 0.8 }
+    ]
+  },
+
   "pearl_break": {
     "subtitle": "sounds.starcatcher.pearl_break",
     "sounds": [

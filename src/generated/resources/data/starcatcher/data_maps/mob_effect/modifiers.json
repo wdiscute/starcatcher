@@ -1,5 +1,11 @@
 {
   "values": {
+    "minecraft:luck": [
+      {
+        "type": "starcatcher:extra_golden_chance",
+        "weight": 1.01
+      }
+    ],
     "starcatcher:anglers_might": [
       {
         "type": "starcatcher:adjust_hp",
@@ -8,6 +14,14 @@
       {
         "type": "starcatcher:extra_golden_chance",
         "weight": 0.1
+      }
+    ],
+    "starcatcher:conch_call": [
+      {
+        "type": "starcatcher:adjust_lure_time",
+        "chance_every_tick_multiplier": 1.3,
+        "max_ticks_multiplier": 0.7,
+        "min_ticks_multiplier": 0.7
       }
     ]
   }

@@ -11,6 +11,8 @@
 
   "effect.starcatcher.anglers_might": "Older Angler's Might",
   "effect.starcatcher.anglers_might.description": "Fish have 25% less HP and have a 10% higher chance to be golden.",
+  "effect.starcatcher.conch_call": "Call of the Conch",
+  "effect.starcatcher.conch_call.description": "Fish bite faster.",
   "item.minecraft.potion.effect.anglers_might": "Potion of Older Angler's Might",
   "item.minecraft.splash_potion.effect.anglers_might": "Splash Potion of Older Angler's Might",
   "item.minecraft.lingering_potion.effect.anglers_might": "Lingering Potion of Older Angler's Might",
@@ -355,6 +357,7 @@
   "sounds.starcatcher.bottle_throw" : "Bottle thrown",
   "sounds.starcatcher.bottle_shatter" : "Bottle shatters",
   "sounds.starcatcher.bottle_open" : "Bottle opened",
+  "sounds.starcatcher.conch_horn" : "Conch blows",
 
   "sounds.starcatcher.pearl_break" : "Pearl breaks",
   "sounds.starcatcher.pearl_step" : "Footsteps",
@@ -1104,6 +1107,9 @@
   "gui.guide.biggest" : "Biggest: ",
   "gui.guide.heaviest" : "Heaviest: ",
   "gui.guide.percentile" : "Best: top ",
+  "gui.guide.stats.caught" : "Caught: ",
+  "gui.guide.stats.golden" : "Golden: ",
+  "gui.guide.stats.perfect" : "Perfect: ",
 
   "gui.guide.track" : "Click to track this fish!",
   "gui.guide.bucketable" : "Can be caught in a bucket when using one as a bait!",
@@ -2390,6 +2396,7 @@
 
   "block.starcatcher.conch" : "Conch",
   "tooltip.starcatcher.conch.0" : "The remains of a mollusk with a spiral shell often used as an ornament.",
+  "tooltip.starcatcher.conch.1" : "It is said that blowing into it attracts fish.",
 
   "block.starcatcher.clam" : "Clam",
   "tooltip.starcatcher.clam.0" : "Once a bivalve mollusk living in the sandy shores, now just a shell.",

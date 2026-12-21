@@ -51,7 +51,7 @@ public interface SCBlocks
 
     DeferredBlock<Block> CLAM = registerBlock("clam", ClamBlock::new);
 
-    DeferredBlock<Block> CONCH = registerBlock("conch", ConchBlock::new);
+    DeferredBlock<Block> CONCH = BLOCKS.register("conch", ConchBlock::new);
 
     DeferredBlock<Block> PEARL_BLOCK = BLOCKS.register("pearl", PearlBlock::new);
 

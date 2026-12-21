@@ -9,7 +9,9 @@ import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.registry.SCEffects;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -362,10 +364,16 @@ public class DGSCModifiers
                 new ExtraGoldenChanceModifier(0.1f, false, "")
         ), false);
 
-        //modifiers.add(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LUCK.value()),
-        //        List.of(
-        //                new AdjustBaseHandleSpeedModifier(1.25f, "")
-        //        ), false);
+        //conch's call
+        modifiers.add(SCEffects.CONCH_CALL, List.of(
+                new AdjustLureTimeModifier(0.7f, 0.7f, 1.3f, "")
+        ), false);
+
+        //luck
+        modifiers.add(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LUCK.value()),
+                List.of(
+                        new ExtraGoldenChanceModifier(1.01f, false, "")
+                ), false);
     }
 
     public static void addEnchantmentModifiers(DataMapProvider.Builder<List<Modifier>, Enchantment> modifiers)

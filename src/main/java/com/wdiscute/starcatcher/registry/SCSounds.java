@@ -87,6 +87,9 @@ public interface SCSounds
     Supplier<SoundEvent> BOTTLE_SHATTER = registerSoundEvent("bottle_shatter");
     Supplier<SoundEvent> BOTTLE_OPEN = registerSoundEvent("bottle_open");
 
+    //conch horn
+    Supplier<SoundEvent> CONCH_HORN = registerSoundEvent("conch_horn");
+
     //pearl block
     Supplier<SoundEvent> PEARL_BREAK = registerSoundEvent("pearl_break");
     Supplier<SoundEvent> PEARL_STEP = registerSoundEvent("pearl_step");

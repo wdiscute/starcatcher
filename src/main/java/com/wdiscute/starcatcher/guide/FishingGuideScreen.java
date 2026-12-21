@@ -1081,7 +1081,7 @@ public class FishingGuideScreen extends Screen
                 if (mouseX > iconX && mouseX < iconX + 16 && mouseY > iconY && mouseY < iconY + 16)
                 {
                     ScreenUtils.outline(g, iconX - 2, iconY - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
-                    ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc == null ? 0 : fcc.count()));
+                    ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc));
 
                     if (clicked)
                     {
@@ -1361,7 +1361,7 @@ public class FishingGuideScreen extends Screen
 
                         FishCaughtCounter fishCaughtCounter = fishCaughtCounterMap.get(fp.toLoc(level));
                         if (!fp.equals(FishProperties.empty()))
-                            ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fishCaughtCounter == null ? 0 : fishCaughtCounter.count()));
+                            ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fishCaughtCounter));
 
                         //if clicked on a trophy, display FP
                         if (clicked && !fp.equals(FishProperties.empty()))
@@ -1692,7 +1692,7 @@ public class FishingGuideScreen extends Screen
         //render tooltip
         if (mouseX > xOffset - 3 && mouseX < xOffset + 21 - 3 && mouseY > yOffset - 3 && mouseY < yOffset + 21 - 3)
         {
-            ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, caught));
+            ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc));
             ScreenUtils.Tooltip.add(1, translatable("gui.guide.rarity." + fp.rarity().getSerializedName()));
             ScreenUtils.Tooltip.add(translatable("gui.guide.click").withStyle(ChatFormatting.DARK_GRAY));
 
@@ -1704,12 +1704,13 @@ public class FishingGuideScreen extends Screen
     private FishProperties cachedFp = null;
     private List<Component> cachedHoverList = List.of();
 
-    private List<Component> getCachedTooltipForHoverEntry(FishProperties fp, int caught)
+    private List<Component> getCachedTooltipForHoverEntry(FishProperties fp, FishCaughtCounter fcc)
     {
         if (fp == cachedFp && cachedFp != null) return cachedHoverList;
         cachedFp = fp;
 
         List<Component> components = new ArrayList<>();
+        int caught = fcc == null ? 0 : fcc.count();
 
         boolean isFish = fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
         if (caught == 0 && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
@@ -1720,10 +1721,15 @@ public class FishingGuideScreen extends Screen
         }
         else
         {
+            MutableComponent name = translatable(fp.catchInfo().fish().toStack().getDescriptionId());
             if (fp.catchInfo().alwaysSpawnEntity() && !fp.catchInfo().entityToSpawn().is(Utils.holderEntity(SCEntities.FISH.get())))
-                components.add(translatable("entity." + fp.catchInfo().entityToSpawn().getRegisteredName().replace(":", ".")));
-            else
-                components.add(translatable(fp.catchInfo().fish().toStack().getDescriptionId()));
+                name = translatable("entity." + fp.catchInfo().entityToSpawn().getRegisteredName().replace(":", "."));
+
+            //golden name when golden fish aren't shown
+            if (fcc != null && fcc.goldenCatches() > 0 && !SCConfig.SHOW_GOLDEN_IN_GUIDE.get())
+                name.withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GOLDEN));
+
+            components.add(name);
 
             if (isFish)
                 components.add(translatable("gui.guide.caught").append(Component.literal(" [" + caught + "]")).withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GREEN)));
@@ -2316,8 +2322,13 @@ public class FishingGuideScreen extends Screen
         //render fish & name at the top
         if (fishToDisplay != ItemStack.EMPTY)
         {
+            //golden name when golden fish aren't shown
+            int nameColor = SCColors.GUIDE_TEXT_DARK;
+            if (fcc != null && fcc.goldenCatches() > 0 && !SCConfig.SHOW_GOLDEN_IN_GUIDE.get())
+                nameColor = SCColors.GUIDE_GOLDEN;
+
             ScreenUtils.item(g, fishToDisplay, x + 19, y + 64, g.pose(), 3);
-            ScreenUtils.scrollingText(g, font, fp.getDisplayName(), x + 28, x + 141, y + 36, SCColors.GUIDE_TEXT_DARK, false);
+            ScreenUtils.scrollingText(g, font, fp.getDisplayName(), x + 28, x + 141, y + 36, nameColor, false);
         }
         else
             ScreenUtils.itemSilhouette(g, fp.catchInfo().fish().toStack(), x + 11, y + 56, 3, SCConfig.GUIDE_SILHOUETTE.get());
@@ -2384,24 +2395,37 @@ public class FishingGuideScreen extends Screen
             //format first catch
             Instant instant = Instant.ofEpochSecond(fcc.firstCatch());
             ZonedDateTime zdt = instant.atZone(ZoneId.systemDefault());
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM d, yyyy");
-            DateTimeFormatter formatter2 = DateTimeFormatter.ofPattern("hh:ma");
-            String formatted = zdt.format(formatter);
-            String formatted2 = zdt.format(formatter2);
+            String firstCatch = zdt.format(DateTimeFormatter.ofPattern("MMMM d, yyyy - hh:mma"));
 
-            components.add(translatable("gui.guide.first"));
-            components.add(Component.literal(formatted).withStyle(ChatFormatting.BOLD));
-            components.add(Component.literal(formatted2).withStyle(ChatFormatting.BOLD));
-            components.add(Component.literal(""));
-            components.add(translatable("gui.guide.fastest").append(Component.literal((((float) fcc.fastestTicks()) / 20) + "s").withStyle(ChatFormatting.BOLD)));
-            components.add(translatable("gui.guide.average").append(Component.literal(averageTicks + "s").withStyle(ChatFormatting.BOLD)));
-            components.add(Component.literal(""));
-            components.add(translatable("gui.guide.biggest").append(Component.literal(size).withStyle(ChatFormatting.BOLD)));
-            components.add(translatable("gui.guide.heaviest").append(Component.literal(weight).withStyle(ChatFormatting.BOLD)));
-            components.add(translatable("gui.guide.percentile").append(Component.literal(Starcatcher.FORMAT.format(fcc.percentile()) + "%").withStyle(ChatFormatting.BOLD)));
+            //first catch
+            components.add(translatable("gui.guide.first").withStyle(Style.EMPTY.withColor(SCColors.TOOLTIP_GRAY)));
+            components.add(Component.literal(firstCatch));
+            components.add(Component.empty());
+
+            //catches
+            components.add(statLine("gui.guide.stats.caught", String.valueOf(fcc.count()), SCColors.WHITE));
+            components.add(statLine("gui.guide.stats.golden", String.valueOf(fcc.goldenCatches()), SCColors.GUIDE_GOLDEN));
+            components.add(statLine("gui.guide.stats.perfect", String.valueOf(fcc.perfectCatches()), SCColors.PERFECT_CATCH));
+            components.add(Component.empty());
+
+            //times
+            components.add(statLine("gui.guide.fastest", (((float) fcc.fastestTicks()) / 20) + "s", SCColors.WHITE));
+            components.add(statLine("gui.guide.average", averageTicks + "s", SCColors.WHITE));
+            components.add(Component.empty());
+
+            //size & weight
+            components.add(statLine("gui.guide.biggest", size, SCColors.WHITE));
+            components.add(statLine("gui.guide.heaviest", weight, SCColors.WHITE));
+            components.add(statLine("gui.guide.percentile", Starcatcher.FORMAT.format(fcc.percentile()) + "%", SCColors.WHITE));
 
             ScreenUtils.Tooltip.set(components);
         }
+    }
+
+    //gray label, colored value
+    static Component statLine(String key, String value, int color)
+    {
+        return translatable(key).withStyle(Style.EMPTY.withColor(SCColors.TOOLTIP_GRAY)).append(Component.literal(value).withStyle(Style.EMPTY.withColor(color)));
     }
 
     enum MenuEntry

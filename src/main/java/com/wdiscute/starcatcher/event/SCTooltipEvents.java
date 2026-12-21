@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.compat.EmiCompat;
 import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
@@ -16,24 +17,31 @@ import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @EventBusSubscriber(modid = Starcatcher.MOD_ID, value = Dist.CLIENT)
 public class SCTooltipEvents
@@ -226,6 +234,82 @@ public class SCTooltipEvents
 
         event.getTooltip().add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
         event.getTooltip().addAll(getModifierLines(modifiers, Screen.hasShiftDown()));
+    }
+
+    @SubscribeEvent
+    public static void effectHoverEvent(ScreenEvent.Render.Post event)
+    {
+        if (!(event.getScreen() instanceof EffectRenderingInventoryScreen<?> screen)) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (mc.level == null) return;
+
+        List<MobEffectInstance> effects = mc.player.getActiveEffects().stream().sorted().toList();
+        if (effects.isEmpty()) return;
+
+        int mouseX = event.getMouseX();
+        int mouseY = event.getMouseY();
+        MobEffectInstance hovered = null;
+
+        //emi draws effects above the inventory or on the right
+        if (EmiCompat.isLoaded())
+        {
+            if (EmiCompat.effectsOnTop())
+                hovered = EmiCompat.getHoveredTopEffect(screen, effects, mouseX, mouseY);
+            else if (EmiCompat.effectsWideOnRight())
+                hovered = getHoveredWideEffect(screen, effects, mouseX, mouseY);
+        }
+        else
+            hovered = getHoveredWideEffect(screen, effects, mouseX, mouseY);
+
+        if (hovered == null) return;
+
+        List<Modifier> modifiers = getEffectModifiers(hovered);
+        if (modifiers.isEmpty()) return;
+
+        //effect name with level
+        MutableComponent name = hovered.getEffect().value().getDisplayName().copy();
+        if (hovered.getAmplifier() >= 1 && hovered.getAmplifier() <= 9)
+            name.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + (hovered.getAmplifier() + 1)));
+
+        List<Component> list = new ArrayList<>();
+        list.add(name);
+        list.add(MobEffectUtil.formatDuration(hovered, 1.0F, mc.level.tickRateManager().tickrate()));
+        list.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
+        list.addAll(getModifierLines(modifiers, Screen.hasShiftDown()));
+
+        event.getGuiGraphics().renderTooltip(mc.font, list, Optional.empty(), mouseX, mouseY);
+    }
+
+    //wide effects on the right of the inventory, same layout as vanilla
+    @Nullable
+    private static MobEffectInstance getHoveredWideEffect(EffectRenderingInventoryScreen<?> screen, List<MobEffectInstance> effects, int mouseX, int mouseY)
+    {
+        int x = screen.getGuiLeft() + screen.getXSize() + 2;
+
+        //compact icons use the neoforge hook instead
+        if (screen.width - x < 120) return null;
+        if (mouseX < x) return null;
+        if (mouseX > x + 120) return null;
+
+        List<MobEffectInstance> shown = effects.stream().filter(ClientHooks::shouldRenderEffect).toList();
+
+        int spacing = 33;
+        if (shown.size() > 5)
+            spacing = 132 / (shown.size() - 1);
+
+        int y = screen.getGuiTop();
+        MobEffectInstance hovered = null;
+        for (MobEffectInstance effect : shown)
+        {
+            if (mouseY >= y && mouseY <= y + spacing)
+                hovered = effect;
+
+            y += spacing;
+        }
+
+        return hovered;
     }
 
     private static List<Modifier> getEffectModifiers(MobEffectInstance effect)

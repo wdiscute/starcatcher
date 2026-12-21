@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.clam.ConchItem;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatItem;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.guide.FishingGuideItem;
@@ -162,6 +163,7 @@ public interface SCItems
 
 
     DeferredItem<Item> FISH_BONES = ITEMS.registerItem("fish_bones", BasicItem::new);
+    DeferredItem<Item> CONCH = ITEMS.register("conch", () -> new ConchItem(SCBlocks.CONCH.get(), new Item.Properties()));
     DeferredItem<Item> PEARL = ITEMS.register("pearl", () -> new BlockItem(SCBlocks.PEARL_BLOCK.get(), new Item.Properties()));
 
     //
