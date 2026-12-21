@@ -193,7 +193,7 @@ public class FishTrackerLayer implements LayeredDraw.Layer
             ScreenUtils.item(g, cachedFP.catchInfo().fish().toStack(), uiX + 42, uiY + 15, g.pose(), 2);
         }
         else
-            ScreenUtils.itemSilhouette(g, cachedFP.catchInfo().fish().toStack(), uiX + 34, uiY + 7, 2, SCColors.GUIDE_SILHOUETTE);
+            ScreenUtils.itemSilhouette(g, cachedFP.catchInfo().fish().toStack(), uiX + 34, uiY + 7, 2, SCConfig.GUIDE_SILHOUETTE.get());
 
         //render weight
         double percentage = (double) cachedChance / cachedTotalChance * 100;

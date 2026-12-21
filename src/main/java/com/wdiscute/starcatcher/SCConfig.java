@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher;
 
 import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
+import com.wdiscute.utils.ConfigColor;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public interface SCConfig
@@ -46,6 +47,7 @@ public interface SCConfig
     //ui moving & scale
     ModConfigSpec.IntValue MINIGAME_X_OFFSET = BUILDER_CLIENT
             .pop()
+            .comment("Position and scale of the ui overlays")
             .translation("starcatcher.configuration.ui_settings")
             .push("ui_settings")
             .translation("starcatcher.configuration.ui_minigame")
@@ -205,6 +207,15 @@ public interface SCConfig
             .comment("Order of the fish entries in the guide")
             .translation("starcatcher.configuration.sort")
             .defineEnum("sort", FishingGuideScreen.Sort.ALPHABETICAL_DOWN);
+
+    ModConfigSpec.BooleanValue SHOW_GOLDEN_IN_GUIDE = BUILDER_CLIENT
+            .comment("Shows fish in the guide index and entries as golden once a golden one has been caught")
+            .translation("starcatcher.configuration.show_golden_in_guide")
+            .define("show_golden_in_guide", true);
+
+    ConfigColor GUIDE_SILHOUETTE = ConfigColor.define(BUILDER_CLIENT
+            .comment("Color of the silhouette of fish that haven't been caught yet")
+            .translation("starcatcher.configuration.guide_silhouette"), "guide_silhouette", 0x81303030, true);
 
 
     ModConfigSpec SPEC = BUILDER_CLIENT.pop().build();

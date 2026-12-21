@@ -1075,7 +1075,7 @@ public class FishingGuideScreen extends Screen
                 ItemStack fishStack = fp.catchInfo().fish().toStack();
                 ScreenUtils.fill(g, iconX - 1, iconY - 1, 18, 18, SCColors.GUIDE_WHITE);
                 if (hidden)
-                    ScreenUtils.itemSilhouette(g, fishStack, iconX, iconY, 1, SCColors.GUIDE_SILHOUETTE);
+                    ScreenUtils.itemSilhouette(g, fishStack, iconX, iconY, 1, SCConfig.GUIDE_SILHOUETTE.get());
                 else
                     ScreenUtils.item(g, fishStack, iconX, iconY);
                 if (mouseX > iconX && mouseX < iconX + 16 && mouseY > iconY && mouseY < iconY + 16)
@@ -1641,7 +1641,7 @@ public class FishingGuideScreen extends Screen
         FishCaughtCounter fcc = fishCaughtCounterMap.get(rl);
         ItemStack is = fp.catchInfo().fish().toStack();
 
-        if (fcc != null && fcc.goldenCatches() > 0)
+        if (fcc != null && fcc.goldenCatches() > 0 && SCConfig.SHOW_GOLDEN_IN_GUIDE.get())
             SCDataComponents.set(is, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
 
         //calculate caught counter
@@ -1683,7 +1683,7 @@ public class FishingGuideScreen extends Screen
         if (caught != 0 || !SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
             ScreenUtils.item(guiGraphics, is, xOffset, yOffset);
         else
-            ScreenUtils.itemSilhouette(guiGraphics, is, xOffset, yOffset, 1, SCColors.GUIDE_SILHOUETTE);
+            ScreenUtils.itemSilhouette(guiGraphics, is, xOffset, yOffset, 1, SCConfig.GUIDE_SILHOUETTE.get());
 
         //render fish notification icon
         if (fcc != null && fcc.hasGuideNotification() && !fpsSeen.contains(FishApi.getKey(level, fp)))
@@ -1771,7 +1771,7 @@ public class FishingGuideScreen extends Screen
         FishCaughtCounter fcc = fishCaughtCounterMap.get(loc);
 
         ItemStack is = fcc == null && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get() ? ItemStack.EMPTY : entries.get(entry).catchInfo().fish().toStack();
-        if (fcc != null && fcc.goldenCatches() > 0)
+        if (fcc != null && fcc.goldenCatches() > 0 && SCConfig.SHOW_GOLDEN_IN_GUIDE.get())
             SCDataComponents.set(is, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
 
         renderFishEntryPage(guiGraphics, fp, is, fcc, uiX + xOffset, uiY, mouseX, mouseY);
@@ -2320,7 +2320,7 @@ public class FishingGuideScreen extends Screen
             ScreenUtils.scrollingText(g, font, fp.getDisplayName(), x + 28, x + 141, y + 36, SCColors.GUIDE_TEXT_DARK, false);
         }
         else
-            ScreenUtils.itemSilhouette(g, fp.catchInfo().fish().toStack(), x + 11, y + 56, 3, SCColors.GUIDE_SILHOUETTE);
+            ScreenUtils.itemSilhouette(g, fp.catchInfo().fish().toStack(), x + 11, y + 56, 3, SCConfig.GUIDE_SILHOUETTE.get());
 
         //render new fish icon
         if (fcc != null && fcc.hasGuideNotification())

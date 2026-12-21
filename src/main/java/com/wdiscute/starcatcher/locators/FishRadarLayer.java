@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.locators;
 
-import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
@@ -148,7 +147,7 @@ public class FishRadarLayer implements LayeredDraw.Layer
             if (fishesCaught.contains(fpsInArea.get(i)))
                 ScreenUtils.item(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18);
             else
-                ScreenUtils.itemSilhouette(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18, 1, SCColors.GUIDE_SILHOUETTE);
+                ScreenUtils.itemSilhouette(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18, 1, SCConfig.GUIDE_SILHOUETTE.get());
         }
 
         g.pose().popPose();
