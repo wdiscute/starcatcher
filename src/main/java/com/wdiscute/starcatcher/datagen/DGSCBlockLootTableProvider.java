@@ -11,6 +11,7 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import java.util.ArrayList;
@@ -56,10 +57,21 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
         dropSelf(TROPHY_EMERALD.get());
         dropSelf(TROPHY_DIAMOND.get());
 
-        dropSelf(CLAM.get());
-        dropSelf(CONCH.get());
+        add(CLAM.get(), dropSelfWithCaughtFishInfo(CLAM.get()));
+        add(CONCH.get(), dropSelfWithCaughtFishInfo(CONCH.get()));
 
         dropSelf(FISH_OF_THE_DAY_CALENDAR.get());
+    }
+
+    LootTable.Builder dropSelfWithCaughtFishInfo(Block block)
+    {
+        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .when(ExplosionCondition.survivesExplosion())
+                .add(LootItem.lootTableItem(block)
+                        .apply(CopyComponentsFunction
+                                .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(SCDataComponents.CAUGHT_FISH_INFO.get())
+                        )));
     }
 
     @Override

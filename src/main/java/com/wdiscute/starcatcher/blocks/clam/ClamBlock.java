@@ -1,6 +1,8 @@
 package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -27,10 +30,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock
+public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, EntityBlock
 {
     public static final BooleanProperty HAS_PEARL = BooleanProperty.create("has_pearl");
+    public static final BooleanProperty GOLDEN = BooleanProperty.create("golden");
 
     public ClamBlock()
     {
@@ -42,6 +47,18 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
                 .sound(SoundType.BONE_BLOCK)
                 .randomTicks()
         );
+        registerDefaultState(defaultBlockState().setValue(GOLDEN, false));
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
+        return new ClamBlockEntity(pos, state);
+    }
+
+    public static boolean isGolden(ItemStack stack)
+    {
+        return SCDataComponents.getOrDefault(stack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.AVERAGE).golden();
     }
 
     @Override
@@ -104,6 +121,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
         builder.add(FACING);
         builder.add(BlockStateProperties.WATERLOGGED);
         builder.add(HAS_PEARL);
+        builder.add(GOLDEN);
     }
 
     @Override
@@ -111,6 +129,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
     {
         BlockState bs = defaultBlockState();
         bs = bs.setValue(HAS_PEARL, false);
+        bs = bs.setValue(GOLDEN, isGolden(context.getItemInHand()));
         bs = bs.setValue(FACING, context.getHorizontalDirection().getOpposite());
         bs = bs.setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         return bs;

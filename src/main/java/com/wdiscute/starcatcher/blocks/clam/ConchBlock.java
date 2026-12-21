@@ -14,6 +14,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -24,8 +25,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock
+public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, EntityBlock
 {
     public ConchBlock()
     {
@@ -36,6 +38,13 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
                 .pushReaction(PushReaction.DESTROY)
                 .sound(SoundType.BONE_BLOCK)
         );
+        registerDefaultState(defaultBlockState().setValue(ClamBlock.GOLDEN, false));
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
+        return new ClamBlockEntity(pos, state);
     }
 
     @Override
@@ -76,12 +85,14 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
         super.createBlockStateDefinition(builder);
         builder.add(FACING);
         builder.add(BlockStateProperties.WATERLOGGED);
+        builder.add(ClamBlock.GOLDEN);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
         BlockState bs = defaultBlockState();
+        bs = bs.setValue(ClamBlock.GOLDEN, ClamBlock.isGolden(context.getItemInHand()));
         bs = bs.setValue(FACING, context.getHorizontalDirection());
         bs = bs.setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         return bs;

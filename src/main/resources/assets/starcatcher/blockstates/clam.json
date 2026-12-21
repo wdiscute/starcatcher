@@ -1,35 +1,63 @@
 {
   "variants": {
-    "facing=north,has_pearl=true": {
+    "facing=north,has_pearl=true,golden=false": {
       "model": "starcatcher:block/clam_open"
     },
-    "facing=east,has_pearl=true": {
+    "facing=east,has_pearl=true,golden=false": {
       "model": "starcatcher:block/clam_open",
       "y": 90
     },
-    "facing=south,has_pearl=true": {
+    "facing=south,has_pearl=true,golden=false": {
       "model": "starcatcher:block/clam_open",
       "y": 180
     },
-    "facing=west,has_pearl=true": {
+    "facing=west,has_pearl=true,golden=false": {
       "model": "starcatcher:block/clam_open",
       "y": 270
     },
-
-
-    "facing=north,has_pearl=false": {
+    "facing=north,has_pearl=false,golden=false": {
       "model": "starcatcher:block/clam"
     },
-    "facing=east,has_pearl=false": {
+    "facing=east,has_pearl=false,golden=false": {
       "model": "starcatcher:block/clam",
       "y": 90
     },
-    "facing=south,has_pearl=false": {
+    "facing=south,has_pearl=false,golden=false": {
       "model": "starcatcher:block/clam",
       "y": 180
     },
-    "facing=west,has_pearl=false": {
+    "facing=west,has_pearl=false,golden=false": {
       "model": "starcatcher:block/clam",
+      "y": 270
+    },
+    "facing=north,has_pearl=true,golden=true": {
+      "model": "starcatcher:block/golden_clam_open"
+    },
+    "facing=east,has_pearl=true,golden=true": {
+      "model": "starcatcher:block/golden_clam_open",
+      "y": 90
+    },
+    "facing=south,has_pearl=true,golden=true": {
+      "model": "starcatcher:block/golden_clam_open",
+      "y": 180
+    },
+    "facing=west,has_pearl=true,golden=true": {
+      "model": "starcatcher:block/golden_clam_open",
+      "y": 270
+    },
+    "facing=north,has_pearl=false,golden=true": {
+      "model": "starcatcher:block/golden_clam"
+    },
+    "facing=east,has_pearl=false,golden=true": {
+      "model": "starcatcher:block/golden_clam",
+      "y": 90
+    },
+    "facing=south,has_pearl=false,golden=true": {
+      "model": "starcatcher:block/golden_clam",
+      "y": 180
+    },
+    "facing=west,has_pearl=false,golden=true": {
+      "model": "starcatcher:block/golden_clam",
       "y": 270
     }
   }

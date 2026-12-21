@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockEntity;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockEntity;
+import com.wdiscute.starcatcher.blocks.clam.ClamBlockEntity;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,6 +72,12 @@ public interface SCBlockEntities
     Supplier<BlockEntityType<CalendarBlockEntity>> FISH_OF_THE_DAY_CALENDAR = BLOCK_ENTITIES.register("fish_of_the_day_calendar",
             () -> BlockEntityType.Builder.of(CalendarBlockEntity::new,
                     SCBlocks.FISH_OF_THE_DAY_CALENDAR.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<ClamBlockEntity>> CLAM = BLOCK_ENTITIES.register("clam",
+            () -> BlockEntityType.Builder.of(ClamBlockEntity::new,
+                    SCBlocks.CLAM.get(),
+                    SCBlocks.CONCH.get()
             ).build(null));
 
     static void register(IEventBus eventBus) {
