@@ -1,3 +1,21 @@
 {
-  "parent": "starcatcher:block/tackle_box_light_blue"
+  "parent": "starcatcher:block/tackle_box_light_blue",
+  "base": {
+    "parent": "starcatcher:block/tackle_box_light_blue"
+  },
+  "loader": "neoforge:separate_transforms",
+  "perspectives": {
+    "thirdperson_lefthand": {
+      "parent": "starcatcher:block/tackle_box_held",
+      "textures": {
+        "0": "starcatcher:block/tackle_box/tackle_box_light_blue"
+      }
+    },
+    "thirdperson_righthand": {
+      "parent": "starcatcher:block/tackle_box_held",
+      "textures": {
+        "0": "starcatcher:block/tackle_box/tackle_box_light_blue"
+      }
+    }
+  }
 }

@@ -148,16 +148,21 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //rotate with the player
-        ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
+        //rotate with the player, level with the world when looking down with shaders on
+        boolean shaders = IrisCompat.isLoaded() && IrisCompat.isShaderPackInUse();
+        if (shaders)
+            ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, player.getViewXRot(draw.partialTick()))));
+        else
+            ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
 
         //handle pointing forward
         ps.mulPose(Axis.YP.rotationDegrees(180));
 
         ps.scale(0.6f, 0.6f, 0.6f);
 
-        //handle in the hand
-        ps.translate(0, -0.544, -0.0625);
+        //handle in the hand, higher the closer to looking straight down
+        float down = Math.clamp(player.getViewXRot(draw.partialTick()) / 90f, 0f, 1f);
+        ps.translate(0, -0.5 + 0.3 * down, -0.3);
 
         if (tackleBoxModel == null)
             tackleBoxModel = new TackleBoxBoatModel(Minecraft.getInstance().getEntityModels().bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
@@ -191,6 +196,11 @@ public class PunchyCompat
             color = DyeColor.CYAN;
 
         tackleBoxModel.setupAnim(tackleBoxOpenState, tackleBoxCloseState, player.tickCount + draw.partialTick());
+
+        //handle standing up
+        tackleBoxModel.handle.xRot = (float) Math.toRadians(90);
+        tackleBoxModel.handle.y -= 1.5f;
+
         tackleBoxModel.renderToBuffer(ps, buffer.getBuffer(RenderType.entityTranslucent(Starcatcher.rl("textures/entity/tackle_box_boat/tackle_box_" + color + ".png"))), draw.light(), draw.overlay(), 0xffffffff);
         ps.popPose();
         return true;
@@ -214,8 +224,12 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //rotate with the player
-        ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
+        //rotate with the player, level with the world when looking down with shaders on
+        boolean shaders = IrisCompat.isLoaded() && IrisCompat.isShaderPackInUse();
+        if (shaders)
+            ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, player.getViewXRot(draw.partialTick()))));
+        else
+            ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
 
         //side faces the camera
         ps.mulPose(Axis.YP.rotationDegrees(90));
