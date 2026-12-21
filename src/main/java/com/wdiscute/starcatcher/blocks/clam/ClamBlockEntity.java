@@ -33,6 +33,10 @@ public class ClamBlockEntity extends BlockEntity
         super.collectImplicitComponents(components);
         if (info != null)
             components.set(SCDataComponents.CAUGHT_FISH_INFO, info);
+
+        //naturally golden ones have no stored info
+        if (info == null && getBlockState().getValue(ClamBlock.GOLDEN))
+            components.set(SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
     }
 
     @Override

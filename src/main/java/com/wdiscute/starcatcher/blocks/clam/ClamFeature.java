@@ -50,6 +50,11 @@ public class ClamFeature extends Feature<NoneFeatureConfiguration>
 
             BlockState bs = r.nextBoolean() ? SCBlocks.CLAM.get().defaultBlockState() : SCBlocks.CONCH.get().defaultBlockState();
             bs = bs.setValue(BlockStateProperties.WATERLOGGED, false);
+
+            //1% golden
+            if (r.nextFloat() < 0.01)
+                bs = bs.setValue(ClamBlock.GOLDEN, true);
+
             bs = switch (r.nextInt(3))
             {
                 case 0 -> bs.setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
