@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.starcatcher.registry.SCParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -93,6 +94,19 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
             level.setBlockAndUpdate(pos, state.setValue(HAS_PEARL, true));
         }
         super.randomTick(state, level, pos, random);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!state.getValue(HAS_PEARL)) return;
+
+        //sparkle around the open clam
+        double x = pos.getX() + 0.3 + random.nextDouble() * 0.4;
+        double y = pos.getY() + 0.15 + random.nextDouble() * 0.25;
+        double z = pos.getZ() + 0.3 + random.nextDouble() * 0.4;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override

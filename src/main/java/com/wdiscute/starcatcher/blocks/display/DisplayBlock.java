@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.blocks.display;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.registry.*;
@@ -22,6 +23,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -325,6 +327,21 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             if (player.distanceToSqr(pos.getCenter()) <= 32 * 32)
                 player.getAdvancements().award(advancement, "revive_fish");
         }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!state.getValue(HAS_ITEM)) return;
+        if (!(level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)) return;
+        if (!ClamBlock.isGolden(dbe.getImmutableItem())) return;
+
+        //sparkle around the golden fish on top
+        double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
+        double y = pos.getY() + 0.9 + random.nextDouble() * 0.6;
+        double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override

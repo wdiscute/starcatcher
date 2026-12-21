@@ -1,10 +1,14 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -149,23 +153,23 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleBlockItem(FISHERMAN_HAT_GREEN.get());
 
         //tacklebox
-        simpleBlockItem(TACKLE_BOX.get());
-        simpleBlockItem(TACKLE_BOX_WHITE.get());
-        simpleBlockItem(TACKLE_BOX_LIME.get());
-        simpleBlockItem(TACKLE_BOX_ORANGE.get());
-        simpleBlockItem(TACKLE_BOX_RED.get());
-        simpleBlockItem(TACKLE_BOX_GRAY.get());
-        simpleBlockItem(TACKLE_BOX_LIGHT_GRAY.get());
-        simpleBlockItem(TACKLE_BOX_BLACK.get());
-        simpleBlockItem(TACKLE_BOX_BROWN.get());
-        simpleBlockItem(TACKLE_BOX_YELLOW.get());
-        simpleBlockItem(TACKLE_BOX_PINK.get());
-        simpleBlockItem(TACKLE_BOX_MAGENTA.get());
-        simpleBlockItem(TACKLE_BOX_PURPLE.get());
-        simpleBlockItem(TACKLE_BOX_BLUE.get());
-        simpleBlockItem(TACKLE_BOX_LIGHT_BLUE.get());
-        simpleBlockItem(TACKLE_BOX_CYAN.get());
-        simpleBlockItem(TACKLE_BOX_GREEN.get());
+        tackleBoxItem(TACKLE_BOX.get());
+        tackleBoxItem(TACKLE_BOX_WHITE.get());
+        tackleBoxItem(TACKLE_BOX_LIME.get());
+        tackleBoxItem(TACKLE_BOX_ORANGE.get());
+        tackleBoxItem(TACKLE_BOX_RED.get());
+        tackleBoxItem(TACKLE_BOX_GRAY.get());
+        tackleBoxItem(TACKLE_BOX_LIGHT_GRAY.get());
+        tackleBoxItem(TACKLE_BOX_BLACK.get());
+        tackleBoxItem(TACKLE_BOX_BROWN.get());
+        tackleBoxItem(TACKLE_BOX_YELLOW.get());
+        tackleBoxItem(TACKLE_BOX_PINK.get());
+        tackleBoxItem(TACKLE_BOX_MAGENTA.get());
+        tackleBoxItem(TACKLE_BOX_PURPLE.get());
+        tackleBoxItem(TACKLE_BOX_BLUE.get());
+        tackleBoxItem(TACKLE_BOX_LIGHT_BLUE.get());
+        tackleBoxItem(TACKLE_BOX_CYAN.get());
+        tackleBoxItem(TACKLE_BOX_GREEN.get());
 
         //tacklebox
         simpleBlockItem(OAK_FISH_PLAQUE.get());
@@ -185,5 +189,18 @@ public class DGSCItemModelProvider extends ItemModelProvider
     private ItemModelBuilder simpleItem(DeferredItem<? extends Item> item)
     {
         return withExistingParent(item.getId().getPath(), mcLoc("item/generated")).texture("layer0", modLoc("item/" + item.getId().getPath()));
+    }
+
+    private void tackleBoxItem(Block block)
+    {
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+
+        //held in third person with the handle standing up
+        withExistingParent(name, modLoc("block/" + name))
+                .customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(getExistingFile(modLoc("block/" + name))))
+                .perspective(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, nested().parent(getExistingFile(modLoc("block/tackle_box_held"))).texture("0", modLoc("block/tackle_box/" + name)))
+                .perspective(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, nested().parent(getExistingFile(modLoc("block/tackle_box_held"))).texture("0", modLoc("block/tackle_box/" + name)))
+                .end();
     }
 }

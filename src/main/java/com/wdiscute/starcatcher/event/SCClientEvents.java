@@ -40,6 +40,7 @@ import com.wdiscute.starcatcher.particles.AquariumBubbleParticle;
 import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
 import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
+import com.wdiscute.starcatcher.particles.SparkleParticle;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
@@ -151,6 +152,7 @@ public class SCClientEvents
         event.registerSpriteSet(SCParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
         event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
+        event.registerSpriteSet(SCParticles.SPARKLE.get(), SparkleParticle.Provider::new);
     }
 
     @SubscribeEvent

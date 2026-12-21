@@ -1,10 +1,13 @@
 package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.registry.SCParticles;
 import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -36,6 +39,18 @@ public class PearlBlock extends Block implements SimpleWaterloggedBlock
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         return Block.box(6, 0, 6, 10, 3, 10);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+
+        //sparkle around the pearl
+        double x = pos.getX() + 0.35 + random.nextDouble() * 0.3;
+        double y = pos.getY() + 0.1 + random.nextDouble() * 0.25;
+        double z = pos.getZ() + 0.35 + random.nextDouble() * 0.3;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override

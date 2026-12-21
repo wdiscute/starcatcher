@@ -2,10 +2,12 @@ package com.wdiscute.starcatcher.blocks.plaque;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -115,6 +117,23 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
         }
 
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!(level.getBlockEntity(pos) instanceof PlaqueBlockEntity pbe)) return;
+        if (!ClamBlock.isGolden(pbe.getImmutableItem())) return;
+
+        //sparkle in front of the plaque around the golden fish
+        Direction wall = state.getValue(FACING).getOpposite();
+        Direction side = wall.getClockWise();
+        double offset = (random.nextDouble() - 0.5) * 0.8;
+        double x = pos.getX() + 0.5 + wall.getStepX() * 0.35 + side.getStepX() * offset;
+        double y = pos.getY() + 0.25 + random.nextDouble() * 0.5;
+        double z = pos.getZ() + 0.5 + wall.getStepZ() * 0.35 + side.getStepZ() * offset;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override
