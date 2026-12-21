@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher;
 
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.utils.ConfigColor;
@@ -404,6 +405,22 @@ public interface SCConfig
             .comment("Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top")
             .translation("starcatcher.configuration.aquarium_fish_movement_cooldown")
             .defineInRange("aquarium_fish_movement_cooldown", 20, 0, 12000);
+
+
+    //natural spawning
+    ModConfigSpec.BooleanValue ENABLE_NATURAL_SPAWNING = BUILDER_SERVER
+            .pop()
+            .comment("Fish entities spawning naturally in water and lava")
+            .translation("starcatcher.configuration.natural_spawning")
+            .push("natural_spawning")
+            .comment("Bucketable fish spawn naturally in water and lava where they can be caught")
+            .translation("starcatcher.configuration.enable_natural_spawning")
+            .define("enable_natural_spawning", false);
+
+    ModConfigSpec.EnumValue<Rarity> NATURAL_SPAWNING_MAX_RARITY = BUILDER_SERVER
+            .comment("Highest rarity that can spawn naturally")
+            .translation("starcatcher.configuration.natural_spawning_max_rarity")
+            .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON);
 
 
     ModConfigSpec SPEC_SERVER = BUILDER_SERVER.pop().build();

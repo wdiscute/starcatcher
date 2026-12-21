@@ -65,6 +65,8 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
             fishEntity.setFish(getFish(bucketedMobStack));
         else
             fishEntity.setFish(SCItems.CERBERAY.toStack());
+
+        fishEntity.setFromBucket(true);
     }
 
     private static ItemStack getFish(ItemStack bucket)

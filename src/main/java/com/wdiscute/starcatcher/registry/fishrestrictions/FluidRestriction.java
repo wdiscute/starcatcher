@@ -142,6 +142,11 @@ public class FluidRestriction extends AbstractFishRestriction
         return hover;
     }
 
+    public boolean hasWaterOrLava()
+    {
+        return fluids.contains(ResourceLocation.withDefaultNamespace("water")) || fluids.contains(ResourceLocation.withDefaultNamespace("lava"));
+    }
+
     private static Fluid getSource(Fluid fluid)
     {
         if (fluid instanceof FlowingFluid flowingFluid)

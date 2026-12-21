@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -46,6 +47,7 @@ public class FishItem extends Item
             is.shrink(1);
 
             context.getPlayer().setItemInHand(context.getHand(), is);
+            context.getPlayer().displayClientMessage(Component.translatable("item.starcatcher.fish.spawned_creative"), true);
             return InteractionResult.CONSUME;
         }
 
