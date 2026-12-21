@@ -26,6 +26,14 @@
     },
     {
       "from": "starcatcher:sea_bass",
+      "to": "starcatcher:clam"
+    },
+    {
+      "from": "starcatcher:clam",
+      "to": "starcatcher:conch"
+    },
+    {
+      "from": "starcatcher:conch",
       "to": "starcatcher:ironjaw_herring"
     },
     {

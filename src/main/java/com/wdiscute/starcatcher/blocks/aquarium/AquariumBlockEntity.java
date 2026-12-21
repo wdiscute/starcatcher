@@ -99,6 +99,9 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     @Override
     public void tick()
     {
+        if (decoration != null)
+            decoration.type().onServerTick(this);
+
         if (getFish().isEmpty()) return;
         //server only
         cooldown--;

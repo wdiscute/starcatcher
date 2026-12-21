@@ -14,6 +14,7 @@ import com.wdiscute.utils.item.BasicItem;
 import com.wdiscute.utils.item.FireResistantBasicItem;
 import com.wdiscute.utils.item.SingleStackBasicItem;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
@@ -161,7 +162,7 @@ public interface SCItems
 
 
     DeferredItem<Item> FISH_BONES = ITEMS.registerItem("fish_bones", BasicItem::new);
-    DeferredItem<Item> PEARL = ITEMS.registerItem("pearl", BasicItem::new);
+    DeferredItem<Item> PEARL = ITEMS.register("pearl", () -> new BlockItem(SCBlocks.PEARL_BLOCK.get(), new Item.Properties()));
 
     //
     //  ,---. ,--.         ,--.

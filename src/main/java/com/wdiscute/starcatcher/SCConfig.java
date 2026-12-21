@@ -10,7 +10,6 @@ public interface SCConfig
 
     //minigame
     ModConfigSpec.DoubleValue HIT_DELAY = BUILDER_CLIENT
-            .pop(2)
             .comment("Minigame timing and debug info")
             .translation("starcatcher.configuration.minigame")
             .push("minigame")
@@ -46,6 +45,8 @@ public interface SCConfig
 
     //ui moving & scale
     ModConfigSpec.IntValue MINIGAME_X_OFFSET = BUILDER_CLIENT
+            .pop()
+            .translation("starcatcher.configuration.ui_settings")
             .push("ui_settings")
             .translation("starcatcher.configuration.ui_minigame")
             .push("minigame")
@@ -155,7 +156,7 @@ public interface SCConfig
 
     //overlays
     ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = BUILDER_CLIENT
-            .pop()
+            .pop(2)
             .comment("Overlays shown outside the minigame")
             .translation("starcatcher.configuration.overlays")
             .push("overlays")

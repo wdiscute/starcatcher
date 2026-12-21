@@ -56,6 +56,24 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
         return new ClamBlockEntity(pos, state);
     }
 
+    public static void popPearl(Level level, BlockPos pos, Vec3 vec3, boolean golden)
+    {
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
+        level.playSound(null, pos, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 0.6f, 0.6f);
+        ItemStack stack = level.random.nextFloat() > 0.01f ? SCItems.PEARL.value().getDefaultInstance() : SCItems.PEARL_SMITHING_TEMPLATE.value().getDefaultInstance();
+
+        //golden clams always drop a golden pearl
+        if (golden)
+        {
+            stack = SCItems.PEARL.value().getDefaultInstance();
+            SCDataComponents.set(stack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
+        }
+
+        ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
+        itementity.setDefaultPickUpDelay();
+        level.addFreshEntity(itementity);
+    }
+
     public static boolean isGolden(ItemStack stack)
     {
         return SCDataComponents.getOrDefault(stack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.AVERAGE).golden();
@@ -82,14 +100,8 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
     {
         if (state.getValue(HAS_PEARL))
         {
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
-            level.playSound(null, pos, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 0.6f, 0.6f);
             level.setBlockAndUpdate(pos, state.setValue(HAS_PEARL, false));
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5F, 0.4, 0.5F).offsetRandom(level.random, 0.7F);
-            ItemStack stack = level.random.nextFloat() > 0.01f ? SCItems.PEARL.value().getDefaultInstance() : SCItems.PEARL_SMITHING_TEMPLATE.value().getDefaultInstance();
-            ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
-            itementity.setDefaultPickUpDelay();
-            level.addFreshEntity(itementity);
+            popPearl(level, pos, Vec3.atLowerCornerWithOffset(pos, 0.5F, 0.4, 0.5F).offsetRandom(level.random, 0.7F), state.getValue(GOLDEN));
             return InteractionResult.SUCCESS;
         }
 

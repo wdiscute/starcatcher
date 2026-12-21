@@ -356,6 +356,12 @@
   "sounds.starcatcher.bottle_shatter" : "Bottle shatters",
   "sounds.starcatcher.bottle_open" : "Bottle opened",
 
+  "sounds.starcatcher.pearl_break" : "Pearl breaks",
+  "sounds.starcatcher.pearl_step" : "Footsteps",
+  "sounds.starcatcher.pearl_place" : "Pearl placed",
+  "sounds.starcatcher.pearl_hit" : "Pearl breaking",
+  "sounds.starcatcher.pearl_fall" : "Something falls on a pearl",
+
   "sounds.starcatcher.biting" : "Fish biting sounds!",
   "sounds.starcatcher.cast" : "Fishing rod cast",
   "sounds.starcatcher.failed" : "Fishing minigame failed",
@@ -388,6 +394,8 @@
   "starcatcher.configuration.ui_tournament": "Tournament",
   "starcatcher.configuration.ui_radar": "Radar",
   "starcatcher.configuration.ui_tracker": "Tracker",
+  "starcatcher.configuration.ui_notification": "Notification",
+  "starcatcher.configuration.ui_announcement": "Announcement",
   "starcatcher.configuration.minigame": "Minigame",
   "starcatcher.configuration.minigame.tooltip": "Minigame settings",
   "starcatcher.configuration.sounds": "Sounds",
@@ -436,6 +444,18 @@
   "starcatcher.configuration.tracker_y_offset.tooltip" : "Vertical offset of the fish tracker overlay",
   "starcatcher.configuration.tracker_scale": "Tracker Scale",
   "starcatcher.configuration.tracker_scale.tooltip" : "Scale of the fish tracker overlay",
+  "starcatcher.configuration.notification_x_offset": "Notification X Offset",
+  "starcatcher.configuration.notification_x_offset.tooltip" : "Horizontal offset of the caught fish notification",
+  "starcatcher.configuration.notification_y_offset": "Notification Y Offset",
+  "starcatcher.configuration.notification_y_offset.tooltip" : "Vertical offset of the caught fish notification",
+  "starcatcher.configuration.notification_scale": "Notification Scale",
+  "starcatcher.configuration.notification_scale.tooltip" : "Scale of the caught fish notification",
+  "starcatcher.configuration.announcement_x_offset": "Announcement X Offset",
+  "starcatcher.configuration.announcement_x_offset.tooltip" : "Horizontal offset of the tournament announcement",
+  "starcatcher.configuration.announcement_y_offset": "Announcement Y Offset",
+  "starcatcher.configuration.announcement_y_offset.tooltip" : "Vertical offset of the tournament announcement",
+  "starcatcher.configuration.announcement_scale": "Announcement Scale",
+  "starcatcher.configuration.announcement_scale.tooltip" : "Scale of the tournament announcement",
 
 
   "starcatcher.configuration.debug": "Debug Minigame Info",
@@ -929,6 +949,7 @@
   "tooltip.starcatcher.fish_radar.1": "around the area in a totally futuristic way.",
 
   "item.starcatcher.pearl" : "Pearl",
+  "block.starcatcher.pearl" : "Pearl",
   "tooltip.starcatcher.pearl.0" : "A beautiful pearl obtained from a clam.",
 
   "item.starcatcher.fish_bones" : "Fish Bones",
@@ -1722,7 +1743,7 @@
   "gui.starcatcher.tournament.button.cancel" : "Cancel",
 
   "gui.starcatcher.tournament.ended" : "%s has ended! The winner is %s with a score of %s!",
-  "gui.starcatcher.tournament.ended.no_winner" : "%s has ended! Nobody caught a single fish :(",
+  "gui.starcatcher.tournament.ended.no_winner" : "%s has ended! Nobody scored a single point :(",
   "gui.starcatcher.tournament.ended_while_offline" : "While you were offline:",
 
   "gui.starcatcher.tournament.scoring" : "Scoring Rules",

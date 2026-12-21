@@ -87,6 +87,13 @@ public interface SCSounds
     Supplier<SoundEvent> BOTTLE_SHATTER = registerSoundEvent("bottle_shatter");
     Supplier<SoundEvent> BOTTLE_OPEN = registerSoundEvent("bottle_open");
 
+    //pearl block
+    Supplier<SoundEvent> PEARL_BREAK = registerSoundEvent("pearl_break");
+    Supplier<SoundEvent> PEARL_STEP = registerSoundEvent("pearl_step");
+    Supplier<SoundEvent> PEARL_PLACE = registerSoundEvent("pearl_place");
+    Supplier<SoundEvent> PEARL_HIT = registerSoundEvent("pearl_hit");
+    Supplier<SoundEvent> PEARL_FALL = registerSoundEvent("pearl_fall");
+
     private static Supplier<SoundEvent> registerSoundEvent(String name) {
         ResourceLocation id = Starcatcher.rl(name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(id));

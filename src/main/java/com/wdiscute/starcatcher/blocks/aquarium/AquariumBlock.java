@@ -250,6 +250,22 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             }
         }
 
+        //use the decoration
+        if (hand.equals(InteractionHand.MAIN_HAND) && stack.isEmpty() && !player.isCrouching())
+        {
+            if (level.getBlockEntity(pos) instanceof AquariumBlockEntity abe && abe.decoration != null)
+            {
+                if (abe.decoration.type().use(abe, player, hitResult))
+                {
+                    if (!level.isClientSide())
+                        level.sendBlockUpdated(pos, state, state, 0);
+
+                    abe.setChanged();
+                    return ItemInteractionResult.SUCCESS;
+                }
+            }
+        }
+
         //starcaught bucket places the fish in the first empty aquarium found in this one or any connected to it
         if (stack.getItem() instanceof StarcaughtBucket && stack.get(SCDataComponents.BUCKETED_FISH) instanceof MaybeStack fish)
         {

@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlock;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlock;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.blocks.clam.ConchBlock;
+import com.wdiscute.starcatcher.blocks.clam.PearlBlock;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlock;
 import com.wdiscute.starcatcher.blocks.stand.StandBlock;
@@ -51,6 +52,8 @@ public interface SCBlocks
     DeferredBlock<Block> CLAM = registerBlock("clam", ClamBlock::new);
 
     DeferredBlock<Block> CONCH = registerBlock("conch", ConchBlock::new);
+
+    DeferredBlock<Block> PEARL_BLOCK = BLOCKS.register("pearl", PearlBlock::new);
 
     DeferredBlock<Block> FISH_OF_THE_DAY_CALENDAR = registerBlock("fish_of_the_day_calendar", () -> new CalendarBlock(BlockBehaviour.Properties.of()));
 
@@ -147,4 +150,4 @@ public interface SCBlocks
         TACKLE_BOXES.register(eventBus);
         FISH_PLAQUES.register(eventBus);
     }
-}
+}

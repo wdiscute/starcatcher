@@ -1,6 +1,9 @@
 package com.wdiscute.starcatcher.datagen;
 
+import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
+import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -11,7 +14,9 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import java.util.ArrayList;
@@ -60,6 +65,16 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
         add(CLAM.get(), dropSelfWithCaughtFishInfo(CLAM.get()));
         add(CONCH.get(), dropSelfWithCaughtFishInfo(CONCH.get()));
 
+        //golden pearl when golden
+        add(PEARL_BLOCK.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .when(ExplosionCondition.survivesExplosion())
+                .add(LootItem.lootTableItem(PEARL_BLOCK.get())
+                        .apply(SetComponentsFunction
+                                .setComponent(SCDataComponents.CAUGHT_FISH_INFO.get(), CaughtFishInfo.GOLDEN)
+                                .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(PEARL_BLOCK.get())
+                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(ClamBlock.GOLDEN, true)))
+                        ))));
+
         dropSelf(FISH_OF_THE_DAY_CALENDAR.get());
     }
 
@@ -93,6 +108,7 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         list.add(CLAM.get());
         list.add(CONCH.get());
+        list.add(PEARL_BLOCK.get());
 
         list.add(FISH_OF_THE_DAY_CALENDAR.get());
         return list::iterator;

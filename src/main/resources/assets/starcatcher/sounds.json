@@ -331,5 +331,36 @@
     "sounds": [
       { "name": "minecraft:entity.player.attack.sweep", "type": "event" }
     ]
+  },
+
+  "pearl_break": {
+    "subtitle": "sounds.starcatcher.pearl_break",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.break", "type": "event" }
+    ]
+  },
+  "pearl_step": {
+    "subtitle": "sounds.starcatcher.pearl_step",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.step", "type": "event" }
+    ]
+  },
+  "pearl_place": {
+    "subtitle": "sounds.starcatcher.pearl_place",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.place", "type": "event" }
+    ]
+  },
+  "pearl_hit": {
+    "subtitle": "sounds.starcatcher.pearl_hit",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.hit", "type": "event" }
+    ]
+  },
+  "pearl_fall": {
+    "subtitle": "sounds.starcatcher.pearl_fall",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.fall", "type": "event" }
+    ]
   }
 }

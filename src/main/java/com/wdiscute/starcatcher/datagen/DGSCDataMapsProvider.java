@@ -87,7 +87,9 @@ public class DGSCDataMapsProvider extends DataMapProvider
         //            new QualityFoodsProcessor(qualities)
         //    )), false);
 //
-        //    sellable.add(SCItems.PEARL.get().asItem().builtInRegistryHolder(), AbstractProcessor.createEmpty(50), false);
+        //    sellable.add(SCItems.PEARL.get().asItem().builtInRegistryHolder(), new SBDataMaps.ItemValue(50, List.of(
+        //            new FishProcessor(1, 10f, 1f)
+        //    )), false);
         //}
 
         //modifiers
