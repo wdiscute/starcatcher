@@ -366,7 +366,7 @@ public class DGSCModifiers
 
         //conch's call
         modifiers.add(SCEffects.CONCH_CALL, List.of(
-                new AdjustLureTimeModifier(0.7f, 0.7f, 1.3f, "")
+                new AdjustLureTimeModifier(0.9f, 0.9f, 1.1f, "")
         ), false);
 
         //luck
