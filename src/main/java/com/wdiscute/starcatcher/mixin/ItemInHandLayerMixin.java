@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.compat.IrisCompat;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -44,6 +45,9 @@ public class ItemInHandLayerMixin
     {
         if (!itemStack.is(SCTags.RODS)) return;
         if (!(((RenderLayer<?, ?>) (Object) this).getParentModel() instanceof HumanoidModel<?> hm)) return;
+
+        //skip the shaders shadow pass
+        if (IrisCompat.isLoaded() && IrisCompat.isRenderingShadowPass()) return;
 
         HumanoidModel.ArmPose pose = hm.rightArmPose;
         if (arm == HumanoidArm.LEFT)
