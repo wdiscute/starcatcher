@@ -3,7 +3,7 @@
     "minecraft:luck": [
       {
         "type": "starcatcher:extra_golden_chance",
-        "weight": 1.01
+        "weight": 0.01
       }
     ],
     "starcatcher:anglers_might": [

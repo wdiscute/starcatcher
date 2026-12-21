@@ -372,7 +372,7 @@ public class DGSCModifiers
         //luck
         modifiers.add(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LUCK.value()),
                 List.of(
-                        new ExtraGoldenChanceModifier(1.01f, false, "")
+                        new ExtraGoldenChanceModifier(0.01f, false, "")
                 ), false);
     }
 
