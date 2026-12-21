@@ -125,6 +125,15 @@
 
 
   "gui.starcatcher.star_info.open_in_guide" : "[%s] to open in guide",
+  "gui.starcatcher.settings.title" : "UI Settings",
+  "gui.starcatcher.settings.x_offset" : "X Offset",
+  "gui.starcatcher.settings.y_offset" : "Y Offset",
+  "gui.starcatcher.settings.scale" : "Scale",
+  "gui.starcatcher.settings.hit_delay" : "Hit Delay",
+  "gui.starcatcher.settings.adjust" : "Click or scroll to change, shift for bigger steps",
+  "gui.starcatcher.settings.reset" : "Right click to reset",
+  "gui.starcatcher.settings.all_settings" : "All Settings",
+  "gui.starcatcher.settings.drag" : "Drag to move",
 
   "key.starcatcher.open_star_in_guide" : "Open Star in Guide",
   "key.category.starcatcher.starcatcher": "Starcatcher",
@@ -1087,7 +1096,7 @@
   "gui.guide.index.upgrades" : "Upgrades",
   "gui.guide.index.tackle_box" : "Tackle Boxes & Rod Attachments",
   "gui.guide.index.hooks_bobbers_baits" : "Hooks, Bobbers & Baits",
-  "gui.guide.index.settings" : "Minigame Settings & Playtest",
+  "gui.guide.index.settings" : "Settings & Configs",
 
   "gui.guide.index.cosmetics" : "Cosmetics",
   "gui.guide.index.tournaments" : "Fishing Tournaments",

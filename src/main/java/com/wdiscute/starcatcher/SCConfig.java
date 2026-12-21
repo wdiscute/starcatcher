@@ -10,72 +10,72 @@ public interface SCConfig
 
 
     //ui moving & scale
-    ModConfigSpec.DoubleValue MINIGAME_X_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue MINIGAME_X_OFFSET = BUILDER_CLIENT
             .push("ui_settings")
             .translation("starcatcher.configuration.ui_minigame")
             .push("minigame")
             .comment("Horizontal offset of the fishing minigame")
             .translation("starcatcher.configuration.minigame_x_offset")
-            .defineInRange("minigame_x_offset", 0d, -10000, 10000);
+            .defineInRange("minigame_x_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue MINIGAME_Y_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue MINIGAME_Y_OFFSET = BUILDER_CLIENT
             .comment("Vertical offset of the fishing minigame")
             .translation("starcatcher.configuration.minigame_y_offset")
-            .defineInRange("minigame_y_offset", 0d, -10000, 10000);
+            .defineInRange("minigame_y_offset", 0, -10000, 10000);
 
     ModConfigSpec.DoubleValue MINIGAME_RENDER_SCALE = BUILDER_CLIENT
             .comment("Scale of the fishing minigame")
             .translation("starcatcher.configuration.minigame_scale")
             .defineInRange("minigame_scale", 1.5, 0.1, 6);
 
-    ModConfigSpec.DoubleValue TOURNAMENT_X_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue TOURNAMENT_X_OFFSET = BUILDER_CLIENT
             .pop()
             .translation("starcatcher.configuration.ui_tournament")
             .push("tournament")
             .comment("Horizontal offset of the tournament overlay")
             .translation("starcatcher.configuration.tournament_x_offset")
-            .defineInRange("tournament_x_offset", 0d, -10000, 10000);
+            .defineInRange("tournament_x_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue TOURNAMENT_Y_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue TOURNAMENT_Y_OFFSET = BUILDER_CLIENT
             .comment("Vertical offset of the tournament overlay")
             .translation("starcatcher.configuration.tournament_y_offset")
-            .defineInRange("tournament_y_offset", 0d, -10000, 10000);
+            .defineInRange("tournament_y_offset", 0, -10000, 10000);
 
     ModConfigSpec.DoubleValue TOURNAMENT_SCALE = BUILDER_CLIENT
             .comment("Scale of the tournament overlay")
             .translation("starcatcher.configuration.tournament_scale")
             .defineInRange("tournament_scale", 1d, -10000, 10000);
 
-    ModConfigSpec.DoubleValue RADAR_X_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue RADAR_X_OFFSET = BUILDER_CLIENT
             .pop()
             .translation("starcatcher.configuration.ui_radar")
             .push("radar")
             .comment("Horizontal offset of the fish radar overlay")
             .translation("starcatcher.configuration.radar_x_offset")
-            .defineInRange("radar_x_offset", 0d, -10000, 10000);
+            .defineInRange("radar_x_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue RADAR_Y_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue RADAR_Y_OFFSET = BUILDER_CLIENT
             .comment("Vertical offset of the fish radar overlay")
             .translation("starcatcher.configuration.radar_y_offset")
-            .defineInRange("radar_y_offset", 80d, -10000, 10000);
+            .defineInRange("radar_y_offset", 80, -10000, 10000);
 
     ModConfigSpec.DoubleValue RADAR_SCALE = BUILDER_CLIENT
             .comment("Scale of the fish radar overlay")
             .translation("starcatcher.configuration.radar_scale")
             .defineInRange("radar_scale", 1d, -10000, 10000);
 
-    ModConfigSpec.DoubleValue TRACKER_X_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue TRACKER_X_OFFSET = BUILDER_CLIENT
             .pop()
             .translation("starcatcher.configuration.ui_tracker")
             .push("tracker")
             .comment("Horizontal offset of the fish tracker overlay")
             .translation("starcatcher.configuration.tracker_x_offset")
-            .defineInRange("tracker_x_offset", 0d, -10000, 10000);
+            .defineInRange("tracker_x_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue TRACKER_Y_OFFSET = BUILDER_CLIENT
+    ModConfigSpec.IntValue TRACKER_Y_OFFSET = BUILDER_CLIENT
             .comment("Vertical offset of the fish tracker overlay")
             .translation("starcatcher.configuration.tracker_y_offset")
-            .defineInRange("tracker_y_offset", -50d, -10000, 10000);
+            .defineInRange("tracker_y_offset", -50, -10000, 10000);
 
     ModConfigSpec.DoubleValue TRACKER_SCALE = BUILDER_CLIENT
             .comment("Scale of the fish tracker overlay")

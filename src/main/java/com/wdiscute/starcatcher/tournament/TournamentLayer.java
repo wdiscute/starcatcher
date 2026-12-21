@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.guide.NotificationLayer;
+import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -74,6 +75,9 @@ public class TournamentLayer implements LayeredDraw.Layer
         {
             BACKGROUND_TINY.render(g);
 
+            //bounds for the settings screen outline
+            SettingsScreen.TOURNAMENT.setBounds(g, 0, 28, 181, 61);
+
             //progress fills the clock box from the left, behind the time
             ScreenUtils.fill(g, 21, 35, (int) (26 * getProgress()), 8, SCColors.CLOCK_PROGRESS);
 
@@ -102,6 +106,9 @@ public class TournamentLayer implements LayeredDraw.Layer
             renderClockGauge(g);
 
             BACKGROUND_EXPANDED.render(g);
+
+            //bounds for the settings screen outline
+            SettingsScreen.TOURNAMENT.setBounds(g, 0, 1, 181, 152);
 
             ScreenUtils.text(g, this.font, tournament.name, 58, 16, SCColors.GUIDE_TEXT_DARK, false);
 

@@ -37,4 +37,12 @@ public interface SCColors
     int CLOCK_HUB = 0xffc7954c;
 
     int BANNER_COLOR = 0xff344545;
+
+    int SETTINGS_PANEL = 0xc00a0b0e;
+    int SETTINGS_LINE = 0xff2b2e36;
+    int SETTINGS_FIELD = 0xff24262d;
+    int SETTINGS_FIELD_HOVER = 0xff30333b;
+    int SETTINGS_TEXT = 0xffe6e8ee;
+    int SETTINGS_TEXT_DIM = 0xff8a8f9c;
+    int SETTINGS_ACCENT = 0xffc58c44;
 }
