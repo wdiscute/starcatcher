@@ -70,7 +70,7 @@ public class HeldFishLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
 
             ps.translate(0, -1, 0);
 
-            FishRenderer.renderFishFromItem(stack, buffer, ps, packedLight, OverlayTexture.NO_OVERLAY);
+            FishRenderer.renderFishFromItem(stack, buffer, ps, packedLight, OverlayTexture.NO_OVERLAY, 0);
             ps.popPose();
         }
     }

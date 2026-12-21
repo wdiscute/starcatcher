@@ -3,7 +3,6 @@ package com.wdiscute.starcatcher.fishentity.fishmodels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,7 +10,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
-public class MekaAgaveBream<T extends Entity> extends EntityModel<T>
+public class MekaAgaveBream<T extends Entity> extends SwimmingFishModel<T>
 {
 	private static final String NAME = "meka_agave_bream";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
@@ -20,6 +19,8 @@ public class MekaAgaveBream<T extends Entity> extends EntityModel<T>
 
 	public MekaAgaveBream(ModelPart root) {
 		this.root = root;
+		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin3");
 	}
 
 	public static ResourceLocation getTexture()
@@ -45,11 +46,5 @@ public class MekaAgaveBream<T extends Entity> extends EntityModel<T>
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int i1, int i2)
 	{
 		root.render(poseStack, vertexConsumer, i, i1, i2);
-	}
-
-	@Override
-	public void setupAnim(T fishEntity, float v, float v1, float v2, float v3, float v4)
-	{
-
 	}
 }

@@ -246,7 +246,7 @@ public class PunchyCompat
         ps.scale(-1, -1, 1);
         ps.translate(0, -1.45, 0);
 
-        FishRenderer.renderFishFromItem(stack, buffer, ps, draw.light(), draw.overlay());
+        FishRenderer.renderFishFromItem(stack, buffer, ps, draw.light(), draw.overlay(), 0);
         ps.popPose();
         return true;
     }

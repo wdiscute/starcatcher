@@ -256,12 +256,16 @@ public class FishRenderer extends MobRenderer<FishEntity, EntityModel<FishEntity
         super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
     }
 
-    public static void renderFishFromItem(ItemStack itemStack, MultiBufferSource buffer, PoseStack poseStack, int packedLight, int overlay)
+    public static void renderFishFromItem(ItemStack itemStack, MultiBufferSource buffer, PoseStack poseStack, int packedLight, int overlay, float swimTime)
     {
         if (FishRenderer.map.containsKey(itemStack.getItem()))
         {
             Item item = itemStack.getItem();
             EntityModel<FishEntity> model = map.get(item);
+
+            //swim pose
+            if (model instanceof SwimmingFishModel<FishEntity> sfm)
+                sfm.animate(swimTime, 0.6f, 1);
 
             VertexConsumer vertexConsumer = buffer.getBuffer(getGoldRendertype(Starcatcher.rl("entity/fishes/" + BuiltInRegistries.ITEM.getKey(item).getPath()), model, itemStack));
 

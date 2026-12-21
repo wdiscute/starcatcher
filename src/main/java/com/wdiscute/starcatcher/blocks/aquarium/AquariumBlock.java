@@ -30,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
@@ -185,7 +186,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (context instanceof EntityCollisionContext ecc)
         {
             if (ecc.getEntity() instanceof LivingEntity le)
-                if (le.getMainHandItem().is(Tags.Items.BUCKETS_EMPTY) || le.getMainHandItem().is(SCBlocks.AQUARIUM.asItem()))
+                if (le.getMainHandItem().is(Tags.Items.BUCKETS_EMPTY) || le.getMainHandItem().is(Items.WATER_BUCKET) || le.getMainHandItem().is(SCBlocks.AQUARIUM.asItem()))
                     return Shapes.block();
                 else
                     return shape;
@@ -287,8 +288,8 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             return ItemInteractionResult.CONSUME;
         }
 
-        //empty bucket takes the first fish found in this aquarium or any connected to it
-        if (stack.is(Tags.Items.BUCKETS_EMPTY))
+        //empty or water bucket takes the first fish found in this aquarium or any connected to it
+        if (stack.is(Tags.Items.BUCKETS_EMPTY) || stack.is(Items.WATER_BUCKET))
         {
             AquariumBlockEntity withFish = findAquarium(level, pos, o -> !o.getFish().isEmpty());
             if (withFish != null)
@@ -396,7 +397,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     //flood fills through connected aquariums starting at the clicked one, returns the first that matches
     @Nullable
-    private static AquariumBlockEntity findAquarium(Level level, BlockPos start, Predicate<AquariumBlockEntity> predicate)
+    static AquariumBlockEntity findAquarium(Level level, BlockPos start, Predicate<AquariumBlockEntity> predicate)
     {
         Set<BlockPos> visited = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();

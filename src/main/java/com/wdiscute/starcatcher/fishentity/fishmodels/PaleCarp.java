@@ -3,7 +3,6 @@ package com.wdiscute.starcatcher.fishentity.fishmodels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,15 +10,17 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
-public class PaleCarp<T extends Entity> extends EntityModel<T>
+public class PaleCarp<T extends Entity> extends SwimmingFishModel<T>
 {
 	private static final String NAME = "pale_carp";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-	private final ModelPart fish;
 
 
 	public PaleCarp(ModelPart root) {
 		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin3");
+		fins.add(fish.getChild("body").getChild("rfin"));
+		oppositeFins.add(fish.getChild("body").getChild("lfin"));
 	}
 
 	public static ResourceLocation getTexture()
@@ -40,7 +41,7 @@ public class PaleCarp<T extends Entity> extends EntityModel<T>
 		PartDefinition lfin = body.addOrReplaceChild("lfin", CubeListBuilder.create().texOffs(26, 0).addBox(0.4617F, -2.0F, -0.888F, 2.0F, 2.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, -1.0F, -3.999F, 0.0F, -1.0908F, 0.0F));
 		PartDefinition fin1 = fish.addOrReplaceChild("fin1", CubeListBuilder.create().texOffs(0, 17).addBox(0.0F, -5.0F, -5.0F, 0.0F, 2.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, -4.0F, 1.0F));
 		PartDefinition fin2 = fish.addOrReplaceChild("fin2", CubeListBuilder.create().texOffs(14, 17).addBox(0.0F, 0.0F, -2.0F, 0.0F, 2.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, 0.0F, -1.0F));
-		PartDefinition fin3 = fish.addOrReplaceChild("fin3", CubeListBuilder.create().texOffs(24, 25).addBox(0.0F, -3.0F, -1.0F, 0.0F, 4.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, -2.0F, 6.0F));
+		PartDefinition fin3 = fish.addOrReplaceChild("fin3", CubeListBuilder.create().texOffs(24, 25).addBox(0.0F, -3.0F, 0.0F, 0.0F, 4.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, -2.0F, 5.0F));
 
 		return LayerDefinition.create(meshdefinition, 32, 32);
 	}
@@ -49,11 +50,5 @@ public class PaleCarp<T extends Entity> extends EntityModel<T>
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int i1, int i2)
 	{
 		fish.render(poseStack, vertexConsumer, i, i1, i2);
-	}
-
-	@Override
-	public void setupAnim(T fishEntity, float v, float v1, float v2, float v3, float v4)
-	{
-
 	}
 }

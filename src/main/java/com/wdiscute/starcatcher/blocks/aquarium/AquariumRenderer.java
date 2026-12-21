@@ -388,9 +388,14 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
             poseStack.rotateAround(Axis.YP.rotation((float) (be.fishRotation + Math.PI / 2)), 0, 0, 0);
 
+            //swim time at 20% speed
+            float swimTime = 0;
+            if (be.getLevel() != null)
+                swimTime = (be.getLevel().getGameTime() + partialTick) * 0.2f;
+
             //render fish model
             if (!be.getFish().isEmpty())
-                FishRenderer.renderFishFromItem(fish, buffer, poseStack, packedLight, OverlayTexture.NO_OVERLAY);
+                FishRenderer.renderFishFromItem(fish, buffer, poseStack, packedLight, OverlayTexture.NO_OVERLAY, swimTime);
 
             poseStack.popPose();
         }

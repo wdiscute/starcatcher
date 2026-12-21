@@ -3,7 +3,6 @@ package com.wdiscute.starcatcher.fishentity.fishmodels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,14 +10,14 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
-public class Ward<T extends Entity> extends EntityModel<T>
+public class Ward<T extends Entity> extends SwimmingFishModel<T>
 {
 	private static final String NAME = "ward";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-	private final ModelPart fish;
 
 	public Ward(ModelPart root) {
 		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin3");
 	}
 
 	public static ResourceLocation getTexture()
@@ -45,11 +44,5 @@ public class Ward<T extends Entity> extends EntityModel<T>
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int i1, int i2)
 	{
 		fish.render(poseStack, vertexConsumer, i, i1, i2);
-	}
-
-	@Override
-	public void setupAnim(T fishEntity, float v, float v1, float v2, float v3, float v4)
-	{
-
 	}
 }

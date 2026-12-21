@@ -85,6 +85,12 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         return fish;
     }
 
+    //block the fish is swimming in
+    public BlockPos getFishBlockPos()
+    {
+        return BlockPos.containing(getBlockPos().getCenter().add(fishTarget));
+    }
+
     public void clientTick()
     {
         if (decoration != null)
@@ -151,7 +157,34 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         {
             if (!level.isClientSide())
             {
-                popItem(abe);
+                //fish of connected aquariums swimming in this block pop out
+                AquariumBlockEntity swimmingHere = AquariumBlock.findAquarium(level, pos, o -> !o.getFish().isEmpty() && o.getFishBlockPos().equals(pos));
+                while (swimmingHere != null)
+                {
+                    popItem(swimmingHere);
+                    swimmingHere.setFish(ItemStack.EMPTY);
+                    swimmingHere.setChanged();
+                    BlockState swimmingState = level.getBlockState(swimmingHere.getBlockPos());
+                    level.sendBlockUpdated(swimmingHere.getBlockPos(), swimmingState, swimmingState, 3);
+                    swimmingHere = AquariumBlock.findAquarium(level, pos, o -> !o.getFish().isEmpty() && o.getFishBlockPos().equals(pos));
+                }
+
+                //fish swimming in another block moves to an empty connected aquarium
+                if (!abe.getFish().isEmpty())
+                {
+                    AquariumBlockEntity empty = AquariumBlock.findAquarium(level, pos, o -> o.getFish().isEmpty());
+                    if (empty != null)
+                    {
+                        empty.setFish(abe.getFish());
+                        empty.setChanged();
+                        BlockState emptyState = level.getBlockState(empty.getBlockPos());
+                        level.sendBlockUpdated(empty.getBlockPos(), emptyState, emptyState, 3);
+                        abe.setFish(ItemStack.EMPTY);
+                    }
+                    else
+                        popItem(abe);
+                }
+
                 popGround(abe);
             }
 

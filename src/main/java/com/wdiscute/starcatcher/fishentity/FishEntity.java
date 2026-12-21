@@ -32,6 +32,8 @@ import java.util.List;
 public class FishEntity extends AbstractFish
 {
     boolean hasWarned = false;
+    public float swimTime;
+    public float swimTimeO;
 
     public FishEntity(EntityType<? extends FishEntity> entityType, Level level)
     {
@@ -108,6 +110,17 @@ public class FishEntity extends AbstractFish
     public void tick()
     {
         super.tick();
+
+        //swim animation time, 30% speed when still
+        if (level().isClientSide())
+        {
+            swimTimeO = swimTime;
+            if (isInWater())
+                swimTime += 0.3f + 0.7f * Math.min(walkAnimation.speed() * 4, 1);
+            else
+                swimTime += 1;
+        }
+
         if (getBodyArmorItem().isEmpty() && !level().isClientSide())
         {
             //shouldDropItem = false;

@@ -3,7 +3,6 @@ package com.wdiscute.starcatcher.fishentity.fishmodels;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -11,7 +10,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
-public class Coggill<T extends Entity> extends EntityModel<T>
+public class Coggill<T extends Entity> extends SwimmingFishModel<T>
 {
 	private static final String NAME = "coggill";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
@@ -20,6 +19,8 @@ public class Coggill<T extends Entity> extends EntityModel<T>
 
 	public Coggill(ModelPart root) {
 		this.root = root;
+		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin3");
 	}
 
 	public static ResourceLocation getTexture()
@@ -51,7 +52,7 @@ public class Coggill<T extends Entity> extends EntityModel<T>
 		PartDefinition Side16 = Corner8.addOrReplaceChild("Side16", CubeListBuilder.create().texOffs(8, 30).addBox(8.5F, 4.773F, 28.9359F, 3.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)).texOffs(22, 8).addBox(8.5F, 3.773F, 27.9359F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 16.0F, -3.0F, 0.7854F, 0.0F, 0.0F));
 		PartDefinition fin1 = fish.addOrReplaceChild("fin1", CubeListBuilder.create(), PartPose.offset(0.0F, -4.0F, 0.0F));
 		PartDefinition fin2 = fish.addOrReplaceChild("fin2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-		PartDefinition fin3 = fish.addOrReplaceChild("fin3", CubeListBuilder.create().texOffs(14, 24).addBox(1.5F, 0.1287F, -1.8787F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.5F, -3.75F, 6.0F));
+		PartDefinition fin3 = fish.addOrReplaceChild("fin3", CubeListBuilder.create().texOffs(14, 24).addBox(1.5F, 0.1287F, 0.0F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.5F, -3.75F, 4.1213F));
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
@@ -59,11 +60,5 @@ public class Coggill<T extends Entity> extends EntityModel<T>
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int i1, int i2)
 	{
 		root.render(poseStack, vertexConsumer, i, i1, i2);
-	}
-
-	@Override
-	public void setupAnim(T fishEntity, float v, float v1, float v2, float v3, float v4)
-	{
-
 	}
 }
