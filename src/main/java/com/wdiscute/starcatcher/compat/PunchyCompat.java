@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.compat;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
@@ -57,7 +58,7 @@ public class PunchyCompat
         if (!(pose.stack() instanceof ItemStack stack)) return;
 
         //fish
-        if (stack.is(SCTags.DISPLAYABLE_FISHES))
+        if (stack.is(SCTags.DISPLAYABLE_FISHES) && SCConfig.ENABLE_FISH_HOLDING.get())
         {
             //up and a bit forward
             pose.moveView(0, 0.25f, -0.15f);
@@ -125,7 +126,7 @@ public class PunchyCompat
     {
         if (!(draw.stack() instanceof ItemStack stack)) return false;
 
-        if (stack.is(SCTags.DISPLAYABLE_FISHES))
+        if (stack.is(SCTags.DISPLAYABLE_FISHES) && SCConfig.ENABLE_FISH_HOLDING.get())
             return drawFish(draw, stack);
 
         if (stack.getItem() instanceof TackleBoxBlockItem)

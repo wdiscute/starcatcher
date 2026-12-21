@@ -63,6 +63,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -346,7 +347,30 @@ public class SCClientEvents
         @Override
         public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack)
         {
+            if (!SCConfig.ENABLE_FISH_HOLDING.get()) return null;
+
             return SCArmPoses.HOLD_ABOVE_HEAD.getValue();
+        }
+    };
+
+    private static final IClientItemExtensions HOLD_ROD = new IClientItemExtensions()
+    {
+        @Override
+        public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack)
+        {
+            if (!SCConfig.ENABLE_ROD_HOLDING.get()) return null;
+
+            ItemStack other = entity.getOffhandItem();
+            if (hand == InteractionHand.OFF_HAND)
+                other = entity.getMainHandItem();
+
+            //only with the other hand empty
+            if (!other.isEmpty()) return null;
+
+            //only when cast
+            if (SCDataAttachments.get(entity, SCDataAttachments.FISHING_BOB).isEmpty()) return null;
+
+            return SCArmPoses.HOLD_ROD.getValue();
         }
     };
 
@@ -369,6 +393,16 @@ public class SCClientEvents
         //eel dynamo
         if (ModList.get().isLoaded("create"))
             event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
+
+        //vanilla fish
+        event.registerItem(HOLD_ABOVE_HEAD, Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
+
+        //rods
+        event.registerItem(HOLD_ROD, SCItems.RODS_REGISTRY.getEntries()
+                .stream()
+                .map(DeferredHolder::value)
+                .toArray(Item[]::new)
+        );
     }
 
     @SubscribeEvent

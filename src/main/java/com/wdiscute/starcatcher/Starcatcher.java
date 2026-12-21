@@ -121,6 +121,7 @@ public class Starcatcher
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SCConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SCConfig.SPEC_SERVER);
+        Utils.registerConfigScreen(0xff639bff);
 
         //register mod-specific fishes
         SCItems.registerExtraItems();
@@ -132,8 +133,6 @@ public class Starcatcher
         public Client(ModContainer modContainer)
         {
             SCArmPoses.register();
-
-            modContainer.registerExtensionPoint(IConfigScreenFactory.class, SCConfigSectionScreen::create);
 
             //register tooltip tag processors
             Tooltips.registerProcessor("scgolden",

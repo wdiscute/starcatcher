@@ -4,18 +4,16 @@ import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-//comments are written to the config file as is, so they stay in english
-//the config screen and /starcatcher config use the translation key + ".tooltip" from the lang file instead
 public interface SCConfig
 {
-    //---------------- client ----------------
-
     ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
 
 
-    //ui moving & scale, the only pushed section, keys inside it are saved under [ui_settings]
+    //ui moving & scale
     ModConfigSpec.DoubleValue MINIGAME_X_OFFSET = BUILDER_CLIENT
             .push("ui_settings")
+            .translation("starcatcher.configuration.ui_minigame")
+            .push("minigame")
             .comment("Horizontal offset of the fishing minigame")
             .translation("starcatcher.configuration.minigame_x_offset")
             .defineInRange("minigame_x_offset", 0d, -10000, 10000);
@@ -31,6 +29,9 @@ public interface SCConfig
             .defineInRange("minigame_scale", 1.5, 0.1, 6);
 
     ModConfigSpec.DoubleValue TOURNAMENT_X_OFFSET = BUILDER_CLIENT
+            .pop()
+            .translation("starcatcher.configuration.ui_tournament")
+            .push("tournament")
             .comment("Horizontal offset of the tournament overlay")
             .translation("starcatcher.configuration.tournament_x_offset")
             .defineInRange("tournament_x_offset", 0d, -10000, 10000);
@@ -46,6 +47,9 @@ public interface SCConfig
             .defineInRange("tournament_scale", 1d, -10000, 10000);
 
     ModConfigSpec.DoubleValue RADAR_X_OFFSET = BUILDER_CLIENT
+            .pop()
+            .translation("starcatcher.configuration.ui_radar")
+            .push("radar")
             .comment("Horizontal offset of the fish radar overlay")
             .translation("starcatcher.configuration.radar_x_offset")
             .defineInRange("radar_x_offset", 0d, -10000, 10000);
@@ -61,6 +65,9 @@ public interface SCConfig
             .defineInRange("radar_scale", 1d, -10000, 10000);
 
     ModConfigSpec.DoubleValue TRACKER_X_OFFSET = BUILDER_CLIENT
+            .pop()
+            .translation("starcatcher.configuration.ui_tracker")
+            .push("tracker")
             .comment("Horizontal offset of the fish tracker overlay")
             .translation("starcatcher.configuration.tracker_x_offset")
             .defineInRange("tracker_x_offset", 0d, -10000, 10000);
@@ -76,9 +83,12 @@ public interface SCConfig
             .defineInRange("tracker_scale", 1d, -10000, 10000);
 
 
-    //minigame, pop() closes ui_settings so everything after is top level again
+    //minigame
     ModConfigSpec.DoubleValue HIT_DELAY = BUILDER_CLIENT
-            .pop()
+            .pop(2)
+            .comment("Minigame timing and debug info")
+            .translation("starcatcher.configuration.minigame")
+            .push("minigame")
             .comment("Shifts when minigame hits are registered, to make up for input or display delay")
             .translation("starcatcher.configuration.hit_delay")
             .defineInRange("hit_delay", 0.0d, -20, 20);
@@ -91,6 +101,10 @@ public interface SCConfig
 
     //sounds
     ModConfigSpec.BooleanValue ENABLE_VILLAGER_SOUNDS = BUILDER_CLIENT
+            .pop()
+            .comment("Minigame sounds")
+            .translation("starcatcher.configuration.sounds")
+            .push("sounds")
             .comment("Controls whether villager sounds for winning and losing the minigame should play. Does not affect tackle skins with custom sounds.")
             .translation("starcatcher.configuration.enable_villager_sounds")
             .define("enable_villager_sound", true);
@@ -108,6 +122,10 @@ public interface SCConfig
 
     //overlays
     ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = BUILDER_CLIENT
+            .pop()
+            .comment("Overlays shown outside the minigame")
+            .translation("starcatcher.configuration.overlays")
+            .push("overlays")
             .comment("How many MS to wait before refreshing starcatcher's ui overlays (not in minigame)")
             .translation("starcatcher.configuration.overlay_update_frequency")
             .defineInRange("overlay_update_frequency", 1000, 100, Integer.MAX_VALUE);
@@ -118,8 +136,28 @@ public interface SCConfig
             .define("show_caught_fish_overlay", true);
 
 
+    //holding poses
+    ModConfigSpec.BooleanValue ENABLE_FISH_HOLDING = BUILDER_CLIENT
+            .pop()
+            .comment("Third person poses for holding fish and rods")
+            .translation("starcatcher.configuration.holding_poses")
+            .push("holding_poses")
+            .comment("Players hold fish above their head, showing the fish model")
+            .translation("starcatcher.configuration.enable_fish_holding")
+            .define("enable_fish_holding", true);
+
+    ModConfigSpec.BooleanValue ENABLE_ROD_HOLDING = BUILDER_CLIENT
+            .comment("Players hold a cast rod with both hands when the other hand is empty")
+            .translation("starcatcher.configuration.enable_rod_holding")
+            .define("enable_rod_holding", true);
+
+
     //guide
     ModConfigSpec.BooleanValue REMOVE_NOTIFICATION_ON_HOVER = BUILDER_CLIENT
+            .pop()
+            .comment("Fishing guide settings")
+            .translation("starcatcher.configuration.guide")
+            .push("guide")
             .comment("If enabled the new fish notifications will be removed when hovering on the index, instead of only when visiting the specific fish entry")
             .translation("starcatcher.configuration.remove_notif_on_hover")
             .define("remove_notif_on_hover", true);
@@ -135,16 +173,17 @@ public interface SCConfig
             .defineEnum("sort", FishingGuideScreen.Sort.ALPHABETICAL_DOWN);
 
 
-    ModConfigSpec SPEC = BUILDER_CLIENT.build();
+    ModConfigSpec SPEC = BUILDER_CLIENT.pop().build();
 
-
-    //---------------- server ----------------
 
     ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
 
 
     //first join & vanilla rod
     ModConfigSpec.BooleanValue GIVE_GUIDE = BUILDER_SERVER
+            .comment("Guide and rod awarding, and the vanilla rod")
+            .translation("starcatcher.configuration.first_join")
+            .push("first_join")
             .comment("Award guide when joining the world/server once per player")
             .translation("starcatcher.configuration.give_guide")
             .define("give_guide", true);
@@ -162,6 +201,10 @@ public interface SCConfig
 
     //minigame
     ModConfigSpec.BooleanValue ENABLE_MINIGAME = BUILDER_SERVER
+            .pop()
+            .comment("Minigame toggles")
+            .translation("starcatcher.configuration.minigame")
+            .push("minigame")
             .comment("Enables/disables the fishing minigame")
             .translation("starcatcher.configuration.enable_minigame")
             .define("enable_minigame", true);
@@ -179,6 +222,10 @@ public interface SCConfig
 
     //global minigame difficulty
     ModConfigSpec.DoubleValue VANISHING_RATE_MULTIPLIER = BUILDER_SERVER
+            .pop()
+            .comment("Global minigame difficulty multipliers")
+            .translation("starcatcher.configuration.difficulty")
+            .push("difficulty")
             .comment("Adjusts the vanishing rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.vanishing_rate_multiplier")
             .defineInRange("vanishing_rate_multiplier", 1d, 0d, 10d);
@@ -211,6 +258,10 @@ public interface SCConfig
 
     //bobber timing
     ModConfigSpec.IntValue BASE_MIN_TICKS_TO_FISH = BUILDER_SERVER
+            .pop()
+            .comment("How long the bobber takes to get a bite")
+            .translation("starcatcher.configuration.bobber")
+            .push("bobber")
             .comment("How many ticks should the bobber bobble for before being allowed to catch a fish (excluding modifiers)")
             .translation("starcatcher.configuration.base_min_ticks")
             .defineInRange("base_min_ticks", 100, 0, 999999);
@@ -228,6 +279,10 @@ public interface SCConfig
 
     //guide
     ModConfigSpec.BooleanValue ENABLE_GUIDE_HELP_PAGES = BUILDER_SERVER
+            .pop()
+            .comment("Fishing guide settings")
+            .translation("starcatcher.configuration.guide")
+            .push("guide")
             .comment("Whether players should see and access the guide help pages")
             .translation("starcatcher.configuration.enable_guide_help_pages")
             .define("enable_guide_help_pages", true);
@@ -251,6 +306,10 @@ public interface SCConfig
 
     //caught fish
     ModConfigSpec.BooleanValue SAVE_DATA_TO_ITEMS = BUILDER_SERVER
+            .pop()
+            .comment("Caught fish data and model scale")
+            .translation("starcatcher.configuration.caught_fish")
+            .push("caught_fish")
             .comment("If enabled the size, weight, percentile, rarity & golden values will be saved to the item for displaying")
             .translation("starcatcher.configuration.save_data_to_items")
             .define("save_data_to_items", true);
@@ -273,6 +332,10 @@ public interface SCConfig
 
     //items & blocks
     ModConfigSpec.BooleanValue ENABLE_ROD_DURABILITY = BUILDER_SERVER
+            .pop()
+            .comment("Rods, worms, tackle box and aquarium")
+            .translation("starcatcher.configuration.items_and_blocks")
+            .push("items_and_blocks")
             .comment("Enable Starcatcher's fishing rod durability")
             .translation("starcatcher.configuration.enable_rod_durability")
             .define("enable_rod_durability", false);
@@ -298,5 +361,5 @@ public interface SCConfig
             .defineInRange("aquarium_fish_movement_cooldown", 20, 0, 12000);
 
 
-    ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
+    ModConfigSpec SPEC_SERVER = BUILDER_SERVER.pop().build();
 }

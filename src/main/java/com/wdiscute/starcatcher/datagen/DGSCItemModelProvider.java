@@ -24,15 +24,15 @@ public class DGSCItemModelProvider extends ItemModelProvider
     {
         //bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : BUCKETABLE_FISHES_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //non bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_BUCKETABLE_FISH_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //non fish fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_FISH_FISH_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //trash
         simpleItem(BOOT);
@@ -185,10 +185,5 @@ public class DGSCItemModelProvider extends ItemModelProvider
     private ItemModelBuilder simpleItem(DeferredItem<? extends Item> item)
     {
         return withExistingParent(item.getId().getPath(), mcLoc("item/generated")).texture("layer0", modLoc("item/" + item.getId().getPath()));
-    }
-
-    private ItemModelBuilder simpleFish(DeferredItem<? extends Item> item)
-    {
-        return withExistingParent(item.getId().getPath(), Starcatcher.rl("item/fish")).texture("layer0", modLoc("item/" + item.getId().getPath()));
     }
 }

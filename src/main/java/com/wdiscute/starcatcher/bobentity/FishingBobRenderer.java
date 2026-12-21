@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
 import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
+import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
@@ -224,6 +225,10 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         }
         else
         {
+            //rod tip from the two handed rod pose
+            Vec3 tip = SCArmPoses.ROD_TIPS.get(player.getUUID());
+            if (tip != null) return player.getPosition(partialTick).add(tip);
+
             float f = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
             double d0 = (double) Mth.sin(f);
             double d1 = (double) Mth.cos(f);

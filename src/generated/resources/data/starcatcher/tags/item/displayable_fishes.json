@@ -1,6 +1,10 @@
 {
   "values": [
     "#starcatcher:bucketable_fishes",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish",
     {
       "id": "starcatcher:eel_dynamo",
       "required": false

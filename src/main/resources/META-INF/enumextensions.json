@@ -8,6 +8,15 @@
         "class": "com/wdiscute/starcatcher/fishentity/SCArmPoses",
         "field": "HOLD_ABOVE_HEAD"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "STARCATCHER_HOLD_ROD",
+      "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/wdiscute/starcatcher/fishentity/SCArmPoses",
+        "field": "HOLD_ROD"
+      }
     }
   ]
 }

@@ -12,6 +12,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -101,8 +102,9 @@ public class TackleBoxBoatRecipe implements CraftingRecipe
                 var items = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of());
                 SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_FISHES, fishes);
                 SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_ITEMS, items);
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_COLOR,
-                        TackleBoxBlock.getColorFromItem(stack.getItem()));
+                DyeColor color = TackleBoxBlock.getColorFromItem(stack.getItem());
+                if (color != null)
+                    SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_COLOR, color);
             }
 
             //un-crafting a boat, give back the tackle box with the same color and contents (boat is the craft remainder)

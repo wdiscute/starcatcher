@@ -45,6 +45,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //fishes with a model that can go on displays, plaques and be held above head
         tag(SCTags.DISPLAYABLE_FISHES)
                 .addTag(SCTags.BUCKETABLE_FISHES)
+                .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
                 .addOptional(BuiltInRegistries.ITEM.getKey(CreateCompat.EEL_DYNAMO.value()));
 
         for (var item : NON_FISH_FISH_REGISTRY.getEntries())
