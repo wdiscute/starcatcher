@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -176,5 +177,27 @@ public abstract class AbstractCatchModifier implements Modifier
     public void tick(FishingBobEntity fishingBobEntity)
     {
 
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) return true;
+        if (!(o instanceof Modifier m)) return false;
+
+        Tag tag = Modifier.encode(this);
+        if (tag == null) return false;
+
+        //same encoded data
+        return tag.equals(Modifier.encode(m));
+    }
+
+    @Override
+    public int hashCode()
+    {
+        Tag tag = Modifier.encode(this);
+        if (tag == null) return System.identityHashCode(this);
+
+        return tag.hashCode();
     }
 }

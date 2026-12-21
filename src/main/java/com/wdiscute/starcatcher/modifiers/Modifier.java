@@ -10,6 +10,8 @@ import com.wdiscute.starcatcher.modifiers.catchmodifiers.*;
 import com.wdiscute.utils.MaybeStack;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -58,6 +60,11 @@ public interface Modifier
         modifiers.add(modifier);
 
         stack.set(SCDataComponents.MODIFIERS, modifiers);
+    }
+
+    static Tag encode(Modifier modifier)
+    {
+        return CODEC.encodeStart(NbtOps.INSTANCE, modifier).result().orElse(null);
     }
 
     List<Component> getDescription(boolean shift);
