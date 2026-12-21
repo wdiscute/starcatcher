@@ -268,7 +268,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         g.pose().translate(x, y - 26, 0);
         g.pose().scale(scale, scale, 1);
         if (silhouette)
-            ScreenUtils.itemSilhouette(g, fish, -8, -8, 1);
+            ScreenUtils.itemSilhouette(g, fish, -8, -8, 1, SCColors.GUIDE_SILHOUETTE);
         else
             ScreenUtils.item(g, fish, -8, -8);
         g.pose().popPose();

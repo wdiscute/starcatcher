@@ -1125,8 +1125,8 @@
   "gui.guide.index.selling_bin" : "Selling Your Fishes!",
   "gui.guide.index.aquarium" : "Aquariums",
   "gui.guide.index.display" : "Display & Fish Reviving",
-  "gui.guide.index.stats_leaderboard_trophies" : "Stats, Leaderboard & Trophies",
-  "gui.guide.index.wiki" : "Click to open the Starcatcher Wiki",
+  "gui.guide.index.stats_leaderboard" : "Stats & Leaderboard",
+  "gui.guide.index.trophies_wiki" : "Trophies & Wiki",
 
 
 
@@ -1571,24 +1571,17 @@
   "gui.guide.page.12.right.12" : "  A Lightning Rod nearby",
   "gui.guide.page.12.right.13" : "can help guide the strike!",
 
-  "gui.guide.page.14.right.title" : "Book Signing",
+  "gui.guide.page.14.right.title" : "Wiki",
   "gui.guide.page.14.right.0" : "",
   "gui.guide.page.14.right.1" : "",
   "gui.guide.page.14.right.2" : "",
   "gui.guide.page.14.right.3" : "",
   "gui.guide.page.14.right.4" : "",
-  "gui.guide.page.14.right.5" : "  When displaying your book",
-  "gui.guide.page.14.right.6" : "make sure to first sign it",
-  "gui.guide.page.14.right.7" : "to bind your collection",
-  "gui.guide.page.14.right.8" : "to the book! Otherwise",
-  "gui.guide.page.14.right.9" : "the book will show the",
-  "gui.guide.page.14.right.10" : "player their own collection",
-  "gui.guide.page.14.right.11" : "instead of yours.",
-  "gui.guide.page.14.right.12" : "",
-  "gui.guide.page.14.right.13" : "  Simply head to the start",
-  "gui.guide.page.14.right.14" : "of the book to sign it",
-  "gui.guide.page.14.right.15" : "and you'll be able to share",
-  "gui.guide.page.14.right.16" : "the book with your friends!",
+  "gui.guide.page.14.right.5" : "  Some secrets are too big",
+  "gui.guide.page.14.right.6" : "for one little book. The",
+  "gui.guide.page.14.right.7" : "rest of them are waiting",
+  "gui.guide.page.14.right.8" : "in the Starcatcher Wiki!",
+  "gui.guide.wiki.open" : "Open Wiki",
 
 
 

@@ -18,6 +18,7 @@ public interface SCColors
     int GUIDE_GLOW_UNCOMMON = 0xff92f28d;
     int GUIDE_GLOW_RARE = 0xff78c8ff;
     int GUIDE_GLOW_EPIC = 0xffc060ff;
+    int GUIDE_SILHOUETTE = 0xff666666;
 
     int TOOLTIP_GRAY = 0xff777777;
 

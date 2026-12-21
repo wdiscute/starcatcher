@@ -97,7 +97,9 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image HELP_PAGE_SELLING = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_selling.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_AQUARIUM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_aquarium.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_DISPLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_display.png"), 420, 260);
-    private static final ScreenUtils.Image HELP_PAGE_TROPHIES_SIGNING = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies_signing.png"), 420, 260);
+    private static final ScreenUtils.Image HELP_PAGE_TROPHIES_WIKI = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_trophies_wiki.png"), 420, 260);
+    private static final ScreenUtils.Image WIKI_BUTTON = new ScreenUtils.Image(Starcatcher.rl("textures/gui/tournament/stand/button.png"), 83, 15);
+    private static final ScreenUtils.Image WIKI_BUTTON_PRESSED = new ScreenUtils.Image(Starcatcher.rl("textures/gui/tournament/stand/button_pressed.png"), 83, 15);
     private static final ScreenUtils.Image HELP_PAGE_STATS_LEADERBOARD = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_stats_leaderboard.png"), 420, 260);
     private static final ScreenUtils.Image HELP_PAGE_FISH_OF_THE_DAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/help/help_fotd_golden.png"), 420, 260);
 
@@ -1073,7 +1075,7 @@ public class FishingGuideScreen extends Screen
                 ItemStack fishStack = fp.catchInfo().fish().toStack();
                 ScreenUtils.fill(g, iconX - 1, iconY - 1, 18, 18, SCColors.GUIDE_WHITE);
                 if (hidden)
-                    ScreenUtils.itemSilhouette(g, fishStack, iconX, iconY, 1);
+                    ScreenUtils.itemSilhouette(g, fishStack, iconX, iconY, 1, SCColors.GUIDE_SILHOUETTE);
                 else
                     ScreenUtils.item(g, fishStack, iconX, iconY);
                 if (mouseX > iconX && mouseX < iconX + 16 && mouseY > iconY && mouseY < iconY + 16)
@@ -1302,10 +1304,39 @@ public class FishingGuideScreen extends Screen
                     renderLeaderboardRow(g, "#" + board.rank(), you, getLeaderboardScoreText(board.score()), uiY + 183, SCColors.GUIDE_TEXT_DARK);
             }
 
-            //trophies and book signing
+            //trophies and wiki
             case 14 ->
             {
-                HELP_PAGE_TROPHIES_SIGNING.render(g, uiX, uiY);
+                HELP_PAGE_TROPHIES_WIKI.render(g, uiX, uiY);
+
+                //open wiki button
+                boolean hoveringWiki = mouseX > uiX + 239 && mouseX < uiX + 324 && mouseY > uiY + 117 && mouseY < uiY + 133;
+                if (hoveringWiki && pressedInGuide)
+                    WIKI_BUTTON_PRESSED.render(g, uiX + 240, uiY + 118);
+                else
+                    WIKI_BUTTON.render(g, uiX + 240, uiY + 118);
+
+                Component wikiComp = translatable("gui.guide.wiki.open");
+                if (hoveringWiki)
+                {
+                    ScreenUtils.centeredText(g, this.font, wikiComp, uiX + 282, uiY + 121, SCColors.WHITE, false);
+                    ScreenUtils.centeredText(g, this.font, wikiComp, uiX + 282, uiY + 123, SCColors.WHITE, false);
+                    ScreenUtils.centeredText(g, this.font, wikiComp, uiX + 281, uiY + 122, SCColors.WHITE, false);
+                    ScreenUtils.centeredText(g, this.font, wikiComp, uiX + 283, uiY + 122, SCColors.WHITE, false);
+                    ScreenUtils.centeredText(g, this.font, wikiComp, uiX + 282, uiY + 122, SCColors.GUIDE_TEXT_DARK, false);
+
+                    ScreenUtils.outline(g, uiX + 239, uiY + 117, 85, 17, SCColors.WHITE);
+
+                    //opens the link, asks for confirmation first
+                    if (clicked)
+                    {
+                        clicked = false;
+                        player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
+                        ConfirmLinkScreen.confirmLinkNow(this, WIKI_URL);
+                    }
+                }
+                else
+                    ScreenUtils.centeredText(g, this.font, wikiComp, uiX + 282, uiY + 122, SCColors.GUIDE_TEXT_DARK, false);
 
                 //trophy and guide icons
                 renderItemWithHoverAndEmi(g, trophyIcon, uiX + 166, uiY + 39, mouseX, mouseY);
@@ -1424,24 +1455,16 @@ public class FishingGuideScreen extends Screen
                         {
                             clicked = false;
                             player.playSound(SCSounds.PAGE_TURN.get());
-
-                            //wiki, opens the link (asks for confirmation first like chat links)
-                            if (i == 13)
+                            menu = MenuEntry.HELP;
+                            switch (i)
                             {
-                                ConfirmLinkScreen.confirmLinkNow(this, WIKI_URL);
-                            }
-                            else
-                            {
-                                menu = MenuEntry.HELP;
-                                switch (i)
-                                {
-                                    case 7 -> page = 7;
-                                    case 8 -> page = 8;
-                                    case 9 -> page = 9;
-                                    case 10 -> page = 10;
-                                    case 11 -> page = 11;
-                                    case 12 -> page = 13;
-                                }
+                                case 7 -> page = 7;
+                                case 8 -> page = 8;
+                                case 9 -> page = 9;
+                                case 10 -> page = 10;
+                                case 11 -> page = 11;
+                                case 12 -> page = 13;
+                                case 13 -> page = 14;
                             }
                         }
                     }
@@ -1660,7 +1683,7 @@ public class FishingGuideScreen extends Screen
         if (caught != 0 || !SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
             ScreenUtils.item(guiGraphics, is, xOffset, yOffset);
         else
-            ScreenUtils.itemSilhouette(guiGraphics, is, xOffset, yOffset, 1);
+            ScreenUtils.itemSilhouette(guiGraphics, is, xOffset, yOffset, 1, SCColors.GUIDE_SILHOUETTE);
 
         //render fish notification icon
         if (fcc != null && fcc.hasGuideNotification() && !fpsSeen.contains(FishApi.getKey(level, fp)))
@@ -2122,8 +2145,8 @@ public class FishingGuideScreen extends Screen
                 Pair.of(letterIcon, "gui.guide.index.messages"),
                 Pair.of(sellingBinIcon, "gui.guide.index.selling_bin"),
                 Pair.of(aquariumIcon, "gui.guide.index.aquarium"),
-                Pair.of(trophyIcon, "gui.guide.index.stats_leaderboard_trophies"),
-                Pair.of(guideIcon, "gui.guide.index.wiki")
+                Pair.of(guideIcon, "gui.guide.index.stats_leaderboard"),
+                Pair.of(trophyIcon, "gui.guide.index.trophies_wiki")
         ));
 
         bottles = List.of(letterIcon, letterBottleIcon, messageBottleIcon, messageIcon);
@@ -2297,7 +2320,7 @@ public class FishingGuideScreen extends Screen
             ScreenUtils.scrollingText(g, font, fp.getDisplayName(), x + 28, x + 141, y + 36, SCColors.GUIDE_TEXT_DARK, false);
         }
         else
-            ScreenUtils.itemSilhouette(g, fp.catchInfo().fish().toStack(), x + 11, y + 56, 3);
+            ScreenUtils.itemSilhouette(g, fp.catchInfo().fish().toStack(), x + 11, y + 56, 3, SCColors.GUIDE_SILHOUETTE);
 
         //render new fish icon
         if (fcc != null && fcc.hasGuideNotification())
