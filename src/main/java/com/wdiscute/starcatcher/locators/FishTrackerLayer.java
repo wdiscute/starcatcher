@@ -182,6 +182,9 @@ public class FishTrackerLayer implements LayeredDraw.Layer
         //render base background
         BACKGROUND.render(g, uiX, uiY);
 
+        //bounds for the settings screen outline
+        SettingsScreen.TRACKER.setBounds(g, uiX + 4, uiY, 151, 135);
+
         //render fish + name
         if (cachedCaughtFish || !SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
         {

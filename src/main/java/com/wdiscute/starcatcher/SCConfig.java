@@ -8,6 +8,41 @@ public interface SCConfig
 {
     ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
 
+    //minigame
+    ModConfigSpec.DoubleValue HIT_DELAY = BUILDER_CLIENT
+            .pop(2)
+            .comment("Minigame timing and debug info")
+            .translation("starcatcher.configuration.minigame")
+            .push("minigame")
+            .comment("Shifts when minigame hits are registered, to make up for input or display delay")
+            .translation("starcatcher.configuration.hit_delay")
+            .defineInRange("hit_delay", 0.0d, -20, 20);
+
+    ModConfigSpec.BooleanValue DEBUG_MINIGAME = BUILDER_CLIENT
+            .comment("Shows a bunch of extra text info during the minigame for debugging")
+            .translation("starcatcher.configuration.debug")
+            .define("debug", false);
+
+
+    //sounds
+    ModConfigSpec.BooleanValue ENABLE_VILLAGER_SOUNDS = BUILDER_CLIENT
+            .pop()
+            .comment("Minigame sounds")
+            .translation("starcatcher.configuration.sounds")
+            .push("sounds")
+            .comment("Controls whether villager sounds for winning and losing the minigame should play. Does not affect tackle skins with custom sounds.")
+            .translation("starcatcher.configuration.enable_villager_sounds")
+            .define("enable_villager_sound", true);
+
+    ModConfigSpec.BooleanValue ENABLE_HIT_SOUNDS = BUILDER_CLIENT
+            .comment("Should sweet-spots play the hit sounds")
+            .translation("starcatcher.configuration.enable_hit_sounds")
+            .define("enable_hit_sounds", true);
+
+    ModConfigSpec.BooleanValue ENABLE_MISS_SOUND = BUILDER_CLIENT
+            .comment("Should missing a sweet-spot play the miss sound")
+            .translation("starcatcher.configuration.enable_miss_sound")
+            .define("enable_miss_sound", true);
 
     //ui moving & scale
     ModConfigSpec.IntValue MINIGAME_X_OFFSET = BUILDER_CLIENT
@@ -82,43 +117,41 @@ public interface SCConfig
             .translation("starcatcher.configuration.tracker_scale")
             .defineInRange("tracker_scale", 1d, -10000, 10000);
 
-
-    //minigame
-    ModConfigSpec.DoubleValue HIT_DELAY = BUILDER_CLIENT
-            .pop(2)
-            .comment("Minigame timing and debug info")
-            .translation("starcatcher.configuration.minigame")
-            .push("minigame")
-            .comment("Shifts when minigame hits are registered, to make up for input or display delay")
-            .translation("starcatcher.configuration.hit_delay")
-            .defineInRange("hit_delay", 0.0d, -20, 20);
-
-    ModConfigSpec.BooleanValue DEBUG_MINIGAME = BUILDER_CLIENT
-            .comment("Shows a bunch of extra text info during the minigame for debugging")
-            .translation("starcatcher.configuration.debug")
-            .define("debug", false);
-
-
-    //sounds
-    ModConfigSpec.BooleanValue ENABLE_VILLAGER_SOUNDS = BUILDER_CLIENT
+    ModConfigSpec.IntValue NOTIFICATION_X_OFFSET = BUILDER_CLIENT
             .pop()
-            .comment("Minigame sounds")
-            .translation("starcatcher.configuration.sounds")
-            .push("sounds")
-            .comment("Controls whether villager sounds for winning and losing the minigame should play. Does not affect tackle skins with custom sounds.")
-            .translation("starcatcher.configuration.enable_villager_sounds")
-            .define("enable_villager_sound", true);
+            .translation("starcatcher.configuration.ui_notification")
+            .push("notification")
+            .comment("Horizontal offset of the caught fish notification")
+            .translation("starcatcher.configuration.notification_x_offset")
+            .defineInRange("notification_x_offset", 0, -10000, 10000);
 
-    ModConfigSpec.BooleanValue ENABLE_HIT_SOUNDS = BUILDER_CLIENT
-            .comment("Should sweet-spots play the hit sounds")
-            .translation("starcatcher.configuration.enable_hit_sounds")
-            .define("enable_hit_sounds", true);
+    ModConfigSpec.IntValue NOTIFICATION_Y_OFFSET = BUILDER_CLIENT
+            .comment("Vertical offset of the caught fish notification")
+            .translation("starcatcher.configuration.notification_y_offset")
+            .defineInRange("notification_y_offset", 0, -10000, 10000);
 
-    ModConfigSpec.BooleanValue ENABLE_MISS_SOUND = BUILDER_CLIENT
-            .comment("Should missing a sweet-spot play the miss sound")
-            .translation("starcatcher.configuration.enable_miss_sound")
-            .define("enable_miss_sound", true);
+    ModConfigSpec.DoubleValue NOTIFICATION_SCALE = BUILDER_CLIENT
+            .comment("Scale of the caught fish notification")
+            .translation("starcatcher.configuration.notification_scale")
+            .defineInRange("notification_scale", 1d, 0.1, 6);
 
+    ModConfigSpec.IntValue ANNOUNCEMENT_X_OFFSET = BUILDER_CLIENT
+            .pop()
+            .translation("starcatcher.configuration.ui_announcement")
+            .push("announcement")
+            .comment("Horizontal offset of the tournament announcement")
+            .translation("starcatcher.configuration.announcement_x_offset")
+            .defineInRange("announcement_x_offset", 0, -10000, 10000);
+
+    ModConfigSpec.IntValue ANNOUNCEMENT_Y_OFFSET = BUILDER_CLIENT
+            .comment("Vertical offset of the tournament announcement")
+            .translation("starcatcher.configuration.announcement_y_offset")
+            .defineInRange("announcement_y_offset", 0, -10000, 10000);
+
+    ModConfigSpec.DoubleValue ANNOUNCEMENT_SCALE = BUILDER_CLIENT
+            .comment("Scale of the tournament announcement")
+            .translation("starcatcher.configuration.announcement_scale")
+            .defineInRange("announcement_scale", 1d, 0.1, 6);
 
     //overlays
     ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = BUILDER_CLIENT

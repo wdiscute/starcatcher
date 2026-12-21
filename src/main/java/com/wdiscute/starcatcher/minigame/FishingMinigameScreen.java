@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.*;
 import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.fish.Rarity;
+import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.Nikdo53Modifier;
@@ -255,6 +256,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         int centerX = width / 2;
         int centerY = height / 2;
+
+        //bounds for the settings screen outline
+        SettingsScreen.MINIGAME.setBounds(g, centerX - 150, centerY - 58, 182, 114);
 
         boolean shouldDarken = modifiers.stream().anyMatch(o -> o.shouldDarkenWheel(this));
 

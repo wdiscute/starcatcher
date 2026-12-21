@@ -159,6 +159,13 @@ public class NotificationLayer implements LayeredDraw.Layer
         int x = g.guiWidth() / 2;
         int y = g.guiHeight() / 4;
 
+        //offset and scale from the config
+        float scale = SCConfig.ANNOUNCEMENT_SCALE.get().floatValue();
+        g.pose().pushPose();
+        g.pose().translate(x + SCConfig.ANNOUNCEMENT_X_OFFSET.get(), y + SCConfig.ANNOUNCEMENT_Y_OFFSET.get(), 0);
+        g.pose().scale(scale, scale, 1);
+        g.pose().translate(-x, -y, 0);
+
         //tournament name, triple size
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
@@ -174,9 +181,20 @@ public class NotificationLayer implements LayeredDraw.Layer
         ScreenUtils.centeredText(g, font, Component.translatable(status), 0, 0, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
         g.pose().popPose();
 
-        if (!announcementEnded) return;
+        //bounds for the settings screen outline
+        int w = Math.max(font.width(announcementName) * 3, font.width(Component.translatable(status)) * 2);
+        int h = 47;
+        if (announcementEnded)
+            h = 60;
+        SettingsScreen.ANNOUNCEMENT.setBounds(g, x - w / 2f - 2, y - 2, w + 4, h + 2);
 
-        //winner in golden
+        //winner in golden, only when it ended
+        if (!announcementEnded)
+        {
+            g.pose().popPose();
+            return;
+        }
+
         if (announcementWinner == null)
         {
             ScreenUtils.centeredText(g, font, Component.translatable("gui.starcatcher.tournament.announcement.no_winner"), x, y + 51, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
@@ -191,6 +209,8 @@ public class NotificationLayer implements LayeredDraw.Layer
 
             ScreenUtils.centeredText(g, font, line, x, y + 51, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);
         }
+
+        g.pose().popPose();
     }
 
     //1h 2m 3s, leaves out the hours and minutes when they're 0
@@ -235,6 +255,13 @@ public class NotificationLayer implements LayeredDraw.Layer
         if (gui.overlayMessageTime > 0)
             y -= 12;
 
+        //offset and scale from the config
+        float configScale = SCConfig.NOTIFICATION_SCALE.get().floatValue();
+        g.pose().pushPose();
+        g.pose().translate(x + SCConfig.NOTIFICATION_X_OFFSET.get(), y + SCConfig.NOTIFICATION_Y_OFFSET.get(), 0);
+        g.pose().scale(configScale, configScale, 1);
+        g.pose().translate(-x, -y, 0);
+
         //fish
         float scale = alpha / 255f;
         g.pose().pushPose();
@@ -258,6 +285,17 @@ public class NotificationLayer implements LayeredDraw.Layer
         if (perfectCatch)
             renderMotionText(g, Tooltips.resolveTagsToComponentFromTranslationKey("gui.starcatcher.perfect_catch"), x, perfectY, FastColor.ARGB32.color(alpha, SCColors.PERFECT_CATCH));
 
+        //bounds for the settings screen outline
+        int top = y - 34;
+        if (newRecord)
+            top = y - 47;
+        if (fishOfTheDay)
+            top = y - 47;
+        if (perfectCatch)
+            top = perfectY;
+        int w = Math.max(font.width(name), font.width(sizeAndWeight) + 6 + font.width(tournamentScore));
+        SettingsScreen.NOTIFICATION.setBounds(g, x - w / 2f - 2, top - 2, w + 4, y + 7 - top);
+
         //fish of the day, same spot as the perfect catch text
         if (fishOfTheDay)
             ScreenUtils.centeredText(g, font, header, x, y - 47, FastColor.ARGB32.color(alpha, SCColors.WHITE), true);
@@ -278,6 +316,8 @@ public class NotificationLayer implements LayeredDraw.Layer
             ScreenUtils.text(g, font, sizeAndWeight, x - totalWidth / 2, y - 4, FastColor.ARGB32.color(alpha, SCColors.TOOLTIP_GRAY), true);
             ScreenUtils.text(g, font, tournamentScore, x - totalWidth / 2 + sizeWidth + 6, y - 4, FastColor.ARGB32.color(alpha, SCColors.SCORE_UP), true);
         }
+
+        g.pose().popPose();
     }
 
     //centered text with libtooltips' <ltbob> motion, its mixin only animates tooltips so the letters are drawn here

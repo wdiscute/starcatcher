@@ -127,6 +127,9 @@ public class FishRadarLayer implements LayeredDraw.Layer
         for (int i = 0; i < rows; i++)
             EXTRA_ROW.render(g, uiX, uiY + i * 18 + 66);
 
+        //bounds for the settings screen outline
+        SettingsScreen.RADAR.setBounds(g, uiX, uiY, 101, 70 + rows * 18);
+
         int animationFrame = ((int) (System.currentTimeMillis() / 100 % 32 + 1));
         new ScreenUtils.Image(
                 Starcatcher.rl("textures/gui/fish_radar/radar_animation" + animationFrame + ".png"),
