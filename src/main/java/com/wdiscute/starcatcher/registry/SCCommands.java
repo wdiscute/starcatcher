@@ -288,9 +288,12 @@ public interface SCCommands
 
                 //starcatcher spawn_entities
                 .then(Commands.literal("spawn_entities")
-                        .executes(c ->
-                                spawnAllEntities(
-                                        c.getSource().getPlayerOrException()
+                        .then(Commands.argument("alive", BoolArgumentType.bool())
+                                .executes(c ->
+                                        spawnAllEntities(
+                                                c.getSource().getPlayerOrException(),
+                                                BoolArgumentType.getBool(c, "alive")
+                                        )
                                 )
                         )
                 )
@@ -512,8 +515,7 @@ public interface SCCommands
                 return null;
             }
             if (def instanceof String) return input;
-        }
-        catch (NumberFormatException ignored)
+        } catch (NumberFormatException ignored)
         {
         }
 
@@ -771,7 +773,7 @@ public interface SCCommands
         return 0;
     }
 
-    private static int spawnAllEntities(ServerPlayer player)
+    private static int spawnAllEntities(ServerPlayer player, boolean alive)
     {
         List<DeferredHolder<Item, ? extends Item>> list = SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().toList();
 
@@ -790,7 +792,8 @@ public interface SCCommands
                     FishEntity fishEntity = SCEntities.FISH.get().create(player.level());
                     fishEntity.setFish(list.get(index).get().getDefaultInstance());
                     fishEntity.moveTo(player.position().add(new Vec3(x * 1.5f, 0, y * 1.5f)));
-                    fishEntity.setNoAi(true);
+                    if (!alive)
+                        fishEntity.setNoAi(true);
                     player.level().addFreshEntity(fishEntity);
                 }
             }
@@ -885,7 +888,9 @@ public interface SCCommands
         {
             FishProperties fpToFish = available.get(Utils.r.nextInt(available.size()));
             //practice minigame, the result is ignored
-            FishApi.startMinigame(player, fpToFish, List.of(), o -> {});
+            FishApi.startMinigame(player, fpToFish, List.of(), o ->
+            {
+            });
         }
         else
         {
@@ -904,7 +909,9 @@ public interface SCCommands
         {
             //practice minigame, the result is ignored
             ItemStack treasure = FishApi.getTreasure(player, optional.get(), List.of());
-            FishApi.startMinigame(player, optional.get(), treasure, List.of(), o -> {});
+            FishApi.startMinigame(player, optional.get(), treasure, List.of(), o ->
+            {
+            });
             return 1;
         }
         else
