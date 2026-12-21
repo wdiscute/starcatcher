@@ -55,6 +55,7 @@ import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -122,6 +123,8 @@ public class SCClientEvents
         EntityRenderers.register(SCEntities.FISHING_BOB.get(), FishingBobRenderer::new);
         EntityRenderers.register(SCEntities.BROKEN_BOTTLE.get(), ThrownItemRenderer::new);
         EntityRenderers.register(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
+        EntityRenderers.register(SCEntities.THROWN_BAIT.get(), ThrownItemRenderer::new);
+        EntityRenderers.register(SCEntities.BAIT.get(), NoopRenderer::new);
         EntityRenderers.register(SCEntities.FISH.get(), FishRenderer::new);
         EntityRenderers.register(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
         EntityRenderers.register(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);

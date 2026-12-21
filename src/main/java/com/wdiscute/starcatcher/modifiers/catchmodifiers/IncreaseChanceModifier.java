@@ -17,7 +17,7 @@ import java.util.List;
 
 public class IncreaseChanceModifier extends AbstractCatchModifier
 {
-    final ResourceLocation rl;
+    public final ResourceLocation rl;
     final int extraChance;
 
     public static final MapCodec<IncreaseChanceModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->

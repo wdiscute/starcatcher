@@ -109,7 +109,7 @@ public interface SCItems
     DeferredItem<Item> MURKWATER_BAIT = ITEMS.registerItem("murkwater_bait", BasicItem::new);
     DeferredItem<Item> LEGENDARY_BAIT = ITEMS.registerItem("legendary_bait", BasicItem::new);
     DeferredItem<Item> METEOROLOGICAL_BAIT = ITEMS.registerItem("meteorological_bait", BasicItem::new);
-    DeferredItem<Item> TARGETED_BAIT = ITEMS.registerItem("targeted_bait", BasicItem::new);
+    DeferredItem<Item> TARGETED_BAIT = ITEMS.registerItem("targeted_bait", TargetedBaitItem::new);
 
 
     //tackle templates

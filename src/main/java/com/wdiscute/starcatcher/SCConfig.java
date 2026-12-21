@@ -420,7 +420,12 @@ public interface SCConfig
     ModConfigSpec.EnumValue<Rarity> NATURAL_SPAWNING_MAX_RARITY = BUILDER_SERVER
             .comment("Highest rarity that can spawn naturally")
             .translation("starcatcher.configuration.natural_spawning_max_rarity")
-            .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON);
+            .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON, Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY);
+
+    ModConfigSpec.BooleanValue ENABLE_TARGETED_BAIT_THROWING = BUILDER_SERVER
+            .comment("Right clicking targeted bait throws it, spawning its fish when it lands on water or lava")
+            .translation("starcatcher.configuration.enable_targeted_bait_throwing")
+            .define("enable_targeted_bait_throwing", true);
 
 
     ModConfigSpec SPEC_SERVER = BUILDER_SERVER.pop().build();

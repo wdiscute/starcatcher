@@ -547,6 +547,8 @@
   "starcatcher.configuration.enable_natural_spawning.tooltip" : "Bucketable fish spawn naturally in water and lava where they can be caught",
   "starcatcher.configuration.natural_spawning_max_rarity" : "Natural Spawning Max Rarity",
   "starcatcher.configuration.natural_spawning_max_rarity.tooltip" : "Highest rarity that can spawn naturally",
+  "starcatcher.configuration.enable_targeted_bait_throwing" : "Enable Targeted Bait Throwing",
+  "starcatcher.configuration.enable_targeted_bait_throwing.tooltip" : "Right clicking targeted bait throws it, spawning its fish when it lands on water or lava",
   "starcatcher.configuration.hide_treasures" : "Hide Treasures",
   "starcatcher.configuration.hide_treasures.tooltip" : "Hides the treasure item during minigame",
   "starcatcher.configuration.hide_catches" : "Hide Catches",
@@ -574,6 +576,8 @@
   "entity.starcatcher.fish.no_model" : "%s does not have a model made! Summoning fish through the fish item is a creative-only feature. Do not report this to the developer if the fish was summoned in creative mode.",
   "item.starcatcher.fish.spawned_creative" : "[Creative Only] Spawned fish from item",
   "entity.starcatcher.tackle_box_boat" : "Tackle Box Boat",
+  "entity.starcatcher.thrown_bait" : "Targeted Bait",
+  "entity.starcatcher.bait" : "Bait",
 
   "gui.starcatcher.bait_out" : "You've run out of bait...",
   "gui.starcatcher.bait_running_low" : "Your bait is running low...",
