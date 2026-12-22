@@ -70,6 +70,9 @@ public class FishCrateRenderer implements BlockEntityRenderer<FishCrateBlockEnti
             //head facing outwards
             float yaw = -135 + random.nextFloat() * 90;
             float pitch = 15 + random.nextFloat() * 25;
+            //a third have the head down
+            if (random.nextInt(3) == 0)
+                pitch = -pitch;
             float roll = random.nextFloat() * 120 - 60;
 
             poseStack.pushPose();
@@ -139,7 +142,7 @@ public class FishCrateRenderer implements BlockEntityRenderer<FishCrateBlockEnti
 
     private void renderFish(ItemStack fish, float pitch, float roll, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
     {
-        //head up
+        //head up or down
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
         poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
 

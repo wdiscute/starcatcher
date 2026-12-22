@@ -61,9 +61,8 @@ public class ScoreRestriction extends AbstractFishRestriction
     {
         Player player = RarityCountRestriction.getPlayer(entity);
 
-        //no player to check the score of, fish entities are not restricted but anything else is
-        if (player == null)
-            return context.equals(Context.FISH_ENTITY) ? 0 : -9999;
+        //no player to check the score of
+        if (player == null) return -9999;
 
         //min and max are inclusive
         int score = FishCaughtCounter.getAnglerScore(player);

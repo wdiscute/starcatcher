@@ -65,7 +65,7 @@ public class LightLevelRestriction extends AbstractFishRestriction
         if (level.isClientSide) level.updateSkyBrightness();
 
         int lightLevel = level.getMaxLocalRawBrightness(entity.blockPosition());
-        if (lightLevel > minLight && lightLevel < maxLight)
+        if (lightLevel >= minLight && lightLevel <= maxLight)
             return 0;
         else
             return -9999;
@@ -102,7 +102,7 @@ public class LightLevelRestriction extends AbstractFishRestriction
     public MutableComponent getNonOverriddenDescription(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         if (minLight != Integer.MIN_VALUE && maxLight != Integer.MAX_VALUE)
-            return Component.literal("> " + minLight + ", < " + maxLight);
+            return Component.literal(minLight + " - " + maxLight);
 
         if (minLight != Integer.MIN_VALUE && maxLight == Integer.MAX_VALUE)
             return Component.translatable("gui.guide.above", minLight);

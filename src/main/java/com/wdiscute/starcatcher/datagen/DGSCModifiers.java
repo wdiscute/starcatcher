@@ -238,14 +238,6 @@ public class DGSCModifiers
                 new IgnoreWeatherRestrictionsModifier(1f, "")
         ), false);
 
-
-        //angler's hat (artifacts / reliquified artifacts compat)
-        //modifiers.add(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("artifacts", "anglers_hat")),
-        //        List.of(
-        //                new AnglersHatModifier("")
-        //        ), false);
-
-
         //hats
         modifiers.add(SCBlocks.FISHERMAN_HAT_CYAN.asItem().builtInRegistryHolder(),
                 List.of(
