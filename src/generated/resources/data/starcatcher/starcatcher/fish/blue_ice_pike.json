@@ -15,7 +15,7 @@
     "modifiers": [
       {
         "type": "starcatcher:freeze_on_miss",
-        "length": 140,
+        "length": 80,
         "rampTime": 10
       }
     ],

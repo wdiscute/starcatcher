@@ -238,7 +238,7 @@ public record Difficulty(
 
     public static Difficulty HARD_FROZEN = new Difficulty(
             100, 11, 20, 1,
-            List.of(new FreezeOnMissModifier(140, 10, "")),
+            List.of(new FreezeOnMissModifier(80, 10, "")),
             SweetSpot.FROZEN, SweetSpot.THIN);
 
     public static Difficulty HARD_MIRAGE = new Difficulty(

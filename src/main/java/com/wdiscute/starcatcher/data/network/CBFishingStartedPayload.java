@@ -58,6 +58,10 @@ public record CBFishingStartedPayload(FishProperties fp, MaybeStack treasure,
                 .map(o -> (AbstractMinigameModifier) o)
                 .toList();
 
+        //the old minigame was already canceled by the server
+        if (Minecraft.getInstance().screen instanceof FishingMinigameScreen fms)
+            fms.resultSent = true;
+
         //start minigame
         Minecraft.getInstance().setScreen(new FishingMinigameScreen(data.fp(), data.treasure.toStack(), extraModifiers, tackleSkin));
     }

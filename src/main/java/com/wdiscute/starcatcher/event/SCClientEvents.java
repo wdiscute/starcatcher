@@ -62,6 +62,7 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -74,6 +75,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -106,6 +108,18 @@ public class SCClientEvents
     {
         //leaderboard of the world being left
         FishingGuideScreen.leaderboards = Map.of();
+    }
+
+    //villager sounds are sent by the server, each client can turn them off
+    @SubscribeEvent
+    public static void playSound(PlaySoundEvent event)
+    {
+        if (event.getSound() == null) return;
+
+        ResourceLocation rl = event.getSound().getLocation();
+        boolean villagerSound = rl.equals(SCSounds.TACKLE_SKIN_CATCH.get().getLocation()) || rl.equals(SCSounds.TACKLE_SKIN_FAIL.get().getLocation());
+        if (villagerSound && !SCConfig.ENABLE_VILLAGER_SOUNDS.get())
+            event.setSound(null);
     }
 
     @SubscribeEvent

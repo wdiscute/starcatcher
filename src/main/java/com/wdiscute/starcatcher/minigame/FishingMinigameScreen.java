@@ -69,6 +69,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public int gracePeriod = Integer.MAX_VALUE;
 
+    //true after the first hit input
+    public boolean started = false;
+
     public float handleSpeed;
     public float handleBaseSpeed;
 
@@ -104,7 +107,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     protected final List<ActiveSweetSpot> spotsToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
 
     //only one result is sent per minigame, closing after a win doesn't send a fail
-    protected boolean resultSent = false;
+    public boolean resultSent = false;
 
     protected final List<AbstractCatchModifier> catchModifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiers = new ArrayList<>();
@@ -188,7 +191,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public void addModifier(AbstractMinigameModifier mod)
     {
-        if (!mod.removed) this.modifiersToAdd.add(mod);
+        this.modifiersToAdd.add(mod);
     }
 
     public void addUniqueModifier(AbstractMinigameModifier mod)
@@ -196,7 +199,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         //only adds if there's not a modifier of the same class already present
         if (modifiers.stream().noneMatch(m -> m.getClass() == mod.getClass()))
         {
-            if (!mod.removed) this.modifiersToAdd.add(mod);
+            this.modifiersToAdd.add(mod);
         }
     }
 
@@ -230,12 +233,14 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTickNeo)
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float frameDelta)
     {
         if (renderBlur)
-            super.renderBackground(g, mouseX, mouseY, partialTickNeo);
+            super.renderBackground(g, mouseX, mouseY, frameDelta);
 
-        final float partialTick = PartialTickHelper.INSTANCE.getPartialTicks(minecraft.level);
+        //progress between the last tick and the next, 0 to 1 (frameDelta is ticks since the last frame)
+        //porting: 1.20.1 is minecraft.getFrameTime(), 26.x is minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)
+        final float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
 
         PoseStack poseStack = g.pose();
         partial = partialTick;
@@ -292,7 +297,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         //render wheel second layer
         if (shouldDarken)
-            ScreenUtils.setColorF(0.5f, 0.5f, 0.5f, 1);
+            ScreenUtils.setColorF(1, 0.5f, 0.5f, 0.5f);
         wheels.render(g, centerX - 32, centerY - 32, 64, 0, 64, 64);
 
         //render handle
@@ -310,7 +315,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         rod.render(g, centerX - 118, centerY - 116 + (flip ? 130 : 0),
                 16, 0, 96, 112);
 
-        progressSmooth += ((progress - progressSmooth) / 6) * partialTickNeo;
+        progressSmooth += ((progress - progressSmooth) / 6) * frameDelta;
 
         float yoffset = progressSmooth == 0 ? 0 : (progressSmooth / (float) hp * 77);
 
@@ -605,6 +610,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public void inputPressed()
     {
+        started = true;
         if (gracePeriod > 0) gracePeriod = 0;
 
         Minecraft.getInstance().player.swing(handToSwing, true);
@@ -623,8 +629,12 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             if (ass.canHit && doDegreesOverlapWithLeeway(getHandlePosPrecise(), ass.pos, ass.thickness / 2)
                 && modifiers.stream().allMatch(o -> o.canHitSpot(this, ass)))
             {
-                //trigger modifiers on-hit, cancel if any returns true
-                modifiers.forEach(o -> o.onHit(this, ass));
+                //trigger modifiers on-hit, skip this spot if any returns true
+                if (modifiers.stream().anyMatch(o -> o.onHit(this, ass))) continue;
+
+                //add the spot's own modifiers, unless already active
+                for (AbstractMinigameModifier mod : ass.modifiers)
+                    if (!modifiers.contains(mod)) addModifier(mod);
 
                 consecutiveHits++;
                 hitSomething = true;
@@ -662,9 +672,15 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public static boolean doDegreesOverlapWithLeeway(float degrees1, float degrees2, int leeway)
     {
-        boolean b = Math.abs(degrees2 - degrees1) < (float) leeway;
-        boolean b2 = Math.abs(degrees2 - degrees1) > 360 - ((float) leeway);
-        return b || b2;
+        //shortest way around the wheel
+        float distance = Math.abs(degrees2 - degrees1) % 360;
+        if (distance > 180) distance = 360 - distance;
+        return distance < leeway;
+    }
+
+    public boolean shouldPlayHitSound()
+    {
+        return SCConfig.ENABLE_HIT_SOUNDS.get() && modifiers.stream().noneMatch(o -> o.skipHitSound(this));
     }
 
     @Override
@@ -737,7 +753,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             if (progressSmooth > hp)
             {
                 //if completed treasure minigame, or is a perfect catch with the mossy hook
-                boolean awardTreasure = treasureProgress > 100 || modifiers.stream().anyMatch(o -> o.forceAwardTreasure(this));
+                boolean awardTreasure = treasureProgress >= 100 || modifiers.stream().anyMatch(o -> o.forceAwardTreasure(this));
 
                 tackleSkin.onSuccessfulMinigame(Minecraft.getInstance().player);
 
@@ -756,6 +772,21 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
         this.minecraft.popGuiLayer();
+    }
+
+    //another screen replaced the minigame, counts as a fail
+    @Override
+    public void removed()
+    {
+        super.removed();
+
+        if (isSettingsScreen()) return;
+
+        //disconnected
+        if (minecraft.getConnection() == null) return;
+        if (!minecraft.getConnection().getConnection().isConnected()) return;
+
+        sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
     }
 
     protected void sendResult(SBFishingCompletedPayload payload)

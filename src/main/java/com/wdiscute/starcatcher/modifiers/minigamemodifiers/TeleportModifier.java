@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.modifiers.minigamemodifiers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -87,7 +86,7 @@ public class TeleportModifier extends AbstractMinigameModifier
     {
         super.renderBackground(instance, guiGraphics, partialTick, width, height);
 
-        int layers = (int) instance.modifierData.getOrDefault(Starcatcher.rl("multi_layer_modifier"), 0);
+        int layers = (int) instance.modifierData.getOrDefault(Starcatcher.rl("multi_layer"), 0);
 
         float increase = layers * 0.22f + 1;
 

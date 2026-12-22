@@ -62,7 +62,7 @@ public class BounceBackModifier extends AbstractMinigameModifier
             //set progress to 10 to not lose instantly again
             instance.progress = 10;
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_BOUNCE_BACK.get());
-            removed = true;
+            bounced = true;
             return true;
         }
 

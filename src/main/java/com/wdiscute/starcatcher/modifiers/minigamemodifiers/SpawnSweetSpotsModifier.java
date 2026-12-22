@@ -43,6 +43,7 @@ public class SpawnSweetSpotsModifier extends AbstractMinigameModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
+        tickCooldownToWaitUntilCanAddAnother = 0;
     }
 
     @Override
@@ -60,6 +61,7 @@ public class SpawnSweetSpotsModifier extends AbstractMinigameModifier
         {
             tickCooldownToWaitUntilCanAddAnother = instance.tickCount + cooldown;
             ActiveSweetSpot activeSweetSpot = new ActiveSweetSpot(instance, sweetSpot);
+            if (sudokuVanish) activeSweetSpot.shouldSudokuOnVanish = true;
             instance.addSweetSpot(activeSweetSpot);
         }
     }

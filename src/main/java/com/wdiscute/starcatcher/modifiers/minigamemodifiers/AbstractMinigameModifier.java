@@ -67,7 +67,7 @@ public abstract class AbstractMinigameModifier implements Modifier
     /**
      * Runs right before the sweetSpotBehaviour hit
      *
-     * @return whether the hit should be cancelled
+     * @return whether the hit should be cancelled, the spot is skipped and it's a miss if no other spot is hit
      */
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {

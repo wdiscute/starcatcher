@@ -254,5 +254,6 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("disable_miss_sounds"), DisableMissSoundsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("disable_hit_sounds"), DisableHitSoundsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("flip_sweetspots_on_miss"), FlipSweetSpotsOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("move_sweetspots_on_miss"), MoveSweetSpotsOnMissModifier.CODEC);
     }
 }

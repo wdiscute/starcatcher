@@ -46,11 +46,16 @@ public class FreezeOnMissModifier extends AbstractMinigameModifier
             if(modifier instanceof FreezeHandleModifier fpwam)
             {
                 fpwam.tickCount = 0;
+                fpwam.length = length;
                 return;
             }
         }
 
-        instance.addModifier(new FreezeHandleModifier(40, 10));
+        //default ramp time
+        int ramp = rampTime;
+        if (ramp < 1) ramp = 10;
+
+        instance.addModifier(new FreezeHandleModifier(length, ramp));
     }
 
     @Override

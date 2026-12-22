@@ -9,7 +9,6 @@ import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
 public class AdjustPenaltyModifier extends AbstractMinigameModifier
