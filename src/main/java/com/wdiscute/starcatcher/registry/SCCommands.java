@@ -22,6 +22,7 @@ import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
+import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.sky.StarSky;
@@ -52,6 +53,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.command.EnumArgument;
 import org.jetbrains.annotations.Nullable;
@@ -285,6 +287,15 @@ public interface SCCommands
                         )
                 )
 
+
+                //starcatcher give_messages
+                .then(Commands.literal("give_messages")
+                        .executes(c ->
+                                giveAllMessages(
+                                        c.getSource().getPlayerOrException()
+                                )
+                        )
+                )
 
                 //starcatcher spawn_entities
                 .then(Commands.literal("spawn_entities")
@@ -799,6 +810,21 @@ public interface SCCommands
             }
         }
 
+        return 0;
+    }
+
+    private static int giveAllMessages(ServerPlayer player)
+    {
+        List<FishProperties> list = FishApi.getMessages(player.level());
+
+        for (FishProperties fp : list)
+        {
+            ItemStack stack = new ItemStack(SCItems.MESSAGE.get());
+            SCDataComponents.set(stack, SCDataComponents.MESSAGE, SCDataComponents.getOrDefault(fp.catchInfo().fish().toStack(), SCDataComponents.MESSAGE, Message.DEFAULT));
+            ItemHandlerHelper.giveItemToPlayer(player, stack);
+        }
+
+        player.sendSystemMessage(Component.literal("Gave " + list.size() + " messages"));
         return 0;
     }
 

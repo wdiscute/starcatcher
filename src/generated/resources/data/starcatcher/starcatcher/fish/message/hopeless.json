@@ -88,6 +88,12 @@
           "rarity": "rare"
         }
       ]
+    },
+    {
+      "type": "starcatcher:caught_fish",
+      "fishes": [
+        "starcatcher:message/hopeful"
+      ]
     }
   ],
   "size_and_weight": {

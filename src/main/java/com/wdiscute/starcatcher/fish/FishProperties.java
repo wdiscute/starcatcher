@@ -78,7 +78,7 @@ public record FishProperties(
         if (catchInfo.alwaysSpawnEntity())
             return Component.translatable("entity." + catchInfo.entityToSpawn().getRegisteredName().replace(":", "."));
         else
-            return Component.translatable(catchInfo.fish().toStack().getDescriptionId());
+            return catchInfo.fish().toStack().getHoverName();
     }
 
     public ResourceLocation toLoc(Level level)

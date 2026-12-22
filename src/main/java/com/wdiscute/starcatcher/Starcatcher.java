@@ -17,6 +17,8 @@ import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.sellingbin.SCProcessors;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tooltips.SCLegendary;
+import com.wdiscute.starcatcher.tooltips.SCPlayer;
+import com.wdiscute.starcatcher.tooltips.SCShine;
 import com.wdiscute.starcatcher.tooltips.SCTooltipGradient;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -136,10 +138,10 @@ public class Starcatcher
 
             //register tooltip tag processors
             Tooltips.registerProcessor("scgolden",
-                    (t, s, e) -> SCTooltipGradient.process(t,
+                    (t, s, e) -> SCShine.shine(SCTooltipGradient.process(t,
                             Triple.of(202, 93, 5),
                             Triple.of(230, 204, 9)
-                    ));
+                    )));
 
             Tooltips.registerProcessor("sclegendary", SCLegendary::process);
 
@@ -175,6 +177,15 @@ public class Starcatcher
                             Triple.of(219, 91, 41),
                             Triple.of(219, 129, 41)
                     ));
+
+            Tooltips.registerProcessor("scolderangler",
+                    (t, s, e) -> SCTooltipGradient.process(t,
+                            Triple.of(0, 200, 150),
+                            Triple.of(20, 175, 225)
+                    ));
+
+            Tooltips.registerProcessor("scshine", SCShine::process);
+            Tooltips.registerProcessor("scplayer", SCPlayer::process);
         }
 
         public static Level getLevel()

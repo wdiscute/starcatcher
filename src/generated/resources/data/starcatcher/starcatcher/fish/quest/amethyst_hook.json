@@ -69,6 +69,12 @@
           "rarity": "epic"
         }
       ]
+    },
+    {
+      "type": "starcatcher:caught_fish",
+      "fishes": [
+        "starcatcher:message/amethyst_hook"
+      ]
     }
   ],
   "size_and_weight": {

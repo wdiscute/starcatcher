@@ -114,6 +114,12 @@
           "rarity": "legendary"
         }
       ]
+    },
+    {
+      "type": "starcatcher:caught_fish",
+      "fishes": [
+        "starcatcher:message/lava_1"
+      ]
     }
   ],
   "size_and_weight": {
