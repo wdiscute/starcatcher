@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
+import com.wdiscute.starcatcher.data.FishRestrictionModifier;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.utils.DataEntry;
 import com.wdiscute.utils.Utils;
@@ -36,4 +37,9 @@ public interface SCDataEntries
     DataEntry.MultiEntry<BonemealInteractionEntry> BONEMEAL_INTERACTION_ENTRY = DataEntry.MultiEntry
             .register(Starcatcher.rl("bonemeal_interaction_drops"), BonemealInteractionEntry.CODEC)
             .sync(BonemealInteractionEntry.STREAM_CODEC);
+
+    //adds and removes restrictions from fishes without overriding their json
+    DataEntry.MultiEntry<FishRestrictionModifier> FISH_RESTRICTION_MODIFIERS = DataEntry.MultiEntry
+            .register(Starcatcher.rl("fish_restriction_modifiers"), FishRestrictionModifier.CODEC)
+            .sync(ByteBufCodecs.fromCodecWithRegistries(FishRestrictionModifier.CODEC));
 }

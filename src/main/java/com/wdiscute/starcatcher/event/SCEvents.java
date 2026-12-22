@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
+import com.wdiscute.starcatcher.data.FishRestrictionModifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
@@ -258,6 +259,8 @@ public class SCEvents
                     return null;
                 }
         );
+
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SCBlockEntities.FISH_CRATE.get(), SidedInvWrapper::new);
     }
 
     @SubscribeEvent
@@ -364,6 +367,13 @@ public class SCEvents
         event.dataPackRegistry(
                 Starcatcher.FISH_REGISTRY_KEY, FishProperties.CODEC, FishProperties.CODEC,
                 builder -> builder.maxId(512));
+    }
+
+    @SubscribeEvent
+    public static void linkFishesToRegistry(TagsUpdatedEvent event)
+    {
+        event.getRegistryAccess().registry(Starcatcher.FISH_REGISTRY_KEY)
+                .ifPresent(registry -> registry.forEach(o -> FishRestrictionModifier.REGISTRIES.put(o, registry)));
     }
 
     @SubscribeEvent
@@ -551,6 +561,24 @@ public class SCEvents
                 CBLeaderboardPayload.TYPE,
                 CBLeaderboardPayload.STREAM_CODEC,
                 CBLeaderboardPayload::handle
+        );
+
+        registrar.playToClient(
+                CBFishCrateContentsPayload.TYPE,
+                CBFishCrateContentsPayload.STREAM_CODEC,
+                CBFishCrateContentsPayload::handle
+        );
+
+        registrar.playToClient(
+                CBFishCrateChangePayload.TYPE,
+                CBFishCrateChangePayload.STREAM_CODEC,
+                CBFishCrateChangePayload::handle
+        );
+
+        registrar.playToServer(
+                SBFishCrateClickPayload.TYPE,
+                SBFishCrateClickPayload.STREAM_CODEC,
+                SBFishCrateClickPayload::handle
         );
     }
 }

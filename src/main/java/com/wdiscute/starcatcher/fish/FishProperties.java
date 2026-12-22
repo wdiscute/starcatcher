@@ -45,7 +45,7 @@ public record FishProperties(
                     Codec.INT.fieldOf("base_chance").forGetter(FishProperties::baseChance),
                     SizeAndWeight.CODEC.fieldOf("size_and_weight").forGetter(FishProperties::sizeWeight),
                     Rarity.CODEC.fieldOf("rarity").forGetter(FishProperties::rarity),
-                    AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf().fieldOf("restrictions").forGetter(FishProperties::restrictions),
+                    AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf().fieldOf("restrictions").forGetter(o -> o.restrictions),
                     Difficulty.CODEC.fieldOf("difficulty").forGetter(FishProperties::dif),
                     Codec.BOOL.fieldOf("skips_minigame").forGetter(FishProperties::skipMinigame),
                     Codec.BOOL.fieldOf("has_guide_entry").forGetter(FishProperties::hasGuideEntry),
@@ -59,13 +59,20 @@ public record FishProperties(
             ByteBufCodecs.VAR_INT, FishProperties::baseChance,
             SizeAndWeight.STREAM_CODEC, FishProperties::sizeWeight,
             Rarity.STREAM_CODEC, FishProperties::rarity,
-            ByteBufCodecs.fromCodec(AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf()), FishProperties::restrictions,
+            ByteBufCodecs.fromCodec(AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf()), o -> o.restrictions,
             Difficulty.STREAM_CODEC, FishProperties::dif,
             ByteBufCodecs.BOOL, FishProperties::skipMinigame,
             ByteBufCodecs.BOOL, FishProperties::hasGuideEntry,
             Textures.STREAM_CODEC, FishProperties::textures,
             FishProperties::new
     );
+
+    //restrictions from the json with the fish restriction modifiers applied
+    @Override
+    public List<AbstractFishRestriction> restrictions()
+    {
+        return FishRestrictionModifier.apply(this, restrictions);
+    }
 
     @Override
     public @NotNull String toString()
