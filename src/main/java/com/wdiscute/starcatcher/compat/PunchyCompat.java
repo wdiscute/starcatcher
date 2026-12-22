@@ -14,9 +14,11 @@ import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -35,6 +37,9 @@ public class PunchyCompat
     public static final AnimationState tackleBoxOpenState = new AnimationState();
     public static final AnimationState tackleBoxCloseState = new AnimationState();
     public static boolean tackleBoxOpen;
+    public static float fishSwing;
+    public static float fishSwingSpeed;
+    public static long fishSwingTime;
 
     public static boolean isLoaded()
     {
@@ -135,6 +140,48 @@ public class PunchyCompat
         return false;
     }
 
+    private static void turnSwing(PoseStack ps, Player player, float partialTick)
+    {
+        if (!(player instanceof LocalPlayer lp)) return;
+
+        //lags a few degrees behind when turning
+        float lag = lp.getViewYRot(partialTick) - Mth.lerp(partialTick, lp.yBobO, lp.yBob);
+        ps.mulPose(Axis.YP.rotationDegrees(Math.clamp(lag * 0.22f, -9f, 9f)));
+
+        //bottom swings out from the hand
+        ps.mulPose(Axis.ZP.rotationDegrees(Math.clamp(-lag * 0.45f, -22f, 22f)));
+    }
+
+    private static void swingFish(PoseStack ps, Player player, float partialTick)
+    {
+        if (!(player instanceof LocalPlayer lp)) return;
+
+        //seconds since last drawn
+        long now = System.currentTimeMillis();
+        float seconds = (now - fishSwingTime) / 1000f;
+        fishSwingTime = now;
+
+        //start still when the fish is taken out
+        if (seconds > 0.5f)
+        {
+            fishSwing = 0;
+            fishSwingSpeed = 0;
+        }
+        seconds = Math.clamp(seconds, 0f, 0.05f);
+
+        //pushed out by turning
+        float lag = lp.getViewYRot(partialTick) - Mth.lerp(partialTick, lp.yBobO, lp.yBob);
+        float push = Math.clamp(-lag * 0.6f, -30f, 30f);
+
+        //pulled towards the push, slowed down over time
+        fishSwingSpeed += (push - fishSwing) * 50 * seconds;
+        fishSwingSpeed -= fishSwingSpeed * 3 * seconds;
+        fishSwing += fishSwingSpeed * seconds;
+
+        ps.mulPose(Axis.YP.rotationDegrees(-fishSwing * 0.5f));
+        ps.mulPose(Axis.ZP.rotationDegrees(fishSwing));
+    }
+
     private static boolean drawTackleBox(PunchyApi.ItemDraw draw, ItemStack stack)
     {
         if (!(draw.player() instanceof Player player)) return false;
@@ -148,12 +195,17 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //rotate with the player, level with the world when looking down with shaders on
+        //rotate with the player, level with the world when looking down, tilted with the camera when looking up
         boolean shaders = IrisCompat.isLoaded() && IrisCompat.isShaderPackInUse();
         if (shaders)
             ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, player.getViewXRot(draw.partialTick()))));
         else
+        {
             ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
+            ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, -player.getViewXRot(draw.partialTick()))));
+        }
+
+        turnSwing(ps, player, draw.partialTick());
 
         //handle pointing forward
         ps.mulPose(Axis.YP.rotationDegrees(180));
@@ -224,12 +276,17 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //rotate with the player, level with the world when looking down with shaders on
+        //rotate with the player, level with the world when looking down, tilted with the camera when looking up
         boolean shaders = IrisCompat.isLoaded() && IrisCompat.isShaderPackInUse();
         if (shaders)
             ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, player.getViewXRot(draw.partialTick()))));
         else
+        {
             ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(draw.partialTick())));
+            ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, -player.getViewXRot(draw.partialTick()))));
+        }
+
+        swingFish(ps, player, draw.partialTick());
 
         //side faces the camera
         ps.mulPose(Axis.YP.rotationDegrees(90));
