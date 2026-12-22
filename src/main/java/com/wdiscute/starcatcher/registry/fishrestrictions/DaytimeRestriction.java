@@ -63,9 +63,9 @@ public class DaytimeRestriction extends AbstractFishRestriction
         //skip if any modifiers have SkipsDaytimeRestriction interface
         if (context.equals(Context.FISHING))
         {
-            if (entity instanceof FishingBobEntity bob && bob.player != null)
+            if (entity instanceof FishingBobEntity bob)
             {
-                if (Modifier.getModifiers(bob.player).stream().anyMatch(
+                if (bob.modifiers.stream().anyMatch(
                         o -> o instanceof SkipsDaytimeRestriction sp && sp.shouldSkipDaytime(level)))
                     return 0;
             }

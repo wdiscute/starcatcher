@@ -68,7 +68,7 @@ public interface SCDataComponents
     //modifiers
     DeferredHolder<DataComponentType<?>, DataComponentType<List<Modifier>>> MODIFIERS = register(
             "modifiers",
-            builder -> builder.persistent(Modifier.CODEC.listOf()));
+            builder -> builder.persistent(Modifier.LENIENT_LIST_CODEC));
 
     DeferredHolder<DataComponentType<?>, DataComponentType<AbstractTackleSkin>> TACKLE_SKIN = register(
             "tackle_skin",

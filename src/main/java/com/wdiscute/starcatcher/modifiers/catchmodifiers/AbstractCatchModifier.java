@@ -104,7 +104,7 @@ public abstract class AbstractCatchModifier implements Modifier
 
     //called after the catch went through (not canceled) and the guide entry was awarded. rl can be null
     public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable ResourceLocation rl,
-                             int time, float percentile, boolean perfectCatch, boolean golden)
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
     {
     }
 

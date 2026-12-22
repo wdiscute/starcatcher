@@ -41,12 +41,6 @@ public class FishMessagesModifier extends AbstractCatchModifier
     }
 
     @Override
-    public void onAdd(FishingBobEntity fishingBobEntity)
-    {
-        super.onAdd(fishingBobEntity);
-    }
-
-    @Override
     public Pair<FishProperties, ResourceLocation> forceSelectFishIfNoNonFishAvailable(FishingBobEntity fbe)
     {
         //if passes the chance
@@ -78,7 +72,7 @@ public class FishMessagesModifier extends AbstractCatchModifier
 
     @Override
     public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable ResourceLocation rl,
-                             int time, float percentile, boolean perfectCatch, boolean golden)
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
     {
         //only player-written messages
         if (!Starcatcher.MISSINGNO.equals(rl)) return;

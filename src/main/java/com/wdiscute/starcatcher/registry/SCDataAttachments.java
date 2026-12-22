@@ -69,7 +69,7 @@ public interface SCDataAttachments
     Supplier<AttachmentType<List<Modifier>>> MODIFIERS = ATTACHMENT_TYPES.register(
             "modifiers", () ->
                     AttachmentType.builder(() -> List.<Modifier>of())
-                            .serialize(Modifier.CODEC.listOf())
+                            .serialize(Modifier.LENIENT_LIST_CODEC)
                             .sync(ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()))
                             .build()
     );

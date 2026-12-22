@@ -39,6 +39,7 @@ public class DGSCModifiers
 
                 new ExtraGoldenChanceModifier(0.01f, false, ""),
                 new ExtraGoldenChanceModifier(0.01f, true, ""),
+                new LuckAttributeModifier(0.1f, 50, ""),
 
                 new FishOfTheDayModifier(0.1f, 5, "")
         );

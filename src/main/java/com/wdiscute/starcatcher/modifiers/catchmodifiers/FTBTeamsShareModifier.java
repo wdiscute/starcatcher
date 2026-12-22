@@ -54,7 +54,7 @@ public class FTBTeamsShareModifier extends AbstractCatchModifier
     //unlocks the entry for every online teammate, doesn't share stats, time, size or weight
     @Override
     public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable ResourceLocation rl,
-                             int time, float percentile, boolean perfectCatch, boolean golden)
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
     {
         //checked here so the config can be changed without a reload
         if (!SCConfig.ENABLE_FTB_TEAM_SHARING.get()) return;

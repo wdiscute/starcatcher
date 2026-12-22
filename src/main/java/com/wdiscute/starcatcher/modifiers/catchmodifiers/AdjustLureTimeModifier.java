@@ -71,6 +71,12 @@ public class AdjustLureTimeModifier extends AbstractCatchModifier
         {
             float total = (minTicks + maxTicks) / 2;
 
+            //use the bite chance if the ticks are the same on average
+            if (total == 1)
+                total = 1 / randomness;
+
+            if (total == 1) return List.of();
+
             if (total > 2f)
                 return List.of(Component.translatable("tooltip.modifier.starcatcher.adjust_lure_time.big_increase"));
 

@@ -5,8 +5,11 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 public class ExtraExpBasedOnPerformanceModifier extends AbstractCatchModifier
 {
@@ -21,11 +24,11 @@ public class ExtraExpBasedOnPerformanceModifier extends AbstractCatchModifier
     }
 
     @Override
-    public void onSuccessfulMinigameCompletion(FishingBobEntity fbe, int time, boolean completedTreasure, boolean perfectCatch, int hits)
+    public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable ResourceLocation rl,
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
     {
-        super.onSuccessfulMinigameCompletion(fbe, time, completedTreasure, perfectCatch, hits);
         int hitsNonCheated = Math.min(hits, 20);
-        fbe.player.giveExperiencePoints(fbe.fpToFish.rarity().getXp() * (hitsNonCheated / 3) + 1);
+        player.giveExperiencePoints(fp.rarity().getXp() * (hitsNonCheated / 3) + 1);
     }
 
     @Override

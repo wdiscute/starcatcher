@@ -4,10 +4,14 @@ import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+
+import java.util.List;
 
 public enum Rarity implements StringRepresentable
 {
@@ -51,6 +55,27 @@ public enum Rarity implements StringRepresentable
     public int getAnglerScore()
     {
         return anglerScore;
+    }
+
+    //rarity names separated by commas, for tooltips
+    public static MutableComponent getNames(List<Rarity> rarities)
+    {
+        MutableComponent list = Component.empty();
+
+        for (int i = 0; i < rarities.size(); i++)
+        {
+            if (i > 0)
+            {
+                if (i == rarities.size() - 1)
+                    list.append(Component.translatable("tooltip.modifier.starcatcher.allowed_rarities.list_last_separator"));
+                else
+                    list.append(Component.translatable("tooltip.modifier.starcatcher.allowed_rarities.list_separator"));
+            }
+
+            list.append(Component.translatable("tooltip.modifier.starcatcher.rarity." + rarities.get(i).getSerializedName()));
+        }
+
+        return list;
     }
 
     public static boolean isGolden(ItemStack stack)

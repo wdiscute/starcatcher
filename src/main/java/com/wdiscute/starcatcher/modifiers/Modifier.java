@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.modifiers;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.*;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
@@ -79,16 +80,21 @@ public interface Modifier
     }
 
     Codec<Modifier> CODEC = ResourceLocation.CODEC
-            .dispatch(
-                    Modifier::getIdentifier,
+            .partialDispatch(
+                    "type",
+                    o -> DataResult.success(o.getIdentifier()),
                     rl ->
                     {
                         if (MODIFIERS.containsKey(rl))
-                            return MODIFIERS.get(rl);
+                            return DataResult.success(MODIFIERS.get(rl));
 
-                        throw new IllegalStateException("Modifier [" + rl + "] not found. Double check your spelling.");
+                        return DataResult.error(() -> "Modifier [" + rl + "] not found. Double check your spelling.");
                     }
             );
+
+    //skips modifiers that can't be read, used for modifiers saved on items and players
+    Codec<List<Modifier>> LENIENT_LIST_CODEC = CODEC.listOf().promotePartial(
+            o -> LogUtils.getLogger().warn("Starcatcher skipped a saved modifier: {}", o));
 
     static List<AbstractCatchModifier> getCatchModifiers(Player player)
     {
@@ -185,7 +191,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("quality_food"), QualityFoodModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("quality_food_roll"), QualityFoodRollModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("fish_of_the_day"), FishOfTheDayModifier.CODEC);
-        //Modifier.MODIFIERS.put(Starcatcher.rl("luck_attribute"), LuckAttributeModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("luck_attribute"), LuckAttributeModifier.CODEC);
 
         //others
         Modifier.MODIFIERS.put(Starcatcher.rl("increase_chance"), IncreaseChanceModifier.CODEC);

@@ -649,7 +649,7 @@
   "tooltip.modifier.starcatcher.cherry_bait": "Cherry grove fish will be more likely to bite",
   "tooltip.modifier.starcatcher.lush_bait": "Lush cave fish will be more likely to bite",
   "tooltip.modifier.starcatcher.sculk_bait": "Deep Dark fish will be more likely to bite",
-  "tooltip.modifier.starcatcher.dripstone_bait": "Dripstone Bait fish will be more likely to bite",
+  "tooltip.modifier.starcatcher.dripstone_bait": "Dripstone fish will be more likely to bite",
   "tooltip.modifier.starcatcher.murkwater_bait": "Swamp fish will be more likely to bite",
   "tooltip.modifier.starcatcher.legendary_bait": "Legendary fish will be more likely to bite",
 
@@ -657,6 +657,14 @@
   "tooltip.modifier.starcatcher.allowed_rarities": "You can only catch %s fish",
   "tooltip.modifier.starcatcher.allowed_rarities.list_last_separator": " and ",
   "tooltip.modifier.starcatcher.allowed_rarities.list_separator": ", ",
+  "tooltip.modifier.starcatcher.rarity.none": "none",
+  "tooltip.modifier.starcatcher.rarity.trash": "trash",
+  "tooltip.modifier.starcatcher.rarity.common": "common",
+  "tooltip.modifier.starcatcher.rarity.uncommon": "uncommon",
+  "tooltip.modifier.starcatcher.rarity.rare": "rare",
+  "tooltip.modifier.starcatcher.rarity.epic": "epic",
+  "tooltip.modifier.starcatcher.rarity.legendary": "legendary",
+  "tooltip.modifier.starcatcher.rarity.golden": "golden",
 
   "tooltip.modifier.starcatcher.extra_golden_chance.perfect": "Perfect catches are more likely to become golden",
   "tooltip.modifier.starcatcher.extra_golden_chance.perfect.shift": "Perfect catches are %s%% more likely to become golden",
@@ -763,10 +771,16 @@
   "tooltip.modifier.starcatcher.adjust_hp.shift": "Adjusts the hp of fish by %s%%",
 
   "tooltip.modifier.starcatcher.vanilla_fishing_loot": "Restores vanilla fishing loot",
+  "tooltip.modifier.starcatcher.skip_minigame": "Skips the minigame",
+  "tooltip.modifier.starcatcher.skip_minigame_if_trigger_found": "Skips the minigame when paired with the right tackle",
+  "tooltip.modifier.starcatcher.trigger_skip_minigame": "Lets certain tackle skip the minigame",
+  "tooltip.modifier.starcatcher.remove_base_fished_item": "You no longer reel in the fish itself",
+  "tooltip.modifier.starcatcher.force_select_fish": "A specific catch is more likely to bite",
+  "tooltip.modifier.starcatcher.force_select_fish_from_entry": "A specific catch is more likely to bite",
   "tooltip.modifier.starcatcher.skip_minigame_if_vanilla_bobber": "Skips minigame if equipped alongsides the Vanilla-flavoured Bobber",
 
 
-  "tooltip.modifier.starcatcher.luck_attribute": "Adjusts fish chance based on your luck",
+  "tooltip.modifier.starcatcher.luck_attribute": "The luckier you are, the more likely a golden fish is to bite",
 
   "tooltip.modifier.starcatcher.burn_on_miss": "Missing will cause your handle to light on fire",
   "tooltip.modifier.starcatcher.mycelium": "Missing or hitting anything but a leg grows mycelium on your handle, slowing it down. Hitting legs removes it",
@@ -794,6 +808,7 @@
   "tooltip.modifier.starcatcher.guarantee_new_fish_half": "An undiscovered fish is more likely to bite",
 
   "tooltip.modifier.starcatcher.extra_base_catch": "%s extra fish will come alongside your catch",
+  "tooltip.modifier.starcatcher.extra_base_catch.perfect": "%s extra fish will come alongside perfect catches",
   "tooltip.modifier.starcatcher.extra_base_catch.1": "One",
 
   "tooltip.tackle.starcatcher.kimbe": "Kimbe",

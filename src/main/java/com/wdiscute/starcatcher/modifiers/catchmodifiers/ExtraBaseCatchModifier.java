@@ -8,7 +8,6 @@ import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -38,7 +37,13 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
     @Override
     public List<Component> getNonOverriddenDescription(boolean shift)
     {
-        return List.of(Component.translatable("tooltip.modifier.starcatcher.extra_base_catch", I18n.exists("tooltip.modifier.number." + count) ? I18n.get("tooltip.modifier.number." + count) : count));
+        //number as a word if it has a translation
+        Component number = Component.translatableWithFallback("tooltip.modifier.number." + count, String.valueOf(count));
+
+        if (onlyForPerfectCatch)
+            return List.of(Component.translatable("tooltip.modifier.starcatcher.extra_base_catch.perfect", number));
+        else
+            return List.of(Component.translatable("tooltip.modifier.starcatcher.extra_base_catch", number));
     }
 
     @Override
@@ -46,6 +51,8 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
     {
         //return if non-fish aka trophy/secret/extra
         if (!FishApi.isFish(fp)) return List.of();
+
+        if (onlyForPerfectCatch && !perfectCatch) return List.of();
 
         List<ItemStack> list = new ArrayList<>();
 

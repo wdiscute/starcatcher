@@ -69,6 +69,8 @@ public class FishApi
      */
     public static Pair<FishProperties, ResourceLocation> getFP(FishingBobEntity fbe, Player player, List<AbstractCatchModifier> modifiers, ItemStack rod)
     {
+        modifiers.forEach(o -> o.onReelStart(fbe));
+
         //force select fish from modifiers
         for (AbstractCatchModifier modifier : modifiers)
         {
@@ -80,8 +82,6 @@ public class FishApi
 
         FishProperties fpToFish = null;
         ResourceLocation rlToAwardUponFishingComplete = null;
-
-        modifiers.forEach(o -> o.onReelStart(fbe));
 
         //if any non-fish (trophies, secrets, extras) is available, select it
         for (FishProperties fp : FishApi.getNonFishes(level))
@@ -434,7 +434,7 @@ public class FishApi
 
                 //trigger modifiers after the catch went through
                 for (AbstractCatchModifier modifier : fbe.modifiers)
-                    modifier.onFishCaught(fbe, player, fp, fbe.rlToAwardUponFishingComplete, time, percentile, perfectCatch, golden);
+                    modifier.onFishCaught(fbe, player, fp, fbe.rlToAwardUponFishingComplete, time, percentile, perfectCatch, golden, hits);
 
                 //add score to tournaments
                 TournamentHandler.addScore(player.getServer(), player.getUUID(), fp, fbe.rlToAwardUponFishingComplete, perfectCatch, percentile, time);
@@ -672,17 +672,22 @@ public class FishApi
         for (AbstractCatchModifier modifier : fbe.modifiers)
             fish = modifier.modifyBaseItem(fbe, player, fish, perfectCatch, golden, percentile);
 
-        //store caught fish info data component
+        storeCaughtFishInfo(fish, fp, percentile, golden);
+        return fish;
+    }
+
+    //stores the size, weight, percentile and rarity on the fish
+    private static void storeCaughtFishInfo(ItemStack fish, FishProperties fp, float percentile, boolean golden)
+    {
         if (fp.hasGuideEntry() && SCConfig.SAVE_DATA_TO_ITEMS.get() && isFish(fp))
             SCDataComponents.set(fish, SCDataComponents.CAUGHT_FISH_INFO, fp.getCaughtFishInfo(percentile, golden));
-
-        return fish;
     }
 
     /**
      * Creates the fished item, taking bucketing into account.
      * The fish is bucketed if the bait is an empty bucket, the entry has a bucketed fish and it isn't golden.
-     * Consumes one bait (or the bucket, if bucketed). Starcatcher fish are stored inside a starcaught bucket with their caught info.
+     * Consumes one bait (or the bucket, if bucketed). Starcatcher fish are stored inside a starcaught bucket with their caught info,
+     * and every modifier's modifyBaseItem gets the bucket.
      */
     public static ItemStack makeItemStack(FishingBobEntity fbe, ItemStack rod, FishProperties fp, float percentile,
                                           boolean golden, Player player, boolean perfectCatch)
@@ -706,8 +711,13 @@ public class FishApi
 
         //starcatcher bucketed fish
         ItemStack bucket = StarcaughtBucket.getBucketForStack(baseFish).getDefaultInstance();
-        ItemStack fish = makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch);
-        SCDataComponents.set(bucket, SCDataComponents.BUCKETED_FISH, new MaybeStack(fish));
+        storeCaughtFishInfo(baseFish, fp, percentile, golden);
+        SCDataComponents.set(bucket, SCDataComponents.BUCKETED_FISH, new MaybeStack(baseFish));
+
+        //trigger modifiers with the bucket, the fish is inside
+        for (AbstractCatchModifier modifier : fbe.modifiers)
+            bucket = modifier.modifyBaseItem(fbe, player, bucket, perfectCatch, golden, percentile);
+
         return bucket;
     }
 

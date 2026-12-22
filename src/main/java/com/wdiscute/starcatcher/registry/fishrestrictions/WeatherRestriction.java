@@ -100,9 +100,9 @@ public class WeatherRestriction extends AbstractFishRestriction
                 return 0;
 
         //skip if any modifiers have skipsWeatherRestriction interface
-        if (context.equals(Context.FISHING) && entity instanceof FishingBobEntity bob && bob.player != null)
+        if (context.equals(Context.FISHING) && entity instanceof FishingBobEntity bob)
         {
-            if (Modifier.getModifiers(bob.player).stream().anyMatch(
+            if (bob.modifiers.stream().anyMatch(
                     o -> o instanceof SkipsWeatherRestriction sp && sp.shouldSkipWeather(level)))
                 return 0;
         }

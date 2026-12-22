@@ -5,63 +5,40 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
-import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
-import java.util.*;
 
 public class LuckAttributeModifier extends AbstractCatchModifier
 {
-    final Map<Rarity, Integer> map;
+    final float maxChance;
+    final float maxLuck;
 
     public static final MapCodec<LuckAttributeModifier> CODEC = RecordCodecBuilder.mapCodec((instance) ->
             instance.group(
-                    Codec.unboundedMap(Rarity.CODEC, Codec.INT).fieldOf("rarity_count_increase_times_luck")
-                            .forGetter(o -> o.map),
+                    Codec.FLOAT.optionalFieldOf("max_golden_chance", 0.1f).forGetter(o -> o.maxChance),
+                    Codec.FLOAT.optionalFieldOf("luck_for_max_chance", 50f).forGetter(o -> o.maxLuck),
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, LuckAttributeModifier::new));
 
-    public LuckAttributeModifier(Map<Rarity, Integer> map, String translationOverride)
+    public LuckAttributeModifier(float maxChance, float maxLuck, String translationOverride)
     {
         super(translationOverride);
-        this.map = map;
+        this.maxChance = maxChance;
+        this.maxLuck = maxLuck;
     }
 
     @Override
-    public List<FishProperties> modifyAvailablePool(FishingBobEntity fbe, List<FishProperties> available)
+    public boolean shouldBeGolden(FishingBobEntity fbe, int time, boolean treasure, boolean perfect, int hits)
     {
-        if(!fbe.player.getAttributes().hasAttribute(Attributes.LUCK)) return available;
-        AttributeInstance attribute = fbe.player.getAttribute(Attributes.LUCK);
-        if(attribute == null) return available;
-        double luck = attribute.getValue();
-        if(luck == 0d) return available;
+        float luck = fbe.player.getLuck();
+        if (luck <= 0) return false;
 
-        //list to return
-        List<FishProperties> list = new ArrayList<>();
+        //each point of luck adds less than the last, up to maxChance at maxLuck
+        float missing = 1 - Math.min(luck / maxLuck, 1);
+        float chance = maxChance * (1 - missing * missing);
 
-        //set to make sure we only run the logic once for each fp
-        Set<FishProperties> set = new HashSet<>();
-
-        for (FishProperties fp : available)
-        {
-            //add the fp being checked to keep the list at least the exact same
-            list.add(fp);
-
-            //skip if extra chance logic already ran for fp, skip
-            if(set.contains(fp)) continue;
-            set.add(fp);
-
-            //add X amount of extra fp based on map and luck level
-            int countToAdd = (int) (map.getOrDefault(fp.rarity(), 0) * luck);
-            for (int i = 0; i < countToAdd; i++)
-                list.add(fp);
-        }
-
-        return list;
+        return fbe.level().getRandom().nextFloat() < chance;
     }
 
     @Override
@@ -79,6 +56,6 @@ public class LuckAttributeModifier extends AbstractCatchModifier
     @Override
     public String toString()
     {
-        return "[LuckAttributeModifier@" + Integer.toHexString(hashCode()) + "] (map: " + map + ")";
+        return "[LuckAttributeModifier@" + Integer.toHexString(hashCode()) + "] (maxChance: " + maxChance + " / maxLuck: " + maxLuck + ")";
     }
 }
