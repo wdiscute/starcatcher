@@ -32,7 +32,7 @@ public class MechanicalBrassSnail<T extends Entity> extends EntityModel<T>
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition snail = partdefinition.addOrReplaceChild("snail", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -2.0F, -5.0F, 3.0F, 2.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
+		PartDefinition snail = partdefinition.addOrReplaceChild("snail", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -2.0F, -5.0F, 3.0F, 2.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 20.0F, 0.0F));
 		PartDefinition l_eye = snail.addOrReplaceChild("l_eye", CubeListBuilder.create().texOffs(36, 34).addBox(0.01F, -3.01F, -1.01F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.49F, -1.99F, -2.99F, 0.2597F, -0.0338F, 0.1265F));
 		PartDefinition r_eye = snail.addOrReplaceChild("r_eye", CubeListBuilder.create().texOffs(8, 37).addBox(-1.01F, -3.01F, -1.01F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.49F, -1.99F, -2.99F, 0.2597F, 0.0338F, -0.1265F));
 		PartDefinition tail = snail.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(36, 11).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 6.0F));

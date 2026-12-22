@@ -32,7 +32,7 @@ public class Cogtopus<T extends Entity> extends EntityModel<T>
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition octopus = partdefinition.addOrReplaceChild("octopus", CubeListBuilder.create(), PartPose.offset(0.0F, 19.5F, 0.3F));
+		PartDefinition octopus = partdefinition.addOrReplaceChild("octopus", CubeListBuilder.create(), PartPose.offset(0.0F, 15.5F, 0.3F));
 		PartDefinition body = octopus.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 10).addBox(-2.0F, -2.0F, 0.0F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)).texOffs(0, 16).addBox(-2.0F, -4.0F, -0.25F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)).texOffs(28, 26).addBox(1.02F, -3.5F, 0.25F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.01F)).texOffs(16, 29).addBox(-2.02F, -3.5F, 0.25F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.01F)), PartPose.offsetAndRotation(0.0F, 3.5F, -2.3F, -0.1745F, 0.0F, 0.0F));
 		PartDefinition cube_r1 = body.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(24, 28).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.75F, -1.5F, 1.5F, -0.0154F, -0.1739F, 0.0886F));
 		PartDefinition cube_r2 = body.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(28, 24).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.75F, -1.5F, 1.5F, -0.0154F, 0.1739F, -0.0886F));

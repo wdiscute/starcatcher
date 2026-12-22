@@ -33,7 +33,7 @@ public class Coggill<T extends Entity> extends SwimmingFishModel<T>
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition fish = partdefinition.addOrReplaceChild("fish", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, -1.0F));
+		PartDefinition fish = partdefinition.addOrReplaceChild("fish", CubeListBuilder.create(), PartPose.offset(0.0F, 18.0F, -1.0F));
 		PartDefinition body = fish.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.1213F, -6.6213F, 2.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 		PartDefinition Gear = body.addOrReplaceChild("Gear", CubeListBuilder.create(), PartPose.offset(-0.5F, -10.25F, 6.5F));
 		PartDefinition Half1 = Gear.addOrReplaceChild("Half1", CubeListBuilder.create(), PartPose.offset(-9.5F, -29.5F, -10.0F));
