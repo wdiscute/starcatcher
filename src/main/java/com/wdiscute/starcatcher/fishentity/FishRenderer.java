@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.fishentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.Starcatcher;
@@ -227,7 +228,7 @@ public class FishRenderer extends MobRenderer<FishEntity, EntityModel<FishEntity
         poseStack.pushPose();
         poseStack.translate(0, -0.2, 0);
 
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, o -> new FishVertexConsumer(buffer.getBuffer(o)), packedLight);
 
         poseStack.popPose();
     }
@@ -254,10 +255,19 @@ public class FishRenderer extends MobRenderer<FishEntity, EntityModel<FishEntity
     protected void setupRotations(FishEntity entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale)
     {
         super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+
+        //lies on its side out of water
+        if (model instanceof SwimmingFishModel<FishEntity> && !entity.isInWater() && !entity.isNoAi())
+        {
+            poseStack.translate(0.4f, 0.2f / scale + 0.1f, 0);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(90));
+        }
     }
 
-    public static void renderFishFromItem(ItemStack itemStack, MultiBufferSource buffer, PoseStack poseStack, int packedLight, int overlay, float swimTime)
+    public static void renderFishFromItem(ItemStack itemStack, MultiBufferSource bufferSource, PoseStack poseStack, int packedLight, int overlay, float swimTime)
     {
+        MultiBufferSource buffer = o -> new FishVertexConsumer(bufferSource.getBuffer(o));
+
         if (FishRenderer.map.containsKey(itemStack.getItem()))
         {
             Item item = itemStack.getItem();

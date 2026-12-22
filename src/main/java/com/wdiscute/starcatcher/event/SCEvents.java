@@ -5,9 +5,11 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.data.FishRestrictionModifier;
 import com.wdiscute.starcatcher.registry.*;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateItemHandler;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
@@ -69,6 +71,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -77,6 +80,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @EventBusSubscriber(modid = Starcatcher.MOD_ID)
 public class SCEvents
@@ -260,7 +266,7 @@ public class SCEvents
                 }
         );
 
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SCBlockEntities.FISH_CRATE.get(), SidedInvWrapper::new);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SCBlockEntities.FISH_CRATE.get(), (be, side) -> new FishCrateItemHandler(be));
     }
 
     @SubscribeEvent
@@ -295,6 +301,23 @@ public class SCEvents
     {
         TournamentHandler.tick(event);
         FishOfTheDay.tick(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void syncStructuresForLayers(PlayerTickEvent.Post event)
+    {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        if (sp.tickCount % 20 != 0) return;
+
+        List<ItemStack> stacks = new ArrayList<>(sp.getInventory().armor);
+        stacks.add(sp.getMainHandItem());
+        stacks.add(sp.getOffhandItem());
+        if (CuriosCompat.isLoaded())
+            stacks.addAll(CuriosCompat.getItems(sp));
+
+        //radar or tracker showing
+        if (stacks.stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER) || o.is(SCTags.HAS_TRACKER_LAYER)))
+            CBPlayerStructuresPayload.send(sp, false);
     }
 
     @SubscribeEvent

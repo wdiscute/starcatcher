@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateMenu;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxMenu;
 import com.wdiscute.starcatcher.tournament.StandMenu;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,9 @@ public interface SCMenuTypes
 
     Supplier<MenuType<TackleBoxMenu>> TACKLE_BOX =
             registerMenuType("tackle_box.png", TackleBoxMenu::new);
+
+    Supplier<MenuType<FishCrateMenu>> FISH_CRATE =
+            registerMenuType("fish_crate", FishCrateMenu::new);
 
     private static <T extends AbstractContainerMenu>DeferredHolder<MenuType<?>, MenuType<T>> registerMenuType(String name,
                                                                                                               IContainerFactory<T> factory) {

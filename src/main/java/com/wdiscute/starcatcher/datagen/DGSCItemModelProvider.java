@@ -133,6 +133,9 @@ public class DGSCItemModelProvider extends ItemModelProvider
         //aquarium
         simpleBlockItem(AQUARIUM.get());
 
+        //fish crate
+        simpleBlockItem(FISH_CRATE.get());
+
 
         //hats model, just parents to block
         simpleBlockItem(FISHERMAN_HAT_WHITE.get());

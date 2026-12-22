@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "N N",
+    "P P",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "starcatcher:fish_crate"
+  }
+}

@@ -401,6 +401,11 @@ public interface SCConfig
             .translation("starcatcher.configuration.max_tackle_box_fish_storage")
             .defineInRange("max_tackle_box_fish_storage", 99999, 0, 99999);
 
+    ModConfigSpec.IntValue MAX_FISH_CRATE_STORAGE = BUILDER_SERVER
+            .comment("Sets the maximum number of fish a fish crate can store")
+            .translation("starcatcher.configuration.max_fish_crate_storage")
+            .defineInRange("max_fish_crate_storage", 1000, 1, 10000);
+
     ModConfigSpec.IntValue AQUARIUM_FISH_MOVEMENT_COOLDOWN = BUILDER_SERVER
             .comment("Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top")
             .translation("starcatcher.configuration.aquarium_fish_movement_cooldown")

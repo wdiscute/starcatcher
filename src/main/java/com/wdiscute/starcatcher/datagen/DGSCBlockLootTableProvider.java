@@ -54,6 +54,14 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         dropSelf(AQUARIUM.get());
 
+        //keeps the fish
+        add(FISH_CRATE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(FISH_CRATE.get())
+                        .apply(CopyComponentsFunction
+                                .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(SCDataComponents.FISH_CRATE_FISHES.get())
+                        ))));
+
         dropSelf(DISPLAY.get());
 
         dropSelf(TROPHY_COPPER.get());
@@ -104,6 +112,7 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
         list.add(TROPHY_DIAMOND.get());
 
         list.add(AQUARIUM.get());
+        list.add(FISH_CRATE.get());
         list.add(DISPLAY.get());
 
         list.add(CLAM.get());

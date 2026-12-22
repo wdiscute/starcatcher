@@ -60,6 +60,7 @@ public interface SCCreativeModeTabs
                         .add(SCBlocks.DISPLAY)
                         .add(SCBlocks.TACKLE_BOX_CYAN)
                         .add(SCBlocks.AQUARIUM)
+                        .add(SCBlocks.FISH_CRATE)
                         .add(SCBlocks.OAK_FISH_PLAQUE)
                         .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR)
                         .add(SCItems.FISH_RADAR)

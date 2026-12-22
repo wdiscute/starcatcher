@@ -42,6 +42,8 @@ public class FishRadarLayer implements LayeredDraw.Layer
     int imageHeight = 160;
 
     long lastRefreshMS = 0;
+    long lastCuriosCheckMS = 0;
+    boolean cachedInCurios = false;
 
     Player player;
     ClientLevel level;
@@ -55,8 +57,10 @@ public class FishRadarLayer implements LayeredDraw.Layer
 
         lastRefreshMS = System.currentTimeMillis();
 
+        ItemStack rod = player.getMainHandItem().is(SCTags.RODS) ? player.getMainHandItem() : player.getOffhandItem();
+
         for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
-            if (fp.hasGuideEntry() && fp.calculateChance(player, player.level(), player.getMainHandItem(), AbstractFishRestriction.Context.RADAR) > 0)
+            if (fp.hasGuideEntry() && fp.calculateChance(player, player.level(), rod, AbstractFishRestriction.Context.RADAR) > 0)
                 fpsInArea.add(fp);
 
         fishesCaught.clear();
@@ -97,7 +101,15 @@ public class FishRadarLayer implements LayeredDraw.Layer
         //if any of the curios has the tag
         if (!shouldShow)
             if (CuriosCompat.isLoaded())
-                shouldShow = CuriosCompat.getItems(player).stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER));
+            {
+                //check curios every half a second
+                if (System.currentTimeMillis() > lastCuriosCheckMS + 500)
+                {
+                    lastCuriosCheckMS = System.currentTimeMillis();
+                    cachedInCurios = CuriosCompat.getItems(player).stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER));
+                }
+                shouldShow = cachedInCurios;
+            }
 
         //smoothly moves ui in and out of screen
         if (!shouldShow)

@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.registry;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlockEntity;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockEntity;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockEntity;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlockEntity;
@@ -33,6 +34,11 @@ public interface SCBlockEntities
     Supplier<BlockEntityType<AquariumBlockEntity>> AQUARIUM = BLOCK_ENTITIES.register("aquarium",
             () -> BlockEntityType.Builder.of(AquariumBlockEntity::new,
                     SCBlocks.AQUARIUM.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<FishCrateBlockEntity>> FISH_CRATE = BLOCK_ENTITIES.register("fish_crate",
+            () -> BlockEntityType.Builder.of(FishCrateBlockEntity::new,
+                    SCBlocks.FISH_CRATE.get()
             ).build(null));
 
     Supplier<BlockEntityType<TackleBoxBlockEntity>> TACKLE_BOX = BLOCK_ENTITIES.register("tackle_box",

@@ -8,6 +8,8 @@ import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.blocks.clam.ConchBlock;
 import com.wdiscute.starcatcher.blocks.clam.PearlBlock;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlock;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlockItem;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlock;
 import com.wdiscute.starcatcher.blocks.stand.StandBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
@@ -48,6 +50,8 @@ public interface SCBlocks
     DeferredBlock<Block> DISPLAY = registerBlock("display", DisplayBlock::new);
 
     DeferredBlock<Block> AQUARIUM = registerBlock("aquarium", AquariumBlock::new);
+
+    DeferredBlock<Block> FISH_CRATE = registerFishCrate("fish_crate", FishCrateBlock::new);
 
     DeferredBlock<Block> CLAM = registerBlock("clam", ClamBlock::new);
 
@@ -109,6 +113,13 @@ public interface SCBlocks
     {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);
         SCItems.ITEMS.register(name, () -> new BlockItem(toReturn.get(), new Item.Properties()));
+        return toReturn;
+    }
+
+    private static <T extends Block> DeferredBlock<T> registerFishCrate(String name, Supplier<T> block)
+    {
+        DeferredBlock<T> toReturn = BLOCKS.register(name, block);
+        SCItems.ITEMS.register(name, () -> new FishCrateBlockItem(toReturn.get(), new Item.Properties()));
         return toReturn;
     }
 

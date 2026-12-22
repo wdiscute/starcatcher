@@ -700,6 +700,17 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_glass", has(Items.GLASS))
                 .save(output);
 
+        //fish crate
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCBlocks.FISH_CRATE)
+                .define('N', Items.IRON_NUGGET)
+                .define('P', ItemTags.PLANKS)
+                .define('F', SCTags.STARCAUGHT_FISHABLE)
+                .pattern("N N")
+                .pattern("PFP")
+                .pattern("PPP")
+                .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+                .save(output);
+
         //bonemeal from clam
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.BONE_MEAL, 4)
                 .requires(SCBlocks.CLAM)

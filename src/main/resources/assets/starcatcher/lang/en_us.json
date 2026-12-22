@@ -541,6 +541,8 @@
   "starcatcher.configuration.fish_percentile_size_min_scale.tooltip" : "Controls the minimum scale of the fish model based on the size and weight percentile",
   "starcatcher.configuration.max_tackle_box_fish_storage" : "Max Tackle Box Fish",
   "starcatcher.configuration.max_tackle_box_fish_storage.tooltip" : "Sets the maximum number of fishes the tackle box can store in its 'infinite slot'",
+  "starcatcher.configuration.max_fish_crate_storage" : "Max Fish Crate Fish",
+  "starcatcher.configuration.max_fish_crate_storage.tooltip" : "Sets the maximum number of fish a fish crate can store",
   "starcatcher.configuration.aquarium_fish_movement_cooldown" : "Aquarium Fish Movement Cooldown",
   "starcatcher.configuration.aquarium_fish_movement_cooldown.tooltip" : "Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top",
   "starcatcher.configuration.enable_natural_spawning" : "Enable Natural Spawning",
@@ -940,6 +942,11 @@
   "block.starcatcher.birch_fish_plaque" : "Birch Fish Plaque",
   "block.starcatcher.spruce_fish_plaque" : "Spruce Fish Plaque",
   "block.starcatcher.mangrove_fish_plaque" : "Mangrove Fish Plaque",
+
+  "block.starcatcher.fish_crate" : "Fish Crate",
+  "block.starcatcher.fish_crate.stored" : "%s fish",
+  "gui.starcatcher.fish_crate.expand" : "%s fish, click to expand",
+  "gui.starcatcher.fish_crate.close" : "%s fish, click to close",
 
   "block.starcatcher.aquarium" : "Aquarium",
   "block.starcatcher.aquarium.dead_fish" : "Dead fish don't go in an aquarium...",

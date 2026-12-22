@@ -82,17 +82,38 @@ public class BiomeRestriction extends AbstractFishRestriction
             new BlockPos(0, 0, -5)
     };
 
+    //biomes around the last checked position
+    private record NearbyBiomes(boolean isClientSide, ResourceKey<Level> dimension, long gameTime, BlockPos bp, List<Holder<Biome>> biomes)
+    {
+    }
+
+    private static NearbyBiomes nearbyBiomes = null;
+
+    private static List<Holder<Biome>> getNearbyBiomes(Level level, BlockPos bp)
+    {
+        NearbyBiomes last = nearbyBiomes;
+
+        //same position on the same tick
+        if (last != null && last.isClientSide == level.isClientSide && last.gameTime == level.getGameTime()
+            && last.bp.equals(bp) && last.dimension.equals(level.dimension()))
+            return last.biomes;
+
+        List<Holder<Biome>> list = new ArrayList<>();
+        for (BlockPos offset : BPS)
+            list.add(level.getBiome(bp.offset(offset)));
+
+        nearbyBiomes = new NearbyBiomes(level.isClientSide, level.dimension(), level.getGameTime(), bp, list);
+        return list;
+    }
+
     @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
         Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
 
         //check biomes around the bobber
-        for (int i = 0; i < 4; i++)
+        for (Holder<Biome> biome : getNearbyBiomes(level, entity.blockPosition()))
         {
-            BlockPos offset = BPS[i];
-            Holder<Biome> biome = level.getBiome(entity.blockPosition().offset(offset.getX(), offset.getY(), offset.getZ()));
-
             //if biomes contains biome and blacklist doesn't contain biome
             if ((biomes.isEmpty() || biomes.stream().anyMatch(o -> o.matches(biome, registry)))
                 && blacklist.stream().noneMatch(o -> o.matches(biome, registry)))

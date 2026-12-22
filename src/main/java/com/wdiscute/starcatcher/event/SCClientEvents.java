@@ -9,6 +9,8 @@ import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateRenderer;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateScreen;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
@@ -113,6 +115,7 @@ public class SCClientEvents
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_PLAQUE.get(), PlaqueBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.FISH_CRATE.get(), FishCrateRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_OF_THE_DAY_CALENDAR.get(), CalendarBlockRenderer::new);
     }
@@ -163,6 +166,7 @@ public class SCClientEvents
     {
         event.register(SCMenuTypes.STAND_MENU.get(), StandScreen::new);
         event.register(SCMenuTypes.TACKLE_BOX.get(), TackleBoxScreen::new);
+        event.register(SCMenuTypes.FISH_CRATE.get(), FishCrateScreen::new);
     }
 
     @SubscribeEvent
