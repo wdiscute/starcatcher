@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -46,7 +47,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
-    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty HAS_ITEM = BooleanProperty.create("has_item");
     private static final VoxelShape SHAPE_BASE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     private static final VoxelShape SHAPE_POST = Block.box(4.0, 2.0, 4.0, 12.0, 14.0, 12.0);
@@ -62,15 +62,23 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     public DisplayBlock()
     {
         super(BlockBehaviour.Properties.of()
-                .destroyTime(2)
+                .strength(2)
                 .sound(SoundType.WOOD)
         );
         this.registerDefaultState(
                 this.stateDefinition.any()
-                        .setValue(POWERED, false)
                         .setValue(HAS_ITEM, false)
                         .setValue(BlockStateProperties.WATERLOGGED, false)
         );
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -106,31 +114,13 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
     {
-        builder.add(POWERED, HAS_ITEM, BlockStateProperties.WATERLOGGED);
+        builder.add(HAS_ITEM, BlockStateProperties.WATERLOGGED);
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
     {
         return SCBlockEntities.DISPLAY.get().create(pos, state);
-    }
-
-    @Override
-    protected boolean isSignalSource(BlockState state)
-    {
-        return true;
-    }
-
-    @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side)
-    {
-        return blockState.getValue(POWERED) ? 15 : 0;
-    }
-
-    @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side)
-    {
-        return side == Direction.UP && blockState.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
@@ -187,8 +177,11 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                         dbe.setItem(guide);
                     }
                 }
-                else
+                else if (!level.isClientSide())
+                {
                     dbe.fishRotating = !dbe.fishRotating;
+                    dbe.sync();
+                }
             }
             return ItemInteractionResult.SUCCESS;
         }
@@ -197,7 +190,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         if (state.getValue(HAS_ITEM) && player.isCrouching() && level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)
         {
             if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
-            player.addItem(dbe.getImmutableItem().copy());
+            player.getInventory().placeItemBackInInventory(dbe.getImmutableItem().copy());
             dbe.clearContent();
             dbe.sync();
             level.setBlockAndUpdate(pos, state.setValue(HAS_ITEM, false));
@@ -228,8 +221,6 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 this.popItem(level, pos);
 
             super.onRemove(state, level, pos, newState, isMoving);
-            if (state.getValue(POWERED))
-                level.updateNeighborsAt(pos.below(), this);
         }
     }
 

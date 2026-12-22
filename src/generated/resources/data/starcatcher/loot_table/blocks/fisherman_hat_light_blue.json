@@ -11,6 +11,12 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity"
+            }
+          ],
           "name": "starcatcher:fisherman_hat_light_blue"
         }
       ],

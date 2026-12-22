@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,7 +41,9 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
                 .pushReaction(PushReaction.DESTROY)
                 .sound(SoundType.BONE_BLOCK)
         );
-        registerDefaultState(defaultBlockState().setValue(ClamBlock.GOLDEN, false));
+        registerDefaultState(defaultBlockState()
+                .setValue(ClamBlock.GOLDEN, false)
+                .setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
@@ -57,15 +61,19 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
     {
-        if(!level.isClientSide())
-        {
+        if (!level.isClientSide())
             level.destroyBlock(pos, true, player);
 
-            if (state.getValue(BlockStateProperties.WATERLOGGED))
-                level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
-        }
-
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override

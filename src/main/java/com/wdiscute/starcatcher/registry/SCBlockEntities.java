@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.HatBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
 import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlockEntity;
@@ -10,6 +11,7 @@ import com.wdiscute.starcatcher.blocks.clam.ClamBlockEntity;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -84,6 +86,11 @@ public interface SCBlockEntities
             () -> BlockEntityType.Builder.of(ClamBlockEntity::new,
                     SCBlocks.CLAM.get(),
                     SCBlocks.CONCH.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<HatBlockEntity>> HAT = BLOCK_ENTITIES.register("hat",
+            () -> BlockEntityType.Builder.of(HatBlockEntity::new,
+                    SCBlocks.HATS.getEntries().stream().map(o -> (Block) o.get()).toArray(Block[]::new)
             ).build(null));
 
     static void register(IEventBus eventBus) {

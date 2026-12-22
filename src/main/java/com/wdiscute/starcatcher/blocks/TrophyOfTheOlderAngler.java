@@ -35,7 +35,7 @@ public class TrophyOfTheOlderAngler extends AbstractMultiBlock implements IPrevi
     public TrophyOfTheOlderAngler()
     {
         super(Properties.of()
-                .destroyTime(2)
+                .strength(2)
                 .sound(SoundType.AMETHYST)
                 .lightLevel((state) -> 15)
                 .noOcclusion()

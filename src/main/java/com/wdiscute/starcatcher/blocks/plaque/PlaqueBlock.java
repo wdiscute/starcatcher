@@ -17,14 +17,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -33,14 +36,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlock
+public class PlaqueBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, EntityBlock
 {
     public PlaqueBlock(Properties properties)
     {
         super(properties
-                .destroyTime(1)
+                .strength(1)
                 .sound(SoundType.WOOD)
         );
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
@@ -67,21 +71,33 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
     {
-        if(level.getBlockEntity(pos) instanceof PlaqueBlockEntity pbe)
+        //drop the fish
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PlaqueBlockEntity pbe && !pbe.item.isEmpty())
         {
-            if(!pbe.item.isEmpty())
-            {
-                ItemStack itemstack = pbe.getImmutableItem();
-                ItemEntity itementity = new ItemEntity(level, (double) pos.getX() + (double) 0.5F, (pos.getY() + 1), (double) pos.getZ() + (double) 0.5F, itemstack);
-                itementity.setDefaultPickUpDelay();
-                level.addFreshEntity(itementity);
-                pbe.clearContent();
-            }
+            ItemEntity itementity = new ItemEntity(level, pos.getX() + 0.5F, pos.getY() + 1, pos.getZ() + 0.5F, pbe.getImmutableItem());
+            itementity.setDefaultPickUpDelay();
+            level.addFreshEntity(itementity);
+            pbe.clearContent();
         }
 
-        return super.playerWillDestroy(level, pos, state, player);
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state)
+    {
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
@@ -110,7 +126,7 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
             {
                 if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
 
-                player.addItem(pbe.getImmutableItem().copy());
+                player.getInventory().placeItemBackInInventory(pbe.getImmutableItem().copy());
                 pbe.clearContent();
                 pbe.sync();
                 return ItemInteractionResult.SUCCESS;

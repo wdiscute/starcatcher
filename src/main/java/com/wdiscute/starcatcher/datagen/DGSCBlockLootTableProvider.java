@@ -35,7 +35,15 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
     @Override
     protected void generate()
     {
-        HATS.getEntries().forEach(o -> dropSelf(o.get()));
+        //keeps enchantments and name
+        HATS.getEntries().forEach(o ->
+                add(o.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                        .when(ExplosionCondition.survivesExplosion())
+                        .add(LootItem.lootTableItem(o.get())
+                                .apply(CopyComponentsFunction
+                                        .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                ))))
+        );
 
         TACKLE_BOXES.getEntries().forEach(o ->
                 add(o.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
@@ -65,11 +73,11 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         dropSelf(DISPLAY.get());
 
-        dropSelf(TROPHY_COPPER.get());
-        dropSelf(TROPHY_IRON.get());
-        dropSelf(TROPHY_GOLD.get());
-        dropSelf(TROPHY_EMERALD.get());
-        dropSelf(TROPHY_DIAMOND.get());
+        add(TROPHY_COPPER.get(), dropSelfAlways(TROPHY_COPPER.get()));
+        add(TROPHY_IRON.get(), dropSelfAlways(TROPHY_IRON.get()));
+        add(TROPHY_GOLD.get(), dropSelfAlways(TROPHY_GOLD.get()));
+        add(TROPHY_EMERALD.get(), dropSelfAlways(TROPHY_EMERALD.get()));
+        add(TROPHY_DIAMOND.get(), dropSelfAlways(TROPHY_DIAMOND.get()));
 
         add(CLAM.get(), dropSelfWithCaughtFishInfo(CLAM.get()));
         add(CONCH.get(), dropSelfWithCaughtFishInfo(CONCH.get()));
@@ -85,6 +93,13 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
                         ))));
 
         dropSelf(FISH_OF_THE_DAY_CALENDAR.get());
+    }
+
+    //explosions never delete the drop
+    LootTable.Builder dropSelfAlways(Block block)
+    {
+        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(block)));
     }
 
     LootTable.Builder dropSelfWithCaughtFishInfo(Block block)

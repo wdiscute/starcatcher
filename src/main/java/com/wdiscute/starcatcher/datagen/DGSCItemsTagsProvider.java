@@ -208,6 +208,13 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         tag(ItemTags.EQUIPPABLE_ENCHANTABLE)
                 .addTag(SCTags.HATS);
 
+        //helmet enchantments on hats
+        tag(ItemTags.HEAD_ARMOR_ENCHANTABLE)
+                .addTag(SCTags.HATS);
+
+        tag(ItemTags.VANISHING_ENCHANTABLE)
+                .addTag(SCTags.HATS);
+
         //enchantable rods
         tag(ItemTags.FISHING_ENCHANTABLE)
                 .addTag(SCTags.RODS);

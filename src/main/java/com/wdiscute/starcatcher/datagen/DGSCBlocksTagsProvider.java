@@ -35,7 +35,13 @@ public class DGSCBlocksTagsProvider extends BlockTagsProvider
             tag(BlockTags.MINEABLE_WITH_AXE).add(entry.value());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(SCBlocks.AQUARIUM.get());
+                .add(SCBlocks.AQUARIUM.get())
+                .add(SCBlocks.TROPHY_OF_THE_OLDER_ANGLER.get())
+                .add(SCBlocks.TROPHY_DIAMOND.get())
+                .add(SCBlocks.TROPHY_EMERALD.get())
+                .add(SCBlocks.TROPHY_GOLD.get())
+                .add(SCBlocks.TROPHY_IRON.get())
+                .add(SCBlocks.TROPHY_COPPER.get());
 
         tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(SCBlocks.STAND.value())

@@ -32,7 +32,7 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
     public CalendarBlock(Properties properties)
     {
         super(properties
-                .destroyTime(1)
+                .strength(1)
                 .sound(SoundType.WOOD)
                 .noCollission()
         );

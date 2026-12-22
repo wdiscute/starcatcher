@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.SCParticles;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,7 +51,10 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
                 .sound(SoundType.BONE_BLOCK)
                 .randomTicks()
         );
-        registerDefaultState(defaultBlockState().setValue(GOLDEN, false));
+        registerDefaultState(defaultBlockState()
+                .setValue(GOLDEN, false)
+                .setValue(HAS_PEARL, false)
+                .setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
@@ -118,10 +123,16 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
         if (!level.isClientSide())
             level.destroyBlock(pos, true, player);
 
-        if (state.getValue(BlockStateProperties.WATERLOGGED))
-            level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
-
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
