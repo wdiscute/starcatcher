@@ -22,6 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Map;
 
 public record FishCaughtCounter(
@@ -144,32 +145,10 @@ public record FishCaughtCounter(
                                               int ticks, float percentile,
                                               boolean perfectCatch, boolean golden, boolean displayToast)
     {
-        //award stat
-        boolean isFish = FishApi.isFish(fpCaught);
-        if(isFish)
-        {
-            player.awardStat(Stats.FISH_CAUGHT);
-            player.awardStat(SCStats.STARCAUGHT_FISH.get());
+        awardCatchStats(fpCaught, player, perfectCatch, golden);
 
-            switch (fpCaught.rarity())
-            {
-                case TRASH -> player.awardStat(SCStats.TRASH_CAUGHT.get());
-                case COMMON -> player.awardStat(SCStats.COMMON_CAUGHT.get());
-                case UNCOMMON -> player.awardStat(SCStats.UNCOMMON_CAUGHT.get());
-                case RARE -> player.awardStat(SCStats.RARE_CAUGHT.get());
-                case EPIC -> player.awardStat(SCStats.EPIC_CAUGHT.get());
-                case LEGENDARY -> player.awardStat(SCStats.LEGENDARY_CAUGHT.get());
-            }
-
-            if(golden)
-                player.awardStat(SCStats.GOLDEN_CATCHES.get());
-
-            if(perfectCatch)
-                player.awardStat(SCStats.PERFECT_CATCHES.get());
-
-            //update stats on client
-            player.getStats().sendStats(player);
-        }
+        //update stats on client
+        player.getStats().sendStats(player);
 
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
 
@@ -186,7 +165,7 @@ public record FishCaughtCounter(
             boolean newRecord = !newFish && percentile < fishCaughtCounter.percentile();
 
             if (newFish)
-                fishCaughtCounter = FishCaughtCounter.create(ticks, percentile, perfectCatch, golden, isFish && fpCaught.hasGuideEntry());
+                fishCaughtCounter = FishCaughtCounter.create(ticks, percentile, perfectCatch, golden, FishApi.isFish(fpCaught) && fpCaught.hasGuideEntry());
             else
                 fishCaughtCounter = fishCaughtCounter.getUpdated(ticks, percentile, perfectCatch, golden);
 
@@ -198,6 +177,57 @@ public record FishCaughtCounter(
 
             FishingGuideAttachment.setFishesCaught(player, fishesCaught);
         }
+    }
+
+    //awards a catch of every fish in the list with no notifications, synced once at the end
+    public static void awardFishesCaughtCounter(List<FishProperties> fishes, ServerPlayer player,
+                                                int ticks, float percentile, boolean perfectCatch, boolean golden)
+    {
+        Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
+
+        for (FishProperties fp : fishes)
+        {
+            ResourceLocation loc = FishApi.getKey(player.level(), fp);
+            if (loc == null) continue;
+
+            awardCatchStats(fp, player, perfectCatch, golden);
+
+            FishCaughtCounter fcc = fishesCaught.get(loc);
+            if (fcc == null || fcc.count() == 0)
+                fcc = FishCaughtCounter.create(ticks, percentile, perfectCatch, golden, FishApi.isFish(fp) && fp.hasGuideEntry());
+            else
+                fcc = fcc.getUpdated(ticks, percentile, perfectCatch, golden);
+
+            fishesCaught.put(loc, fcc);
+        }
+
+        player.getStats().sendStats(player);
+        FishingGuideAttachment.setFishesCaught(player, fishesCaught);
+    }
+
+    //only fish count for the stats
+    private static void awardCatchStats(FishProperties fp, ServerPlayer player, boolean perfectCatch, boolean golden)
+    {
+        if (!FishApi.isFish(fp)) return;
+
+        player.awardStat(Stats.FISH_CAUGHT);
+        player.awardStat(SCStats.STARCAUGHT_FISH.get());
+
+        switch (fp.rarity())
+        {
+            case TRASH -> player.awardStat(SCStats.TRASH_CAUGHT.get());
+            case COMMON -> player.awardStat(SCStats.COMMON_CAUGHT.get());
+            case UNCOMMON -> player.awardStat(SCStats.UNCOMMON_CAUGHT.get());
+            case RARE -> player.awardStat(SCStats.RARE_CAUGHT.get());
+            case EPIC -> player.awardStat(SCStats.EPIC_CAUGHT.get());
+            case LEGENDARY -> player.awardStat(SCStats.LEGENDARY_CAUGHT.get());
+        }
+
+        if(golden)
+            player.awardStat(SCStats.GOLDEN_CATCHES.get());
+
+        if(perfectCatch)
+            player.awardStat(SCStats.PERFECT_CATCHES.get());
     }
 
     //unlocks an entry without counting it as caught (used for sharing catches with a team)

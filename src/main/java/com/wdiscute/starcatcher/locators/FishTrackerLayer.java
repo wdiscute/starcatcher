@@ -4,15 +4,11 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.SettingsScreen;
-import com.wdiscute.starcatcher.modifiers.Modifier;
-import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
-import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.DeltaTracker;
@@ -73,19 +69,9 @@ public class FishTrackerLayer implements LayeredDraw.Layer
 
         //null if the tracked fish isn't registered
         FishProperties trackedFP = FishApi.getFP(level, cachedRL);
-        ItemStack rod = FishApi.getHeldRod(player);
-
-        //bobber that is never added to the level, for the modifiers that change the pool
-        FishingBobEntity fbe = new FishingBobEntity(SCEntities.FISHING_BOB.get(), level);
-        fbe.player = player;
-        fbe.rod = rod;
-        fbe.setPos(player.position());
-
-        List<AbstractCatchModifier> modifiers = new ArrayList<>(Modifier.getCatchModifiers(player));
-        modifiers.addAll(Modifier.getDefaultCatchModifiers());
 
         //chances
-        List<FishProperties> pool = FishApi.getFishPool(fbe, player, rod, modifiers, AbstractFishRestriction.Context.TRACKER);
+        List<FishProperties> pool = FishApi.getFishPool(player);
         int totalChance = pool.size();
         int trackedChance = (int) pool.stream().filter(o -> o == trackedFP).count();
 

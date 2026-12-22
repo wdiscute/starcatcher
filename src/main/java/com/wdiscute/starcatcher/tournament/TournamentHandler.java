@@ -198,14 +198,14 @@ public class TournamentHandler
             sendActiveTournamentUpdateToClient(server.getPlayerList().getPlayer(playerScore.uuid), t);
     }
 
-    private static void syncOpenedStands(MinecraftServer server)
+    public static void syncOpenedStands(MinecraftServer server)
     {
         for (ServerPlayer sp : server.getPlayerList().getPlayers())
             if (sp.containerMenu instanceof StandMenu sm && sm.sbe != null) sm.sbe.sync();
     }
 
     //tells the player which key toggles the overlay
-    private static void sendToggleOverlayMessage(ServerPlayer player)
+    public static void sendToggleOverlayMessage(ServerPlayer player)
     {
         player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab",
                 Component.keybind("key.starcatcher.expand_tournament")).withColor(CommonColors.LIGHT_GRAY));

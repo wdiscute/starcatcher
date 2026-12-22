@@ -32,12 +32,16 @@ import java.util.*;
 public class LeaderboardSavedData extends SavedData
 {
     public static final Codec<Map<UUID, Entry>> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Entry.CODEC);
+    public static final Codec<Map<UUID, String>> REMOVED_CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING);
     public static final String NAME = "starcatcher_leaderboard";
 
     //catch rate only ranks players with at least this many catches and misses
     public static final int CATCH_RATE_MIN_ATTEMPTS = 50;
 
     private Map<UUID, Entry> scores = new HashMap<>();
+
+    //names of players removed by command, they aren't added again until restored
+    private Map<UUID, String> removed = new HashMap<>();
 
     public enum Type implements StringRepresentableAutoForEnums
     {
@@ -126,9 +130,10 @@ public class LeaderboardSavedData extends SavedData
         );
     }
 
-    public LeaderboardSavedData(Map<UUID, Entry> scores)
+    public LeaderboardSavedData(Map<UUID, Entry> scores, Map<UUID, String> removed)
     {
         this.scores = new HashMap<>(scores);
+        this.removed = new HashMap<>(removed);
     }
 
     public LeaderboardSavedData()
@@ -145,6 +150,9 @@ public class LeaderboardSavedData extends SavedData
     //saves the current name and scores of the player, counts every guide fish
     public static void update(ServerPlayer player)
     {
+        LeaderboardSavedData data = get(player.server);
+        if (data.removed.containsKey(player.getUUID())) return;
+
         int unique = 0;
         int total = 0;
         int golden = 0;
@@ -173,9 +181,44 @@ public class LeaderboardSavedData extends SavedData
         int misses = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get()));
         int ticksFishing = player.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get()));
 
-        LeaderboardSavedData data = get(player.server);
         data.scores.put(player.getUUID(), new Entry(player.getGameProfile().getName(), unique, total, FishCaughtCounter.getAnglerScore(player), golden, perfect, catches, misses, ticksFishing));
         data.setDirty();
+    }
+
+    public List<String> getNames()
+    {
+        return scores.values().stream().map(Entry::name).toList();
+    }
+
+    public List<String> getRemovedNames()
+    {
+        return List.copyOf(removed.values());
+    }
+
+    //false if nobody on the leaderboard has that name
+    public boolean remove(String name)
+    {
+        boolean found = false;
+
+        for (Map.Entry<UUID, Entry> entry : Map.copyOf(scores).entrySet())
+        {
+            if (!entry.getValue().name().equalsIgnoreCase(name)) continue;
+
+            scores.remove(entry.getKey());
+            removed.put(entry.getKey(), entry.getValue().name());
+            found = true;
+        }
+
+        setDirty();
+        return found;
+    }
+
+    //false if nobody with that name was removed
+    public boolean restore(String name)
+    {
+        boolean found = removed.values().removeIf(o -> o.equalsIgnoreCase(name));
+        setDirty();
+        return found;
     }
 
     //one board per type
@@ -238,6 +281,10 @@ public class LeaderboardSavedData extends SavedData
                 .resultOrPartial(Starcatcher.LOGGER::error)
                 .ifPresent(tag -> compoundTag.put(NAME, tag));
 
+        REMOVED_CODEC.encodeStart(NbtOps.INSTANCE, removed)
+                .resultOrPartial(Starcatcher.LOGGER::error)
+                .ifPresent(tag -> compoundTag.put("removed", tag));
+
         return compoundTag;
     }
 
@@ -250,6 +297,10 @@ public class LeaderboardSavedData extends SavedData
                 .map(Pair::getFirst)
                 .orElseGet(HashMap::new);
 
-        return new LeaderboardSavedData(scoresNew);
+        Map<UUID, String> removedNew = REMOVED_CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("removed"))
+                .resultOrPartial(Starcatcher.LOGGER::error)
+                .orElseGet(HashMap::new);
+
+        return new LeaderboardSavedData(scoresNew, removedNew);
     }
 }

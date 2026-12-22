@@ -6,7 +6,6 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
-import com.wdiscute.starcatcher.compat.QualityFoodCompat;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
@@ -147,6 +146,27 @@ public class FishApi
         for (AbstractCatchModifier acm : modifiers) pool = acm.modifyAvailablePool(fbe, pool);
 
         return pool;
+    }
+
+    /**
+     * Pool the player would get by casting the rod they're holding where they're standing, same odds the fish tracker shows.
+     *
+     * @return one entry per weight, so the chance of a fish is how many times it shows up
+     */
+    public static List<FishProperties> getFishPool(Player player)
+    {
+        ItemStack rod = getHeldRod(player);
+
+        //bobber that is never added to the level, for the modifiers that change the pool
+        FishingBobEntity fbe = new FishingBobEntity(SCEntities.FISHING_BOB.get(), player.level());
+        fbe.player = player;
+        fbe.rod = rod;
+        fbe.setPos(player.position());
+
+        List<AbstractCatchModifier> modifiers = new ArrayList<>(Modifier.getCatchModifiers(player));
+        modifiers.addAll(Modifier.getDefaultCatchModifiers());
+
+        return getFishPool(fbe, player, rod, modifiers, AbstractFishRestriction.Context.TRACKER);
     }
 
     /**
@@ -418,8 +438,6 @@ public class FishApi
             }
             else
             {
-                //todo change this to be a neoforge event
-
                 //update perfect catch streak
                 int perfectStreak = perfectCatch ? SCDataAttachments.get(player, SCDataAttachments.PERFECT_STREAK) + 1 : 0;
                 SCDataAttachments.set(player, SCDataAttachments.PERFECT_STREAK, perfectStreak);
@@ -681,7 +699,7 @@ public class FishApi
     }
 
     //stores the size, weight, percentile and rarity on the fish
-    private static void storeCaughtFishInfo(ItemStack fish, FishProperties fp, float percentile, boolean golden)
+    public static void storeCaughtFishInfo(ItemStack fish, FishProperties fp, float percentile, boolean golden)
     {
         if (fp.hasGuideEntry() && SCConfig.SAVE_DATA_TO_ITEMS.get() && isFish(fp))
             SCDataComponents.set(fish, SCDataComponents.CAUGHT_FISH_INFO, fp.getCaughtFishInfo(percentile, golden));
