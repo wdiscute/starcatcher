@@ -586,7 +586,7 @@
   "starcatcher.configuration.natural_spawning_max_rarity" : "Natural Spawning Max Rarity",
   "starcatcher.configuration.natural_spawning_max_rarity.tooltip" : "Highest rarity that can spawn naturally",
   "starcatcher.configuration.enable_targeted_bait_throwing" : "Enable Targeted Bait Throwing",
-  "starcatcher.configuration.enable_targeted_bait_throwing.tooltip" : "Right clicking targeted bait throws it, spawning its fish when it lands on water or lava",
+  "starcatcher.configuration.enable_targeted_bait_throwing.tooltip" : "Right clicking targeted bait throws it, with a chance to spawn its fish when it lands on water or lava",
   "starcatcher.configuration.compat" : "Compat",
   "starcatcher.configuration.create_fish_without_create" : "Create Fish Without Create",
   "starcatcher.configuration.create_fish_without_create.tooltip" : "Allows the Create fish to be caught without Create installed. On servers, only the server's setting matters.",

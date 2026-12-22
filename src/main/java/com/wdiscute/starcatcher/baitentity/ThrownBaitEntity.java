@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.items.TargetedBaitItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.FluidTags;
@@ -95,6 +96,14 @@ public class ThrownBaitEntity extends ThrowableItemProjectile
         FishProperties fp = TargetedBaitItem.getFish(level(), getItem());
 
         if (fp == null)
+        {
+            dropItem();
+            return;
+        }
+
+        //lava fish only in lava, other fish only in water
+        boolean lavaFish = fp.catchInfo().fish().toStack().has(DataComponents.FIRE_RESISTANT);
+        if (level().getFluidState(bp).is(FluidTags.LAVA) != lavaFish)
         {
             dropItem();
             return;

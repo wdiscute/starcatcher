@@ -60,8 +60,7 @@ public class BucketTooltipRenderer implements ClientTooltipComponent
     {
         if (isEmpty()) return 0;
 
-        int ret = 16 + Math.round(text.getString().length() * 5.8f);
-        return hasProperties() ? ret : 16;
+        return hasProperties() ? 20 + font.width(text) : 16;
     }
 
     @Override

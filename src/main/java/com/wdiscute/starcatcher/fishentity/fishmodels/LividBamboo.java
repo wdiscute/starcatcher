@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 public class LividBamboo<T extends Entity> extends EntityModel<T>
@@ -21,13 +20,6 @@ public class LividBamboo<T extends Entity> extends EntityModel<T>
 	public LividBamboo(ModelPart root) {
 		this.fish = root.getChild("fish");
 	}
-
-	public static ResourceLocation getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

@@ -54,6 +54,8 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -71,6 +73,7 @@ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -266,7 +269,25 @@ public class SCEvents
         event.enqueueWork(() ->
         {
             Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get(), StatFormatter.TIME);
+
+            //same as vanilla fish buckets
+            DispenserBlock.registerBehavior(SCItems.STARCAUGHT_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET));
+            DispenserBlock.registerBehavior(SCItems.STARCAUGHT_LAVA_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET));
         });
+    }
+
+    @SubscribeEvent
+    public static void removeFishFromSpawns(LevelEvent.PotentialSpawns event)
+    {
+        //leaves vanilla fish spawns untouched when natural spawning is off
+        if (SCConfig.ENABLE_NATURAL_SPAWNING.get()) return;
+        if (event.getMobCategory() != SCEntities.FISH.get().getCategory()) return;
+
+        for (MobSpawnSettings.SpawnerData data : List.copyOf(event.getSpawnerDataList()))
+        {
+            if (data.type == SCEntities.FISH.get())
+                event.removeSpawnerData(data);
+        }
     }
 
     @SubscribeEvent

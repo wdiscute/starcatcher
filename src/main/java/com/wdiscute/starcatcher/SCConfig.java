@@ -428,7 +428,7 @@ public interface SCConfig
             .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON, Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY);
 
     ModConfigSpec.BooleanValue ENABLE_TARGETED_BAIT_THROWING = BUILDER_SERVER
-            .comment("Right clicking targeted bait throws it, spawning its fish when it lands on water or lava")
+            .comment("Right clicking targeted bait throws it, with a chance to spawn its fish when it lands on water or lava")
             .translation("starcatcher.configuration.enable_targeted_bait_throwing")
             .define("enable_targeted_bait_throwing", true);
 

@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 public class ScorchedBloodsucker<T extends Entity> extends EntityModel<T>
@@ -21,12 +20,6 @@ public class ScorchedBloodsucker<T extends Entity> extends EntityModel<T>
 	public ScorchedBloodsucker(ModelPart root) {
 		this.root = root;
 	}
-
-	public static ResourceLocation getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

@@ -35,6 +35,8 @@ public class FishItem extends Item
     @Override
     public InteractionResult useOn(UseOnContext context)
     {
+        if (context.getPlayer() == null) return InteractionResult.PASS;
+
         if (context.getPlayer().isCreative())
         {
             FishEntity fe = new FishEntity(SCEntities.FISH.get(), context.getLevel());
@@ -43,10 +45,6 @@ public class FishItem extends Item
 
             context.getLevel().addFreshEntity(fe);
 
-            ItemStack is = context.getPlayer().getItemInHand(context.getHand());
-            is.shrink(1);
-
-            context.getPlayer().setItemInHand(context.getHand(), is);
             context.getPlayer().displayClientMessage(Component.translatable("item.starcatcher.fish.spawned_creative"), true);
             return InteractionResult.CONSUME;
         }

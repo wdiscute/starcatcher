@@ -11,6 +11,7 @@ import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -270,7 +271,13 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             {
                 empty.setFish(fish.toStack());
                 empty.sync();
-                player.setItemInHand(hand, BucketItem.getEmptySuccessItem(stack, player));
+
+                //lava buckets keep the lava
+                ItemStack emptied = BucketItem.getEmptySuccessItem(stack, player);
+                if (stack.is(SCItems.STARCAUGHT_LAVA_BUCKET) && !player.hasInfiniteMaterials())
+                    emptied = new ItemStack(Items.LAVA_BUCKET);
+
+                player.setItemInHand(hand, emptied);
                 level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
                 return ItemInteractionResult.SUCCESS;
             }
@@ -281,15 +288,16 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             return ItemInteractionResult.CONSUME;
         }
 
-        //empty or water bucket takes the first fish found in this aquarium or any connected to it
-        if (stack.is(Tags.Items.BUCKETS_EMPTY) || stack.is(Items.WATER_BUCKET))
+        //empty or water bucket takes the first fish found in this aquarium or any connected to it, lava bucket takes lava fish
+        boolean lavaBucket = stack.is(Items.LAVA_BUCKET);
+        if (stack.is(Tags.Items.BUCKETS_EMPTY) || stack.is(Items.WATER_BUCKET) || lavaBucket)
         {
-            AquariumBlockEntity withFish = findAquarium(level, pos, o -> !o.getFish().isEmpty());
+            AquariumBlockEntity withFish = findAquarium(level, pos, o -> !o.getFish().isEmpty() && o.getFish().has(DataComponents.FIRE_RESISTANT) == lavaBucket);
             if (withFish != null)
             {
                 if (!level.isClientSide())
                 {
-                    ItemStack bucket = new ItemStack(SCItems.STARCAUGHT_BUCKET.asItem());
+                    ItemStack bucket = new ItemStack(StarcaughtBucket.getBucketForStack(withFish.getFish()));
                     SCDataComponents.set(bucket, SCDataComponents.BUCKETED_FISH, new MaybeStack(withFish.getFish().copy()));
                     player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, bucket));
 

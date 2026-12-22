@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
@@ -39,12 +38,6 @@ public class Aurora<T extends Entity> extends SwimmingFishModel<T>
 		fins.add(fish.getChild("body").getChild("rfin"));
 		oppositeFins.add(fish.getChild("body").getChild("lfin"));
 	}
-
-	public static ResourceLocation getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

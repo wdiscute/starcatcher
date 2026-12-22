@@ -13,23 +13,34 @@ import com.wdiscute.starcatcher.registry.fishrestrictions.FluidRestriction;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.RandomSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -38,14 +49,79 @@ import java.util.List;
 public class FishEntity extends AbstractFish
 {
     boolean hasWarned = false;
-    boolean naturalSpawn = false;
+    public boolean naturalSpawn = false;
     public float swimTime;
     public float swimTimeO;
 
     public FishEntity(EntityType<? extends FishEntity> entityType, Level level)
     {
         super(entityType, level);
-        if (fireImmune()) this.setPathfindingMalus(PathType.LAVA, 0.0F);
+    }
+
+    @Override
+    protected void registerGoals()
+    {
+        super.registerGoals();
+
+        //swim around in lava
+        goalSelector.addGoal(4, new RandomSwimmingGoal(this, 1, 40)
+        {
+            @Override
+            public boolean canUse()
+            {
+                if (!fireImmune()) return false;
+                return super.canUse();
+            }
+
+            @Override
+            protected Vec3 getPosition()
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    Vec3 vec3 = DefaultRandomPos.getPos(mob, 10, 7);
+                    if (vec3 != null && level().getFluidState(BlockPos.containing(vec3)).is(FluidTags.LAVA)) return vec3;
+                }
+
+                return null;
+            }
+        });
+    }
+
+    @Override
+    protected boolean canRandomSwim()
+    {
+        return !fireImmune();
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level)
+    {
+        return new WaterBoundPathNavigation(this, level)
+        {
+            @Override
+            protected PathFinder createPathFinder(int maxVisitedNodes)
+            {
+                nodeEvaluator = new FishNodeEvaluator();
+                return new PathFinder(nodeEvaluator, maxVisitedNodes);
+            }
+        };
+    }
+
+    @Override
+    public float getPathfindingMalus(PathType pathType)
+    {
+        if (pathType == PathType.LAVA && fireImmune()) return 0;
+        return super.getPathfindingMalus(pathType);
+    }
+
+    @Override
+    public void aiStep()
+    {
+        //float in lava
+        if (isEffectiveAi() && fireImmune() && isEyeInFluid(FluidTags.LAVA))
+            setDeltaMovement(getDeltaMovement().add(0, 0.005, 0));
+
+        super.aiStep();
     }
 
     @Override
@@ -78,8 +154,8 @@ public class FishEntity extends AbstractFish
             //water or lava fluid restriction
             if (fp.restrictions().stream().noneMatch(o -> o instanceof FluidRestriction fr && fr.hasWaterOrLava())) continue;
             //passes restrictions
-            if (fp.calculateChance(this, level(), SCItems.ROD.toStack(), AbstractFishRestriction.Context.FISH_ENTITY) > 0)
-                available.add(fp);
+            int chance = fp.calculateChance(this, level(), SCItems.ROD.toStack(), AbstractFishRestriction.Context.FISH_ENTITY);
+            for (int i = 0; i < chance; i++) available.add(fp);
         }
 
         if (available.isEmpty()) return false;
@@ -110,8 +186,6 @@ public class FishEntity extends AbstractFish
         return !naturalSpawn;
     }
 
-    private boolean shouldDropItem = true;
-
     @Override
     protected SoundEvent getAmbientSound()
     {
@@ -133,7 +207,7 @@ public class FishEntity extends AbstractFish
     @Override
     public @Nullable ItemStack getPickResult()
     {
-        return getBodyArmorItem();
+        return getBodyArmorItem().copy();
     }
 
     @Override
@@ -177,15 +251,16 @@ public class FishEntity extends AbstractFish
                 swimTime += 1;
         }
 
-        if (getBodyArmorItem().isEmpty() && !level().isClientSide())
+        if (isAlive() && getBodyArmorItem().isEmpty() && !level().isClientSide())
         {
-            //shouldDropItem = false;
             List<FishProperties> available = new ArrayList<>();
 
-            for (FishProperties fp : FishApi.getAvailableFPs(this, SCItems.ROD.toStack(), AbstractFishRestriction.Context.FISH_ENTITY))
+            for (FishProperties fp : FishApi.getAllFPs(level()))
             {
-                if (fp.catchInfo().fish().toStack().is(SCTags.BUCKETABLE_FISHES))
-                    available.add(fp);
+                if (!fp.catchInfo().fish().toStack().is(SCTags.BUCKETABLE_FISHES)) continue;
+
+                int chance = fp.calculateChance(this, level(), SCItems.ROD.toStack(), AbstractFishRestriction.Context.FISH_ENTITY);
+                for (int i = 0; i < chance; i++) available.add(fp);
             }
 
             if (available.isEmpty())
@@ -208,22 +283,35 @@ public class FishEntity extends AbstractFish
         ).getScale();
     }
 
-    @Override
-    protected void dropAllDeathLoot(ServerLevel p_level, DamageSource damageSource)
-    {
-        if (shouldDropItem)
-            super.dropAllDeathLoot(p_level, damageSource);
-    }
-
     public void setFish(ItemStack is)
     {
         setBodyArmorItem(is);
-        shouldDropItem = true;
     }
 
     public ItemStack getFish()
     {
         return getBodyArmorItem();
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand)
+    {
+        if (!fireImmune()) return super.mobInteract(player, hand);
+
+        //lava fish need a lava bucket
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(Items.LAVA_BUCKET)) return InteractionResult.PASS;
+
+        playSound(getPickupSound(), 1, 1);
+        ItemStack bucket = getBucketItemStack();
+        saveToBucketTag(bucket);
+        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, bucket, false));
+
+        if (player instanceof ServerPlayer sp)
+            CriteriaTriggers.FILLED_BUCKET.trigger(sp, bucket);
+
+        discard();
+        return InteractionResult.sidedSuccess(level().isClientSide());
     }
 
     @Override

@@ -7,7 +7,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 public class Shroomfish<T extends Entity> extends SwimmingFishModel<T>
@@ -18,11 +17,6 @@ public class Shroomfish<T extends Entity> extends SwimmingFishModel<T>
 	public Shroomfish(ModelPart root) {
 		this.fish = root.getChild("fish");
 		this.tail = fish.getChild("fin3");
-	}
-
-	public static ResourceLocation getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
 	}
 
 	public static LayerDefinition createBodyLayer() {

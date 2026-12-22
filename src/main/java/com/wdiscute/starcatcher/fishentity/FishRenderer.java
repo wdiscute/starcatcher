@@ -232,9 +232,14 @@ public class FishRenderer extends MobRenderer<FishEntity, EntityModel<FishEntity
     @Override
     protected @Nullable RenderType getRenderType(FishEntity livingEntity, boolean bodyVisible, boolean translucent, boolean glowing)
     {
-        ItemStack fish = livingEntity.getFish();
+        ResourceLocation texture = getTextureLocation(livingEntity);
 
-        return getGoldRendertype(getTextureLocation(livingEntity), model, fish);
+        //invisible
+        if (translucent) return RenderType.itemEntityTranslucentCull(GoldRenderer.getTextureLoc(texture));
+        if (!bodyVisible && glowing) return RenderType.outline(GoldRenderer.getTextureLoc(texture));
+        if (!bodyVisible) return null;
+
+        return getGoldRendertype(texture, model, livingEntity.getFish());
     }
 
     @Override

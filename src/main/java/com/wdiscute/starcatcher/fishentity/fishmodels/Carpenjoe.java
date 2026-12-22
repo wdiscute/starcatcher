@@ -7,12 +7,11 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 public class Carpenjoe<T extends Entity> extends SwimmingFishModel<T>
 {
-	private static final String NAME = "carpernjoe";
+	private static final String NAME = "carpenjoe";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
 
 
@@ -22,12 +21,6 @@ public class Carpenjoe<T extends Entity> extends SwimmingFishModel<T>
 		fins.add(fish.getChild("fin3"));
 		oppositeFins.add(fish.getChild("fin4"));
 	}
-
-	public static ResourceLocation getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

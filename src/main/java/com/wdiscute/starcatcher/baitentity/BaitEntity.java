@@ -1,13 +1,11 @@
 package com.wdiscute.starcatcher.baitentity;
 
 import com.mojang.serialization.Codec;
-import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
-import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCParticles;
 import com.wdiscute.utils.ValueHelper;
@@ -19,12 +17,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
 
 public class BaitEntity extends Entity
 {
     public ResourceLocation fish = Starcatcher.MISSINGNO;
     public int fishLeft = 0;
-    public int lifetime = 6000;
+    public int lifetime = 3000;
 
     public BaitEntity(EntityType<?> entityType, Level level)
     {
@@ -36,17 +35,18 @@ public class BaitEntity extends Entity
     {
         fish = FishApi.getKey(level(), fp);
 
-        //fewer fish the higher the rarity
-        fishLeft = 6;
-        if (fp.rarity() == Rarity.COMMON)
-            fishLeft = 5;
-        else if (fp.rarity() == Rarity.UNCOMMON)
-            fishLeft = 4;
+        //average fish from the 16 baits of one craft
+        float fishPerCraft = 10;
+        if (fp.rarity() == Rarity.UNCOMMON)
+            fishPerCraft = 8;
         else if (fp.rarity() == Rarity.RARE)
-            fishLeft = 3;
+            fishPerCraft = 6;
         else if (fp.rarity() == Rarity.EPIC)
-            fishLeft = 2;
+            fishPerCraft = 4;
         else if (fp.rarity() == Rarity.LEGENDARY)
+            fishPerCraft = 3;
+
+        if (random.nextFloat() < fishPerCraft / 16)
             fishLeft = 1;
     }
 
@@ -58,7 +58,7 @@ public class BaitEntity extends Entity
         if (level().isClientSide())
         {
             //particles on the fluid
-            if (random.nextInt(4) == 0)
+            if (random.nextInt(16) == 0)
             {
                 double x = getX() + random.nextFloat() * 0.8f - 0.4f;
                 double z = getZ() + random.nextFloat() * 0.8f - 0.4f;
@@ -71,18 +71,24 @@ public class BaitEntity extends Entity
             return;
         }
 
-        //5 minutes
-        lifetime--;
-        if (lifetime <= 0)
+        //fluid was removed
+        FluidState fs = level().getFluidState(blockPosition());
+        if (!fs.is(FluidTags.WATER) && !fs.is(FluidTags.LAVA))
         {
-            //always spawns one at the end
-            spawnFish();
             discard();
             return;
         }
 
-        //random chance to spawn a fish
-        if (random.nextInt(2200) == 0)
+        //2.5 minutes
+        lifetime--;
+        if (lifetime <= 0)
+        {
+            discard();
+            return;
+        }
+
+        //spawns at a random time before it runs out
+        if (fishLeft > 0 && random.nextInt(lifetime) == 0)
             spawnFish();
     }
 
@@ -99,12 +105,18 @@ public class BaitEntity extends Entity
         //random size, never golden
         ItemStack stack = fp.catchInfo().fish().toStack();
         float percentile = random.nextFloat() * 100;
-        if (SCConfig.SAVE_DATA_TO_ITEMS.get())
-            SCDataComponents.set(stack, SCDataComponents.CAUGHT_FISH_INFO, fp.getCaughtFishInfo(percentile, false));
+        FishApi.storeCaughtFishInfo(stack, fp, percentile, false);
 
         FishEntity fishEntity = SCEntities.FISH.get().create(level());
         fishEntity.setFish(stack);
+        fishEntity.naturalSpawn = true;
+        fishEntity.refreshDimensions();
         fishEntity.moveTo(getX() + random.nextFloat() - 0.5f, getY() - 0.5f, getZ() + random.nextFloat() - 0.5f, random.nextFloat() * 360, 0);
+
+        //middle of the block if there's no space
+        if (!level().noCollision(fishEntity) || level().getFluidState(fishEntity.blockPosition()).isEmpty())
+            fishEntity.setPos(blockPosition().getBottomCenter());
+
         level().addFreshEntity(fishEntity);
 
         //all fish spawned
