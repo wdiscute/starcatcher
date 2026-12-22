@@ -2,7 +2,7 @@ package com.wdiscute.starcatcher.compat.emi;
 
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.guide.IsolatedFPScreen;
-import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
@@ -43,7 +43,7 @@ public class IsolatedEmiFPScreen extends IsolatedFPScreen
                 g,
                 fp,
                 fp.catchInfo().fish().toStack(),
-                FishCaughtCounter.get(Minecraft.getInstance().player, fp.toLoc(Minecraft.getInstance().level)),
+                FishApi.getCaughtCounter(Minecraft.getInstance().player, fp),
                 uiX + 31,
                 uiY - 25,
                 mouseX,

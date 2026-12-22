@@ -27,7 +27,7 @@ public interface SCEntities
     DeferredHolder<EntityType<?>, EntityType<FishingBobEntity>> FISHING_BOB =
             register("fishing_bob", FishingBobEntity::new, MobCategory.MISC,
                     b -> b.noSummon().noSave().sized(0.3f, 0.3f)
-                            .clientTrackingRange(4).updateInterval(5));
+                            .clientTrackingRange(6).updateInterval(5));
 
     DeferredHolder<EntityType<?>, EntityType<FishEntity>> FISH =
             register("fish", FishEntity::new, MobCategory.WATER_AMBIENT,

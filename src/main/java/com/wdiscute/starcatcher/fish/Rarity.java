@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +17,7 @@ public enum Rarity implements StringRepresentable
     UNCOMMON("uncommon", 8, 2),
     RARE("rare", 12, 3),
     EPIC("epic", 20, 4),
-    LEGENDARY("legendary", 0, 5),
+    LEGENDARY("legendary", 50, 5),
     GOLDEN("golden", 0, 0);
 
     public static final Codec<Rarity> CODEC = StringRepresentable.fromEnum(Rarity::values);
@@ -34,11 +33,6 @@ public enum Rarity implements StringRepresentable
         this.anglerScore = anglerScore;
     }
 
-    public Component wrapWithRarityMarkdown(String s)
-    {
-        return Component.literal("<sc" + getSerializedName() + ">" + s + "</sc" + getSerializedName() + ">");
-    }
-
     public String wrapWithRarityMarkdownAsString(String s)
     {
         return "<sc" + getSerializedName() + ">" + s + "</sc" + getSerializedName() + ">";
@@ -47,11 +41,6 @@ public enum Rarity implements StringRepresentable
     public String getSerializedName()
     {
         return this.key;
-    }
-
-    public int getId()
-    {
-        return this.ordinal();
     }
 
     public int getXp()

@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.data.attachments.FishingBobAttachment;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
@@ -45,8 +46,8 @@ public class StarcatcherFishingRodItem extends Item
         ItemStack stack = player.getItemInHand(hand);
 
         //if rod has no hook & bobber
-        if (SCDataComponents.getOrDefault(stack, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack().isEmpty()
-            || SCDataComponents.getOrDefault(stack, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack().isEmpty())
+        if (FishApi.getHook(stack).isEmpty()
+            || FishApi.getBobber(stack).isEmpty())
         {
             player.displayClientMessage(Component.translatable("gui.starcatcher.no_hook_or_bobber"), true);
             return InteractionResultHolder.fail(stack);
@@ -64,7 +65,7 @@ public class StarcatcherFishingRodItem extends Item
         //if player is not fishing, cast
         if (fishingBobAttachment.isEmpty())
         {
-            ItemStack bait = SCDataComponents.getOrDefault(stack, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+            ItemStack bait = FishApi.getBait(stack);
 
             //display bait count messages
             if (bait.isEmpty())

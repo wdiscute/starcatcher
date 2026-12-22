@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.blocks.tacklebox;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCMenuTypes;
 import com.wdiscute.utils.MaybeStack;
@@ -136,9 +137,9 @@ public class TackleBoxMenu extends AbstractContainerMenu
         SCDataComponents.set(container.getItem(TackleBoxContainer.ROD_SLOT), SCDataComponents.BAIT, new MaybeStack(container.getItem(TackleBoxContainer.BAIT_SLOT)));
         SCDataComponents.set(container.getItem(TackleBoxContainer.ROD_SLOT), SCDataComponents.HOOK, new MaybeStack(container.getItem(TackleBoxContainer.HOOK_SLOT)));
 
-        container.setItem(TackleBoxContainer.BOBBER_SLOT, SCDataComponents.getOrDefault(container.getItem(TackleBoxContainer.ROD_SLOT), SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack());
-        container.setItem(TackleBoxContainer.BAIT_SLOT, SCDataComponents.getOrDefault(container.getItem(TackleBoxContainer.ROD_SLOT), SCDataComponents.BAIT, MaybeStack.EMPTY).toStack());
-        container.setItem(TackleBoxContainer.HOOK_SLOT, SCDataComponents.getOrDefault(container.getItem(TackleBoxContainer.ROD_SLOT), SCDataComponents.HOOK, MaybeStack.EMPTY).toStack());
+        container.setItem(TackleBoxContainer.BOBBER_SLOT, FishApi.getBobber(container.getItem(TackleBoxContainer.ROD_SLOT)));
+        container.setItem(TackleBoxContainer.BAIT_SLOT, FishApi.getBait(container.getItem(TackleBoxContainer.ROD_SLOT)));
+        container.setItem(TackleBoxContainer.HOOK_SLOT, FishApi.getHook(container.getItem(TackleBoxContainer.ROD_SLOT)));
     }
 
     public ItemStack getRod()
@@ -148,8 +149,8 @@ public class TackleBoxMenu extends AbstractContainerMenu
 
     public void onPlaceRod(ItemStack newStack)
     {
-        container.setItem(TackleBoxContainer.BOBBER_SLOT, SCDataComponents.getOrDefault(newStack, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack());
-        container.setItem(TackleBoxContainer.BAIT_SLOT, SCDataComponents.getOrDefault(newStack, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack());
-        container.setItem(TackleBoxContainer.HOOK_SLOT, SCDataComponents.getOrDefault(newStack, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack());
+        container.setItem(TackleBoxContainer.BOBBER_SLOT, FishApi.getBobber(newStack));
+        container.setItem(TackleBoxContainer.BAIT_SLOT, FishApi.getBait(newStack));
+        container.setItem(TackleBoxContainer.HOOK_SLOT, FishApi.getHook(newStack));
     }
 }

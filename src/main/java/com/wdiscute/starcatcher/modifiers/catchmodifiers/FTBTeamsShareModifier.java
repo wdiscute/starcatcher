@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
@@ -59,7 +60,7 @@ public class FTBTeamsShareModifier extends AbstractCatchModifier
         if (!SCConfig.ENABLE_FTB_TEAM_SHARING.get()) return;
 
         //if rl is null, get it from fp from registry
-        ResourceLocation loc = rl == null ? player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKeyOrNull(fp) : rl;
+        ResourceLocation loc = rl == null ? FishApi.getKey(player.level(), fp) : rl;
         if (loc == null) return;
 
         if (!FTBTeamsAPI.api().isManagerLoaded()) return;

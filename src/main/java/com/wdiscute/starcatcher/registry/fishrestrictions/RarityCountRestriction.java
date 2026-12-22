@@ -9,7 +9,7 @@ import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.network.chat.Component;
@@ -87,9 +87,8 @@ public class RarityCountRestriction extends AbstractFishRestriction
     {
         Player player = getPlayer(entity);
 
-        //no player to check progress against, fish entities are not restricted but anything else is
-        if (player == null)
-            return context.equals(Context.FISH_ENTITY) ? 0 : -9999;
+        //no player to check progress against
+        if (player == null) return -9999;
 
         Map<RarityCount.CountType, Map<Rarity, Pair<Integer, Integer>>> maps = new HashMap<>();
 
@@ -119,7 +118,7 @@ public class RarityCountRestriction extends AbstractFishRestriction
     {
         Level level = player.level();
 
-        Map<ResourceLocation, FishCaughtCounter> fishesCaught = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
+        Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
         var registry = FishApi.getRegistry(level);
         List<FishProperties> allFishes = FishApi.getFishes(level).stream().filter(FishProperties::hasGuideEntry).filter(o -> !o.catchInfo().alwaysSpawnEntity()).toList();
         Map<Rarity, Pair<Integer, Integer>> map = new HashMap<>();

@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.registry.interaction;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
+import com.wdiscute.starcatcher.fish.Rarity;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
@@ -75,7 +76,7 @@ public class FacingInteraction extends AbstractInteraction
 
             //golden clams and conches
             if (bs.hasProperty(ClamBlock.GOLDEN))
-                bs = bs.setValue(ClamBlock.GOLDEN, ClamBlock.isGolden(is));
+                bs = bs.setValue(ClamBlock.GOLDEN, Rarity.isGolden(is));
 
             abe.decoration = new Decoration.Placed(
                     bs,

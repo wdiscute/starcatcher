@@ -1,11 +1,11 @@
 package com.wdiscute.starcatcher.tournament;
 
-import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCCriterionTriggers;
 import net.minecraft.network.chat.*;
 import net.minecraft.resources.ResourceLocation;
@@ -257,7 +257,7 @@ public class TournamentHandler
     public static void addScore(MinecraftServer server, UUID uuid, FishProperties fp, @Nullable ResourceLocation rl, boolean perfectCatch, float percentile, int time)
     {
         //only score fishes
-        if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) return;
+        if (!FishApi.isFish(fp)) return;
 
         List<Tournament> reachedTarget = new ArrayList<>();
 

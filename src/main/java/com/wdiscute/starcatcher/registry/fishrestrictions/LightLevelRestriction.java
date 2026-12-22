@@ -58,8 +58,12 @@ public class LightLevelRestriction extends AbstractFishRestriction
     @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        if(context.equals(Context.GUIDE_FISHES_IN_AREA))
-            return 0;
+        if (context.equals(Context.RADAR)) return 0;
+        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
+
+        //update the time and weather darkness on the client
+        if (level.isClientSide) level.updateSkyBrightness();
+
         int lightLevel = level.getMaxLocalRawBrightness(entity.blockPosition());
         if (lightLevel > minLight && lightLevel < maxLight)
             return 0;

@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -92,7 +93,7 @@ public class ConchBlock extends HorizontalDirectionalBlock implements SimpleWate
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
         BlockState bs = defaultBlockState();
-        bs = bs.setValue(ClamBlock.GOLDEN, ClamBlock.isGolden(context.getItemInHand()));
+        bs = bs.setValue(ClamBlock.GOLDEN, Rarity.isGolden(context.getItemInHand()));
         bs = bs.setValue(FACING, context.getHorizontalDirection());
         bs = bs.setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         return bs;

@@ -101,7 +101,7 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
             if (sw != null)
             {
                 Rarity rarity = sw.golden() ? Rarity.GOLDEN : sw.rarity();
-                return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", rarity.wrapWithRarityMarkdown(baseName.getString()));
+                return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", Component.literal(rarity.wrapWithRarityMarkdownAsString(baseName.getString())));
             }
             else
                 return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", baseName.getString());

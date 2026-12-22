@@ -2,7 +2,7 @@ package com.wdiscute.starcatcher.guide;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
@@ -74,7 +74,7 @@ public class IsolatedFPScreen extends Screen
                 g,
                 fp,
                 fp.catchInfo().fish().toStack(),
-                FishCaughtCounter.get(Minecraft.getInstance().player, fp.toLoc(Minecraft.getInstance().level)),
+                FishApi.getCaughtCounter(Minecraft.getInstance().player, fp),
                 uiX + 31,
                 uiY - 25,
                 mouseX,

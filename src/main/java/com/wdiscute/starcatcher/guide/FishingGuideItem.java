@@ -1,24 +1,18 @@
 package com.wdiscute.starcatcher.guide;
 
-import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.network.CBPlayerStructuresPayload;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.registry.SCSounds;
-import com.wdiscute.starcatcher.registry.SCStats;
-import com.wdiscute.utils.Utils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -32,9 +26,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-
-import java.time.Instant;
-import java.util.*;
 
 public class FishingGuideItem extends Item
 {
@@ -91,43 +82,7 @@ public class FishingGuideItem extends Item
             if (!SCDataComponents.has(stack, SCDataComponents.SIGNED_GUIDE))
                 return InteractionResultHolder.success(stack);
 
-            SignedGuide signedGuide = SCDataComponents.get(stack, SCDataComponents.SIGNED_GUIDE);
-
-            //if owner opening guide
-            if (signedGuide.owner().equals(player.getUUID()))
-            {
-                Map<ResourceLocation, FishCaughtCounter> map = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
-
-                Map<ResourceLocation, FishCaughtCounter> mapToSave = new HashMap<>();
-                map.forEach((rl, fcc) -> mapToSave.put(rl, fcc.removeNotification()));
-
-                if (player instanceof ServerPlayer sp)
-                {
-                    FishingGuideScreen.StatsData statsData = new FishingGuideScreen.StatsData(
-                            sp.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get())),
-                            sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get())),
-                            sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get())),
-                            sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BAIT_USED.get()))
-                    );
-
-                    SCDataComponents.set(stack, SCDataComponents.SIGNED_GUIDE,
-                            new SignedGuide(
-                                    player.getUUID(),
-                                    mapToSave,
-                                    signedGuide.signature(),
-                                    Date.from(Instant.now()).getTime(),
-                                    statsData,
-                                    signedGuide.visitors()
-                            ));
-                }
-            }
-            //visitor opening guide
-            else
-            {
-                HashSet<Utils.Duo<UUID, String>> visitors = new HashSet<>(signedGuide.visitors());
-                visitors.add(new Utils.Duo<>(player.getUUID(), player.getScoreboardName()));
-                SCDataComponents.set(stack, SCDataComponents.SIGNED_GUIDE, signedGuide.withVisitors(List.copyOf(visitors)));
-            }
+            SignedGuide.onOpened(stack, (ServerPlayer) player);
         }
         return InteractionResultHolder.success(stack);
     }

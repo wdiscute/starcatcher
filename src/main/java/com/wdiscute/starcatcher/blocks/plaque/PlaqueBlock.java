@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.blocks.plaque;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
@@ -124,7 +125,7 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
     {
         if (random.nextFloat() > 0.1f) return;
         if (!(level.getBlockEntity(pos) instanceof PlaqueBlockEntity pbe)) return;
-        if (!ClamBlock.isGolden(pbe.getImmutableItem())) return;
+        if (!Rarity.isGolden(pbe.getImmutableItem())) return;
 
         //sparkle in front of the plaque around the golden fish
         Direction wall = state.getValue(FACING).getOpposite();

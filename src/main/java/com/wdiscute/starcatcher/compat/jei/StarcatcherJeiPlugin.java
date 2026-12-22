@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.compat.AquariumCompat;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipe;
@@ -25,7 +26,6 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -69,8 +69,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
         listRecipes.clear();
 
         //add all fps as a recipe to the list
-        Registry<FishProperties> fpRegistry = Minecraft.getInstance().level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
-        fpRegistry.stream().forEach(fp -> listRecipes.add(StarcatcherJeiFPRecipe.Recipe.of(fp)));
+        FishApi.getAllFPs(Minecraft.getInstance().level).forEach(fp -> listRecipes.add(StarcatcherJeiFPRecipe.Recipe.of(fp)));
 
         //register categories
         registration.addRecipeCategories(new StarcatcherJeiFPRecipe(registration.getJeiHelpers().getGuiHelper()));

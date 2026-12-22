@@ -4,10 +4,10 @@ import com.mojang.serialization.*;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.*;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.*;
-import com.wdiscute.utils.MaybeStack;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.NbtOps;
@@ -105,13 +105,9 @@ public interface Modifier
         List<Modifier> modifiers = new ArrayList<>();
 
         //rod
-        ItemStack main = player.getMainHandItem();
-        ItemStack off = player.getOffhandItem();
-
-        if (main.is(SCTags.RODS))
-            modifiers.addAll(getModifiers(main));
-        else if (player.getOffhandItem().is(SCTags.RODS))
-            modifiers.addAll(getModifiers(off));
+        ItemStack rod = FishApi.getHeldRod(player);
+        if (!rod.isEmpty())
+            modifiers.addAll(getModifiers(rod));
 
         //armor
         player.getInventory().armor.forEach(o -> modifiers.addAll(getModifiers(o)));
@@ -166,9 +162,9 @@ public interface Modifier
         if (!itemStack.is(SCTags.RODS)) return modifiers;
 
         //if rod, add hook bobber and bait slot modifiers too
-        var hook = SCDataComponents.getOrDefault(itemStack, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
-        var bait = SCDataComponents.getOrDefault(itemStack, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-        var bobber = SCDataComponents.getOrDefault(itemStack, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
+        var hook = FishApi.getHook(itemStack);
+        var bait = FishApi.getBait(itemStack);
+        var bobber = FishApi.getBobber(itemStack);
 
         modifiers.addAll(getModifiers(hook));
         modifiers.addAll(getModifiers(bait));

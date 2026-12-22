@@ -7,13 +7,10 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
-import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -68,6 +65,7 @@ public class CaughtLimitRestriction extends AbstractFishRestriction
     {
         if (entity instanceof FishingBobEntity fbe)
         {
+            if (fbe.player == null) return 0;
             if (getCaughtCounter(fp, fbe.player) >= limit) return -9999;
         }
         else if (getCaughtCounter(fp, entity) >= limit) return -9999;
@@ -76,11 +74,7 @@ public class CaughtLimitRestriction extends AbstractFishRestriction
 
     private int getCaughtCounter(FishProperties fp, Entity entity)
     {
-        ResourceLocation fpKey = FishApi.getKey(entity.level(), fp);
-        if (fpKey == null) return 0;
-        FishingGuideAttachment fishingGuideAttachment = SCDataAttachments.get(entity, SCDataAttachments.FISHING_GUIDE);
-        FishCaughtCounter fcc = fishingGuideAttachment.fishesCaught.get(fpKey);
-
+        FishCaughtCounter fcc = FishApi.getCaughtCounter(entity, fp);
         if (fcc == null) return 0;
         return fcc.count();
     }

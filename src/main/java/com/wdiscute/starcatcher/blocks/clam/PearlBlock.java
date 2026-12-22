@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCParticles;
 import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.core.BlockPos;
@@ -77,7 +78,7 @@ public class PearlBlock extends Block implements SimpleWaterloggedBlock
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
         BlockState bs = defaultBlockState();
-        bs = bs.setValue(ClamBlock.GOLDEN, ClamBlock.isGolden(context.getItemInHand()));
+        bs = bs.setValue(ClamBlock.GOLDEN, Rarity.isGolden(context.getItemInHand()));
         bs = bs.setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         return bs;
     }

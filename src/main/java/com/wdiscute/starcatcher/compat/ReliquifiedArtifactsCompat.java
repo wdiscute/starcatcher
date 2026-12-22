@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.compat;
 
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.utils.Utils;
 import it.hurts.sskirillss.relics.api.relics.IRelicItem;
 import it.hurts.sskirillss.relics.api.relics.data.AbilityData;
@@ -45,11 +46,12 @@ public class ReliquifiedArtifactsCompat
         if (!ability.isRankModifierUnlocked("treasure")) return false;
 
         double treasureChance = ability.getStatData("treasure_chance").getValue();
-        return Utils.r.nextFloat() < treasureChance;
+        return player.getRandom().nextFloat() < treasureChance;
     }
 
-    public static List<ItemStack> getBonusCatchItems(Player player, FishingBobEntity fbe)
+    public static List<ItemStack> getBonusCatchItems(FishingBobEntity fbe, FishProperties fp, boolean perfectCatch)
     {
+        Player player = fbe.player;
         ItemStack stack = getEquippedHatStack(player);
         if (stack.isEmpty()) return List.of();
 
@@ -63,9 +65,8 @@ public class ReliquifiedArtifactsCompat
         List<ItemStack> items = new ArrayList<>();
         for (int i = 0; i < bonusCount; i++)
         {
-            float percentile = Utils.r.nextFloat(100);
-            ItemStack is = FishApi.makeItemStack(fbe, ItemStack.EMPTY, fbe.fpToFish, percentile, false, player, false);
-            items.add(is);
+            float percentile = player.getRandom().nextFloat() * 100;
+            items.add(FishApi.makeItemStackNonBucket(fbe, fp, percentile, false, player, perfectCatch));
         }
 
         //award relic xp for bonus catches

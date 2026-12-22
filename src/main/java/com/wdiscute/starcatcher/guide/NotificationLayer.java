@@ -6,8 +6,8 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
@@ -81,7 +81,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
 
-        FishCaughtCounter fcc = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.get(fp.toLoc(player.level()));
+        FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
         int caught = fcc == null ? 0 : fcc.count();
 
         fish = fp.catchInfo().fish().toStack();

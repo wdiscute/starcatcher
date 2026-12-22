@@ -662,7 +662,7 @@ public interface SCCommands
 
     private static int simulateTournamentCatch(CommandSourceStack source, String name, ResourceKey<FishProperties> fish, float percentile, int ticks, boolean perfect) throws CommandSyntaxException
     {
-        Optional<FishProperties> optional = source.getServer().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
+        Optional<FishProperties> optional = FishApi.getRegistry(source.getLevel()).getOptional(fish);
         if (optional.isEmpty()) throw ERROR_FISH_ENTRY_INVALID.create(fish.location());
 
         //uuid of the first match, the name is the same in every tournament
@@ -844,7 +844,7 @@ public interface SCCommands
 
     private static int awardAllFish(ServerPlayer player, int ticks, float percentile, boolean golden)
     {
-        for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
+        for (FishProperties fp : FishApi.getAllFPs(player.level()))
             FishCaughtCounter.awardFishCaughtCounter(fp, null, player, ticks, percentile,
                     false, golden, false);
 
@@ -853,7 +853,7 @@ public interface SCCommands
 
     private static int awardAllFish(ServerPlayer player)
     {
-        for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
+        for (FishProperties fp : FishApi.getAllFPs(player.level()))
             FishCaughtCounter.awardFishCaughtCounter(fp, null, player, 0, 0,
                     false, false, false);
 
@@ -868,7 +868,7 @@ public interface SCCommands
 
     private static int awardRandomFish(ServerPlayer player, int ticks, float percentile, boolean golden)
     {
-        List<FishProperties> list = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).stream().toList();
+        List<FishProperties> list = FishApi.getAllFPs(player.level());
 
         if (list.isEmpty()) return 0;
 
@@ -881,7 +881,7 @@ public interface SCCommands
 
     private static int awardFish(ServerPlayer player, ResourceKey<FishProperties> fish, int ticks, float percentile, boolean golden) throws CommandSyntaxException
     {
-        Optional<FishProperties> optional = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
+        Optional<FishProperties> optional = FishApi.getRegistry(player.level()).getOptional(fish);
         if (optional.isPresent())
             FishCaughtCounter.awardFishCaughtCounter(optional.get(), null, player, ticks, percentile, false, golden, true);
         else
@@ -903,12 +903,7 @@ public interface SCCommands
     {
         if (!player.getMainHandItem().is(SCTags.RODS)) throw ERROR_ROD.create(null);
 
-        List<FishProperties> available = new ArrayList<>();
-        for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
-        {
-            if (fp.calculateChance(player, player.level(), player.getMainHandItem(), AbstractFishRestriction.Context.COMMAND) > 0)
-                available.add(fp);
-        }
+        List<FishProperties> available = FishApi.getAvailableFPs(player, player.getMainHandItem(), AbstractFishRestriction.Context.COMMAND);
 
         if (!available.isEmpty())
         {
@@ -929,7 +924,7 @@ public interface SCCommands
     {
         if (!player.getMainHandItem().is(SCTags.RODS)) throw ERROR_ROD.create(null);
 
-        Optional<FishProperties> optional = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(fish);
+        Optional<FishProperties> optional = FishApi.getRegistry(player.level()).getOptional(fish);
 
         if (optional.isPresent())
         {

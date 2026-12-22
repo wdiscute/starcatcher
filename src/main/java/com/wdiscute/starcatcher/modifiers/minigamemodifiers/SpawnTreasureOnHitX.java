@@ -47,7 +47,7 @@ public class SpawnTreasureOnHitX extends AbstractMinigameModifier
         int hits = (int) instance.modifierData.computeIfAbsent(getIdentifier(), o -> 0) + 1;
         instance.modifierData.put(getIdentifier(), hits);
 
-        if (hits == 3 && !instance.treasureActive && instance.treasureProgress == 0)
+        if (hits == hitsToSpawn && !instance.treasureActive && instance.treasureProgress == 0)
         {
             instance.addSweetSpot(new ActiveSweetSpot(instance, Difficulty.SweetSpot.TREASURE));
             instance.addSweetSpot(new ActiveSweetSpot(instance, Difficulty.SweetSpot.TREASURE));

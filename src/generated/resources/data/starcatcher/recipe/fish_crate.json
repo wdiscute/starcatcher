@@ -2,6 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
+    "F": {
+      "tag": "starcatcher:starcaught_fishable"
+    },
     "N": {
       "item": "minecraft:iron_nugget"
     },
@@ -11,7 +14,7 @@
   },
   "pattern": [
     "N N",
-    "P P",
+    "PFP",
     "PPP"
   ],
   "result": {

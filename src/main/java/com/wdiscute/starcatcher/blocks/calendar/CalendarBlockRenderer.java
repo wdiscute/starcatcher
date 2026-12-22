@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -42,7 +42,7 @@ public class CalendarBlockRenderer implements BlockEntityRenderer<CalendarBlockE
         Player player = Minecraft.getInstance().player;
         if (player != null && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
         {
-            FishCaughtCounter fcc = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.get(fp.toLoc(player.level()));
+            FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
             if (fcc == null || fcc.count() == 0)
                 fish = new ItemStack(SCItems.UNKNOWN_FISH.get());
         }

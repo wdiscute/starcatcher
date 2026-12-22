@@ -3,10 +3,8 @@ package com.wdiscute.starcatcher.data;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCConfig;
-import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.data.network.CBFishCaughtNotifsPayload;
-import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
@@ -57,10 +55,9 @@ public record FishCaughtCounter(
         if (FishOfTheDay.is(player.level(), fp)) return true;
 
         //returns false if player has already caught the golden fish of that fp
-        Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
-        ResourceLocation loc = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKeyOrNull(fp);
-        if (!fishesCaught.containsKey(loc)) return true;
-        return fishesCaught.get(loc).goldenCatches == 0;
+        FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
+        if (fcc == null) return true;
+        return fcc.goldenCatches == 0;
     }
 
     //rarity points per catch, perfect catches count twice, each golden adds 10x
@@ -78,7 +75,7 @@ public record FishCaughtCounter(
         {
             FishProperties fp = FishApi.getFP(player.level(), entry.getKey());
             if (fp == null) continue;
-            if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) continue;
+            if (!FishApi.isFish(fp)) continue;
             if (!fp.hasGuideEntry()) continue;
 
             score += entry.getValue().getAnglerScore(fp.rarity());
@@ -142,7 +139,7 @@ public record FishCaughtCounter(
                                               boolean perfectCatch, boolean golden, boolean displayToast)
     {
         //award stat
-        boolean isFish = fpCaught.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
+        boolean isFish = FishApi.isFish(fpCaught);
         if(isFish)
         {
             player.awardStat(Stats.FISH_CAUGHT);
@@ -172,7 +169,7 @@ public record FishCaughtCounter(
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
 
         //if rl param is null, get it from fp from registry
-        ResourceLocation loc = rl == null ? player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKeyOrNull(fpCaught) : rl;
+        ResourceLocation loc = rl == null ? FishApi.getKey(player.level(), fpCaught) : rl;
         //if fp/rl is valid
         if (loc != null)
         {
@@ -210,7 +207,7 @@ public record FishCaughtCounter(
         //already unlocked
         if (fishesCaught.containsKey(loc)) return;
 
-        boolean isFish = fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
+        boolean isFish = FishApi.isFish(fp);
 
         //count of 0 marks it as unlocked but not caught, the first real catch replaces it
         fishesCaught.put(loc, new FishCaughtCounter(0, 0, 0, 100, Util.getEpochMillis() / 1000, 0, 0, isFish && fp.hasGuideEntry()));

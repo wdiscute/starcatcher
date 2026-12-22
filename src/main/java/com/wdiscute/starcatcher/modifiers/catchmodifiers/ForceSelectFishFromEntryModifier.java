@@ -6,11 +6,11 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.Optional;
 
 public class ForceSelectFishFromEntryModifier extends AbstractCatchModifier
 {
@@ -36,11 +36,11 @@ public class ForceSelectFishFromEntryModifier extends AbstractCatchModifier
         //return if chance doesn't hit
         if(fbe.level().random.nextFloat() > chance) return null;
 
-        Optional<FishProperties> optionalFP = fbe.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getOptional(rl);
+        FishProperties fp = FishApi.getFP(fbe.level(), rl);
 
-        if(optionalFP.isEmpty()) return null;
+        if(fp == null) return null;
 
-        return Pair.of(optionalFP.get(), rl);
+        return Pair.of(fp, rl);
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
-import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
@@ -46,7 +45,7 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
     public List<ItemStack> addToFishedItems(FishingBobEntity fbe, FishProperties fp, int time, boolean perfectCatch, int hits, boolean completedTreasure)
     {
         //return if non-fish aka trophy/secret/extra
-        if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) return List.of();
+        if (!FishApi.isFish(fp)) return List.of();
 
         List<ItemStack> list = new ArrayList<>();
 

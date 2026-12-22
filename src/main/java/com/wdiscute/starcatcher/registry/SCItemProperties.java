@@ -2,8 +2,8 @@ package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
-import com.wdiscute.utils.MaybeStack;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.MapColor;
@@ -22,9 +22,9 @@ public interface SCItemProperties
                     (stack, level, entity, seed) ->
                     {
                         if (entity == null) return 0.0f;
-                        if (SCDataComponents.getOrDefault(stack, SCDataComponents.BOBBER, MaybeStack.EMPTY).isEmpty())
+                        if (FishApi.getBobber(stack).isEmpty())
                             return 1f;
-                        if (SCDataComponents.getOrDefault(stack, SCDataComponents.HOOK, MaybeStack.EMPTY).isEmpty())
+                        if (FishApi.getHook(stack).isEmpty())
                             return 1f;
                         return !SCDataAttachments.get(entity, SCDataAttachments.FISHING_BOB).isEmpty() && (entity.getMainHandItem() == stack || (entity.getOffhandItem() == stack)) ? 1.0f : 0.0f;
                     }

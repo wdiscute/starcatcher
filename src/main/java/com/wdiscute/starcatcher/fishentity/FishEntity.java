@@ -2,9 +2,9 @@ package com.wdiscute.starcatcher.fishentity;
 
 import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.SCConfig;
-import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
@@ -69,7 +69,7 @@ public class FishEntity extends AbstractFish
 
         List<FishProperties> available = new ArrayList<>();
 
-        for (FishProperties fp : level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
+        for (FishProperties fp : FishApi.getAllFPs(level()))
         {
             //bucketable
             if (!fp.catchInfo().fish().toStack().is(SCTags.BUCKETABLE_FISHES)) continue;
@@ -182,9 +182,9 @@ public class FishEntity extends AbstractFish
             //shouldDropItem = false;
             List<FishProperties> available = new ArrayList<>();
 
-            for (FishProperties fp : level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
+            for (FishProperties fp : FishApi.getAvailableFPs(this, SCItems.ROD.toStack(), AbstractFishRestriction.Context.FISH_ENTITY))
             {
-                if (fp.calculateChance(this, level(), SCItems.ROD.toStack(), AbstractFishRestriction.Context.FISH_ENTITY) > 0 && fp.catchInfo().fish().toStack().is(SCTags.BUCKETABLE_FISHES))
+                if (fp.catchInfo().fish().toStack().is(SCTags.BUCKETABLE_FISHES))
                     available.add(fp);
             }
 

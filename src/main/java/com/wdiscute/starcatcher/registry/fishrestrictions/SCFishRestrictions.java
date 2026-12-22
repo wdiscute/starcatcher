@@ -24,6 +24,9 @@ public interface SCFishRestrictions
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> BIOME =
             registerFishRestriction("biome", () -> new BiomeRestriction(List.of(), List.of(), "", ""));
 
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> BIOME_BIAS =
+            registerFishRestriction("biome_bias", () -> new BiomeBias(List.of(), 0, ""));
+
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> BAIT =
             registerFishRestriction("bait", () -> new BaitRestriction(Map.of(), false,""));
 

@@ -57,10 +57,10 @@ public class FishRadarLayer implements LayeredDraw.Layer
 
         lastRefreshMS = System.currentTimeMillis();
 
-        ItemStack rod = player.getMainHandItem().is(SCTags.RODS) ? player.getMainHandItem() : player.getOffhandItem();
+        ItemStack rod = FishApi.getHeldRod(player);
 
-        for (FishProperties fp : player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY))
-            if (fp.hasGuideEntry() && fp.calculateChance(player, player.level(), rod, AbstractFishRestriction.Context.RADAR) > 0)
+        for (FishProperties fp : FishApi.getAvailableFPs(player, rod, AbstractFishRestriction.Context.RADAR))
+            if (fp.hasGuideEntry())
                 fpsInArea.add(fp);
 
         fishesCaught.clear();

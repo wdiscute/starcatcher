@@ -174,14 +174,9 @@ public class SCClientEvents
     {
         //tackle skins
         event.registerLayerDefinition(BaseModel.LAYER_LOCATION, BaseModel::createBodyLayer);
-        event.registerLayerDefinition(ClearModel.LAYER_LOCATION, ClearModel::createBodyLayer);
-        event.registerLayerDefinition(ColorfulModel.LAYER_LOCATION, ColorfulModel::createBodyLayer);
         event.registerLayerDefinition(FrogModel.LAYER_LOCATION, FrogModel::createBodyLayer);
         event.registerLayerDefinition(KimbeModel.LAYER_LOCATION, KimbeModel::createBodyLayer);
         event.registerLayerDefinition(KingModel.LAYER_LOCATION, KingModel::createBodyLayer);
-        event.registerLayerDefinition(PearlModel.LAYER_LOCATION, PearlModel::createBodyLayer);
-        event.registerLayerDefinition(ValleyModel.LAYER_LOCATION, ValleyModel::createBodyLayer);
-        event.registerLayerDefinition(SurvivorModel.LAYER_LOCATION, SurvivorModel::createBodyLayer);
         event.registerLayerDefinition(TackleBoxBoatModel.LAYER_LOCATION, TackleBoxBoatModel::createBodyLayer);
 
         //bobbers

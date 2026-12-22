@@ -58,7 +58,8 @@ public class ElevationRestriction extends AbstractFishRestriction
     @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        if (entity.getY() > minY && entity.getY() < maxY)
+        //min and max are inclusive
+        if (entity.getY() >= minY && entity.getY() <= maxY)
             return 0;
         else
             return -9999;
@@ -95,7 +96,7 @@ public class ElevationRestriction extends AbstractFishRestriction
     public MutableComponent getNonOverriddenDescription(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         if (minY != Integer.MIN_VALUE && maxY != Integer.MAX_VALUE)
-            return Component.literal("> " + minY + ", < " + maxY);
+            return Component.literal(minY + " - " + maxY);
 
         if (minY != Integer.MIN_VALUE && maxY == Integer.MAX_VALUE)
             return Component.translatable("gui.guide.above", minY);

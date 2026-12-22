@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.network.chat.Component;
@@ -49,7 +50,7 @@ public class IncreaseChanceModifier extends AbstractCatchModifier
     @Override
     public List<FishProperties> modifyAvailablePool(FishingBobEntity fbe, List<FishProperties> available)
     {
-        FishProperties fishProperties = fbe.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).get(rl);
+        FishProperties fishProperties = FishApi.getFP(fbe.level(), rl);
         if(fishProperties != null)
         {
             if(available.contains(fishProperties))
@@ -74,7 +75,11 @@ public class IncreaseChanceModifier extends AbstractCatchModifier
         if(level == null)
             return List.of();
 
-        Component name = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).get(rl).getDisplayName();
+        //fish no longer exists
+        FishProperties fp = FishApi.getFP(level, rl);
+        if (fp == null) return List.of();
+
+        Component name = fp.getDisplayName();
 
         if (shift)
             return List.of(Component.translatable("tooltip.modifier.starcatcher.increase_chance.shift", name, extraChance));

@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.CBLeaderboardPayload;
-import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCStats;
@@ -156,7 +155,7 @@ public class LeaderboardSavedData extends SavedData
         {
             FishProperties fp = FishApi.getFP(player.level(), entry.getKey());
             if (fp == null) continue;
-            if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) continue;
+            if (!FishApi.isFish(fp)) continue;
             if (!fp.hasGuideEntry()) continue;
 
             FishCaughtCounter counter = entry.getValue();

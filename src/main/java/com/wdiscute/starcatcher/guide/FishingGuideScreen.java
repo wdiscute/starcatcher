@@ -15,6 +15,7 @@ import com.wdiscute.starcatcher.fish.*;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.LeaderboardSavedData;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.SBRequestLeaderboardPayload;
 import com.wdiscute.starcatcher.data.network.SBSpeedReaderPayload;
 import com.wdiscute.starcatcher.data.network.SBTrackFishPayload;
@@ -272,8 +273,8 @@ public class FishingGuideScreen extends Screen
 
         fishInArea = new ArrayList<>();
 
-        for (FishProperties fp : FishApi.getAllFPs(level))
-            if (fp.hasGuideEntry() && fp.calculateChance(player, player.level(), ItemStack.EMPTY, AbstractFishRestriction.Context.GUIDE_FISHES_IN_AREA) > 0)
+        for (FishProperties fp : FishApi.getAvailableFPs(player, ItemStack.EMPTY, AbstractFishRestriction.Context.GUIDE_FISHES_IN_AREA))
+            if (fp.hasGuideEntry())
                 fishInArea.add(fp);
 
         for (FishProperties fp : FishApi.getAllFPs(level)) if (fp.hasGuideEntry()) entries.add(fp);
@@ -286,7 +287,7 @@ public class FishingGuideScreen extends Screen
         trophiesIS = new ArrayList<>();
         trophies.forEach(t ->
         {
-            if (!SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get() || fishCaughtCounterMap.containsKey(level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(t)))
+            if (!SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get() || fishCaughtCounterMap.containsKey(FishApi.getKey(level, t)))
                 trophiesIS.add(t.catchInfo().fish().toStack());
             else
                 trophiesIS.add(SCItems.MISSINGNO.asItem().getDefaultInstance());
@@ -377,7 +378,7 @@ public class FishingGuideScreen extends Screen
             if (player != null && level != null)
             {
                 trackedRL = newTrackedRL;
-                trackedFP = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).get(trackedRL);
+                trackedFP = FishApi.getFP(level, trackedRL);
             }
         }
         cachedRL = newTrackedRL;
@@ -593,7 +594,7 @@ public class FishingGuideScreen extends Screen
         if (menu.equals(MenuEntry.ENTRY) && entries.size() > page * 2 + 1 && x > 50 && x < 67 && y > 111 && y < 128)
         {
             FishProperties fishProperties = entries.get(page * 2);
-            ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fishProperties);
+            ResourceLocation key = FishApi.getKey(level, fishProperties);
             if (key != null)
                 PacketDistributor.sendToServer(new SBTrackFishPayload(key));
             player.playSound(SCSounds.GUIDE_TRACK_FISH.get());
@@ -604,7 +605,7 @@ public class FishingGuideScreen extends Screen
         if (menu.equals(MenuEntry.ENTRY) && entries.size() > page * 2 + 1 && x > 210 && x < 227 && y > 111 && y < 128)
         {
             FishProperties fishProperties = entries.get(page * 2 + 1);
-            ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fishProperties);
+            ResourceLocation key = FishApi.getKey(level, fishProperties);
             if (key != null)
                 PacketDistributor.sendToServer(new SBTrackFishPayload(key));
             player.playSound(SCSounds.GUIDE_TRACK_FISH.get());
@@ -1047,7 +1048,7 @@ public class FishingGuideScreen extends Screen
 
                 Level level = Minecraft.getInstance().level;
                 FishProperties fp = level == null ? null : FishOfTheDay.getFP(level);
-                FishCaughtCounter fcc = fp == null ? null : fishCaughtCounterMap.get(fp.toLoc(level));
+                FishCaughtCounter fcc = fp == null ? null : fishCaughtCounterMap.get(FishApi.getKey(level, fp));
 
                 //silhouette until found, same as the entries
                 boolean hidden = fp != null && (fcc == null || fcc.count() == 0) && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get();
@@ -1359,7 +1360,7 @@ public class FishingGuideScreen extends Screen
                     {
                         ScreenUtils.outline(g, x - 2, y - 2, 20, 20, SCColors.GUIDE_HIGHLIGHT);
 
-                        FishCaughtCounter fishCaughtCounter = fishCaughtCounterMap.get(fp.toLoc(level));
+                        FishCaughtCounter fishCaughtCounter = fishCaughtCounterMap.get(FishApi.getKey(level, fp));
                         if (!fp.equals(FishProperties.empty()))
                             ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fishCaughtCounter));
 
@@ -1637,7 +1638,7 @@ public class FishingGuideScreen extends Screen
     private void renderFishIndex(GuiGraphics guiGraphics, int xOffset, int yOffset, int mouseX,
                                  int mouseY, FishProperties fp)
     {
-        ResourceLocation rl = fp.toLoc(level);
+        ResourceLocation rl = FishApi.getKey(level, fp);
         FishCaughtCounter fcc = fishCaughtCounterMap.get(rl);
         ItemStack is = fp.catchInfo().fish().toStack();
 
@@ -1712,7 +1713,7 @@ public class FishingGuideScreen extends Screen
         List<Component> components = new ArrayList<>();
         int caught = fcc == null ? 0 : fcc.count();
 
-        boolean isFish = fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
+        boolean isFish = FishApi.isFish(fp);
         if (caught == 0 && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
         {
             components.add(translatable("gui.guide.not_caught_fish_name"));
@@ -1768,7 +1769,7 @@ public class FishingGuideScreen extends Screen
 
         FishProperties fp = entries.get(entry);
 
-        ResourceLocation loc = fp.toLoc(level);
+        ResourceLocation loc = FishApi.getKey(level, fp);
         FishCaughtCounter fishCaughtCounter = fishCaughtCounterMap.get(loc);
         if (fishCaughtCounter != null && !fpsSeen.contains(loc) && fishCaughtCounter.hasGuideNotification())
             fpsSeen.add(loc);
@@ -1986,7 +1987,7 @@ public class FishingGuideScreen extends Screen
             //populate hasCaught and hasNotCaught
             entriesToSort.forEach(fp ->
             {
-                if (fp.hasGuideEntry() && fishesCaught.containsKey(fp.toLoc(level)))
+                if (fp.hasGuideEntry() && fishesCaught.containsKey(FishApi.getKey(level, fp)))
                     hasCaught.add(fp);
                 else
                     hasNotCaught.add(fp);
@@ -2022,7 +2023,7 @@ public class FishingGuideScreen extends Screen
             //populate hasCaught and hasNotCaught
             entriesToSort.forEach(fp ->
             {
-                if (fp.hasGuideEntry() && fishesCaught.containsKey(fp.toLoc(level)) && fishesCaught.get(fp.toLoc(level)).goldenCatches() > 0)
+                if (fp.hasGuideEntry() && fishesCaught.containsKey(FishApi.getKey(level, fp)) && fishesCaught.get(FishApi.getKey(level, fp)).goldenCatches() > 0)
                     hasCaught.add(fp);
                 else
                     hasNotCaught.add(fp);
@@ -2085,7 +2086,7 @@ public class FishingGuideScreen extends Screen
         LocalPlayer player = Minecraft.getInstance().player;
         boolean shouldUseLocalMap = signedGuide == null || signedGuide.owner().equals(player.getUUID());
         this.fishCaughtCounterMap = shouldUseLocalMap ?
-                SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught : signedGuide.fishesCaught();
+                FishingGuideAttachment.getFishesCaught(player) : signedGuide.fishesCaught();
 
         if (!shouldUseLocalMap)
             menu = MenuEntry.COVER;
@@ -2165,7 +2166,7 @@ public class FishingGuideScreen extends Screen
         for (Map.Entry<ResourceLocation, FishCaughtCounter> entry : fishCaughtCounterMap.entrySet())
         {
             FishProperties fp = FishApi.getFP(Minecraft.getInstance().level, entry.getKey());
-            if (fp != null && fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH) && fp.hasGuideEntry())
+            if (fp != null && FishApi.isFish(fp) && fp.hasGuideEntry())
                 list.add(Pair.of(fp.rarity(), entry.getValue()));
         }
 

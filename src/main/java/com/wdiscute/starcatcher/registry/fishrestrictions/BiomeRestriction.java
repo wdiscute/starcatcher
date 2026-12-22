@@ -89,7 +89,7 @@ public class BiomeRestriction extends AbstractFishRestriction
 
     private static NearbyBiomes nearbyBiomes = null;
 
-    private static List<Holder<Biome>> getNearbyBiomes(Level level, BlockPos bp)
+    static List<Holder<Biome>> getNearbyBiomes(Level level, BlockPos bp)
     {
         NearbyBiomes last = nearbyBiomes;
 
@@ -162,6 +162,12 @@ public class BiomeRestriction extends AbstractFishRestriction
     {
         if (!this.hover.isEmpty()) return List.of(Tooltips.resolveTagsToComponentFromTranslationKey(this.hover));
 
+        return getBiomesHover(level, biomes);
+    }
+
+    //list of tags and list of biomes, including the ones from the tags
+    static List<Component> getBiomesHover(Level level, List<EntryOrTag<Biome>> entries)
+    {
         List<Component> list = new ArrayList<>();
 
         List<Component> tags = new ArrayList<>();
@@ -170,7 +176,7 @@ public class BiomeRestriction extends AbstractFishRestriction
         tags.add(Tooltips.resolveTagsToComponentFromTranslationKey("gui.guide.biome_tags").withStyle(ChatFormatting.BOLD));
         biomes.add(Tooltips.resolveTagsToComponentFromTranslationKey("gui.guide.biome").withStyle(ChatFormatting.BOLD));
 
-        for (EntryOrTag<Biome> eot : this.biomes)
+        for (EntryOrTag<Biome> eot : entries)
         {
             if (eot instanceof EntryOrTag.Tag<Biome> tag)
             {

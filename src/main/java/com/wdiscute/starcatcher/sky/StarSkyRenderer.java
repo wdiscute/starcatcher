@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.IrisCompat;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCDataEntries;
@@ -121,7 +122,7 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         float timeOfDay = smoothTimeOfDay(level, partialTick);
         int moonPhase = level.getMoonPhase();
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
-        Registry<FishProperties> registry = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
+        Registry<FishProperties> registry = FishApi.getRegistry(level);
         Map<ResourceKey<FishProperties>, StarData> dataMap = registry.getDataMap(SCDataMaps.STAR);
         ResourceLocation fishOfTheDay = FishOfTheDay.getClientFish();
 

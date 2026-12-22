@@ -210,10 +210,7 @@ public class SCEvents
 
                 FishingHook bobber = event.getHookEntity();
 
-                double x = Math.clamp((player.position().x - bobber.position().x) / 25, -1, 1);
-                double y = Math.clamp((player.position().y - bobber.position().y) / 20, -1, 1);
-                double z = Math.clamp((player.position().z - bobber.position().z) / 25, -1, 1);
-                Vec3 vec3 = new Vec3(x, 0.7 + y, z);
+                Vec3 vec3 = FishApi.getDirectionToPlayer(bobber.position(), player).add(0, 0.7, 0);
 
                 //fished rod comes with a wood hook, set explicitly so the default iron hook on existing rods doesnt change
                 ItemStack rod = SCItems.ROD.toStack();

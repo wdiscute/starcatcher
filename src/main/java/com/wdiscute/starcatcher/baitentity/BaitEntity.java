@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher.baitentity;
 import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
@@ -34,7 +34,7 @@ public class BaitEntity extends Entity
 
     public void setFish(FishProperties fp)
     {
-        fish = level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fp);
+        fish = FishApi.getKey(level(), fp);
 
         //fewer fish the higher the rarity
         fishLeft = 6;
@@ -88,7 +88,7 @@ public class BaitEntity extends Entity
 
     void spawnFish()
     {
-        FishProperties fp = level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).get(fish);
+        FishProperties fp = FishApi.getFP(level(), fish);
 
         if (fp == null)
         {
@@ -100,7 +100,7 @@ public class BaitEntity extends Entity
         ItemStack stack = fp.catchInfo().fish().toStack();
         float percentile = random.nextFloat() * 100;
         if (SCConfig.SAVE_DATA_TO_ITEMS.get())
-            SCDataComponents.set(stack, SCDataComponents.CAUGHT_FISH_INFO, new CaughtFishInfo(fp.sizeWeight().getSizeForPercentile(percentile), fp.sizeWeight().getWeightForPercentile(percentile), percentile, fp.rarity()));
+            SCDataComponents.set(stack, SCDataComponents.CAUGHT_FISH_INFO, fp.getCaughtFishInfo(percentile, false));
 
         FishEntity fishEntity = SCEntities.FISH.get().create(level());
         fishEntity.setFish(stack);

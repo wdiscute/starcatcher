@@ -38,7 +38,7 @@ public abstract class TackleBoxContainer implements WorldlyContainer
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction)
     {
-        return true;
+        return index != FISH_SLOT || itemStack.is(SCTags.FISHABLE);
     }
 
     @Override

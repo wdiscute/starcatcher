@@ -8,8 +8,8 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.compat.QualityFoodCompat;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
-import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.data.network.CBFishingStartedPayload;
 import com.wdiscute.starcatcher.modifiers.Modifier;
@@ -22,13 +22,16 @@ import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -38,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -77,8 +81,6 @@ public class FishApi
         FishProperties fpToFish = null;
         ResourceLocation rlToAwardUponFishingComplete = null;
 
-        List<FishProperties> available = new ArrayList<>();
-
         modifiers.forEach(o -> o.onReelStart(fbe));
 
         //if any non-fish (trophies, secrets, extras) is available, select it
@@ -105,15 +107,7 @@ public class FishApi
         //only build the fish pool if no trophy/secret/extra was selected
         if (fpToFish == null)
         {
-            //add available fish to list
-            for (FishProperties fp : FishApi.getFishes(level))
-            {
-                int chance = fp.calculateChance(fbe, level, rod, AbstractFishRestriction.Context.FISHING);
-                for (int i = 0; i < chance; i++) available.add(fp);
-            }
-
-            //trigger modifiers to modify available pool
-            for (AbstractCatchModifier acm : modifiers) available = acm.modifyAvailablePool(fbe, available);
+            List<FishProperties> available = getFishPool(fbe, fbe, rod, modifiers, AbstractFishRestriction.Context.FISHING);
 
             //if no fish is available, reset player fishing data and award nothing
             if (available.isEmpty())
@@ -129,6 +123,30 @@ public class FishApi
         }
 
         return Pair.of(fpToFish, rlToAwardUponFishingComplete);
+    }
+
+    /**
+     * Builds the pool a random fish is picked from, with one entry per weight, after the modifiers changed it.
+     * Only has entries of type FISH.
+     *
+     * @param fbe    the bobber given to the modifiers
+     * @param entity the entity the restrictions are checked for, the bobber when fishing or the player for the tracker
+     */
+    public static List<FishProperties> getFishPool(FishingBobEntity fbe, Entity entity, ItemStack rod, List<AbstractCatchModifier> modifiers, AbstractFishRestriction.Context context)
+    {
+        List<FishProperties> pool = new ArrayList<>();
+
+        //add available fish to list
+        for (FishProperties fp : getFishes(entity.level()))
+        {
+            int chance = fp.calculateChance(entity, entity.level(), rod, context);
+            for (int i = 0; i < chance; i++) pool.add(fp);
+        }
+
+        //trigger modifiers to modify available pool
+        for (AbstractCatchModifier acm : modifiers) pool = acm.modifyAvailablePool(fbe, pool);
+
+        return pool;
     }
 
     /**
@@ -154,6 +172,21 @@ public class FishApi
         }
 
         return chance;
+    }
+
+    /**
+     * @return every registered entry, of any type, that can be caught right now by the entity
+     * @see #calculateChance
+     */
+    public static List<FishProperties> getAvailableFPs(Entity entity, ItemStack rod, AbstractFishRestriction.Context context)
+    {
+        List<FishProperties> available = new ArrayList<>();
+
+        for (FishProperties fp : getAllFPs(entity.level()))
+            if (calculateChance(fp, entity, entity.level(), rod, context) > 0)
+                available.add(fp);
+
+        return available;
     }
 
     //callbacks of running minigames, by player uuid
@@ -330,46 +363,13 @@ public class FishApi
             //create list of items to fish up
             List<ItemStack> items = new ArrayList<>();
 
-            //check if it can spawn entity
-            boolean canSpawnEntity = canSpawnEntity(fp, golden);
-            ResourceLocation location = fp.catchInfo().entityToSpawn().getKey().location();
-
             //create entity to spawn (only added to the level after ItemFishedEvent)
-            Entity entityToSpawn = null;
-            ItemStack entityFish = ItemStack.EMPTY;
-            if (canSpawnEntity &&
-                (
-                        fp.catchInfo().alwaysSpawnEntity()
-                        || fbe.modifiers.stream().anyMatch(o -> o.forceSpawnEntity(fbe))
-                        || ModList.get().isLoaded("fishingreal")
-                )
-            )
-            {
-                entityToSpawn = fp.catchInfo().entityToSpawn().value().create(level);
-
-                if (entityToSpawn == null)
-                {
-                    //entity couldn't be created, fall back to item
-                    LogUtils.getLogger().warn("Starcatcher couldn't create entity {} for fish {}, dropping item instead", location, fbe.rlToAwardUponFishingComplete);
-                }
-                else
-                {
-                    //set fish item if it's a starcatcher fish entity
-                    if (entityToSpawn instanceof FishEntity fe)
-                    {
-                        entityFish = makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch);
-                        fe.setFish(entityFish);
-                    }
-
-                    //consume bait if not bucket
-                    consumeBait(fbe.rod, player, false);
-                }
-            }
+            Entity entityToSpawn = createFishedEntity(fbe, fp, percentile, golden, player, perfectCatch);
 
             //if not entity then add base item
             if (entityToSpawn == null)
             {
-                ItemStack is = makeItemStack(fbe, fbe.rod, fbe.fpToFish, percentile, golden, player, perfectCatch);
+                ItemStack is = makeItemStack(fbe, fbe.rod, fp, percentile, golden, player, perfectCatch);
 
                 if (fbe.modifiers.stream().noneMatch(acm -> acm.shouldSkipAddingBaseItem(fbe, is)))
                     items.add(is);
@@ -380,13 +380,14 @@ public class FishApi
                 items.addAll(acm.addToFishedItems(fbe, fp, time, perfectCatch, hits, completedTreasure));
 
             //add treasure
-            boolean awardTreasure = completedTreasure || fbe.modifiers.stream().anyMatch(acm -> acm.forceAwardTreasure(fbe, time, completedTreasure, perfectCatch, hits));
-            if (awardTreasure && fbe.treasure != null && !fbe.treasure.isEmpty()) items.add(fbe.treasure);
+            boolean awardTreasure = fbe.treasure != null && !fbe.treasure.isEmpty() &&
+                                    (completedTreasure || fbe.modifiers.stream().anyMatch(acm -> acm.forceAwardTreasure(fbe, time, completedTreasure, perfectCatch, hits)));
+            if (awardTreasure) items.add(fbe.treasure);
 
             //fire ItemFishedEvent for mod compat (e.g. PMMO). Throwaway FishingHook only exists to satisfy the event constructor.
             //the entity's fish is included so listeners see it, but it's not spawned as an item
             List<ItemStack> eventDrops = new ArrayList<>(items);
-            if (!entityFish.isEmpty()) eventDrops.add(entityFish);
+            if (entityToSpawn instanceof FishEntity fe && !fe.getFish().isEmpty()) eventDrops.add(fe.getFish());
 
             int rodDamage = 1;
             boolean canceled = false;
@@ -405,6 +406,10 @@ public class FishApi
             if (canceled)
             {
                 if (entityToSpawn != null) entityToSpawn.discard();
+
+                //reset perfect catch streak
+                SCDataAttachments.set(player, SCDataAttachments.PERFECT_STREAK, 0);
+
                 fbe.modifiers.forEach(o -> o.onFailedMinigame(fbe));
                 fbe.tackleSkin.onFailedMinigame(player);
             }
@@ -424,7 +429,7 @@ public class FishApi
                 fbe.tackleSkin.onSuccessfulMinigame(player);
 
                 //award fish counter entry to guide book
-                FishCaughtCounter.awardFishCaughtCounter(fbe.fpToFish, fbe.rlToAwardUponFishingComplete,
+                FishCaughtCounter.awardFishCaughtCounter(fp, fbe.rlToAwardUponFishingComplete,
                         player, time, percentile, perfectCatch, golden, true);
 
                 //trigger modifiers after the catch went through
@@ -443,29 +448,20 @@ public class FishApi
                 //damage the rod the bobber was cast with
                 damageRod(fbe.rod, player, rodDamage);
 
-                //direction towards player
-                double x = Math.clamp((player.position().x - fbe.position().x) / 25, -1, 1);
-                double y = Math.clamp((player.position().y - fbe.position().y) / 20, -1, 1);
-                double z = Math.clamp((player.position().z - fbe.position().z) / 25, -1, 1);
+                //throw everything towards the player
+                Vec3 pos = fbe.position().add(0, 1.2f, 0);
+                Vec3 direction = getDirectionToPlayer(fbe.position(), player);
 
-                //spawn entity
                 if (entityToSpawn != null)
                 {
-                    entityToSpawn.setPos(fbe.position().add(0, 1.2f, 0));
-                    entityToSpawn.setDeltaMovement(new Vec3(x * 2.5, 0.7 + y * 2, z * 2.5));
-                    level.addFreshEntity(entityToSpawn);
+                    entityToSpawn.setDeltaMovement(direction.multiply(2.5, 2, 2.5).add(0, 0.7, 0));
+                    spawnEntity(fp, entityToSpawn, level, pos);
                 }
 
-                //spawn items from list
-                for (ItemStack itemStackToSpawn : items)
+                for (ItemStack stack : items)
                 {
-                    //make ItemEntities for fish item resourceLocation
-                    ItemEntity itemFished = new ItemEntity(level, fbe.position().x, fbe.position().y + 1.2f, fbe.position().z, itemStackToSpawn);
-
-                    //assign delta movement so fish flies towards player
-                    itemFished.setDeltaMovement(new Vec3(x, 0.7 + y, z));
-
-                    //add item entity to level
+                    ItemEntity itemFished = new ItemEntity(level, pos.x, pos.y, pos.z, stack);
+                    itemFished.setDeltaMovement(direction.add(0, 0.7, 0));
                     level.addFreshEntity(itemFished);
                 }
             }
@@ -479,7 +475,7 @@ public class FishApi
             SCDataAttachments.set(player, SCDataAttachments.PERFECT_STREAK, 0);
 
             //missing vesani, impossible criterion only awarded from here
-            if (Starcatcher.rl("vesani").equals(fbe.fpToFish.toLoc(level)))
+            if (Starcatcher.rl("vesani").equals(getKey(level, fbe.fpToFish)))
             {
                 AdvancementHolder advancement = level.getServer().getAdvancements().get(Starcatcher.rl("miss_vesani"));
                 if (advancement != null)
@@ -504,6 +500,84 @@ public class FishApi
     }
 
     /**
+     * Creates the entity fished up instead of the item, and consumes the bait. It isn't added to the level.
+     *
+     * @return the entity, or null if the catch should be an item
+     */
+    @Nullable
+    private static Entity createFishedEntity(FishingBobEntity fbe, FishProperties fp, float percentile, boolean golden, Player player, boolean perfectCatch)
+    {
+        if (!canSpawnEntity(fp, golden)) return null;
+
+        boolean shouldSpawnEntity = fp.catchInfo().alwaysSpawnEntity()
+                                    || fbe.modifiers.stream().anyMatch(o -> o.forceSpawnEntity(fbe))
+                                    || ModList.get().isLoaded("fishingreal");
+        if (!shouldSpawnEntity) return null;
+
+        Entity entity = createEntity(fp, fbe.level());
+
+        //entity couldn't be created, fall back to item
+        if (entity == null)
+        {
+            LogUtils.getLogger().warn("Starcatcher couldn't create entity {} for fish {}, dropping item instead",
+                    fp.catchInfo().entityToSpawn().getRegisteredName(), fbe.rlToAwardUponFishingComplete);
+            return null;
+        }
+
+        //set fish item if it's a starcatcher fish entity
+        if (entity instanceof FishEntity fe)
+            fe.setFish(makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch));
+
+        //consume bait if not bucket
+        consumeBait(fbe.rod, player, false);
+
+        return entity;
+    }
+
+    /**
+     * Creates the entity of the FishProperties with its entity nbt, same as /summon.
+     * It isn't added to the level, use {@link #spawnEntity} for that.
+     *
+     * @return the entity, or null if it couldn't be created
+     */
+    @Nullable
+    public static Entity createEntity(FishProperties fp, Level level)
+    {
+        if (fp.catchInfo().entityNbt().isEmpty())
+            return fp.catchInfo().entityToSpawn().value().create(level);
+
+        CompoundTag tag = fp.catchInfo().entityNbt().copy();
+        tag.putString("id", fp.catchInfo().entityToSpawn().getRegisteredName());
+        return EntityType.loadEntityRecursive(tag, level, o -> o);
+    }
+
+    /**
+     * Adds an entity made with {@link #createEntity} to the level, along with its passengers.
+     * If the FishProperties has no entity nbt it also gets its random variant and gear, same as /summon.
+     */
+    public static void spawnEntity(FishProperties fp, Entity entity, ServerLevel level, Vec3 pos)
+    {
+        entity.getSelfAndPassengers().forEach(o -> o.setPos(pos));
+
+        //random variant and gear
+        if (fp.catchInfo().entityNbt().isEmpty() && entity instanceof Mob mob)
+            EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.EVENT, null);
+
+        level.addFreshEntityWithPassengers(entity);
+    }
+
+    /**
+     * @return the direction from the position to the player, scaled down by distance, used to throw what was fished up
+     */
+    public static Vec3 getDirectionToPlayer(Vec3 pos, Player player)
+    {
+        double x = Math.clamp((player.position().x - pos.x) / 25, -1, 1);
+        double y = Math.clamp((player.position().y - pos.y) / 20, -1, 1);
+        double z = Math.clamp((player.position().z - pos.z) / 25, -1, 1);
+        return new Vec3(x, y, z);
+    }
+
+    /**
      * Damages the rod if rod durability is enabled in the config.
      * If the rod breaks, its bobber, bait and hook are given back to the player, or dropped if their inventory is full.
      */
@@ -517,9 +591,9 @@ public class FishApi
             return;
         }
 
-        ItemStack bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
-        ItemStack bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-        ItemStack hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
+        ItemStack bobber = getBobber(rod);
+        ItemStack bait = getBait(rod);
+        ItemStack hook = getHook(rod);
 
         rod.hurtAndBreak(damage, (ServerLevel) player.level(), player, Utils::nothing);
 
@@ -533,6 +607,40 @@ public class FishApi
     }
 
     /**
+     * @return the starcatcher rod the player is holding, main hand first, or an empty stack if there is none
+     */
+    public static ItemStack getHeldRod(Player player)
+    {
+        if (player.getMainHandItem().is(SCTags.RODS)) return player.getMainHandItem();
+        if (player.getOffhandItem().is(SCTags.RODS)) return player.getOffhandItem();
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * @return a copy of the bobber on the rod, or an empty stack if there is none
+     */
+    public static ItemStack getBobber(ItemStack rod)
+    {
+        return SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
+    }
+
+    /**
+     * @return a copy of the bait on the rod, or an empty stack if there is none
+     */
+    public static ItemStack getBait(ItemStack rod)
+    {
+        return SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+    }
+
+    /**
+     * @return a copy of the hook on the rod, or an empty stack if there is none
+     */
+    public static ItemStack getHook(ItemStack rod)
+    {
+        return SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
+    }
+
+    /**
      * Consumes one bait from the rod and awards the bait used stat. Does nothing if the rod has no bait.
      *
      * @param consumeBucket if an empty bucket used as bait should be consumed, fish don't eat buckets so this is only for bucketed catches
@@ -541,7 +649,7 @@ public class FishApi
     {
         if (rod == null || rod.isEmpty() || player == null) return;
 
-        ItemStack bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+        ItemStack bait = getBait(rod);
         if (bait.isEmpty()) return;
         if (bait.is(Tags.Items.BUCKETS_EMPTY) && !consumeBucket) return;
 
@@ -565,8 +673,8 @@ public class FishApi
             fish = modifier.modifyBaseItem(fbe, player, fish, perfectCatch, golden, percentile);
 
         //store caught fish info data component
-        if (fp.hasGuideEntry() && SCConfig.SAVE_DATA_TO_ITEMS.get() && fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH))
-            SCDataComponents.set(fish, SCDataComponents.CAUGHT_FISH_INFO, new CaughtFishInfo(fp.sizeWeight().getSizeForPercentile(percentile), fp.sizeWeight().getWeightForPercentile(percentile), percentile, golden ? Rarity.GOLDEN : fp.rarity()));
+        if (fp.hasGuideEntry() && SCConfig.SAVE_DATA_TO_ITEMS.get() && isFish(fp))
+            SCDataComponents.set(fish, SCDataComponents.CAUGHT_FISH_INFO, fp.getCaughtFishInfo(percentile, golden));
 
         return fish;
     }
@@ -579,7 +687,7 @@ public class FishApi
     public static ItemStack makeItemStack(FishingBobEntity fbe, ItemStack rod, FishProperties fp, float percentile,
                                           boolean golden, Player player, boolean perfectCatch)
     {
-        ItemStack bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+        ItemStack bait = getBait(rod);
 
         //can be bucketed if has bucketed fish in fp, bait has bucket, and is not golden
         boolean canBeBucketed = !fp.catchInfo().bucketedFish().toStack().isEmpty() && bait.is(Tags.Items.BUCKETS_EMPTY) && !golden;
@@ -587,36 +695,20 @@ public class FishApi
         //consume bait, buckets only if the fish is bucketed
         consumeBait(rod, player, canBeBucketed);
 
-        //if bucketed fish
-        if (canBeBucketed)
-        {
-            ItemStack baseFish = fp.catchInfo().fish().toStack();
+        //normal itemstack
+        if (!canBeBucketed)
+            return makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch);
 
-            CaughtFishInfo caughtFishInfo = new CaughtFishInfo(fp.sizeWeight().getSizeForPercentile(percentile), fp.sizeWeight().getWeightForPercentile(percentile), percentile, golden ? Rarity.GOLDEN : fp.rarity());
+        //non starcatcher bucketed fish
+        ItemStack baseFish = fp.catchInfo().fish().toStack();
+        if (!baseFish.is(SCTags.BUCKETABLE_FISHES))
+            return fp.catchInfo().bucketedFish().toStack();
 
-            //if starcatcher bucketed fish
-            if (baseFish.is(SCTags.BUCKETABLE_FISHES))
-            {
-                ItemStack bucket = StarcaughtBucket.getBucketForStack(baseFish).getDefaultInstance();
-
-                //only save data on fish resourceLocation if config is enabled
-                if (SCConfig.SAVE_DATA_TO_ITEMS.get())
-                    SCDataComponents.set(baseFish, SCDataComponents.CAUGHT_FISH_INFO, caughtFishInfo);
-
-                //trigger modifiers to modify baseItem
-                for (AbstractCatchModifier modifier : fbe.modifiers)
-                    baseFish = modifier.modifyBaseItem(fbe, player, baseFish, perfectCatch, golden, percentile);
-
-                SCDataComponents.set(bucket, SCDataComponents.BUCKETED_FISH, new MaybeStack(baseFish));
-                return bucket;
-            }
-            else
-                //non starcatcher bucketed fish
-                return fp.catchInfo().bucketedFish().toStack().copy();
-        }
-
-        //if non bucket fish, make normal itemstack
-        return makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch);
+        //starcatcher bucketed fish
+        ItemStack bucket = StarcaughtBucket.getBucketForStack(baseFish).getDefaultInstance();
+        ItemStack fish = makeItemStackNonBucket(fbe, fp, percentile, golden, player, perfectCatch);
+        SCDataComponents.set(bucket, SCDataComponents.BUCKETED_FISH, new MaybeStack(fish));
+        return bucket;
     }
 
     /**
@@ -626,12 +718,7 @@ public class FishApi
      */
     public static ItemStack getTreasure(ServerPlayer player, FishProperties fp, List<AbstractCatchModifier> modifiers)
     {
-        Registry<FishProperties> fishProperties = player.level().registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
-
-        if (fishProperties.getKey(fp) == null)
-            return ItemStack.EMPTY;
-
-        Treasure data = fishProperties.wrapAsHolder(fp).getData(SCDataMaps.TREASURE);
+        Treasure data = getTreasureData(player.level(), fp);
 
         if (data == null) return ItemStack.EMPTY;
 
@@ -639,11 +726,40 @@ public class FishApi
     }
 
     /**
+     * @return the treasure data map entry of the FishProperties, or null if it isn't registered or has no treasure
+     */
+    @Nullable
+    public static Treasure getTreasureData(Level level, FishProperties fp)
+    {
+        if (getKey(level, fp) == null) return null;
+        return getRegistry(level).wrapAsHolder(fp).getData(SCDataMaps.TREASURE);
+    }
+
+    /**
+     * @return the catch data an entity (usually the player) has for the FishProperties, or null if it was never caught or isn't registered
+     */
+    @Nullable
+    public static FishCaughtCounter getCaughtCounter(Entity entity, FishProperties fp)
+    {
+        ResourceLocation rl = getKey(entity.level(), fp);
+        if (rl == null) return null;
+        return FishingGuideAttachment.get(entity).fishesCaught.get(rl);
+    }
+
+    /**
+     * @return true if the entry is of type FISH (not a trophy, secret, message or extra)
+     */
+    public static boolean isFish(FishProperties fp)
+    {
+        return fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
+    }
+
+    /**
      * @return the registry key of the FishProperties, or null if it isn't registered (e.g. created by a modifier)
      */
     public static ResourceLocation getKey(Level level, FishProperties fp)
     {
-        return level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fp);
+        return getRegistry(level).getKey(fp);
     }
 
     /**
@@ -651,8 +767,7 @@ public class FishApi
      */
     public static List<FishProperties> getFishes(RegistryAccess registryAccess)
     {
-        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).stream()
-                .filter(o -> o.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)).toList();
+        return getFPsOfType(registryAccess, CatchInfo.FishEntryType.FISH);
     }
 
     /**
@@ -668,7 +783,23 @@ public class FishApi
      */
     public static Registry<FishProperties> getRegistry(Level level)
     {
-        return level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
+        return getRegistry(level.registryAccess());
+    }
+
+    /**
+     * @see #getRegistry(Level)
+     */
+    public static Registry<FishProperties> getRegistry(RegistryAccess registryAccess)
+    {
+        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
+    }
+
+    /**
+     * @return every registered entry of the type
+     */
+    public static List<FishProperties> getFPsOfType(RegistryAccess registryAccess, CatchInfo.FishEntryType type)
+    {
+        return getRegistry(registryAccess).stream().filter(o -> o.catchInfo().fishEntryType().equals(type)).toList();
     }
 
     /**
@@ -680,9 +811,7 @@ public class FishApi
         ResourceLocation location = fp.catchInfo().entityToSpawn().getKey().location();
         if (location.getNamespace().equals("starcatcher"))
             //if entity is from starcatcher, can only spawn if it's a bucketable fish (aka has a model)
-            return SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().map(
-                    o -> BuiltInRegistries.ITEM.getKey(o.getDelegate().value())
-            ).anyMatch(rl -> rl.equals(fp.catchInfo().fish().identifier()));
+            return fp.catchInfo().fish().toStack().is(SCTags.BUCKETABLE_FISHES);
 
         //if entity is not from starcatcher, then it can spawn if not golden
         //because the default is starcatcher:fish, meaning if its any other entity, then it can spawn
@@ -696,8 +825,7 @@ public class FishApi
     {
         if (stack.isEmpty()) return null;
 
-        boolean golden = SCDataComponents.has(stack, SCDataComponents.CAUGHT_FISH_INFO)
-                         && SCDataComponents.get(stack, SCDataComponents.CAUGHT_FISH_INFO).golden();
+        boolean golden = Rarity.isGolden(stack);
 
         return getAllFPs(registryAccess).stream()
                 .filter(o -> o.catchInfo().fish().toStack().is(stack.getItem()))
@@ -711,7 +839,7 @@ public class FishApi
      */
     public static FishProperties getFP(RegistryAccess registryAccess, ResourceLocation rl)
     {
-        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).get(rl);
+        return getRegistry(registryAccess).get(rl);
     }
 
     /**
@@ -727,8 +855,7 @@ public class FishApi
      */
     public static List<FishProperties> getNonFishes(RegistryAccess registryAccess)
     {
-        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).stream()
-                .filter(o -> !o.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)).toList();
+        return getRegistry(registryAccess).stream().filter(o -> !isFish(o)).toList();
     }
 
     /**
@@ -752,7 +879,7 @@ public class FishApi
      */
     public static List<FishProperties> getAllFPs(RegistryAccess registryAccess)
     {
-        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).stream().toList();
+        return getRegistry(registryAccess).stream().toList();
     }
 
     /**
@@ -768,7 +895,7 @@ public class FishApi
      */
     public static List<FishProperties> getTrophies(RegistryAccess registryAccess)
     {
-        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).stream().filter(o -> o.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.TROPHY)).toList();
+        return getFPsOfType(registryAccess, CatchInfo.FishEntryType.TROPHY);
     }
 
     /**
@@ -784,7 +911,7 @@ public class FishApi
      */
     public static List<FishProperties> getMessages(RegistryAccess registryAccess)
     {
-        return registryAccess.registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).stream().filter(o -> o.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.MESSAGE)).toList();
+        return getFPsOfType(registryAccess, CatchInfo.FishEntryType.MESSAGE);
     }
 
     /**

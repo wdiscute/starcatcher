@@ -8,8 +8,14 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
-public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weightAverage, float weightDeviation, float goldenChance)
+public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weightAverage, float weightDeviation)
 {
+    //old constructor with the unused golden chance, kept for addons
+    public SizeAndWeight(float sizeAverage, float sizeDeviation, float weightAverage, float weightDeviation, float goldenChance)
+    {
+        this(sizeAverage, sizeDeviation, weightAverage, weightDeviation);
+    }
+
     public float getSizeForPercentile(float percentile)
     {
         return (int) Math.round(sizeAverage + sizeDeviation * (1.0 - (percentile / 50.0)));
@@ -68,7 +74,7 @@ public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weight
         public Units previous()
         {
             if (this.ordinal() == 0) return vals[vals.length - 1];
-            return vals[(this.ordinal() - 1) % vals.length];
+            return vals[this.ordinal() - 1];
         }
 
         public String getSizeAsString(float sizeInCm)
@@ -113,19 +119,14 @@ public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weight
             if (this.equals(Units.IMPERIAL))
             {
                 weightString = ((int) weight) + "oz";
-                if (weight > 12) weightString = ((int) (weight / 16)) + " lb " + ((int) (weight % 16)) + " oz";
+                if (weight >= 16) weightString = ((int) (weight / 16)) + " lb " + ((int) (weight % 16)) + " oz";
             }
 
             return weightString;
         }
     }
 
-    public SizeAndWeight(float sizeAverage, float sizeDeviation, float weightAverage, float weightDeviation)
-    {
-        this(sizeAverage, sizeDeviation, weightAverage, weightDeviation, 0.02f);
-    }
-
-    public static final SizeAndWeight DEFAULT = new SizeAndWeight(41f, 21f, 2001f, 701f, 0.02f);
+    public static final SizeAndWeight DEFAULT = new SizeAndWeight(41f, 21f, 2001f, 701f);
 
     public static final Codec<SizeAndWeight> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
@@ -133,7 +134,8 @@ public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weight
                     Codec.FLOAT.fieldOf("deviation_size_cm").forGetter(SizeAndWeight::sizeDeviation),
                     Codec.FLOAT.fieldOf("average_weight_grams").forGetter(SizeAndWeight::weightAverage),
                     Codec.FLOAT.fieldOf("deviation_weight_grams").forGetter(SizeAndWeight::weightDeviation),
-                    Codec.FLOAT.fieldOf("golden_chance").forGetter(SizeAndWeight::goldenChance)
+                    //unused, still read from old jsons
+                    Codec.FLOAT.optionalFieldOf("golden_chance", 0f).forGetter(o -> 0f)
             ).apply(instance, SizeAndWeight::new));
 
     public static final StreamCodec<ByteBuf, SizeAndWeight> STREAM_CODEC = StreamCodec.composite(
@@ -141,7 +143,6 @@ public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weight
             ByteBufCodecs.FLOAT, SizeAndWeight::sizeDeviation,
             ByteBufCodecs.FLOAT, SizeAndWeight::weightAverage,
             ByteBufCodecs.FLOAT, SizeAndWeight::weightDeviation,
-            ByteBufCodecs.FLOAT, SizeAndWeight::goldenChance,
             SizeAndWeight::new
     );
 }

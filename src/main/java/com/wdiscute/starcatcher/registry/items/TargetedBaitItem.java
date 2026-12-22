@@ -2,8 +2,8 @@ package com.wdiscute.starcatcher.registry.items;
 
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
-import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.baitentity.ThrownBaitEntity;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.IncreaseChanceModifier;
@@ -69,7 +69,7 @@ public class TargetedBaitItem extends Item
     {
         for (Modifier modifier : SCDataComponents.getOrDefault(stack, SCDataComponents.MODIFIERS, List.of()))
             if (modifier instanceof IncreaseChanceModifier icm)
-                return level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).get(icm.rl);
+                return FishApi.getFP(level, icm.rl);
 
         return null;
     }

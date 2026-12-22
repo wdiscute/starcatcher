@@ -2,7 +2,6 @@ package com.wdiscute.starcatcher.bobentity;
 
 import com.mojang.datafixers.util.Pair;
 import com.wdiscute.starcatcher.SCConfig;
-import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.MinigameResult;
@@ -107,7 +106,7 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         HOOKED_IN_ENTITY
     }
 
-    //client, and when loaded from disk
+    //client
     public FishingBobEntity(EntityType<? extends FishingBobEntity> entityType, Level level)
     {
         super(entityType, level);
@@ -158,8 +157,7 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         throwFrom(player);
 
         //link player to this bobber
-        if (!level.isClientSide)
-            SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB).setUuid(player, this.uuid);
+        SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB).setUuid(player, this.uuid);
     }
 
     //positions the bobber at the player's eyes and throws it where they look (same as vanilla FishingHook)
@@ -245,11 +243,11 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
 
             //unlink from player
             SCDataAttachments.remove(player, SCDataAttachments.FISHING_BOB);
-
-            //bobber removed while its minigame is open, drop the callback so the result is ignored
-            if (currentState == FishHookState.FISHING) FishApi.cancelMinigame(sp);
         }
         super.kill();
+
+        //bobber removed while its minigame is open, drop the callback so the result is ignored
+        if (currentState == FishHookState.FISHING && player instanceof ServerPlayer sp) FishApi.cancelMinigame(sp);
     }
 
     //reels the bobber back in when nothing is biting, pulling a hooked entity towards the player like vanilla
@@ -295,7 +293,7 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         syncedRandom.setSeed(getUUID().getLeastSignificantBits() ^ level().getGameTime());
         super.tick();
 
-        //only passed in on the server when cast, the client and bobbers loaded from disk get it from the attachment
+        //only passed in on the server when cast, the client gets it from the attachment
         if (tackleSkin == null)
             tackleSkin = Starcatcher.TACKLE_SKIN_REGISTRY.get(SCDataAttachments.get(this, SCDataAttachments.TACKLE_SKIN));
 
@@ -422,7 +420,7 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         //if any modifier wants to stop fishing
         if (modifiers.stream().anyMatch(o -> o.shouldStopFishing(this))) return true;
 
-        boolean holdingRod = player.getMainHandItem().is(SCTags.RODS) || player.getOffhandItem().is(SCTags.RODS);
+        boolean holdingRod = !FishApi.getHeldRod(player).isEmpty();
 
         return player.isRemoved() || !player.isAlive() || !holdingRod || distanceToSqr(player) > 7024;
     }

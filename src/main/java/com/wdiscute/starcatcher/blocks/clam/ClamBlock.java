@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.SCParticles;
@@ -73,11 +74,6 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
         ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
         itementity.setDefaultPickUpDelay();
         level.addFreshEntity(itementity);
-    }
-
-    public static boolean isGolden(ItemStack stack)
-    {
-        return SCDataComponents.getOrDefault(stack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.AVERAGE).golden();
     }
 
     @Override
@@ -155,7 +151,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
     {
         BlockState bs = defaultBlockState();
         bs = bs.setValue(HAS_PEARL, false);
-        bs = bs.setValue(GOLDEN, isGolden(context.getItemInHand()));
+        bs = bs.setValue(GOLDEN, Rarity.isGolden(context.getItemInHand()));
         bs = bs.setValue(FACING, context.getHorizontalDirection().getOpposite());
         bs = bs.setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         return bs;
