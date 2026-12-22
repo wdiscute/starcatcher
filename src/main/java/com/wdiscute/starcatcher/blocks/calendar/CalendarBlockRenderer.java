@@ -2,7 +2,6 @@ package com.wdiscute.starcatcher.blocks.calendar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
@@ -40,12 +39,8 @@ public class CalendarBlockRenderer implements BlockEntityRenderer<CalendarBlockE
 
         //unknown fish until found, same as the guide entries
         Player player = Minecraft.getInstance().player;
-        if (player != null && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
-        {
-            FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
-            if (fcc == null || fcc.count() == 0)
-                fish = new ItemStack(SCItems.UNKNOWN_FISH.get());
-        }
+        if (player != null && FishCaughtCounter.isHidden(FishApi.getCaughtCounter(player, fp)))
+            fish = new ItemStack(SCItems.UNKNOWN_FISH.get());
 
         Direction facing = be.getBlockState().getOptionalValue(HorizontalDirectionalBlock.FACING).orElse(Direction.NORTH);
 

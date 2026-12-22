@@ -8,13 +8,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SBRequestLeaderboardPayload() implements CustomPacketPayload
+public record SBGuideOpenedPayload() implements CustomPacketPayload
 {
-    public static final SBRequestLeaderboardPayload INSTANCE = new SBRequestLeaderboardPayload();
+    public static final SBGuideOpenedPayload INSTANCE = new SBGuideOpenedPayload();
 
-    public static final Type<SBRequestLeaderboardPayload> TYPE = new Type<>(Starcatcher.rl("request_leaderboard"));
+    public static final Type<SBGuideOpenedPayload> TYPE = new Type<>(Starcatcher.rl("guide_opened"));
 
-    public static final StreamCodec<ByteBuf, SBRequestLeaderboardPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+    public static final StreamCodec<ByteBuf, SBGuideOpenedPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
     @Override
     public Type<? extends CustomPacketPayload> type()
@@ -28,8 +28,9 @@ public record SBRequestLeaderboardPayload() implements CustomPacketPayload
         {
             if (!(context.player() instanceof ServerPlayer player)) return;
 
-            //answers with the leaderboard
+            //answers with the leaderboard and the structures the player is in
             LeaderboardSavedData.sendToPlayer(player);
+            CBPlayerStructuresPayload.send(player, true);
         });
     }
 }

@@ -88,7 +88,7 @@ public class NotificationLayer implements LayeredDraw.Layer
         name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
 
         //silhouette and ??? until found, same as the guide entries
-        silhouette = caught == 0 && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get();
+        silhouette = FishCaughtCounter.isHidden(fcc);
         if (silhouette)
             name = Component.translatable("gui.guide.not_caught_fish_name");
 

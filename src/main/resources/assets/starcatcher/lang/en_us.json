@@ -1018,7 +1018,6 @@
 
   "gui.starcatcher.toast.fish_caught" : "New Fish Caught!",
 
-  "gui.guide.disabled_by_server" : "[disabled by the server]",
   "gui.guide.visitors" : "Spied on by:",
   "gui.guide.sign" : "Sign",
   "gui.guide.season" : "Season: ",
@@ -1097,6 +1096,13 @@
   "gui.guide.sort.caught_down" : "⏫ Caught",
   "gui.guide.sort.caught_golden_up" : "⏬ Caught Golden",
   "gui.guide.sort.caught_golden_down" : "⏫ Caught Golden",
+  "gui.guide.sort.times_caught_up" : "⏬ Times Caught",
+  "gui.guide.sort.times_caught_down" : "⏫ Times Caught",
+  "gui.guide.sort.newest_up" : "⏬ Newest Discovery",
+  "gui.guide.sort.newest_down" : "⏫ Newest Discovery",
+  "gui.guide.sort.biggest_up" : "⏬ Best Percentile",
+  "gui.guide.sort.biggest_down" : "⏫ Best Percentile",
+  "gui.guide.sort.change" : "Right click to go back",
 
   "gui.guide.units.metric" : "Metric (cm & kg)",
   "gui.guide.units.imperial" : "Imperial (in & lb)",

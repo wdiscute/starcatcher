@@ -2,7 +2,7 @@ package com.wdiscute.starcatcher;
 
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fish.SizeAndWeight;
-import com.wdiscute.starcatcher.guide.FishingGuideScreen;
+import com.wdiscute.starcatcher.guide.Sort;
 import com.wdiscute.utils.ConfigColor;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -204,10 +204,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.units")
             .defineEnum("units", SizeAndWeight.Units.METRIC);
 
-    ModConfigSpec.EnumValue<FishingGuideScreen.Sort> SORT = BUILDER_CLIENT
+    ModConfigSpec.EnumValue<Sort> SORT = BUILDER_CLIENT
             .comment("Order of the fish entries in the guide")
             .translation("starcatcher.configuration.sort")
-            .defineEnum("sort", FishingGuideScreen.Sort.ALPHABETICAL_DOWN);
+            .defineEnum("sort", Sort.ALPHABETICAL_DOWN);
 
     ModConfigSpec.BooleanValue SHOW_GOLDEN_IN_GUIDE = BUILDER_CLIENT
             .comment("Shows fish in the guide index and entries as golden once a golden one has been caught")

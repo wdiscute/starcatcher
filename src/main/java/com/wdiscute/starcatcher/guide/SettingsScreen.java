@@ -17,6 +17,7 @@ import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -65,9 +66,13 @@ public class SettingsScreen extends FishingMinigameScreen
     //ui being dragged
     Element draggedElement = null;
 
-    public SettingsScreen()
+    //screen to go back to when closed
+    Screen parent;
+
+    public SettingsScreen(Screen parent)
     {
         super(FishProperties.empty().withFish(new MaybeStack(SCItems.AURORA)), SCItems.UNKNOWN_FISH.toStack(), List.of(), new BaseTackleSkin());
+        this.parent = parent;
     }
 
     @Override
@@ -588,7 +593,7 @@ public class SettingsScreen extends FishingMinigameScreen
     public void onClose()
     {
         modifiers.forEach(o -> o.onRemove(this));
-        this.minecraft.popGuiLayer();
+        this.minecraft.setScreen(parent);
     }
 
     @Override

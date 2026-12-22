@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.compat.JemiFPInfo;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
+import com.wdiscute.starcatcher.guide.IsolatedFPScreen;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.ScreenUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -101,7 +102,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
 
                 //open in the guide if possible, otherwise the isolated page
                 if (!FishingGuideScreen.tryOpenOnEntry(recipe.fp))
-                    Minecraft.getInstance().setScreen(new IsolatedJeiFPScreen(recipe, Minecraft.getInstance().screen));
+                    Minecraft.getInstance().setScreen(new IsolatedFPScreen(recipe.fp, Minecraft.getInstance().screen, false));
                 return true;
             }
         });

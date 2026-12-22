@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.guide;
 
-import com.wdiscute.starcatcher.data.network.CBPlayerStructuresPayload;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
@@ -73,8 +72,6 @@ public class FishingGuideItem extends Item
         }
         else
         {
-            CBPlayerStructuresPayload.send((ServerPlayer) player, true);
-
             level.playSound(null, player.blockPosition(), SCSounds.PAGE_TURN.get(), SoundSource.PLAYERS);
 
 

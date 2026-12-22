@@ -40,6 +40,12 @@ public record FishCaughtCounter(
         return FishingGuideAttachment.getFishesCaught(player).get(loc);
     }
 
+    //silhouette and ??? until found, unlocked by a teammate counts as found
+    public static boolean isHidden(@Nullable FishCaughtCounter fcc)
+    {
+        return fcc == null && SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get();
+    }
+
     public static boolean canCatchGolden(FishProperties fp, Player player)
     {
         //can't catch golden if it's always entity
@@ -103,7 +109,7 @@ public record FishCaughtCounter(
         return new FishCaughtCounter(1, ticks, (float) ticks, percentile, Util.getEpochMillis() / 1000, goldenCatches, perfectCatches, hasGuideNotification);
     }
 
-    public FishCaughtCounter getUpdated(int ticks, float percentile, boolean perfectCatch, boolean goldenCatch, boolean hasGuideNotification)
+    public FishCaughtCounter getUpdated(int ticks, float percentile, boolean perfectCatch, boolean goldenCatch)
     {
         int fastestToSave = Math.min(this.fastestTicks, ticks);
         float averageToSave = (this.averageTicks * this.count + ticks) / (this.count + 1);
@@ -131,7 +137,7 @@ public record FishCaughtCounter(
                 this.firstCatch,
                 goldenToSave,
                 perfectToSave,
-                hasGuideNotification);
+                this.hasGuideNotification);
     }
 
     public static void awardFishCaughtCounter(FishProperties fpCaught, @Nullable ResourceLocation rl, Player player,
@@ -183,7 +189,7 @@ public record FishCaughtCounter(
             if (newFish)
                 fishCaughtCounter = FishCaughtCounter.create(ticks, percentile, perfectCatch, golden, isFish && fpCaught.hasGuideEntry());
             else
-                fishCaughtCounter = fishCaughtCounter.getUpdated(ticks, percentile, perfectCatch, golden, isFish && fpCaught.hasGuideEntry());
+                fishCaughtCounter = fishCaughtCounter.getUpdated(ticks, percentile, perfectCatch, golden);
 
             fishesCaught.put(loc, fishCaughtCounter);
 

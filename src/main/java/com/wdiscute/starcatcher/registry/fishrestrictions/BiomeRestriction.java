@@ -210,6 +210,12 @@ public class BiomeRestriction extends AbstractFishRestriction
     }
 
     @Override
+    public boolean hasBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return !blacklist.isEmpty();
+    }
+
+    @Override
     public List<Component> getBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         List<Component> list = new ArrayList<>();

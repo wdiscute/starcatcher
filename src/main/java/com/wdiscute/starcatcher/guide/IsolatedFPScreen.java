@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.guide;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.utils.ScreenUtils;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 public class IsolatedFPScreen extends Screen
 {
@@ -19,13 +21,15 @@ public class IsolatedFPScreen extends Screen
     protected int uiX;
     protected int uiY;
     private Screen screen;
+    private boolean hideUntilFound;
 
 
-    public IsolatedFPScreen(FishProperties fishProperties, Screen screen)
+    public IsolatedFPScreen(FishProperties fishProperties, Screen screen, boolean hideUntilFound)
     {
         super(Component.empty());
         this.fp = fishProperties;
         this.screen = screen;
+        this.hideUntilFound = hideUntilFound;
     }
 
     @Override
@@ -70,15 +74,24 @@ public class IsolatedFPScreen extends Screen
 
         BACKGROUND.render(g, uiX, uiY);
 
+        FishCaughtCounter fcc = FishApi.getCaughtCounter(Minecraft.getInstance().player, fp);
+
+        //silhouette until found
+        ItemStack fish = fp.catchInfo().fish().toStack();
+        if (hideUntilFound && FishCaughtCounter.isHidden(fcc))
+            fish = ItemStack.EMPTY;
+
         FishingGuideScreen.renderFishEntryPage(
                 g,
                 fp,
-                fp.catchInfo().fish().toStack(),
-                FishApi.getCaughtCounter(Minecraft.getInstance().player, fp),
+                fish,
+                fcc,
                 uiX + 31,
                 uiY - 25,
                 mouseX,
                 mouseY
         );
+
+        ScreenUtils.Tooltip.render(g, font, mouseX, mouseY);
     }
 }

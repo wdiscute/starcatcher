@@ -166,6 +166,12 @@ public class FluidRestriction extends AbstractFishRestriction
     }
 
     @Override
+    public boolean hasBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return fluids.size() > 1;
+    }
+
+    @Override
     public List<Component> getBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         if(fluids.size() == 1) return List.of();

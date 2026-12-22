@@ -550,9 +550,9 @@ public class SCEvents
         );
 
         registrar.playToServer(
-                SBRequestLeaderboardPayload.TYPE,
-                SBRequestLeaderboardPayload.STREAM_CODEC,
-                SBRequestLeaderboardPayload::handle
+                SBGuideOpenedPayload.TYPE,
+                SBGuideOpenedPayload.STREAM_CODEC,
+                SBGuideOpenedPayload::handle
         );
 
         registrar.playToClient(
