@@ -107,10 +107,9 @@ public abstract class AbstractInteraction
 
     public void playDestroyedSound(Decoration.Placed decoration, AquariumBlockEntity abe, @Nullable Player player)
     {
-        abe.getLevel().playLocalSound(abe.getBlockPos(),
+        abe.getLevel().playSound(player, abe.getBlockPos(),
                 decoration.bs().getBlock().getSoundType(decoration.bs(), abe.getLevel(), abe.getBlockPos(), player).getBreakSound(),
                 SoundSource.BLOCKS,
-                1.0F, 1.0F,
-                false);
+                1.0F, 1.0F);
     }
 }

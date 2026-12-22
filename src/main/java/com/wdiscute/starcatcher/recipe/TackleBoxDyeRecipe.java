@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCRecipes;
 import net.minecraft.core.HolderLookup;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
 
 public class TackleBoxDyeRecipe implements CraftingRecipe
 {
@@ -107,8 +107,7 @@ public class TackleBoxDyeRecipe implements CraftingRecipe
             if (stack.is(SCTags.TACKLE_BOXES))
             {
                 ItemStack result = TackleBoxBlock.getColoredItemStack(color);
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_FISHES, SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.of()));
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_ITEMS, SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of()));
+                TackleBoxContainer.copyContents(stack, result);
                 return result;
             }
         }

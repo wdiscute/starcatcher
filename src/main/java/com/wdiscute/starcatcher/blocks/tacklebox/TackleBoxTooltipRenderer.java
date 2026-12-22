@@ -65,7 +65,7 @@ public class TackleBoxTooltipRenderer implements ClientTooltipComponent
         bait = FishApi.getBait(rod);
         hook = FishApi.getHook(rod);
 
-        rows = fishes.size() / 16 + 1;
+        rows = (fishes.size() + 15) / 16;
     }
 
     @Override
@@ -120,7 +120,7 @@ public class TackleBoxTooltipRenderer implements ClientTooltipComponent
             else
             {
                 ScreenUtils.item(g, bobber, x + 1 + 18, y + 1);
-                g.renderItemDecorations(font, bobber, x + 1 + 2, y + 1);
+                g.renderItemDecorations(font, bobber, x + 1 + 18, y + 1);
             }
 
             if (bait.isEmpty())

@@ -18,7 +18,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -34,7 +33,6 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
 
     ItemStack fish = ItemStack.EMPTY;
     public Vec3 fishTarget = new Vec3(0, 0, 0);
-    public BlockPos fishTargetBP = BlockPos.ZERO;
     private int cooldown = 0;
 
     //client only
@@ -67,7 +65,6 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     private void resetFishTarget()
     {
         fishTarget = Vec3.ZERO;
-        fishTargetBP = BlockPos.ZERO;
         cooldown = 0;
 
         //client only
@@ -78,6 +75,14 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         x = 0;
         y = 0;
         z = 0;
+    }
+
+    //saves and sends the changes to the clients
+    public void sync()
+    {
+        setChanged();
+        if (level != null && !level.isClientSide())
+            level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
     }
 
     public ItemStack getFish()
@@ -116,17 +121,27 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         cooldown = SCConfig.AQUARIUM_FISH_MOVEMENT_COOLDOWN.get() + Utils.r.nextInt(100);
         Direction dir = Direction.getRandom(getLevel().random);
         BlockPos bp = getBlockPos();
-        if (fishTargetBP == BlockPos.ZERO) fishTargetBP = bp;
-        BlockPos bpToMoveTo = fishTargetBP;
 
+        BlockPos fishBP = getFishBlockPos();
+        if (!level.isLoaded(fishBP)) return;
+
+        //goes back home if the block it was in is gone
+        if (!level.getBlockState(fishBP).is(SCBlocks.AQUARIUM))
+            fishBP = bp;
+
+        //swims up to 5 blocks from where it is
+        BlockPos bpToMoveTo = fishBP;
         for (int i = 0; i < 5; i++)
         {
-            BlockState bsToMoveTo = level.getBlockState(bpToMoveTo.relative(dir));
-            if (bsToMoveTo.is(SCBlocks.AQUARIUM) && level.random.nextFloat() > 0.5f)
-            {
-                bpToMoveTo = bpToMoveTo.relative(dir);
-            }
+            BlockPos next = bpToMoveTo.relative(dir);
+            if (level.isLoaded(next) && level.getBlockState(next).is(SCBlocks.AQUARIUM) && level.random.nextFloat() > 0.5f)
+                bpToMoveTo = next;
         }
+
+        //wait for the fish to turn around and get there, it swims half a block per second
+        int distance = fishBP.distManhattan(bpToMoveTo);
+        if (distance > 0)
+            cooldown += 60 + distance * 40;
 
         //calculate fish target for client
         fishTarget = new Vec3(
@@ -142,12 +157,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
                 Utils.r.nextFloat() / 3 - 0.17f
         ));
 
-        setChanged();
-
-        if (level instanceof ServerLevel serverLevel)
-        {
-            serverLevel.sendBlockUpdated(bp, this.getBlockState(), this.getBlockState(), 3);
-        }
+        sync();
     }
 
     //@Override
@@ -163,9 +173,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
                 {
                     popItem(swimmingHere);
                     swimmingHere.setFish(ItemStack.EMPTY);
-                    swimmingHere.setChanged();
-                    BlockState swimmingState = level.getBlockState(swimmingHere.getBlockPos());
-                    level.sendBlockUpdated(swimmingHere.getBlockPos(), swimmingState, swimmingState, 3);
+                    swimmingHere.sync();
                     swimmingHere = AquariumBlock.findAquarium(level, pos, o -> !o.getFish().isEmpty() && o.getFishBlockPos().equals(pos));
                 }
 
@@ -176,9 +184,7 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
                     if (empty != null)
                     {
                         empty.setFish(abe.getFish());
-                        empty.setChanged();
-                        BlockState emptyState = level.getBlockState(empty.getBlockPos());
-                        level.sendBlockUpdated(empty.getBlockPos(), emptyState, emptyState, 3);
+                        empty.sync();
                         abe.setFish(ItemStack.EMPTY);
                     }
                     else
@@ -240,16 +246,16 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
     {
         super.saveAdditional(tag, registries);
 
-        ValueHelper.store("fish", MaybeStack.CODEC, new MaybeStack(getFish().copy()), tag);
+        ValueHelper.store("fish", MaybeStack.CODEC, new MaybeStack(getFish().copy()), tag, registries);
 
         if (decoration != null)
-            ValueHelper.store("decoration", Decoration.Placed.CODEC, decoration, tag);
+            ValueHelper.store("decoration", Decoration.Placed.CODEC, decoration, tag, registries);
 
         if (ground != null)
-            ValueHelper.store("ground", ResourceLocation.CODEC, ground, tag);
+            ValueHelper.store("ground", ResourceLocation.CODEC, ground, tag, registries);
 
         if (!groundStack.isEmpty())
-            ValueHelper.store("ground_stack", MaybeStack.CODEC, groundStack, tag);
+            ValueHelper.store("ground_stack", MaybeStack.CODEC, groundStack, tag, registries);
 
         tag.putDouble("fish_target_x", fishTarget.x);
         tag.putDouble("fish_target_y", fishTarget.y);
@@ -265,9 +271,9 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         double y = 0;
         double z = 0;
 
-        decoration = ValueHelper.read("decoration", Decoration.Placed.CODEC, tag).orElse(null);
-        ground = ValueHelper.read("ground", ResourceLocation.CODEC, tag).orElse(null);
-        groundStack = ValueHelper.read("ground_stack", MaybeStack.CODEC, tag).orElse(MaybeStack.EMPTY);
+        decoration = ValueHelper.read("decoration", Decoration.Placed.CODEC, tag, registries).orElse(null);
+        ground = ValueHelper.read("ground", ResourceLocation.CODEC, tag, registries).orElse(null);
+        groundStack = ValueHelper.read("ground_stack", MaybeStack.CODEC, tag, registries).orElse(MaybeStack.EMPTY);
 
         if (tag.contains("fish_target_x")) x = tag.getDouble("fish_target_x");
         if (tag.contains("fish_target_y")) y = tag.getDouble("fish_target_y");
@@ -276,7 +282,17 @@ public class AquariumBlockEntity extends BlockEntity implements TickableBlockEnt
         fishTarget = new Vec3(x, y, z);
 
         //goes through setFish so the client also resets when the fish is removed
-        setFish(ValueHelper.read("fish", MaybeStack.CODEC, tag).orElse(MaybeStack.EMPTY).toStack());
+        ItemStack newFish = ValueHelper.read("fish", MaybeStack.CODEC, tag, registries).orElse(MaybeStack.EMPTY).toStack();
+
+        //fish that just loaded starts at its target
+        if (getFish().isEmpty())
+        {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        setFish(newFish);
     }
 
     @Override

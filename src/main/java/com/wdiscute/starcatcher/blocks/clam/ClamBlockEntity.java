@@ -43,7 +43,7 @@ public class ClamBlockEntity extends BlockEntity
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
     {
         super.loadAdditional(tag, registries);
-        info = ValueHelper.read("caught_fish_info", CaughtFishInfo.CODEC, tag).orElse(null);
+        info = ValueHelper.read("caught_fish_info", CaughtFishInfo.CODEC, tag, registries).orElse(null);
     }
 
     @Override
@@ -51,6 +51,6 @@ public class ClamBlockEntity extends BlockEntity
     {
         super.saveAdditional(tag, registries);
         if (info != null)
-            ValueHelper.store("caught_fish_info", CaughtFishInfo.CODEC, info, tag);
+            ValueHelper.store("caught_fish_info", CaughtFishInfo.CODEC, info, tag, registries);
     }
 }

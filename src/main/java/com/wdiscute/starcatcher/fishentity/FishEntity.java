@@ -94,14 +94,14 @@ public class FishEntity extends AbstractFish
     public void addAdditionalSaveData(CompoundTag compound)
     {
         super.addAdditionalSaveData(compound);
-        ValueHelper.store("natural_spawn", Codec.BOOL, naturalSpawn, compound);
+        ValueHelper.store("natural_spawn", Codec.BOOL, naturalSpawn, compound, registryAccess());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound)
     {
         super.readAdditionalSaveData(compound);
-        naturalSpawn = ValueHelper.read("natural_spawn", Codec.BOOL, compound).orElse(false);
+        naturalSpawn = ValueHelper.read("natural_spawn", Codec.BOOL, compound, registryAccess()).orElse(false);
     }
 
     @Override

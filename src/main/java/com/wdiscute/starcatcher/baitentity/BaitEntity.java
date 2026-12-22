@@ -121,16 +121,16 @@ public class BaitEntity extends Entity
     @Override
     protected void addAdditionalSaveData(CompoundTag compound)
     {
-        ValueHelper.store("fish", ResourceLocation.CODEC, fish, compound);
-        ValueHelper.store("fish_left", Codec.INT, fishLeft, compound);
-        ValueHelper.store("lifetime", Codec.INT, lifetime, compound);
+        ValueHelper.store("fish", ResourceLocation.CODEC, fish, compound, registryAccess());
+        ValueHelper.store("fish_left", Codec.INT, fishLeft, compound, registryAccess());
+        ValueHelper.store("lifetime", Codec.INT, lifetime, compound, registryAccess());
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound)
     {
-        fish = ValueHelper.read("fish", ResourceLocation.CODEC, compound).orElse(Starcatcher.MISSINGNO);
-        fishLeft = ValueHelper.read("fish_left", Codec.INT, compound).orElse(0);
-        lifetime = ValueHelper.read("lifetime", Codec.INT, compound).orElse(0);
+        fish = ValueHelper.read("fish", ResourceLocation.CODEC, compound, registryAccess()).orElse(Starcatcher.MISSINGNO);
+        fishLeft = ValueHelper.read("fish_left", Codec.INT, compound, registryAccess()).orElse(0);
+        lifetime = ValueHelper.read("lifetime", Codec.INT, compound, registryAccess()).orElse(0);
     }
 }

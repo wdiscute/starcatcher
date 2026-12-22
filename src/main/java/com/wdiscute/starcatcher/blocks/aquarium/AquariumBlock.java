@@ -31,6 +31,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
@@ -85,12 +86,12 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     @Override //1.21 only
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
     {
-        if(level.getBlockEntity(pos) instanceof AquariumBlockEntity abe)
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AquariumBlockEntity abe)
             abe.preRemoveSideEffects(pos, state);
 
-        return super.playerWillDestroy(level, pos, state, player);
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Override
@@ -225,7 +226,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 if (abe.decoration != null)
                 {
                     abe.decoration.type().onDestroyed(abe.decoration, abe, player);
-                    abe.setChanged();
+                    abe.sync();
                     return ItemInteractionResult.SUCCESS;
                 }
 
@@ -242,10 +243,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
                     abe.ground = null;
                     abe.groundStack = MaybeStack.EMPTY;
 
-                    if (!level.isClientSide())
-                        level.sendBlockUpdated(pos, state, state, 0);
-
-                    abe.setChanged();
+                    abe.sync();
                     return ItemInteractionResult.SUCCESS;
                 }
             }
@@ -258,10 +256,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             {
                 if (abe.decoration.type().use(abe, player, hitResult))
                 {
-                    if (!level.isClientSide())
-                        level.sendBlockUpdated(pos, state, state, 0);
-
-                    abe.setChanged();
+                    abe.sync();
                     return ItemInteractionResult.SUCCESS;
                 }
             }
@@ -274,9 +269,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             if (empty != null)
             {
                 empty.setFish(fish.toStack());
-                empty.setChanged();
-                BlockState emptyState = level.getBlockState(empty.getBlockPos());
-                level.sendBlockUpdated(empty.getBlockPos(), emptyState, emptyState, 0);
+                empty.sync();
                 player.setItemInHand(hand, BucketItem.getEmptySuccessItem(stack, player));
                 level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
                 return ItemInteractionResult.SUCCESS;
@@ -301,9 +294,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
                     player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, bucket));
 
                     withFish.setFish(ItemStack.EMPTY);
-                    withFish.setChanged();
-                    BlockState fishState = level.getBlockState(withFish.getBlockPos());
-                    level.sendBlockUpdated(withFish.getBlockPos(), fishState, fishState, 3);
+                    withFish.sync();
                 }
 
                 level.playSound(player, pos, SoundEvents.BUCKET_FILL_FISH, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -311,7 +302,8 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             }
         }
 
-        if (stack.getItem() instanceof BucketItem bucket && !(stack.getItem() instanceof StarcaughtBucket) && !stack.is(Tags.Items.BUCKETS_EMPTY))
+        //mob buckets release the mob
+        if (stack.getItem() instanceof MobBucketItem bucket && !(stack.getItem() instanceof StarcaughtBucket))
         {
             bucket.checkExtraContent(player, level, stack, pos);
             player.setItemInHand(hand, BucketItem.getEmptySuccessItem(stack, player));
@@ -352,10 +344,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 if (level.isClientSide() && before == null)
                     abe.decoration = null;
 
-                if(!level.isClientSide())
-                    level.sendBlockUpdated(pos, state, state, 0);
-
-                abe.setChanged();
+                abe.sync();
                 return ItemInteractionResult.SUCCESS;
             }
 
@@ -384,10 +373,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
                     stack.shrink(1);
                 }
 
-                if(!level.isClientSide())
-                    level.sendBlockUpdated(pos, state, state, 0);
-
-                abe.setChanged();
+                abe.sync();
                 return ItemInteractionResult.SUCCESS;
             }
         }
@@ -404,7 +390,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
         queue.add(start);
         visited.add(start);
 
-        while (!queue.isEmpty() && visited.size() < 67)
+        while (!queue.isEmpty() && visited.size() < 256)
         {
             BlockPos current = queue.poll();
 
@@ -414,7 +400,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
             for (Direction dir : Direction.values())
             {
                 BlockPos next = current.relative(dir);
-                if (!visited.contains(next) && level.getBlockState(next).is(SCBlocks.AQUARIUM))
+                if (!visited.contains(next) && level.isLoaded(next) && level.getBlockState(next).is(SCBlocks.AQUARIUM))
                 {
                     visited.add(next);
                     queue.add(next);
@@ -465,13 +451,17 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
         bs = bs.setValue(WATERLOGGED, true);
 
+        return updateConnections(bs, level, pos);
+    }
+
+    private static BlockState updateConnections(BlockState bs, Level level, BlockPos pos)
+    {
         bs = bs.setValue(BOTTOM, level.getBlockState(pos.below()).is(SCBlocks.AQUARIUM));
         bs = bs.setValue(TOP, level.getBlockState(pos.above()).is(SCBlocks.AQUARIUM));
         bs = bs.setValue(EAST, level.getBlockState(pos.east()).is(SCBlocks.AQUARIUM));
         bs = bs.setValue(WEST, level.getBlockState(pos.west()).is(SCBlocks.AQUARIUM));
         bs = bs.setValue(NORTH, level.getBlockState(pos.north()).is(SCBlocks.AQUARIUM));
         bs = bs.setValue(SOUTH, level.getBlockState(pos.south()).is(SCBlocks.AQUARIUM));
-
         return bs;
     }
 
@@ -487,17 +477,7 @@ public class AquariumBlock extends BaseEntityBlock implements SimpleWaterloggedB
     {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
 
-        BlockState stateBellow = level.getBlockState(pos.below());
-
-        //update connections
-        state = state.setValue(BOTTOM, level.getBlockState(pos.below()).is(SCBlocks.AQUARIUM));
-        state = state.setValue(TOP, level.getBlockState(pos.above()).is(SCBlocks.AQUARIUM));
-        state = state.setValue(EAST, level.getBlockState(pos.east()).is(SCBlocks.AQUARIUM));
-        state = state.setValue(WEST, level.getBlockState(pos.west()).is(SCBlocks.AQUARIUM));
-        state = state.setValue(NORTH, level.getBlockState(pos.north()).is(SCBlocks.AQUARIUM));
-        state = state.setValue(SOUTH, level.getBlockState(pos.south()).is(SCBlocks.AQUARIUM));
-
-        level.setBlockAndUpdate(pos, state);
+        level.setBlockAndUpdate(pos, updateConnections(state, level, pos));
 
         //let the decoration react to its surroundings changing
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof AquariumBlockEntity abe && abe.decoration != null)

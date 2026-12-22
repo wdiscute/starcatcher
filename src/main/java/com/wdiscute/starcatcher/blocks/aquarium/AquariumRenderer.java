@@ -42,6 +42,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.vehicle.Boat;
 import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -157,8 +158,17 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         long now = System.nanoTime();
         if (be.partialHelper == 0) be.partialHelper = now;
         double partial = (now - be.partialHelper) / 1000000000;
-        partial = Math.clamp(partial, 0, 0.2);
         be.partialHelper = now;
+
+        //wasnt rendered for a while, already got there
+        if (partial > 1)
+        {
+            be.x = be.fishTarget.x;
+            be.y = be.fishTarget.y;
+            be.z = be.fishTarget.z;
+        }
+
+        partial = Math.clamp(partial, 0, 0.2);
 
         //move fish vertically, the speed eases in and out like the turning so it doesnt jerk up or down
         double maxVerticalSpeed = 0.25;
@@ -366,8 +376,9 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         }
 
         //render fish
+        if (!fish.isEmpty())
         {
-            if (!fish.isEmpty()) moveFish(be);
+            moveFish(be);
 
             poseStack.pushPose();
 
@@ -393,9 +404,13 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
             if (be.getLevel() != null)
                 swimTime = (be.getLevel().getGameTime() + partialTick) * 0.2f;
 
+            //light of the block the fish is in
+            int fishLight = packedLight;
+            if (be.getLevel() != null)
+                fishLight = LevelRenderer.getLightColor(be.getLevel(), BlockPos.containing(be.getBlockPos().getCenter().add(be.x, be.y, be.z)));
+
             //render fish model
-            if (!be.getFish().isEmpty())
-                FishRenderer.renderFishFromItem(fish, buffer, poseStack, packedLight, OverlayTexture.NO_OVERLAY, swimTime);
+            FishRenderer.renderFishFromItem(fish, buffer, poseStack, fishLight, OverlayTexture.NO_OVERLAY, swimTime);
 
             poseStack.popPose();
         }
@@ -405,6 +420,28 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
     public AABB getRenderBoundingBox(AquariumBlockEntity aquariumBlockEntity)
     {
         BlockPos pos = aquariumBlockEntity.getBlockPos();
-        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0F, pos.getY() + 1.5F, pos.getZ() + 1.0F);
+        AABB box = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0F, pos.getY() + 1.5F, pos.getZ() + 1.0F);
+        if (aquariumBlockEntity.getFish().isEmpty()) return box;
+
+        //fits the fish and where its going
+        AABB fishBox = new AABB(pos).inflate(1);
+        box = box.minmax(fishBox.move(aquariumBlockEntity.x, aquariumBlockEntity.y, aquariumBlockEntity.z));
+        return box.minmax(fishBox.move(aquariumBlockEntity.fishTarget));
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(AquariumBlockEntity be)
+    {
+        return true;
+    }
+
+    @Override
+    public boolean shouldRender(AquariumBlockEntity be, Vec3 cameraPos)
+    {
+        if (BlockEntityRenderer.super.shouldRender(be, cameraPos)) return true;
+        if (be.getFish().isEmpty()) return false;
+
+        //fish can be far from its aquarium
+        return be.getBlockPos().getCenter().add(be.fishTarget).closerThan(cameraPos, getViewDistance());
     }
 }
