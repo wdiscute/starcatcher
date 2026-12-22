@@ -489,8 +489,8 @@ public class FishApi
         }
         else
         {
-            //award stat of fish missed, only for fish like the caught stat
-            if (isFish(fbe.fpToFish))
+            //award stat of fish missed, only for fish that aren't trash
+            if (isFish(fbe.fpToFish) && !fbe.fpToFish.rarity().equals(Rarity.TRASH))
                 player.awardStat(SCStats.STARCAUGHT_FISH_MISSED.get());
 
             //reset perfect catch streak

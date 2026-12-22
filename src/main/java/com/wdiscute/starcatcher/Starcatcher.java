@@ -109,6 +109,7 @@ public class Starcatcher
         SCTackleSkins.register(modEventBus);
         SCProcessors.register(modEventBus);
         SCLootModifiers.register(modEventBus);
+        SCConditions.register(modEventBus);
         SCStats.register(modEventBus);
         SCAttributes.register(modEventBus);
         SCEffects.register(modEventBus);
@@ -123,6 +124,7 @@ public class Starcatcher
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SCConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SCConfig.SPEC_SERVER);
+        modContainer.registerConfig(ModConfig.Type.COMMON, SCConfig.SPEC_COMMON);
         Utils.registerConfigScreen(0xff639bff);
 
         //register mod-specific fishes

@@ -27,7 +27,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -190,20 +189,17 @@ public class FishRenderer extends MobRenderer<FishEntity, EntityModel<FishEntity
         map.put(SCItems.KING_OF_THE_FROST.get(), new KingOfTheFrost<>(modelSet.bakeLayer(KingOfTheFrost.LAYER_LOCATION)));
 
         //create compat
-        if (ModList.get().isLoaded("create"))
-        {
-            map.put(CreateCompat.COGGILL.get(), new Coggill<>(modelSet.bakeLayer(Coggill.LAYER_LOCATION)));
-            map.put(CreateCompat.MECHANICAL_BRASS_SNAIL.get(), new MechanicalBrassSnail<>(modelSet.bakeLayer(MechanicalBrassSnail.LAYER_LOCATION)));
-            map.put(CreateCompat.MECHANICAL_SNAIL.get(), new MechanicalSnail<>(modelSet.bakeLayer(MechanicalSnail.LAYER_LOCATION)));
-            map.put(CreateCompat.PHILLIPSFISH.get(), new Phillipsfish<>(modelSet.bakeLayer(Phillipsfish.LAYER_LOCATION)));
-            map.put(CreateCompat.VALVE.get(), new Valve<>(modelSet.bakeLayer(Valve.LAYER_LOCATION)));
-            map.put(CreateCompat.PIPEHEAD.get(), new Pipehead<>(modelSet.bakeLayer(Pipehead.LAYER_LOCATION)));
-            map.put(CreateCompat.COGTOPUS.get(), new Cogtopus<>(modelSet.bakeLayer(Cogtopus.LAYER_LOCATION)));
-            map.put(CreateCompat.EEL_DYNAMO.get(), new EelDynamo<>(modelSet.bakeLayer(EelDynamo.LAYER_LOCATION)));
-            map.put(CreateCompat.DRIVE_PIKE.get(), new DrivePike<>(modelSet.bakeLayer(DrivePike.LAYER_LOCATION)));
-            map.put(CreateCompat.BRASSGILL.get(), new Brassgill<>(modelSet.bakeLayer(Brassgill.LAYER_LOCATION)));
-            map.put(CreateCompat.MEKA_AGAVE_BREAM.get(), new MekaAgaveBream<>(modelSet.bakeLayer(MekaAgaveBream.LAYER_LOCATION)));
-        }
+        map.put(CreateCompat.COGGILL.get(), new Coggill<>(modelSet.bakeLayer(Coggill.LAYER_LOCATION)));
+        map.put(CreateCompat.MECHANICAL_BRASS_SNAIL.get(), new MechanicalBrassSnail<>(modelSet.bakeLayer(MechanicalBrassSnail.LAYER_LOCATION)));
+        map.put(CreateCompat.MECHANICAL_SNAIL.get(), new MechanicalSnail<>(modelSet.bakeLayer(MechanicalSnail.LAYER_LOCATION)));
+        map.put(CreateCompat.PHILLIPSFISH.get(), new Phillipsfish<>(modelSet.bakeLayer(Phillipsfish.LAYER_LOCATION)));
+        map.put(CreateCompat.VALVE.get(), new Valve<>(modelSet.bakeLayer(Valve.LAYER_LOCATION)));
+        map.put(CreateCompat.PIPEHEAD.get(), new Pipehead<>(modelSet.bakeLayer(Pipehead.LAYER_LOCATION)));
+        map.put(CreateCompat.COGTOPUS.get(), new Cogtopus<>(modelSet.bakeLayer(Cogtopus.LAYER_LOCATION)));
+        map.put(CreateCompat.EEL_DYNAMO.get(), new EelDynamo<>(modelSet.bakeLayer(EelDynamo.LAYER_LOCATION)));
+        map.put(CreateCompat.DRIVE_PIKE.get(), new DrivePike<>(modelSet.bakeLayer(DrivePike.LAYER_LOCATION)));
+        map.put(CreateCompat.BRASSGILL.get(), new Brassgill<>(modelSet.bakeLayer(Brassgill.LAYER_LOCATION)));
+        map.put(CreateCompat.MEKA_AGAVE_BREAM.get(), new MekaAgaveBream<>(modelSet.bakeLayer(MekaAgaveBream.LAYER_LOCATION)));
     }
 
     @Override

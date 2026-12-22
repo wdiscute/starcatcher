@@ -4,6 +4,7 @@ import com.wdiscute.sellingbin.registry.SBBlocks;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.mcexpanded.fancytabsections.FancyTabSections;
@@ -154,8 +155,8 @@ public interface SCCreativeModeTabs
         FancyTabSections.addSection(Starcatcher.rl("starcatcher"),
                 new SectionColored(Starcatcher.rl("fish"))
                         .setBannerColor(SCColors.BANNER_COLOR)
-                        .add(SCItems.BUCKETABLE_FISHES_REGISTRY)
-                        .add(SCItems.NON_BUCKETABLE_FISH_REGISTRY)
+                        .add((registryAccess) -> SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().map(o -> o.get().getDefaultInstance()).filter(o -> !CreateCompat.isDisabled(o.getItem(), registryAccess)).toList())
+                        .add((registryAccess) -> SCItems.NON_BUCKETABLE_FISH_REGISTRY.getEntries().stream().map(o -> o.get().getDefaultInstance()).filter(o -> !CreateCompat.isDisabled(o.getItem(), registryAccess)).toList())
                         .add(SCItems.NON_FISH_FISH_REGISTRY)
                         .add(SCItems.LAVA_CRAB_CLAW)
                         .add(SCBlocks.CLAM)

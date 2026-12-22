@@ -434,4 +434,20 @@ public interface SCConfig
 
 
     ModConfigSpec SPEC_SERVER = BUILDER_SERVER.pop().build();
+
+
+    ModConfigSpec.Builder BUILDER_COMMON = new ModConfigSpec.Builder();
+
+    //compat
+    ModConfigSpec.BooleanValue CREATE_FISH_WITHOUT_CREATE = BUILDER_COMMON
+            .comment("Fish made for other mods")
+            .translation("starcatcher.configuration.compat")
+            .push("compat")
+            .comment("Allows the Create fish to be caught without Create installed. On servers, only the server's setting matters.")
+            .translation("starcatcher.configuration.create_fish_without_create")
+            .worldRestart()
+            .define("create_fish_without_create", false);
+
+
+    ModConfigSpec SPEC_COMMON = BUILDER_COMMON.pop().build();
 }

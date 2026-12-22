@@ -404,8 +404,7 @@ public class SCClientEvents
         );
 
         //eel dynamo
-        if (ModList.get().isLoaded("create"))
-            event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
+        event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
 
         //vanilla fish
         event.registerItem(HOLD_ABOVE_HEAD, Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
