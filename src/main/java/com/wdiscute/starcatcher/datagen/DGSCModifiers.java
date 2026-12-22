@@ -361,12 +361,6 @@ public class DGSCModifiers
         modifiers.add(SCEffects.CONCH_CALL, List.of(
                 new AdjustLureTimeModifier(0.9f, 0.9f, 1.1f, "")
         ), false);
-
-        //luck
-        modifiers.add(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LUCK.value()),
-                List.of(
-                        new ExtraGoldenChanceModifier(0.01f, false, "")
-                ), false);
     }
 
     public static void addEnchantmentModifiers(DataMapProvider.Builder<List<Modifier>, Enchantment> modifiers)
