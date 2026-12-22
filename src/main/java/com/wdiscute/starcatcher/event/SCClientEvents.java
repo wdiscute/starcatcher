@@ -87,7 +87,7 @@ public class SCClientEvents
         if (event.getAction() == 1)
             KonamiDetector.keyPressed(event.getKey());
 
-        if (SCKeymappings.EXPAND_TOURNAMENT.consumeClick())
+        if (SCKeymappings.EXPAND_TOURNAMENT.consumeClick() && TournamentLayer.tournament != null)
             TournamentLayer.expandedType = TournamentLayer.expandedType.next();
 
         if (SCKeymappings.OPEN_GUIDE.consumeClick() && SCConfig.ALLOW_GUIDE_KEYBIND.get())

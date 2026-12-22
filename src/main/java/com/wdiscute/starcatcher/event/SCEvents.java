@@ -11,7 +11,7 @@ import com.wdiscute.starcatcher.data.FishRestrictionModifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateItemHandler;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxItemHandler;
-import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
+import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.data.LeaderboardSavedData;
@@ -23,6 +23,8 @@ import com.wdiscute.starcatcher.data.network.*;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
+import com.wdiscute.starcatcher.data.network.tournament.SBRequestFinishedTournamentPayload;
+import com.wdiscute.starcatcher.data.network.tournament.SBStandRemovePlayerPayload;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
@@ -73,7 +75,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -256,10 +257,7 @@ public class SCEvents
     @SubscribeEvent
     public static void serverStopping(ServerStoppingEvent event)
     {
-        TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
-        data.setTournaments(TournamentHandler.getAll());
-        data.setUnseenResults(TournamentHandler.getUnseenResults());
-        data.setPendingItems(TournamentHandler.getPendingItems());
+        TournamentHandler.save(event.getServer());
     }
 
     @SubscribeEvent
@@ -310,6 +308,14 @@ public class SCEvents
     }
 
     @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event)
+    {
+        //tournament refunds and prizes from while dead
+        if (event.getEntity() instanceof ServerPlayer sp)
+            TournamentHandler.givePendingItems(sp);
+    }
+
+    @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event)
     {
         Player player = event.getEntity();
@@ -324,9 +330,6 @@ public class SCEvents
                 TournamentHandler.sendActiveTournamentUpdateToClient(sp, tournament);
             else
                 TournamentHandler.clearTournamentToClient(sp);
-
-            //send list of finished tournaments to client
-            PacketDistributor.sendToPlayer(sp, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
 
             //results of tournaments that ended while offline
             TournamentHandler.sendUnseenResults(sp);
@@ -477,6 +480,18 @@ public class SCEvents
                 SBStandTournamentNameChangePayload::handle
         );
 
+        registrar.playToServer(
+                SBStandRemovePlayerPayload.TYPE,
+                SBStandRemovePlayerPayload.STREAM_CODEC,
+                SBStandRemovePlayerPayload::handle
+        );
+
+        registrar.playToServer(
+                SBRequestFinishedTournamentPayload.TYPE,
+                SBRequestFinishedTournamentPayload.STREAM_CODEC,
+                SBRequestFinishedTournamentPayload::handle
+        );
+
         registrar.playToClient(
                 CBActiveTournamentUpdatePayload.TYPE,
                 CBActiveTournamentUpdatePayload.STREAM_CODEC,
@@ -496,9 +511,9 @@ public class SCEvents
         );
 
         registrar.playToClient(
-                CBFinishedTournamentsListPayload.TYPE,
-                CBFinishedTournamentsListPayload.STREAM_CODEC,
-                CBFinishedTournamentsListPayload::handle
+                CBFinishedTournamentPayload.TYPE,
+                CBFinishedTournamentPayload.STREAM_CODEC,
+                CBFinishedTournamentPayload::handle
         );
 
         registrar.playToClient(

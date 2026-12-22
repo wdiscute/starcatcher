@@ -87,17 +87,16 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
             //initial tournament setup, makes new one if empty
             sbe.makeOrGetTournament(player);
 
-            if(sbe.tournament.status.equals(Tournament.Status.FINISHED))
+            if (sbe.tournament.status.isDone())
             {
-                sbe.tournament = null;
-                sbe.setUuid(UUID.randomUUID());
+                sbe.clearTournament();
                 sbe.makeOrGetTournament(player);
             }
 
-            if (sbe.tournament.owner == null)
-            {
-                sbe.tournament.owner = player.getUUID();
-            }
+            //the last organizer gave it up, whoever opens it takes over
+            if (!sbe.tournament.hasOwner() && sbe.tournament.status == Tournament.Status.PREPARING)
+                sbe.tournament.setOwner(player);
+
             sbe.sync();
 
             player.openMenu(new SimpleMenuProvider(sbe, Component.empty()), center);

@@ -68,7 +68,7 @@ public class TournamentScoreSettings
 
     public static TournamentScoreSettings empty()
     {
-        return new TournamentScoreSettings(Mode.COMPLEX, false, 0, 1, 2, 3, 4, 5, 1, 2);
+        return new TournamentScoreSettings(Mode.TOTAL_CATCHES, true, 0, 1, 2, 3, 4, 5, 1, 2);
     }
 
     //complex can have decimals, the other modes are counters

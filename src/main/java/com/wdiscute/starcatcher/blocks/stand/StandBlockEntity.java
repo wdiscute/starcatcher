@@ -40,29 +40,20 @@ public class StandBlockEntity extends AbstractMultiBlockEntity implements MenuPr
     {
         if (tournament != null) return tournament;
 
-        Tournament t = TournamentHandler.getActiveTournamentOrNull(getCurrentTournamentUuid());
-        if (t != null)
-        {
-            tournament = t;
-            return tournament;
-        }
-        else
-        {
-            tournament = Tournament.empty(getCurrentTournamentUuid(), player);
-            return tournament;
-        }
+        tournament = TournamentHandler.getActiveTournamentOrNull(tournamentUUID);
+        if (tournament != null) return tournament;
+
+        //new tournament, always with a new id
+        tournamentUUID = UUID.randomUUID();
+        tournament = Tournament.empty(tournamentUUID, player);
+        return tournament;
     }
 
-    public UUID getCurrentTournamentUuid()
+    //next makeOrGetTournament makes a new one
+    public void clearTournament()
     {
-        if (this.tournamentUUID == null) setUuid(UUID.randomUUID());
-        return this.tournamentUUID;
-    }
-
-    public void setUuid(UUID uuid)
-    {
-        this.tournamentUUID = uuid;
-        sync();
+        tournament = null;
+        tournamentUUID = null;
     }
 
     public void sync()

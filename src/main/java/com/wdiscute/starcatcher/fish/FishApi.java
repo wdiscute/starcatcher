@@ -360,6 +360,9 @@ public class FishApi
             //if any modifier cancels golden, then not golden
             if (fbe.modifiers.stream().anyMatch(o -> o.cancelGolden(fbe))) golden = false;
 
+            //golden fish are always the biggest
+            if (golden) percentile = 0;
+
             //create list of items to fish up
             List<ItemStack> items = new ArrayList<>();
 

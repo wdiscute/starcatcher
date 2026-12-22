@@ -43,8 +43,6 @@ public class SettingsScreen extends FishingMinigameScreen
     //checked in this order, minigame last
     static List<Element> elements = List.of(TOURNAMENT, RADAR, TRACKER, NOTIFICATION, ANNOUNCEMENT, MINIGAME);
 
-    Tournament tournamentCached = null;
-    boolean hasCachedTournament = false;
 
     List<Header> headers = new ArrayList<>();
     List<Field> fields = new ArrayList<>();
@@ -84,29 +82,27 @@ public class SettingsScreen extends FishingMinigameScreen
 
         renderBlur = false;
 
-        //init runs again when coming back from the config screen, only cache the real tournament once
-        if (!hasCachedTournament)
+        //example tournament, 10 minutes in
+        if (TournamentLayer.example == null)
         {
-            hasCachedTournament = true;
-            tournamentCached = TournamentLayer.tournament;
-            TournamentLayer.onTournamentReceived(new Tournament(
+            TournamentLayer.example = new Tournament(
                     UUID.randomUUID(),
                     "example",
                     Tournament.Status.ACTIVE,
                     UUID.randomUUID(),
                     "wd",
                     List.of(
-                            new Tournament.PlayerScore(UUID.randomUUID(), "wd", 10),
-                            new Tournament.PlayerScore(UUID.randomUUID(), "nikdo", 67),
                             new Tournament.PlayerScore(UUID.randomUUID(), "day", 420),
+                            new Tournament.PlayerScore(UUID.randomUUID(), "nikdo", 67),
+                            new Tournament.PlayerScore(UUID.randomUUID(), "wd", 10),
                             new Tournament.PlayerScore(Minecraft.getInstance().player.getUUID(), "you", 2)
                     ),
                     TournamentScoreSettings.empty(),
-                    10,
-                    10,
+                    TournamentLayer.getServerTime() - 600000,
+                    36000,
                     Tournament.EndCondition.TIME,
                     50
-            ));
+            );
         }
 
         //example catch and announcement to drag around
@@ -604,13 +600,7 @@ public class SettingsScreen extends FishingMinigameScreen
         //write the changed values to the config file
         SCConfig.SPEC.save();
 
-        if (tournamentCached == null)
-            TournamentLayer.clear();
-        else
-            TournamentLayer.onTournamentReceived(tournamentCached);
-
-        //cache again next time init runs (coming back from the config screen)
-        hasCachedTournament = false;
+        TournamentLayer.example = null;
 
         //hide the example catch and announcement
         NotificationLayer.caughtMS = 0;

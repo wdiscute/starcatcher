@@ -1776,10 +1776,16 @@
 
 
   "gui.starcatcher.tournament.organizer" : "Organizer",
+  "gui.starcatcher.tournament.no_organizer" : "Nobody",
+  "gui.starcatcher.tournament.give_up" : "Stop organizing. The next player to open the stand takes over.",
   "gui.starcatcher.tournament.status" : "Status",
-  "gui.starcatcher.tournament.duration" : "Duration",
   "gui.starcatcher.tournament.start_date" : "Start Date",
   "gui.starcatcher.tournament.previous_tournaments" : "Previous Tournaments",
+  "gui.starcatcher.tournament.click_to_view" : "Click to view",
+  "gui.starcatcher.tournament.by" : "By: %s",
+  "gui.starcatcher.tournament.remove_player" : "Remove %s",
+  "gui.starcatcher.tournament.removed_by_owner" : "You were removed from %s.",
+  "gui.starcatcher.tournament.already_playing" : "You're already in an active tournament!",
   "gui.starcatcher.tournament.signed_up" : "Players Signed Up",
   "gui.starcatcher.tournament.scores" : "Players' Scores",
 
@@ -1788,10 +1794,12 @@
   "gui.starcatcher.tournament.button.back" : "Back to Current Tournament",
   "gui.starcatcher.tournament.button.start" : "Start",
   "gui.starcatcher.tournament.button.cancel" : "Cancel",
+  "gui.starcatcher.tournament.button.cancel.confirm" : "Are you sure?",
 
   "gui.starcatcher.tournament.ended" : "%s has ended! The winner is %s with a score of %s!",
   "gui.starcatcher.tournament.ended.no_winner" : "%s has ended! Nobody scored a single point :(",
   "gui.starcatcher.tournament.ended_while_offline" : "While you were offline:",
+  "gui.starcatcher.tournament.canceled" : "%s was canceled! Any entry cost was given back.",
 
   "gui.starcatcher.tournament.scoring" : "Scoring Rules",
 
@@ -1821,33 +1829,30 @@
   "gui.starcatcher.new_record" : "<ltbob>a=2;w=1.5;New Record!</ltbob>",
   "gui.starcatcher.tournament.first_to" : "%s",
 
-  "gui.starcatcher.tournament.started" : "%s has started!",
   "gui.starcatcher.tournament.announcement.started" : "has started",
   "gui.starcatcher.tournament.announcement.ended" : "has ended",
   "gui.starcatcher.tournament.announcement.winner.score" : "%s has won with a score of %s!",
   "gui.starcatcher.tournament.announcement.winner.time" : "%s has won with a time of %s!",
   "gui.starcatcher.tournament.announcement.no_winner" : "Nobody caught a single fish :(",
-  "gui.starcatcher.tournament.press_tab" : "Press [Tab] to toggle the tournament's scoreboard.",
+  "gui.starcatcher.tournament.press_tab" : "Press [%s] to toggle the tournament's scoreboard.",
   "gui.starcatcher.tournament.entry_cost" : "Cost: %s",
   "gui.starcatcher.tournament.entry_cost.free" : "Free entry",
   "gui.starcatcher.tournament.entry_cost.set" : "Left click to set your main-hand item as the entry cost.",
   "gui.starcatcher.tournament.entry_cost.scroll" : "Scroll to change the amount.",
   "gui.starcatcher.tournament.entry_cost.clear" : "Right-click to remove.",
+  "gui.starcatcher.tournament.entry_cost.locked" : "Can't be changed after players sign up.",
   "gui.starcatcher.tournament.cannot_afford" : "You need %sx %s to sign up!",
-  "gui.starcatcher.tournament.removed_already_playing" : "%s has started but you were removed from % it since you're already in an active tournament.",
+  "gui.starcatcher.tournament.removed_already_playing" : "%s has started but you were removed from it since you're already in an active tournament.",
 
   "gui.starcatcher.tournament.duration.days" : "Minecraft days",
+  "gui.starcatcher.tournament.duration.ticks" : "%s ticks",
 
 
   "gui.starcatcher.tournament.status.preparing" : "Preparing",
   "gui.starcatcher.tournament.status.active" : "Ongoing",
   "gui.starcatcher.tournament.status.finished" : "Complete",
+  "gui.starcatcher.tournament.status.canceled" : "Canceled",
 
-  "gui.starcatcher.tournament.scoring.simple" : "Simple",
-  "gui.starcatcher.tournament.scoring.weight" : "Weight",
-  "gui.starcatcher.tournament.scoring.rarity" : "Rarity",
-  "gui.starcatcher.tournament.scoring.golden" : "Golden",
-  "gui.starcatcher.tournament.scoring.advanced" : "Advanced",
 
 
   "starcatcher.message.amethyst_hook.0" : "Day 34",
