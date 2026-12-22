@@ -23,6 +23,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jetbrains.annotations.Nullable;
 
 public class NotificationLayer implements LayeredDraw.Layer
 {
@@ -75,24 +77,36 @@ public class NotificationLayer implements LayeredDraw.Layer
         caughtMS = System.currentTimeMillis();
     }
 
-    //clicking a fish of the day calendar
-    public static void showFishOfTheDay(FishProperties fp)
+    //clicking a fish of the day calendar, fp is null when there's none
+    public static void showFishOfTheDay(@Nullable FishProperties fp)
     {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
 
-        FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
-        int caught = fcc == null ? 0 : fcc.count();
+        if (fp == null)
+        {
+            //unlit star
+            fish = new ItemStack(Items.NETHER_STAR);
+            silhouette = true;
+            name = Component.translatable("gui.guide.fish_of_the_day.none");
+            sizeAndWeight = Component.empty();
+        }
+        else
+        {
+            FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
+            int caught = fcc == null ? 0 : fcc.count();
 
-        fish = fp.catchInfo().fish().toStack();
-        name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
+            fish = fp.catchInfo().fish().toStack();
+            name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
 
-        //silhouette and ??? until found, same as the guide entries
-        silhouette = FishCaughtCounter.isHidden(fcc);
-        if (silhouette)
-            name = Component.translatable("gui.guide.not_caught_fish_name");
+            //silhouette and ??? until found, same as the guide entries
+            silhouette = FishCaughtCounter.isHidden(fcc);
+            if (silhouette)
+                name = Component.translatable("gui.guide.not_caught_fish_name");
 
-        sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
+            sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
+        }
+
         tournamentScore = "";
         perfectCatch = false;
         newRecord = false;

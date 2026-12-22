@@ -99,6 +99,10 @@ public class FishOfTheDay
             fishes.add(fp);
         }
 
+        //not the same fish twice in a row
+        if (fishes.size() > 1)
+            fishes.remove(FishApi.getFP(overworld, old));
+
         ResourceLocation rolled = Starcatcher.MISSINGNO;
 
         if (!fishes.isEmpty())

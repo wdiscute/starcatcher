@@ -302,9 +302,14 @@ public class SCEvents
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
     {
-        //cancel standalone minigame so its callback isn't left waiting
         if (event.getEntity() instanceof ServerPlayer sp)
+        {
+            //cancel standalone minigame so its callback isn't left waiting
             FishApi.cancelMinigame(sp);
+
+            //final scores for the leaderboard
+            LeaderboardSavedData.update(sp);
+        }
     }
 
     @SubscribeEvent
@@ -340,7 +345,7 @@ public class SCEvents
             //fish of the day for guide
             FishOfTheDay.syncToPlayer(sp);
 
-            //angler score for the leaderboard
+            //scores for the leaderboard
             LeaderboardSavedData.update(sp);
 
             //guide

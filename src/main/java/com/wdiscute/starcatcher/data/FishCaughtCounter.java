@@ -140,7 +140,7 @@ public record FishCaughtCounter(
                 this.hasGuideNotification);
     }
 
-    public static void awardFishCaughtCounter(FishProperties fpCaught, @Nullable ResourceLocation rl, Player player,
+    public static void awardFishCaughtCounter(FishProperties fpCaught, @Nullable ResourceLocation rl, ServerPlayer player,
                                               int ticks, float percentile,
                                               boolean perfectCatch, boolean golden, boolean displayToast)
     {
@@ -168,8 +168,7 @@ public record FishCaughtCounter(
                 player.awardStat(SCStats.PERFECT_CATCHES.get());
 
             //update stats on client
-            if(player instanceof ServerPlayer sp)
-                sp.getStats().sendStats(sp);
+            player.getStats().sendStats(player);
         }
 
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
@@ -195,13 +194,9 @@ public record FishCaughtCounter(
 
             //send packet to client to display message above exp bar and fish caught toast, unless it alwaysSpawnEntity() (where sw and caught doesn't make sense)
             if (!fpCaught.catchInfo().alwaysSpawnEntity() && fpCaught.hasGuideEntry())
-                PacketDistributor.sendToPlayer(((ServerPlayer) player), new CBFishCaughtNotifsPayload(fpCaught, displayToast && newFish, percentile, golden, perfectCatch, newRecord));
+                PacketDistributor.sendToPlayer(player, new CBFishCaughtNotifsPayload(fpCaught, displayToast && newFish, percentile, golden, perfectCatch, newRecord));
 
             FishingGuideAttachment.setFishesCaught(player, fishesCaught);
-
-            //angler score for the leaderboard
-            if (player instanceof ServerPlayer sp)
-                LeaderboardSavedData.update(sp);
         }
     }
 

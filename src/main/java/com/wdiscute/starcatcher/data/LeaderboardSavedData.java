@@ -147,7 +147,6 @@ public class LeaderboardSavedData extends SavedData
     {
         int unique = 0;
         int total = 0;
-        int angler = 0;
         int golden = 0;
         int perfect = 0;
 
@@ -165,7 +164,6 @@ public class LeaderboardSavedData extends SavedData
                 unique++;
 
             total += counter.count();
-            angler += counter.getAnglerScore(fp.rarity());
             golden += counter.goldenCatches();
             perfect += counter.perfectCatches();
         }
@@ -176,22 +174,28 @@ public class LeaderboardSavedData extends SavedData
         int ticksFishing = player.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get()));
 
         LeaderboardSavedData data = get(player.server);
-        data.scores.put(player.getUUID(), new Entry(player.getGameProfile().getName(), unique, total, angler, golden, perfect, catches, misses, ticksFishing));
+        data.scores.put(player.getUUID(), new Entry(player.getGameProfile().getName(), unique, total, FishCaughtCounter.getAnglerScore(player), golden, perfect, catches, misses, ticksFishing));
         data.setDirty();
     }
 
     //one board per type
     public static void sendToPlayer(ServerPlayer player)
     {
+        //latest scores of everyone online
+        for (ServerPlayer sp : player.server.getPlayerList().getPlayers())
+            update(sp);
+
         Map<Type, Board> boards = new HashMap<>();
 
         for (Type type : Type.values())
         {
             List<Map.Entry<UUID, Entry>> sorted = new ArrayList<>(get(player.server).scores.entrySet());
 
-            //catch rate skips players without enough attempts
+            //catch rate skips players without enough attempts, the others skip players without a score
             if (type == Type.CATCH_RATE)
                 sorted.removeIf(o -> o.getValue().getAttempts() < CATCH_RATE_MIN_ATTEMPTS);
+            else
+                sorted.removeIf(o -> o.getValue().get(type) <= 0);
 
             //highest first, ties go to whoever has more attempts
             sorted.sort(Comparator.comparingInt((Map.Entry<UUID, Entry> o) -> o.getValue().get(type))

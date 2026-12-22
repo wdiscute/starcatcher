@@ -471,8 +471,9 @@ public class FishApi
         }
         else
         {
-            //award stat of fish missed
-            player.awardStat(SCStats.STARCAUGHT_FISH_MISSED.get());
+            //award stat of fish missed, only for fish like the caught stat
+            if (isFish(fbe.fpToFish))
+                player.awardStat(SCStats.STARCAUGHT_FISH_MISSED.get());
 
             //reset perfect catch streak
             SCDataAttachments.set(player, SCDataAttachments.PERFECT_STREAK, 0);

@@ -78,6 +78,8 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
+import java.util.Map;
+
 @EventBusSubscriber(modid = Starcatcher.MOD_ID, value = Dist.CLIENT)
 public class SCClientEvents
 {
@@ -97,6 +99,13 @@ public class SCClientEvents
         if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
             FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
 
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event)
+    {
+        //leaderboard of the world being left
+        FishingGuideScreen.leaderboards = Map.of();
     }
 
     @SubscribeEvent
