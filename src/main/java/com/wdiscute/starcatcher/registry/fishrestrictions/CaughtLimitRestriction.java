@@ -82,7 +82,7 @@ public class CaughtLimitRestriction extends AbstractFishRestriction
         FishCaughtCounter fcc = fishingGuideAttachment.fishesCaught.get(fpKey);
 
         if (fcc == null) return 0;
-        return limit;
+        return fcc.count();
     }
 
     @Override
@@ -115,7 +115,7 @@ public class CaughtLimitRestriction extends AbstractFishRestriction
 
         if (limit == 1)
         {
-            if (caughtCounter == 1)
+            if (caughtCounter >= 1)
                 return Component.translatable("gui.guide.caught_limit.caught");
             else
                 return Component.translatable("gui.guide.caught_limit.not_caught");
