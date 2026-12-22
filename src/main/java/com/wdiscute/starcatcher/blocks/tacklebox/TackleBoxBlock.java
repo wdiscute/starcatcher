@@ -4,14 +4,11 @@ import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
-import com.wdiscute.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -40,22 +37,17 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import javax.annotation.Nullable;
-import java.util.List;
 import java.util.Optional;
 
 public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
-    private static final Component UNKNOWN_CONTENTS = Component.translatable("container.starcatcher.tackle_box.unknownContents");
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final ResourceLocation CONTENTS = Utils.rl("minecraft", "contents");
     @javax.annotation.Nullable
     private final DyeColor color;
 
@@ -122,7 +114,7 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
                     else
                         player.addItem(stack);
 
-                    level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    level.removeBlock(pos, false);
                 }
                 else
                 {
@@ -168,25 +160,6 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
         }
 
         return super.playerWillDestroy(level, pos, state, player);
-    }
-
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params)
-    {
-        BlockEntity blockentity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-        if (blockentity instanceof TackleBoxBlockEntity tbbe)
-        {
-            params = params.withDynamicDrop(CONTENTS, (consumer) ->
-            {
-                for (int i = 0; i < tbbe.getContainerSize(); ++i)
-                {
-                    consumer.accept(tbbe.container.getItem(i));
-                }
-
-            });
-        }
-
-        return super.getDrops(state, params);
     }
 
     @Override

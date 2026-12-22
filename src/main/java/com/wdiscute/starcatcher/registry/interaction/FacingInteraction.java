@@ -4,7 +4,6 @@ import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.fish.Rarity;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -35,8 +34,7 @@ public class FacingInteraction extends AbstractInteraction
         if (!abe.groundStack.toStack().is(ItemTags.SAND)) return;
 
         abe.decoration = abe.decoration.withBS(bs.setValue(ClamBlock.HAS_PEARL, true));
-        abe.setChanged();
-        level.sendBlockUpdated(abe.getBlockPos(), abe.getBlockState(), abe.getBlockState(), 0);
+        abe.sync();
     }
 
     @Override
@@ -94,11 +92,7 @@ public class FacingInteraction extends AbstractInteraction
                 abe.decoration = abe.decoration.withYaw(yaw);
             }
 
-            abe.getLevel().playLocalSound(abe.getBlockPos(),
-                    bs.getSoundType(abe.getLevel(), abe.getBlockPos(), player).getPlaceSound(),
-                    SoundSource.BLOCKS,
-                    1.0F, 1.0F,
-                    false);
+            playPlacedSound(abe, bs);
 
             return true;
         }

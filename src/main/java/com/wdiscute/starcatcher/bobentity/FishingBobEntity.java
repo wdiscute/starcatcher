@@ -13,10 +13,10 @@ import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.Utils;
+import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -611,15 +611,15 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
     @Override
     public void writeSyncedSavedData(CompoundTag tag)
     {
-        tag.put("bobber", MaybeStack.CODEC.encodeStart(NbtOps.INSTANCE, bobber).getOrThrow());
-        tag.put("hook", MaybeStack.CODEC.encodeStart(NbtOps.INSTANCE, hook).getOrThrow());
+        ValueHelper.store("bobber", MaybeStack.CODEC, bobber, tag, registryAccess());
+        ValueHelper.store("hook", MaybeStack.CODEC, hook, tag, registryAccess());
     }
 
     @Override
     public void readSyncedSavedData(CompoundTag tag)
     {
-        bobber = MaybeStack.CODEC.parse(NbtOps.INSTANCE, tag.get("bobber")).getOrThrow();
-        hook = MaybeStack.CODEC.parse(NbtOps.INSTANCE, tag.get("hook")).getOrThrow();
+        bobber = ValueHelper.read("bobber", MaybeStack.CODEC, tag, registryAccess()).orElse(MaybeStack.EMPTY);
+        hook = ValueHelper.read("hook", MaybeStack.CODEC, tag, registryAccess()).orElse(MaybeStack.EMPTY);
     }
 
     @Override

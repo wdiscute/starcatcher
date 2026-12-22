@@ -10,7 +10,7 @@ import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.data.FishRestrictionModifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateItemHandler;
-import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxItemHandler;
 import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
@@ -73,7 +73,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -237,31 +236,10 @@ public class SCEvents
     public static void addCapabilities(RegisterCapabilitiesEvent event)
     {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SCBlockEntities.TACKLE_BOX.get(),
-                (container, side) ->
-                {
-                    if (container instanceof TackleBoxBlockEntity be)
-                    {
-                        return new SidedInvWrapper(be.container, side)
-                        {
-                            @Override
-                            public void setStackInSlot(int slot, ItemStack stack)
-                            {
-                                super.setStackInSlot(slot, stack);
-                                be.container.updateFishSlot();
-                            }
+                (be, side) -> new TackleBoxItemHandler(be.container, side));
 
-                            @Override
-                            public ItemStack extractItem(int slot, int amount, boolean simulate)
-                            {
-                                ItemStack itemStack = super.extractItem(slot, amount, simulate);
-                                be.container.updateFishSlot();
-                                return itemStack;
-                            }
-                        };
-                    }
-                    return null;
-                }
-        );
+        event.registerEntity(Capabilities.ItemHandler.ENTITY_AUTOMATION, SCEntities.TACKLE_BOX_BOAT_ENTITY.get(),
+                (boat, side) -> new TackleBoxItemHandler(boat.container, side));
 
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SCBlockEntities.FISH_CRATE.get(), (be, side) -> new FishCrateItemHandler(be));
     }

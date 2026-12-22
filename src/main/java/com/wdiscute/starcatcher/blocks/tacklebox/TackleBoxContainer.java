@@ -1,10 +1,22 @@
 package com.wdiscute.starcatcher.blocks.tacklebox;
 
+import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.SCSounds;
+import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.Utils;
+import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -20,6 +32,9 @@ public abstract class TackleBoxContainer implements WorldlyContainer
     public static final int HOOK_SLOT = 3;
     public static final int FISH_SLOT = 4;
 
+    static final Codec<List<Utils.Duo<Integer, MaybeStack>>> ITEMS_CODEC = Utils.Duo.codec(Codec.INT, MaybeStack.CODEC).listOf();
+    static final Codec<List<MaybeStack>> FISHES_CODEC = MaybeStack.CODEC.listOf();
+
     public final Map<Integer, ItemStack> items;
     public final List<ItemStack> fishes;
 
@@ -32,19 +47,32 @@ public abstract class TackleBoxContainer implements WorldlyContainer
     @Override
     public int[] getSlotsForFace(Direction side)
     {
-        return new int[]{4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+        return new int[]{4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction)
     {
-        return index != FISH_SLOT || itemStack.is(SCTags.FISHABLE);
+        //rod and attachment slots
+        if (index < FISH_SLOT) return false;
+
+        if (index == FISH_SLOT) return itemStack.is(SCTags.FISHABLE);
+
+        return canStore(itemStack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction)
     {
-        return true;
+        return index >= FISH_SLOT;
+    }
+
+    public static boolean canStore(ItemStack stack)
+    {
+        //tackle boxes can never go inside tackle boxes, the held one would end up containing itself
+        if (stack.is(SCTags.TACKLE_BOXES)) return false;
+
+        return !SCConfig.RESTRICT_TACKLE_BOX_TO_TAG.get() || stack.is(SCTags.PLACEABLE_IN_TACKLE_BOX);
     }
 
     @Override
@@ -166,5 +194,80 @@ public abstract class TackleBoxContainer implements WorldlyContainer
     {
         fishes.clear();
         items.clear();
+    }
+
+    public List<MaybeStack> getFishesList()
+    {
+        return fishes.stream().map(MaybeStack::new).toList();
+    }
+
+    public List<Utils.Duo<Integer, MaybeStack>> getItemsList()
+    {
+        List<Utils.Duo<Integer, MaybeStack>> list = new ArrayList<>();
+        for (Map.Entry<Integer, ItemStack> entry : items.entrySet())
+            list.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
+        return list;
+    }
+
+    public void load(List<MaybeStack> fishesList, List<Utils.Duo<Integer, MaybeStack>> itemsList)
+    {
+        clearContent();
+
+        for (MaybeStack fish : fishesList)
+            fishes.add(fish.toStack());
+
+        for (Utils.Duo<Integer, MaybeStack> duo : itemsList)
+            items.put(duo.first(), duo.second().toStack());
+    }
+
+    public void loadFromStack(ItemStack stack)
+    {
+        load(
+                SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.of()),
+                SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of())
+        );
+    }
+
+    public void saveToStack(ItemStack stack)
+    {
+        SCDataComponents.set(stack, SCDataComponents.TACKLE_BOX_FISHES, getFishesList());
+        SCDataComponents.set(stack, SCDataComponents.TACKLE_BOX_ITEMS, getItemsList());
+    }
+
+    public void loadFromTag(CompoundTag tag, HolderLookup.Provider registries)
+    {
+        load(
+                ValueHelper.read("Fishes", FISHES_CODEC, tag, registries).orElse(List.of()),
+                ValueHelper.read("Items", ITEMS_CODEC, tag, registries).orElse(List.of())
+        );
+    }
+
+    public void saveToTag(CompoundTag tag, HolderLookup.Provider registries)
+    {
+        ValueHelper.store("Fishes", FISHES_CODEC, getFishesList(), tag, registries);
+        ValueHelper.store("Items", ITEMS_CODEC, getItemsList(), tag, registries);
+    }
+
+    //copies the fishes and items of a tackle box item to another
+    public static void copyContents(ItemStack from, ItemStack to)
+    {
+        SCDataComponents.set(to, SCDataComponents.TACKLE_BOX_FISHES, SCDataComponents.getOrDefault(from, SCDataComponents.TACKLE_BOX_FISHES, List.of()));
+        SCDataComponents.set(to, SCDataComponents.TACKLE_BOX_ITEMS, SCDataComponents.getOrDefault(from, SCDataComponents.TACKLE_BOX_ITEMS, List.of()));
+    }
+
+    public static void playOpenSounds(Level level, Vec3 pos, SoundSource source)
+    {
+        RandomSource r = level.random;
+        level.playSound(null, pos.x, pos.y, pos.z, SCSounds.TACKLE_BOX_OPEN.get(), source, 0.2F, r.nextFloat() * 0.1F + 0.9F);
+        level.playSound(null, pos.x, pos.y, pos.z, SCSounds.TACKLE_BOX_OPEN_BARREL.get(), source, 0.2F, r.nextFloat() * 0.1F + 0.9F);
+        level.playSound(null, pos.x, pos.y, pos.z, SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), source, 0.2F, r.nextFloat() * 0.1F + 0.4F);
+    }
+
+    public static void playCloseSounds(Level level, Vec3 pos, SoundSource source)
+    {
+        RandomSource r = level.random;
+        level.playSound(null, pos.x, pos.y, pos.z, SCSounds.TACKLE_BOX_CLOSE.get(), source, 0.2F, r.nextFloat() * 0.1F + 0.9F);
+        level.playSound(null, pos.x, pos.y, pos.z, SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), source, 0.2F, r.nextFloat() * 0.1F + 0.4F);
+        level.playSound(null, pos.x, pos.y, pos.z, SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), source, 1.3F, r.nextFloat() * 0.1F + 0.4F);
     }
 }

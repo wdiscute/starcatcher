@@ -900,7 +900,6 @@
 
 
   "container.starcatcher.tackle_box.itemCount" : "%s x%s",
-  "container.starcatcher.tackle_box.unknownContents" : "%s x%s",
   "container.starcatcher.tackle_box.more" : "and %s more...",
 
   "block.starcatcher.tackle_box" : "Tackle Box",

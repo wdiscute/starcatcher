@@ -43,6 +43,7 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
                                 .apply(CopyComponentsFunction
                                         .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(DataComponents.CONTAINER)
+                                        .include(DataComponents.CUSTOM_NAME)
                                         .include(SCDataComponents.TACKLE_BOX_FISHES.get())
                                         .include(SCDataComponents.TACKLE_BOX_ITEMS.get())
                                 ))))

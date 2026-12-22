@@ -30,19 +30,17 @@ public class TackleBoxBoatRecipeBuilder implements RecipeBuilder
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     @Nullable
     private String group;
-    private int extraChance;
 
-    public static TackleBoxBoatRecipeBuilder shapeless(RecipeCategory category, ItemLike result, int count, int extraChance)
+    public static TackleBoxBoatRecipeBuilder shapeless(RecipeCategory category, ItemLike result, int count)
     {
-        return new TackleBoxBoatRecipeBuilder(category, new ItemStack(result, count), extraChance);
+        return new TackleBoxBoatRecipeBuilder(category, new ItemStack(result, count));
     }
 
-    public TackleBoxBoatRecipeBuilder(RecipeCategory p_250837_, ItemStack result, int extraChance)
+    public TackleBoxBoatRecipeBuilder(RecipeCategory p_250837_, ItemStack result)
     {
         this.category = p_250837_;
         this.result = result.getItem();
         this.resultStack = result;
-        this.extraChance = extraChance;
     }
 
     public TackleBoxBoatRecipeBuilder requires(Item item)
@@ -90,8 +88,7 @@ public class TackleBoxBoatRecipeBuilder implements RecipeBuilder
                 Objects.requireNonNullElse(this.group, ""),
                 RecipeBuilder.determineBookCategory(this.category),
                 this.resultStack,
-                this.ingredients,
-                extraChance
+                this.ingredients
         );
         recipeOutput.accept(id, recipe, advancement$builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }

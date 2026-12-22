@@ -165,61 +165,61 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .save(output);
 
         //tackle box boat back into tackle box, result color and contents are set in assemble, boat is the craft remainder
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCBlocks.TACKLE_BOX, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCBlocks.TACKLE_BOX, 1)
                 .requires(SCTags.TACKLE_BOX_BOATS)
                 .unlockedBy("has_tackle_box_boat", has(SCTags.TACKLE_BOX_BOATS))
                 .save(output, Starcatcher.rl("tackle_box_from_boat"));
 
         //tackle box boats
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ACACIA_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ACACIA_TACKLE_BOX_BOAT, 1)
                 .requires(Items.ACACIA_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.OAK_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.OAK_TACKLE_BOX_BOAT, 1)
                 .requires(Items.OAK_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.DARK_OAK_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.DARK_OAK_TACKLE_BOX_BOAT, 1)
                 .requires(Items.DARK_OAK_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.JUNGLE_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.JUNGLE_TACKLE_BOX_BOAT, 1)
                 .requires(Items.JUNGLE_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.BAMBOO_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.BAMBOO_TACKLE_BOX_BOAT, 1)
                 .requires(Items.BAMBOO_RAFT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.CHERRY_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.CHERRY_TACKLE_BOX_BOAT, 1)
                 .requires(Items.CHERRY_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.MANGROVE_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.MANGROVE_TACKLE_BOX_BOAT, 1)
                 .requires(Items.MANGROVE_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.BIRCH_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.BIRCH_TACKLE_BOX_BOAT, 1)
                 .requires(Items.BIRCH_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
                 .save(output);
 
-        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.SPRUCE_TACKLE_BOX_BOAT, 1, 50)
+        TackleBoxBoatRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.SPRUCE_TACKLE_BOX_BOAT, 1)
                 .requires(Items.SPRUCE_BOAT)
                 .requires(SCTags.TACKLE_BOXES)
                 .unlockedBy("has_tackle_box", has(SCTags.TACKLE_BOXES))
