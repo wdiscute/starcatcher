@@ -19,8 +19,6 @@ public class GetNameMixin
     {
         ItemStack stack = (ItemStack) (Object) this;
 
-        stack = stack.copy();
-
         if (SCDataComponents.has(stack, SCDataComponents.CAUGHT_FISH_INFO))
         {
             Component baseName;

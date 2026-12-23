@@ -39,7 +39,6 @@ import com.wdiscute.starcatcher.registry.items.BucketTooltipRenderer;
 import com.wdiscute.starcatcher.registry.items.RodSlotTooltipRenderer;
 import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
 import com.wdiscute.starcatcher.particles.AquariumBubbleParticle;
-import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
 import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.particles.SparkleParticle;
@@ -182,7 +181,7 @@ public class SCClientEvents
     {
         event.registerSpriteSet(SCParticles.VALLEY_NOTIFICATION.get(), FishingNotificationParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
-        event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
+        event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingParticles.Provider::new);
         event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
         event.registerSpriteSet(SCParticles.SPARKLE.get(), SparkleParticle.Provider::new);
     }
@@ -211,9 +210,6 @@ public class SCClientEvents
 
         //hooks
         event.registerLayerDefinition(HookModel.LAYER_LOCATION, HookModel::createBodyLayer);
-
-        //tackle box
-        //event.registerLayerDefinition(TackleBoxRenderer.LAYER_LOCATION, TackleBoxRenderer::createBodyLayer);
 
         //book model
         event.registerLayerDefinition(DisplayBookModel.LAYER_LOCATION, DisplayBookModel::createBodyLayer);

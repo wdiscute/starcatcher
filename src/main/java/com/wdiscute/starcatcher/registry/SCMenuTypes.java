@@ -24,7 +24,7 @@ public interface SCMenuTypes
             registerMenuType("stand_menu", StandMenu::new);
 
     Supplier<MenuType<TackleBoxMenu>> TACKLE_BOX =
-            registerMenuType("tackle_box.png", TackleBoxMenu::new);
+            registerMenuType("tackle_box", TackleBoxMenu::new);
 
     Supplier<MenuType<FishCrateMenu>> FISH_CRATE =
             registerMenuType("fish_crate", FishCrateMenu::new);

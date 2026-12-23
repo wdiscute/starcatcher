@@ -37,7 +37,7 @@ public record Message(
                     "Usually players would write their own",
                     "message and send it to the ocean for",
                     "others to fish later.",
-                    "(5%% weight if there is any available)",
+                    "(5% weight if there is any available)",
                     "",
                     "<scgolden>It also supports text processors!</scgolden>",
                     "learn more about it in the LibTooltips wiki"

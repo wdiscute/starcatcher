@@ -31,7 +31,9 @@ public interface SCDataAttachments
 
     Supplier<AttachmentType<List<Message>>> MESSAGES_CAUGHT = ATTACHMENT_TYPES.register(
             "messages_caught", () -> AttachmentType.builder(() -> List.<Message>of())
+                    .serialize(Message.CODEC.listOf())
                     .sync(Message.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                    .copyOnDeath()
                     .build()
     );
 

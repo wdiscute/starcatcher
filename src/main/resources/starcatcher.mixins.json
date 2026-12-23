@@ -4,9 +4,7 @@
   "package": "com.wdiscute.starcatcher.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "DispenserWormBehaviourMixin",
-    "FishingRodItemMixin",
-    "LecternReturnMixin"
+    "FishingRodItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

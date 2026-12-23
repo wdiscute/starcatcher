@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.blocks.tacklebox.boat;
 
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
@@ -9,6 +10,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -102,6 +104,13 @@ public class TackleBoxBoatItem extends Item
             EntityType.<Boat>createDefaultStackConfig(serverlevel, stack, player).accept(boat);
 
         return boat;
+    }
+
+    @Override
+    public void onDestroyed(ItemEntity itemEntity)
+    {
+        super.onDestroyed(itemEntity);
+        TackleBoxContainer.dropContents(itemEntity);
     }
 
     @Override

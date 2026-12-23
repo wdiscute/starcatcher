@@ -137,7 +137,7 @@ public class FishCrateMenu extends AbstractContainerMenu
         moveItemStackTo(taken, 0, slots.size(), true);
         if (taken.isEmpty()) return true;
 
-        be.addFish(taken);
+        be.returnFish(taken);
         return false;
     }
 

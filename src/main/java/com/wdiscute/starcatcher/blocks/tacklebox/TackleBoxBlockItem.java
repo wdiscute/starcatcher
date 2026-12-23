@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
@@ -69,6 +70,13 @@ public class TackleBoxBlockItem extends BlockItem
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+    }
+
+    @Override
+    public void onDestroyed(ItemEntity itemEntity)
+    {
+        super.onDestroyed(itemEntity);
+        TackleBoxContainer.dropContents(itemEntity);
     }
 
     @Override

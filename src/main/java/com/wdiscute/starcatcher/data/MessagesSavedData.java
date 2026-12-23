@@ -21,9 +21,9 @@ public class MessagesSavedData extends SavedData
 
     private List<Message> messages = new ArrayList<>();
 
-    public MessagesSavedData(List<Message> tournaments)
+    public MessagesSavedData(List<Message> messages)
     {
-        this.messages = new ArrayList<>(tournaments);
+        this.messages = new ArrayList<>(messages);
     }
 
     public MessagesSavedData()

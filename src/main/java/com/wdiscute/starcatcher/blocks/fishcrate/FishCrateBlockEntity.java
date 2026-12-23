@@ -10,6 +10,7 @@ import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -64,6 +65,13 @@ public class FishCrateBlockEntity extends BlockEntity implements MenuProvider
         storage.add(stack, amount);
         onFishChanged(stack, amount);
         return amount;
+    }
+
+    //puts taken fish back, even over the limit
+    public void returnFish(ItemStack stack)
+    {
+        storage.add(stack, stack.getCount());
+        onFishChanged(stack, stack.getCount());
     }
 
     public ItemStack takeFish(ItemStack stack, int amount)
@@ -232,7 +240,7 @@ public class FishCrateBlockEntity extends BlockEntity implements MenuProvider
     @Override
     public Component getDisplayName()
     {
-        return Component.translatable("block.starcatcher.fish_crate");
+        return components().getOrDefault(DataComponents.CUSTOM_NAME, Component.translatable("block.starcatcher.fish_crate"));
     }
 
     @Override

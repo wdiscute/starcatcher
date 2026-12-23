@@ -63,11 +63,12 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         dropSelf(AQUARIUM.get());
 
-        //keeps the fish
+        //keeps the fish and name
         add(FISH_CRATE.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
                 .add(LootItem.lootTableItem(FISH_CRATE.get())
                         .apply(CopyComponentsFunction
                                 .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(DataComponents.CUSTOM_NAME)
                                 .include(SCDataComponents.FISH_CRATE_FISHES.get())
                         ))));
 

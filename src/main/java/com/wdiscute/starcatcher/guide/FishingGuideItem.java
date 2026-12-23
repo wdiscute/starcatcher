@@ -34,7 +34,7 @@ public class FishingGuideItem extends Item
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext context)
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context)
     {
         //if clicked on empty lectern
         Level level = context.getLevel();
@@ -56,7 +56,7 @@ public class FishingGuideItem extends Item
                 return InteractionResult.SUCCESS;
             }
         }
-        return super.useOn(context);
+        return super.onItemUseFirst(stack, context);
     }
 
     @Override

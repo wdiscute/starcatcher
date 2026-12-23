@@ -30,6 +30,8 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
 import net.minecraft.server.level.ServerLevel;
@@ -39,11 +41,10 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -54,7 +55,6 @@ import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -274,6 +274,28 @@ public class SCEvents
             //same as vanilla fish buckets
             DispenserBlock.registerBehavior(SCItems.STARCAUGHT_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET));
             DispenserBlock.registerBehavior(SCItems.STARCAUGHT_LAVA_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET));
+
+            //thrown like splash potions
+            DispenserBlock.registerProjectileBehavior(SCItems.BROKEN_BOTTLE);
+            DispenserBlock.registerProjectileBehavior(SCItems.BOTTLED_LETTER);
+
+            //bone meal drops worms on farmland, vanilla behaviour on everything else
+            DispenseItemBehavior boneMeal = DispenserBlock.DISPENSER_REGISTRY.get(Items.BONE_MEAL);
+            DispenserBlock.registerBehavior(Items.BONE_MEAL, (source, stack) ->
+            {
+                if (!stack.is(SCTags.HAS_FARMLAND_INTERACTION)) return boneMeal.dispense(source, stack);
+                if (!SCConfig.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.get()) return boneMeal.dispense(source, stack);
+
+                Direction facing = source.state().getValue(DispenserBlock.FACING);
+                if (!BonemealInteractionEntry.dropRandom(source.level(), source.pos().relative(facing))) return boneMeal.dispense(source, stack);
+
+                stack.shrink(1);
+
+                //dispense sound and smoke
+                source.level().levelEvent(1000, source.pos(), 0);
+                source.level().levelEvent(2000, source.pos(), facing.get3DDataValue());
+                return stack;
+            });
         });
     }
 
@@ -388,7 +410,8 @@ public class SCEvents
             //guide
             if (SCConfig.GIVE_GUIDE.get() && !FishingGuideAttachment.getReceivedGuide(player))
             {
-                sp.addItem(new ItemStack(SCItems.GUIDE.get()));
+                //drops if the inventory is full
+                sp.getInventory().placeItemBackInInventory(new ItemStack(SCItems.GUIDE.get()));
                 FishingGuideAttachment.setReceivedGuide(player, true);
             }
         }
@@ -422,30 +445,22 @@ public class SCEvents
     @SubscribeEvent
     public static void dropWormsWhenBonemealing(PlayerInteractEvent.RightClickBlock event)
     {
-        Level level = event.getLevel();
-        BlockPos pos = event.getPos();
+        Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
 
-        if (event.getItemStack().is(SCTags.HAS_FARMLAND_INTERACTION) && !level.isClientSide && SCConfig.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.getAsBoolean())
-        {
-            ItemStack is = BonemealInteractionEntry.getRandom(level.getBlockState(pos).getBlockHolder(), level.getRandom()).toStack();
+        if (!stack.is(SCTags.HAS_FARMLAND_INTERACTION)) return;
+        if (!SCConfig.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.get()) return;
 
-            if(is.isEmpty())
-                return;
+        //spectator and adventure mode
+        if (!player.mayBuild()) return;
 
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5F, 1.01, 0.5F).offsetRandom(level.random, 0.7F);
-            ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), is);
-            level.addFreshEntity(itementity);
+        if (!BonemealInteractionEntry.dropRandom(event.getLevel(), event.getPos())) return;
 
-            level.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        stack.consume(1, player);
 
-            if (event.getEntity() instanceof ServerPlayer player)
-            {
-                player.swing(event.getHand(), true);
-                if (!player.hasInfiniteMaterials())
-                    event.getItemStack().shrink(1);
-            }
-        }
-
+        //stops the offhand from being used too
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
     }
 
     @SubscribeEvent

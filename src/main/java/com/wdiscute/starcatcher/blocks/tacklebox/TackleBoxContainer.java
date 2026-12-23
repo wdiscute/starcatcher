@@ -14,7 +14,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -253,6 +255,25 @@ public abstract class TackleBoxContainer implements WorldlyContainer
     {
         SCDataComponents.set(to, SCDataComponents.TACKLE_BOX_FISHES, SCDataComponents.getOrDefault(from, SCDataComponents.TACKLE_BOX_FISHES, List.of()));
         SCDataComponents.set(to, SCDataComponents.TACKLE_BOX_ITEMS, SCDataComponents.getOrDefault(from, SCDataComponents.TACKLE_BOX_ITEMS, List.of()));
+    }
+
+    //drops the fishes and items when a tackle box item is destroyed
+    public static void dropContents(ItemEntity itemEntity)
+    {
+        ItemStack stack = itemEntity.getItem();
+        List<ItemStack> contents = new ArrayList<>();
+
+        for (MaybeStack fish : SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.<MaybeStack>of()))
+            contents.add(fish.toStack());
+
+        for (Utils.Duo<Integer, MaybeStack> duo : SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.<Utils.Duo<Integer, MaybeStack>>of()))
+            contents.add(duo.second().toStack());
+
+        SCDataComponents.remove(stack, SCDataComponents.TACKLE_BOX_FISHES);
+        SCDataComponents.remove(stack, SCDataComponents.TACKLE_BOX_ITEMS);
+
+        contents.removeIf(ItemStack::isEmpty);
+        ItemUtils.onContainerDestroyed(itemEntity, contents);
     }
 
     public static void playOpenSounds(Level level, Vec3 pos, SoundSource source)
