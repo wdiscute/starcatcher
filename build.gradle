@@ -85,11 +85,11 @@ dependencies {
     jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-1.21.1"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:3.8-NEOFORGE-1.21.1"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.8.2-NEOFORGE-1.21.1"))
 
 
     //selling bin
-    jarJar(implementation("maven.modrinth:wds-selling-bin:2.0-NEOFORGE-1.21.1"))
+    jarJar(implementation("maven.modrinth:wds-selling-bin:2.2-NEOFORGE-1.21.1"))
 
     //tiny multiblock lib
     jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-1.21.1:4.0.1"))
@@ -100,23 +100,23 @@ dependencies {
 
 
     //EMI
-    compileOnly "dev.emi:emi-neoforge:1.1.22+1.21.1:api"
-    compileOnly "dev.emi:emi-neoforge:1.1.22+1.21.1"
-    //runtimeOnly "dev.emi:emi-neoforge:1.1.22+1.21.1"
+    compileOnly "dev.emi:emi-neoforge:1.1.24+1.21.1:api"
+    compileOnly "dev.emi:emi-neoforge:1.1.24+1.21.1"
+    //runtimeOnly "dev.emi:emi-neoforge:1.1.24+1.21.1"
 
     //JEI
     compileOnly "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
     runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
 
     //ftb teams
-    compileOnly files(".compatmods/ftb-teams-neoforge-2101.1.7.jar")
-    //runtimeOnly files(".compatmods/ftb-teams-neoforge-2101.1.7.jar")
+    compileOnly "curse.maven:ftb-teams-404468:9434081"
+    //runtimeOnly "curse.maven:ftb-teams-404468:9434081"
 
-    compileOnly files(".compatmods/ftb-library-neoforge-2101.1.28.jar")
-    //runtimeOnly files(".compatmods/ftb-library-neoforge-2101.1.28.jar")
+    compileOnly "curse.maven:ftb-library-404465:10116940"
+    //runtimeOnly "curse.maven:ftb-library-404465:10116940"
 
-    compileOnly files(".compatmods/architectury-13.0.8-neoforge.jar")
-    //runtimeOnly files(".compatmods/architectury-13.0.8-neoforge.jar")
+    compileOnly "maven.modrinth:architectury-api:xGfBrBzj"
+    //runtimeOnly "maven.modrinth:architectury-api:xGfBrBzj"
 
     //punchy 3.2c
     compileOnly "maven.modrinth:punchy-fpa:UdhuOSin"
@@ -132,33 +132,37 @@ dependencies {
 
     //kotlin for forge
     //compileOnly "maven.modrinth:BpwWFOVM:swTb6NU9"
-    runtimeOnly "maven.modrinth:ordsPcFz:uhJhCT7X"
+    runtimeOnly "maven.modrinth:ordsPcFz:9ZlVvei8"
 
     //vanilla backport
     compileOnly "maven.modrinth:vanillabackport:mGS7BxD4"
     //runtimeOnly "maven.modrinth:vanillabackport:mGS7BxD4"
 
     //Serene Seasons
-    compileOnly files(".compatmods/SereneSeasons-neoforge-1.21.1-10.1.0.3.jar")
-    compileOnly files(".compatmods/GlitchCore-neoforge-1.21.1-2.1.0.0.jar")
-    //runtimeOnly files(".compatmods/SereneSeasons-neoforge-1.21.1-10.1.0.3.jar")
-    //runtimeOnly files(".compatmods/GlitchCore-neoforge-1.21.1-2.1.0.0.jar")
+    compileOnly "maven.modrinth:serene-seasons:pHEgQQUE"
+    compileOnly "maven.modrinth:glitchcore:S2TfWrZR"
+    //runtimeOnly "maven.modrinth:serene-seasons:pHEgQQUE"
+    //runtimeOnly "maven.modrinth:glitchcore:S2TfWrZR"
 
     //Ecliptic Seasons
-    compileOnly files(".compatmods/EclipticSeasons-1.21.1-neoforge-0.12.5-all.jar")
-    //runtimeOnly files(".compatmods/EclipticSeasons-1.21.1-neoforge-0.12.5-all.jar")
+    compileOnly "maven.modrinth:ecliptic-seasons:YFkzvC50"
+    //runtimeOnly "maven.modrinth:ecliptic-seasons:YFkzvC50"
+
+    //TerraFirmaCraft
+    compileOnly "maven.modrinth:terrafirmacraft:zM6ZmilV"
+    //runtimeOnly "maven.modrinth:terrafirmacraft:zM6ZmilV"
 
     //distant horizons
     //compileOnly files(".compatmods/DistantHorizons-2.3.6-b-1.21.1-fabric-neoforge.jar")
     //runtimeOnly files(".compatmods/DistantHorizons-2.3.6-b-1.21.1-fabric-neoforge.jar")
 
-    //runtimeOnly files(".compatmods/ftb-teams-neoforge-2101.1.7.jar")
-    //runtimeOnly files(".compatmods/ftb-library-neoforge-2101.1.28.jar")
-    //runtimeOnly files(".compatmods/architectury-13.0.8-neoforge.jar")
+    //runtimeOnly "curse.maven:ftb-teams-404468:9434081"
+    //runtimeOnly "curse.maven:ftb-library-404465:10116940"
+    //runtimeOnly "maven.modrinth:architectury-api:xGfBrBzj"
 
     //quality foods compat
-    compileOnly("maven.modrinth:quality-food:vLFBpk1n")
-    //runtimeOnly("maven.modrinth:quality-food:vLFBpk1n")
+    compileOnly("maven.modrinth:quality-food:2PuYwet3")
+    //runtimeOnly("maven.modrinth:quality-food:2PuYwet3")
 
     //shaders
     compileOnly "curse.maven:irisshaders-455508:6661598"
@@ -178,8 +182,8 @@ dependencies {
     //runtimeOnly "maven.modrinth:relics-mod:S9OA78Jl"
 
     //curios (check modifiers in curio slots)
-    compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1"
+    compileOnly "top.theillusivec4.curios:curios-neoforge:9.6.1+1.21.1:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.6.1+1.21.1"
 
     //accessories (needs owo lib)
     //compileOnly "maven.modrinth:accessories:dy9BbDEy"
@@ -205,13 +209,13 @@ dependencies {
     //runtimeOnly "maven.modrinth:pipez:z20ZR1YE"
 
     //sable (Sable's compat)
-    compileOnly files(".compatmods/sable-neoforge-1.21.1-1.0.6.jar")
-    compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.4.2"
-    //runtimeOnly files(".compatmods/sable-neoforge-1.21.1-1.0.6.jar")
+    compileOnly "maven.modrinth:sable:vmXpTRHT"
+    compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0"
+    //runtimeOnly "maven.modrinth:sable:vmXpTRHT"
 
     //little joys
-    compileOnly("maven.modrinth:little-joys:21.1.18+neoforge-1.21.1")
-    //runtimeOnly("maven.modrinth:little-joys:21.1.18+neoforge-1.21.1")
+    compileOnly("maven.modrinth:little-joys:21.1.19+neoforge-1.21.1")
+    //runtimeOnly("maven.modrinth:little-joys:21.1.19+neoforge-1.21.1")
     //runtimeOnly("maven.modrinth:balm:21.0.68+neoforge-1.21.1")
 
 }
