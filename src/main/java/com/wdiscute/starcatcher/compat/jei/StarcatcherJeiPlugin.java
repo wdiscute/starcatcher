@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.compat.jei;
 
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.compat.AquariumCompat;
+import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
@@ -10,25 +11,19 @@ import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipe;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.recipe.IFocusFactory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
-import mezz.jei.api.runtime.IJeiRuntime;
-import mezz.jei.api.runtime.IRecipesGui;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -44,16 +39,6 @@ import java.util.Map;
 public class StarcatcherJeiPlugin implements IModPlugin
 {
     public static List<StarcatcherJeiFPRecipe.Recipe> listRecipes = new ArrayList<>();
-
-    public static IRecipesGui iRecipesGui = null;
-    public static IFocusFactory iFocusFactory = null;
-
-    @Override
-    public void onRuntimeAvailable(IJeiRuntime jeiRuntime)
-    {
-        iRecipesGui = jeiRuntime.getGuiRuntime().getRecipesGui();
-        iFocusFactory = jeiRuntime.getJeiHelpers().getFocusFactory();
-    }
 
     @Override
     public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration)
@@ -95,7 +80,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
         );
 
         //bonemealing block
-        List<ItemStack> list = new ArrayList<>(distinct(SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get().stream().map(o -> o.stack().toStack()).toList()));
+        List<ItemStack> list = BonemealInteractionEntry.getUniqueStacks(Minecraft.getInstance().level.registryAccess());
         list.add(0, Items.BONE_MEAL.getDefaultInstance());
         list.add(0, Items.FARMLAND.getDefaultInstance());
         registration.addItemStackInfo(list,
@@ -103,8 +88,13 @@ public class StarcatcherJeiPlugin implements IModPlugin
         );
 
         //clams info
-        registration.addItemStackInfo(List.of(SCItems.PEARL.get().getDefaultInstance(),
-                        SCBlocks.CLAM.get().asItem().getDefaultInstance()),
+        List<ItemStack> clams = new ArrayList<>();
+        clams.add(SCItems.PEARL.get().getDefaultInstance());
+        clams.add(SCBlocks.CLAM.get().asItem().getDefaultInstance());
+        clams.addAll(BuiltInRegistries.ITEM.getTag(ItemTags.SAND).get()
+                .stream().map(o -> o.value().getDefaultInstance()).toList());
+
+        registration.addItemStackInfo(clams,
                 Component.translatable("emi.info.starcatcher.pearls.0"),
                 Component.translatable("emi.info.starcatcher.pearls.1")
         );
@@ -166,31 +156,5 @@ public class StarcatcherJeiPlugin implements IModPlugin
     public ResourceLocation getPluginUid()
     {
         return Starcatcher.rl("starcatcher_jei_plugin");
-    }
-
-    //removes stacks that are the same item with the same components, keeping the first of each
-    //the bonemeal drops list has the same item once per block it can come from (farmland, rich soil), which showed up as duplicates in the info pages
-    //compared by their serialized form, the modifier components dont implement equals so parsing the same worm twice gave stacks that werent equal
-    private static List<ItemStack> distinct(List<ItemStack> stacks)
-    {
-        RegistryOps<Tag> ops = Minecraft.getInstance().level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-
-        List<ItemStack> result = new ArrayList<>();
-        List<Tag> seen = new ArrayList<>();
-
-        for (ItemStack stack : stacks)
-        {
-            Tag tag = ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
-
-            if (tag != null && seen.contains(tag))
-                continue;
-
-            if (tag != null)
-                seen.add(tag);
-
-            result.add(stack);
-        }
-
-        return result;
     }
 }

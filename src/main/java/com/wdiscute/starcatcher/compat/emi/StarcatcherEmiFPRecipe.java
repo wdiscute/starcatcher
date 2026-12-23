@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.JemiFPInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.utils.Utils;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.render.EmiTexture;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class StarcatcherEmiFPRecipe implements EmiRecipe
@@ -30,13 +32,12 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
             0, 0, 18, 18, 18, 18, 18, 18);
 
     private final ResourceLocation id;
-    private final EmiIngredient output;
+    private final List<EmiStack> outputs = new ArrayList<>();
     private final EmiIngredient rod = EmiIngredient.of(Ingredient.of(SCItems.ROD));
     private final ItemStack is;
     private final EmiIngredient treasureIngredient;
     private final FishProperties fp;
 
-    List<Component> restrictions;
     List<Component> treasureTooltip;
 
     public StarcatcherEmiFPRecipe(ResourceLocation id, FishProperties fp)
@@ -45,16 +46,15 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
         this.is = fp.catchInfo().fish().toStack();
 
         JemiFPInfo info = JemiFPInfo.of(fp);
-        this.restrictions = info.restrictions();
         this.treasureTooltip = info.treasureTooltip();
 
         this.treasureIngredient = EmiIngredient.of(Ingredient.of(info.treasureStacks().stream()));
 
         this.fp = fp;
-        this.output = EmiIngredient.of(List.of(
-                EmiIngredient.of(Ingredient.of(fp.catchInfo().fish().toStack())),
-                this.treasureIngredient
-        ));
+
+        this.outputs.addAll(EmiIngredient.of(Ingredient.of(is)).getEmiStacks());
+        if (!treasureIngredient.isEmpty())
+            this.outputs.addAll(treasureIngredient.getEmiStacks());
     }
 
     @Override
@@ -66,7 +66,7 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
     @Override
     public @Nullable ResourceLocation getId()
     {
-        return Starcatcher.rl("/" + id.getPath());
+        return Utils.rl(id.getNamespace(), "/" + id.getPath());
     }
 
     @Override
@@ -84,7 +84,7 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
     @Override
     public List<EmiStack> getOutputs()
     {
-        return output.getEmiStacks();
+        return outputs;
     }
 
     @Override
@@ -107,7 +107,8 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
         widgets.addSlot(rod, 5, 2);
 
         //arrow + restrictions hover
-        widgets.addTexture(ARROW, 25, 2).tooltipText(restrictions);
+        widgets.addTexture(ARROW, 25, 2).tooltip((mouseX, mouseY) ->
+                JemiFPInfo.getRestrictions(fp).stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList());
 
         //render treasure itemstack if available
         if(!treasureTooltip.isEmpty())
@@ -133,9 +134,9 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
         {
             List<Component> components = List.of(Component.translatable("emi.starcatcher.entity_entry", fp.getDisplayName()));
 
-            widgets.addText(Component.literal("[!]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)), 86 + (treasureIngredient.isEmpty() ? 0 : 20), 13, 0x000000, false);
+            widgets.addText(Component.literal("[!]").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)), 106, 13, 0x000000, false);
             widgets.addTooltip(components.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList(),
-                    86 + (treasureIngredient.isEmpty() ? 0 : 20), 13, 9, 9);
+                    106, 13, 9, 9);
         }
 
     }

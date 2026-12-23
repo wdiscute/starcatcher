@@ -4,12 +4,17 @@ import com.wdiscute.starcatcher.registry.fishrestrictions.SeasonRestriction;
 import net.minecraft.world.level.Level;
 import sereneseasons.api.season.Season;
 import sereneseasons.api.season.SeasonHelper;
+import sereneseasons.init.ModConfig;
 
 public class SereneSeasonsCompat
 {
 
     public static SeasonRestriction.Seasons getSeason(Level level)
     {
+        //dimension without seasons
+        if (!ModConfig.seasons.isDimensionWhitelisted(level.dimension()))
+            return SeasonRestriction.Seasons.ALL;
+
         Season.SubSeason season = SeasonHelper.getSeasonState(level).getSubSeason();
         return switch (season)
         {

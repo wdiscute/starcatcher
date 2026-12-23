@@ -106,13 +106,13 @@ dependencies {
 
 
     //EMI
-    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
-    compileOnly "dev.emi:emi-neoforge:${emi_version}"
-    //runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
+    compileOnly "dev.emi:emi-neoforge:1.1.22+1.21.1:api"
+    compileOnly "dev.emi:emi-neoforge:1.1.22+1.21.1"
+    //runtimeOnly "dev.emi:emi-neoforge:1.1.22+1.21.1"
 
     //JEI
-    compileOnly "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
-    runtimeOnly "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
+    runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
 
     //ftb teams
     compileOnly files(".compatmods/ftb-teams-neoforge-2101.1.7.jar")
@@ -146,19 +146,13 @@ dependencies {
 
     //Serene Seasons
     compileOnly files(".compatmods/SereneSeasons-neoforge-1.21.1-10.1.0.3.jar")
-    //compileOnly files(".compatmods/GlitchCore-neoforge-1.21.1-2.1.0.0.jar")
+    compileOnly files(".compatmods/GlitchCore-neoforge-1.21.1-2.1.0.0.jar")
     //runtimeOnly files(".compatmods/SereneSeasons-neoforge-1.21.1-10.1.0.3.jar")
     //runtimeOnly files(".compatmods/GlitchCore-neoforge-1.21.1-2.1.0.0.jar")
 
     //Ecliptic Seasons
     compileOnly files(".compatmods/EclipticSeasons-1.21.1-neoforge-0.12.5-all.jar")
     //runtimeOnly files(".compatmods/EclipticSeasons-1.21.1-neoforge-0.12.5-all.jar")
-
-    //terrafirmacraft for seasons
-    //compileOnly files(".compatmods/Patchouli-1.21.1-92-NEOFORGE.jar")
-    compileOnly files(".compatmods/TerraFirmaCraft-NeoForge-1.21.1-4.0.13-beta.jar")
-    //runtimeOnly files(".compatmods/Patchouli-1.21.1-92-NEOFORGE.jar")
-    //runtimeOnly files(".compatmods/TerraFirmaCraft-NeoForge-1.21.1-4.0.13-beta.jar")
 
     //distant horizons
     //compileOnly files(".compatmods/DistantHorizons-2.3.6-b-1.21.1-fabric-neoforge.jar")
@@ -174,8 +168,8 @@ dependencies {
 
     //shaders
     compileOnly "curse.maven:irisshaders-455508:6661598"
-    //runtimeOnly "curse.maven:sodium-394468:6382651"
-    //runtimeOnly "curse.maven:irisshaders-455508:6661598"
+    runtimeOnly "curse.maven:sodium-394468:6382651"
+    runtimeOnly "curse.maven:irisshaders-455508:6661598"
 
     //carry on
     //implementation "curse.maven:carry-on-274259:7393892"
@@ -190,8 +184,8 @@ dependencies {
     //runtimeOnly "maven.modrinth:relics-mod:S9OA78Jl"
 
     //curios (check modifiers in curio slots)
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    compileOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1"
 
     //accessories (needs owo lib)
     //compileOnly "maven.modrinth:accessories:dy9BbDEy"
@@ -218,7 +212,7 @@ dependencies {
 
     //sable (Sable's compat)
     compileOnly files(".compatmods/sable-neoforge-1.21.1-1.0.6.jar")
-    api "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.4.2"
+    compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.4.2"
     //runtimeOnly files(".compatmods/sable-neoforge-1.21.1-1.0.6.jar")
 
     //little joys
@@ -226,9 +220,6 @@ dependencies {
     //runtimeOnly("maven.modrinth:little-joys:21.1.18+neoforge-1.21.1")
     //runtimeOnly("maven.modrinth:balm:21.0.68+neoforge-1.21.1")
 
-
-    implementation "curse.maven:sodium-394468:6382651"
-    implementation "curse.maven:irisshaders-455508:6661598"
 }
 
 publishing {

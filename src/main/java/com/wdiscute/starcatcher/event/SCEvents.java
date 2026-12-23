@@ -28,6 +28,7 @@ import com.wdiscute.starcatcher.data.network.tournament.SBStandRemovePlayerPaylo
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
@@ -312,6 +313,21 @@ public class SCEvents
         //radar or tracker showing
         if (stacks.stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER) || o.is(SCTags.HAS_TRACKER_LAYER)))
             CBPlayerStructuresPayload.send(sp, false);
+    }
+
+    @SubscribeEvent
+    public static void awardHatInCurioSlot(PlayerTickEvent.Post event)
+    {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        if (sp.tickCount % 20 != 0) return;
+        if (!CuriosCompat.isLoaded()) return;
+
+        if (CuriosCompat.getItems(sp).stream().anyMatch(o -> o.is(SCTags.HATS)))
+        {
+            AdvancementHolder advancement = sp.server.getAdvancements().get(Starcatcher.rl("wear_hat"));
+            if (advancement != null)
+                sp.getAdvancements().award(advancement, "wear_hat");
+        }
     }
 
     @SubscribeEvent

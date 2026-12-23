@@ -18,11 +18,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public record JemiFPInfo(List<Component> restrictions, List<Component> treasureTooltip, List<ItemStack> treasureStacks)
+public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasureStacks)
 {
     public static JemiFPInfo of(FishProperties fp)
     {
-        List<Component> restrictions = new ArrayList<>();
         List<Component> treasureTooltip = new ArrayList<>();
 
         Treasure treasure = FishApi.getTreasureData(Minecraft.getInstance().level, fp);
@@ -48,12 +47,8 @@ public record JemiFPInfo(List<Component> restrictions, List<Component> treasureT
 
         List<ItemStack> stacks = new ArrayList<>();
 
-        stacks.add(SCItems.TREASURE.toStack());
-
         if (!stks.isEmpty())
         {
-            stacks.remove(0);
-
             if (!treasureTooltip.isEmpty())
                 treasureTooltip.add(Component.literal(""));
 
@@ -82,6 +77,18 @@ public record JemiFPInfo(List<Component> restrictions, List<Component> treasureT
             }
         }
 
+        //treasure item if there's only loot tables
+        if (stacks.isEmpty() && !treasureTooltip.isEmpty())
+            stacks.add(SCItems.TREASURE.toStack());
+
+        return new JemiFPInfo(treasureTooltip, stacks);
+    }
+
+    //fish name + each restriction, green or red for where the player is now
+    public static List<Component> getRestrictions(FishProperties fp)
+    {
+        List<Component> restrictions = new ArrayList<>();
+
         //Aurora
         restrictions.add(fp.getDisplayName());
 
@@ -97,6 +104,6 @@ public record JemiFPInfo(List<Component> restrictions, List<Component> treasureT
                 )
         );
 
-        return new JemiFPInfo(restrictions, treasureTooltip, stacks);
+        return restrictions;
     }
 }

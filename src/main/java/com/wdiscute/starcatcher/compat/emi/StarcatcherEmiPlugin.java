@@ -2,11 +2,11 @@ package com.wdiscute.starcatcher.compat.emi;
 
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.compat.AquariumCompat;
+import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipe;
-import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCBlocks;
@@ -18,14 +18,10 @@ import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 
@@ -57,7 +53,7 @@ public class StarcatcherEmiPlugin implements EmiPlugin
         AquariumCompat.getPlaceables().forEach((type, items) -> registry.addRecipe(new StarcatcherEmiAquariumRecipe(type, items)));
 
         //bonemealing block
-        List<EmiIngredient> list = new ArrayList<>(distinct(SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get().stream().map(o -> o.stack().toStack()).toList()).stream().map(o -> (EmiIngredient) EmiStack.of(o)).toList());
+        List<EmiIngredient> list = new ArrayList<>(BonemealInteractionEntry.getUniqueStacks(Minecraft.getInstance().level.registryAccess()).stream().map(o -> (EmiIngredient) EmiStack.of(o)).toList());
         list.add(0, EmiIngredient.of(Ingredient.of(Items.BONE_MEAL)));
         list.add(0, EmiIngredient.of(Ingredient.of(Items.FARMLAND)));
         registry.addRecipe(new EmiInfoRecipe(list,
@@ -160,28 +156,5 @@ public class StarcatcherEmiPlugin implements EmiPlugin
                     registry.removeRecipes(o.id());
                     registry.addRecipe(new StarcatcherEmiRodCraftingRecipe(o));
                 });
-    }
-
-    private static List<ItemStack> distinct(List<ItemStack> stacks)
-    {
-        RegistryOps<Tag> ops = Minecraft.getInstance().level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-
-        List<ItemStack> result = new ArrayList<>();
-        List<Tag> seen = new ArrayList<>();
-
-        for (ItemStack stack : stacks)
-        {
-            Tag tag = ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
-
-            if (tag != null && seen.contains(tag))
-                continue;
-
-            if (tag != null)
-                seen.add(tag);
-
-            result.add(stack);
-        }
-
-        return result;
     }
 }

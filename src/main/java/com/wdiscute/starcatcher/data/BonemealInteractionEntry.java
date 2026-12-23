@@ -6,14 +6,19 @@ import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.utils.EntryOrTag;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public record BonemealInteractionEntry(EntryOrTag<Block> block, MaybeStack stack, int weight)
@@ -32,6 +37,27 @@ public record BonemealInteractionEntry(EntryOrTag<Block> block, MaybeStack stack
             ByteBufCodecs.VAR_INT, BonemealInteractionEntry::weight,
             BonemealInteractionEntry::new
     );
+
+    //every drop once, compared by nbt
+    public static List<ItemStack> getUniqueStacks(HolderLookup.Provider registries)
+    {
+        List<ItemStack> stacks = new ArrayList<>();
+        List<Tag> seen = new ArrayList<>();
+
+        for (BonemealInteractionEntry entry : SCDataEntries.BONEMEAL_INTERACTION_ENTRY.get())
+        {
+            ItemStack stack = entry.stack.toStack();
+            Tag tag = ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack).result().orElse(null);
+
+            if (tag == null || !seen.contains(tag))
+            {
+                seen.add(tag);
+                stacks.add(stack);
+            }
+        }
+
+        return stacks;
+    }
 
     public static MaybeStack getRandom(Holder<Block> block, RandomSource random)
     {

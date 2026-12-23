@@ -77,6 +77,9 @@ public class SeasonRestriction extends AbstractFishRestriction
         if (seasons.containsKey(currentSeason))
             return seasons.get(currentSeason);
 
+        if (seasons.containsKey(Seasons.ALL))
+            return seasons.get(Seasons.ALL);
+
         //not in season
         return -9999;
     }

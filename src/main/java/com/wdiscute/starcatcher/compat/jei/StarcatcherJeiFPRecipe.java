@@ -118,7 +118,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
 
         //restrictions on arrow hover
         if (mouseX > 25 && mouseX < 25 + 16 && mouseY > 0 && mouseY < 16)
-            ScreenUtils.Tooltip.set(recipe.components);
+            ScreenUtils.Tooltip.set(JemiFPInfo.getRestrictions(recipe.fp));
 
         //[!] + hover
         if (recipe.fp.catchInfo().alwaysSpawnEntity())
@@ -151,8 +151,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         return FishApi.getKey(Minecraft.getInstance().level, recipe.fp);
     }
 
-    public record Recipe(FishProperties fp, List<Component> components, List<Component> treasureTooltips,
-                         Ingredient treasure)
+    public record Recipe(FishProperties fp, List<Component> treasureTooltips, Ingredient treasure)
     {
         public static Recipe of(FishProperties fp)
         {
@@ -162,7 +161,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
             if (!info.treasureTooltip().isEmpty())
                 treasureIngredient = Ingredient.of(info.treasureStacks().stream());
 
-            return new Recipe(fp, info.restrictions(), info.treasureTooltip(), treasureIngredient);
+            return new Recipe(fp, info.treasureTooltip(), treasureIngredient);
         }
 
         public static final RecipeType<Recipe> TYPE = new RecipeType<>(Starcatcher.rl("fishing"), Recipe.class);

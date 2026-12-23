@@ -9,20 +9,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 
-import java.util.List;
-
 public class QualityFoodCompat
 {
     public static void addQuality(ItemStack itemStack, Player player, double chance)
     {
         Holder<QualityType> selected = null;
 
+        //luck pulls the roll closer to 1, less for each extra point
+        chance = Math.pow(chance, 1 / Modification.luck(player).apply(1));
+
         for (Holder<QualityType> type : player.level().registryAccess().registryOrThrow(QFComponents.QUALITY_TYPE_REGISTRY).holders().toList())
         {
             if (selected == null || type.value().level() > selected.value().level())
             {
-                chance = Modification.luck(player).apply(chance);
-
                 double qualityChance = (double) 1.0F - type.value().chance();
                 if (chance >= qualityChance)
                     selected = type;
@@ -38,14 +37,5 @@ public class QualityFoodCompat
     public static boolean isLoaded()
     {
         return ModList.get().isLoaded("quality_food");
-    }
-
-    public static void removeQuality(List<ItemStack> items)
-    {
-        for (ItemStack item : items)
-        {
-            QualityUtils.hasQuality(item);
-                item.remove(QFComponents.QUALITY_DATA_COMPONENT);
-        }
     }
 }
