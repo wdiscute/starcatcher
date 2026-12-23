@@ -507,9 +507,9 @@
   "gui.starcatcher.no_hook_or_bobber": "낚싯대는 낚싯바늘과 찌 없이는 작동하지 않는다...",
 
 
-  "tooltip.minecraft.fishing_rod.0": "가장 기본적인 물고기를 잡을 때",
-  "tooltip.minecraft.fishing_rod.1": "쓰는 간단한 낚싯대.",
-  "tooltip.minecraft.fishing_rod.2": "그것을 <sclegendary>스타캐쳐의 낚싯대</sclegendary>로",
+  "tooltip.minecraft.fishing_rod.disabled.0": "가장 기본적인 물고기를 잡을 때",
+  "tooltip.minecraft.fishing_rod.disabled.1": "쓰는 간단한 낚싯대.",
+  "tooltip.minecraft.fishing_rod.disabled.2": "그것을 <sclegendary>스타캐쳐의 낚싯대</sclegendary>로",
 
 
 
