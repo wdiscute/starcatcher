@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCRenderTypes;
 import com.wdiscute.starcatcher.shaders.BakedModelRemapper;
+import com.wdiscute.starcatcher.shaders.GoldRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
@@ -23,11 +24,11 @@ public class ItemRendererMixin
                        @Local(argsOnly = true) MultiBufferSource bufferSource)
     {
         boolean isGolden = Rarity.isGolden(stack);
-        BakedModel bakedModel = isGolden ? BakedModelRemapper.getOrCreate(model) : model;
+        boolean isRecolored = isGolden && GoldRenderer.INSTANCE.hasTexture(GoldRenderer.getSpriteLoc(model));
 
         original.call(
                 instance,
-                bakedModel,
+                isRecolored ? BakedModelRemapper.getOrCreate(model) : model,
                 stack,
                 combinedLight,
                 combinedOverlay,
@@ -38,7 +39,7 @@ public class ItemRendererMixin
         if (isGolden)
             original.call(
                     instance,
-                    bakedModel,
+                    BakedModelRemapper.getOrCreate(model),
                     stack,
                     combinedLight,
                     combinedOverlay,

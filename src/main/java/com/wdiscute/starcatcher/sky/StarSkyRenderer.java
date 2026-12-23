@@ -49,6 +49,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
     public static final ResourceLocation WHITE = Starcatcher.rl("textures/sky/white.png");
     private static final RenderType RENDER_TYPE = RenderType.entityTranslucent(WHITE);
 
+    //I, wd, wrote 100% of this class.
+    //I suddenly decided I actually love writing complex render math and make a bunch of single use psf variables
+
     //everything is drawn this far from the camera, sizes below are in blocks at this distance
     //and shrink with it when the render distance is too short (so fog doesn't eat the stars)
     public static final float DISTANCE = 96;
@@ -111,6 +114,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         LocalPlayer player = mc.player;
         if (level == null || player == null) return;
 
+        //skip the shadow pass of shader packs
+        if (IrisCompat.isLoaded() && IrisCompat.isRenderingShadowPass()) return;
+
         //spyglass fade, night and rain
         float skyAlpha = entity.getFade(partialTick)
                 * Math.min(1, level.getStarBrightness(partialTick) * 2)
@@ -164,9 +170,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         Camera camera = entityRenderDispatcher.camera;
         Vec3 cam = camera.getPosition();
         ps.translate(
-                cam.x - Mth.lerp(partialTick, entity.xo, entity.getX()),
-                cam.y - Mth.lerp(partialTick, entity.yo, entity.getY()),
-                cam.z - Mth.lerp(partialTick, entity.zo, entity.getZ()));
+                cam.x - Mth.lerp(partialTick, entity.xOld, entity.getX()),
+                cam.y - Mth.lerp(partialTick, entity.yOld, entity.getY()),
+                cam.z - Mth.lerp(partialTick, entity.zOld, entity.getZ()));
 
         PoseStack.Pose pose = ps.last();
         VertexConsumer vc = buffers.getBuffer(RENDER_TYPE);
@@ -225,11 +231,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             Star picked = pickStar(stars, new Vector3f(camera.getLookVector()));
             if (picked != null && picked.fp != null && !blocked(level, player, cam, picked.dir, distance))
                 StarInfoLayer.show(picked.fp, picked.fish, picked.data.constellation().filter(o -> !incomplete.contains(o)));
-        }
 
-        //names of completed constellations, in the middle of their stars, only while scoping
-        if (player.isScoping())
-        {
+            //names of completed constellations, in the middle of their stars
             Map<ResourceLocation, Vector3f> centers = new HashMap<>();
             for (Star star : stars)
             {
@@ -255,17 +258,25 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
     public static float smoothTimeOfDay(ClientLevel level, float partialTick)
     {
         long dayTime = level.getDayTime();
-        float now = level.dimensionType().timeOfDay(dayTime);
 
         //time is frozen, nothing to lerp
-        if (!level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) return now;
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) return level.dimensionType().timeOfDay(dayTime);
 
+        //day speed, negative is vanilla speed
+        float speed = level.getDayTimePerTick();
+        if (speed < 0)
+            speed = 1;
+
+        float ticks = level.getDayTimeFraction() + speed * partialTick;
+        dayTime += (long) ticks;
+
+        float now = level.dimensionType().timeOfDay(dayTime);
         float next = level.dimensionType().timeOfDay(dayTime + 1);
 
         //wraps from 1 back to 0 at noon
         if (next < now) next += 1;
 
-        return Mth.frac(Mth.lerp(partialTick, now, next));
+        return Mth.frac(Mth.lerp(Mth.frac(ticks), now, next));
     }
 
     private static Star pickStar(List<Star> stars, Vector3f look)

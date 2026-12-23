@@ -54,12 +54,6 @@ repositories
                 url = 'https://nikdo53.github.io'
             }
 
-            //wd github
-            maven {
-                name = 'wd Maven'
-                url = 'https://wdiscute.github.io'
-            }
-
             //sable-companion
             maven {
                 name = "RyanHCode Maven"
@@ -102,7 +96,7 @@ dependencies {
 
     //fancy tab sections
     //jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-1.21.1"))
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2.1-NEOFORGE-1.21.1"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-1.21.1"))
 
 
     //EMI

@@ -90,7 +90,11 @@ public class SCClientEvents
     {
         if (event.getAction() == 1)
             KonamiDetector.keyPressed(event.getKey());
+    }
 
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event)
+    {
         if (SCKeymappings.EXPAND_TOURNAMENT.consumeClick() && TournamentLayer.tournament != null)
             TournamentLayer.expandedType = TournamentLayer.expandedType.next();
 
@@ -100,7 +104,6 @@ public class SCClientEvents
         //open the guide on the star being looked at through the spyglass
         if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
             FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
-
     }
 
     @SubscribeEvent

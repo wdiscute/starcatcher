@@ -17,11 +17,11 @@ public class RenderTypeHelperMixin
     @WrapMethod(method = "getFallbackItemRenderType")
     private static RenderType getFallbackItemRenderType(ItemStack stack, BakedModel model, boolean cull, Operation<RenderType> original)
     {
-        if (Rarity.isGolden(stack))
+        if (Rarity.isGolden(stack) && GoldRenderer.INSTANCE.hasTexture(GoldRenderer.getSpriteLoc(model)))
         {
             try
             {
-                return GoldRenderer.INSTANCE.getOrCreateItem(stack, cull).renderType;
+                return GoldRenderer.INSTANCE.getOrCreateItem(GoldRenderer.getSpriteLoc(model), cull).renderType;
             } catch (Exception e)
             {
                 Starcatcher.LOGGER.error(String.valueOf(e));

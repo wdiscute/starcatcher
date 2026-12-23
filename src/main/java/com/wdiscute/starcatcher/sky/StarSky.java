@@ -27,8 +27,8 @@ public class StarSky
     public static Vector3f toWorld(Vector3f sky, float timeOfDay)
     {
         float t = timeOfDay * Mth.TWO_PI;
-        float cos = Mth.cos(t);
-        float sin = Mth.sin(t);
+        float cos = (float) Math.cos(t);
+        float sin = (float) Math.sin(t);
 
         //rotate around X
         float x = sky.x;

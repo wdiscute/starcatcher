@@ -64,7 +64,6 @@ public class StarInfoLayer implements LayeredDraw.Layer
         if (fp == null) return;
         if (fishId == null) return;
         if (Minecraft.getInstance().player == null) return;
-        if (Minecraft.getInstance().options.hideGui) return;
 
         //hide 250ms after the star is no longer looked at
         if (System.currentTimeMillis() > lastSeenMS + 250) return;

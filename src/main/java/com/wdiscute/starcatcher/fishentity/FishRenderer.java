@@ -327,7 +327,7 @@ public class FishRenderer extends MobRenderer<FishEntity, EntityModel<FishEntity
 
     public static RenderType getGoldRendertype(ResourceLocation texture, EntityModel<FishEntity> model, ItemStack fishItem)
     {
-        return Rarity.isGolden(fishItem)
+        return Rarity.isGolden(fishItem) && GoldRenderer.INSTANCE.hasTexture(texture)
                 ? GoldRenderer.INSTANCE.getOrCreateEntity(texture, model::renderType).renderType
                 : model.renderType(GoldRenderer.getTextureLoc(texture));
     }
