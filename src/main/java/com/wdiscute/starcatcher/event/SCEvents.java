@@ -454,6 +454,9 @@ public class SCEvents
         //spectator and adventure mode
         if (!player.mayBuild()) return;
 
+        //crop or any other block above
+        if (!event.getLevel().getBlockState(event.getPos().above()).isAir()) return;
+
         if (!BonemealInteractionEntry.dropRandom(event.getLevel(), event.getPos())) return;
 
         stack.consume(1, player);
