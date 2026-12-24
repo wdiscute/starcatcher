@@ -219,6 +219,11 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("force_select_fish_from_entry"), ForceSelectFishFromEntryModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("force_select_fish"), ForceSelectFishModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("roll_percentile"), RollPercentileModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("faster_lure_on_perfect_streak"), FasterLureOnPerfectStreakModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("bigger_fish_on_hits"), BiggerFishOnHitsModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("treasure_on_distance"), TreasureOnDistanceModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("storm_chaser"), StormChaserModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("familiar_fish"), FamiliarFishModifier.CODEC);
     }
 
     static void registerMinigame()
@@ -240,6 +245,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("spawn_sweetspots"), SpawnSweetSpotsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("add_leaves_spots"), AddLeavesSweetspotsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("bounce_back"), BounceBackModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("rebound"), ReboundModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("never_lose"), NeverLoseModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("prevent_frozen"), PreventFrozenModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("deep_dark"), DeepDarkModifier.CODEC);
@@ -255,5 +261,10 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("disable_hit_sounds"), DisableHitSoundsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("flip_sweetspots_on_miss"), FlipSweetSpotsOnMissModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("move_sweetspots_on_miss"), MoveSweetSpotsOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("freeze_fish_on_miss"), FreezeFishOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("forgive_first_miss"), ForgiveFirstMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("combo"), ComboModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("hot_spot"), HotSpotModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("last_stand"), LastStandModifier.CODEC);
     }
 }

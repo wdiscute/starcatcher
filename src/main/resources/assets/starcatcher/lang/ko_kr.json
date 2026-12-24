@@ -98,8 +98,8 @@
   "advancements.starcatcher.catch_every_biome.title": "모두 이리 와!",
   "advancements.starcatcher.catch_every_biome.description": "눈 덮인 곳, 따뜻한 곳, 벚나무, 늪, 동굴, 네더, 엔드에서 각각 물고기를 잡으세요",
 
-  "advancements.starcatcher.catch_mechanical_fish.title": "철컥 철컥",
-  "advancements.starcatcher.catch_mechanical_fish.description": "기계 물고기를 잡으세요",
+  "advancements.starcatcher.clockwork_catch.title": "철컥 철컥",
+  "advancements.starcatcher.clockwork_catch.description": "기계 물고기를 잡으세요",
 
   "advancements.starcatcher.tournament_top_3.title": "아아아 아깝다 아까워",
   "advancements.starcatcher.tournament_top_3.description": "토너먼트에서 3위 안에 드세요",
@@ -121,9 +121,6 @@
 
   "advancements.starcatcher.miss_vesani.title": "이 물고기는 어떻게 잡죠???",
   "advancements.starcatcher.miss_vesani.description": "아주 특별한 물고기를 놓아주세요",
-
-  "advancements.starcatcher.clockwork_catch.title": "태엽 낚시",
-  "advancements.starcatcher.clockwork_catch.description": "Create 테마의 물고기를 잡으세요",
 
 
   "gui.starcatcher.star_info.open_in_guide": "[%s] 키로 가이드에서 열기",
@@ -156,8 +153,8 @@
   "stat.starcatcher.starcaught_fish_missed": "스타캐쳐 - 놓친 스타캐쳐 물고기",
   "stat.starcatcher.starcaught_treasures": "스타캐쳐 - 낚은 보물",
 
-  "stat.starcatcher.sticks_spent_fishing": "스타캐쳐 - 낚시로 보낸 시간(틱)",
-  "stat.starcatcher.sbait_used": "스타캐쳐 - 소모한 미끼",
+  "stat.starcatcher.ticks_spent_fishing": "스타캐쳐 - 낚시로 보낸 시간(틱)",
+  "stat.starcatcher.bait_used": "스타캐쳐 - 소모한 미끼",
 
   "stat.starcatcher.trash_caught": "스타캐쳐 - 낚은 쓰레기",
   "stat.starcatcher.common_caught": "스타캐쳐 - 낚은 일반 물고기",
@@ -178,7 +175,6 @@
   "emi.starcatcher.entity_entry": "이 항목은 항상 %s를 생성합니다.",
 
   "emi.category.starcatcher.fishing": "스타캐쳐 낚시",
-  "emi.category.starcatcher.smithing": "스타캐쳐 형판",
   "emi.category.starcatcher.aquarium": "스타캐쳐 수족관",
   "emi.starcatcher.aquarium.type.ground": "바닥",
   "emi.starcatcher.aquarium.type.decoration": "장식",
@@ -230,17 +226,12 @@
 
 
 
-  "tag.starcatcher.is_overworld": "오버월드 계열",
-  "tag.starcatcher.is_nether": "네더 계열",
-  "tag.starcatcher.is_end": "엔드 계열",
-
   "tag.starcatcher.is_beach": "해변",
   "tag.starcatcher.is_birch_forest": "자작나무 숲",
   "tag.starcatcher.is_cherry_grove": "벚나무 숲",
   "tag.starcatcher.is_crimson_forest": "진홍빛 숲",
   "tag.starcatcher.is_warped_forest": "뒤틀린 숲",
   "tag.starcatcher.is_cold_lake": "차가운 호수",
-  "tag.starcatcher.is_cold_ocean": "차가운 바다",
   "tag.starcatcher.is_frozen_ocean": "얼어붙은 바다",
   "tag.starcatcher.is_cold_river": "차가운 강",
   "tag.starcatcher.is_dark_forest": "어두운 숲",
@@ -264,7 +255,6 @@
   "tag.minecraft.is_forest": "숲",
   "tag.minecraft.is_hill": "언덕",
   "tag.minecraft.is_jungle": "정글",
-  "tag.starcatcher.lush_and_jungle": "정글 & 무성한 동굴",
   "tag.minecraft.is_mountain": "산",
   "tag.minecraft.is_nether": "네더 바이옴",
   "tag.minecraft.is_ocean": "모든 바다",
@@ -299,13 +289,10 @@
   "tag.starcatcher.legendary_starcaught_fishes": "전설 물고기",
 
 
-  "tag.starcatcher.aquarium_guide_display": "수족관 이용 가이드",
   "tag.starcatcher.placeable_in_display": "디스플레이 블록에 배치 가능",
   "tag.starcatcher.placeable_in_tackle_box": "낚시 도구 상자에 넣을 수 있음",
-  "tag.starcatcher.placeable_in_tackle_box_fish_slot": "낚시 도구 상자 물고기 칸에 넣을 수 있음",
   "tag.starcatcher.tackle_boxes": "낚시 도구 상자",
   "tag.starcatcher.tackle_skins": "낚시 스킨",
-  "tag.starcatcher.trash": "쓰레기",
   "tag.starcatcher.worms": "지렁이",
 
   "tag.starcatcher.crabs": "게",
@@ -367,7 +354,6 @@
 
   "sounds.starcatcher.biting": "물고기가 입질하는 소리!",
   "sounds.starcatcher.cast": "낚싯대 던져짐",
-  "sounds.starcatcher.failed": "낚시 미니게임 실패함",
   "sounds.starcatcher.missed": "물고기가 도망침",
   "sounds.starcatcher.boop": "낚시 뿝",
   "sounds.starcatcher.reel": "낚싯대 감음",
@@ -425,9 +411,6 @@
   "commands.starcatcher.config.unknown_key": "알 수 없는 서버 설정: %s",
   "commands.starcatcher.config.invalid_value": "%s은(는) %s의 올바른 값이 아닙니다. 허용 값: %s",
 
-  "starcatcher.configuration.swap_slider.type": "입력",
-  "starcatcher.configuration.swap_slider.sliders": "슬라이더",
-  "starcatcher.configuration.swap_slider.tooltip": "슬라이더와 텍스트 필드 직접 입력 방식을 전환합니다.\n슬라이더를 우클릭하면 기본값으로 초기화됩니다.",
   "starcatcher.configuration.ui_settings": "UI 이동 및 크기 조절",
   "starcatcher.configuration.ui_settings.tooltip": "UI 오버레이의 위치와 배율",
   "starcatcher.configuration.ui_minigame": "미니게임",
@@ -544,7 +527,6 @@
   "starcatcher.configuration.enable_guide_help_pages.tooltip": "플레이어가 가이드 도움말 페이지를 보고 열람할 수 있는지 설정합니다",
   "starcatcher.configuration.enable_ftb_team_sharing": "FTB 팀 공유 활성화",
   "starcatcher.configuration.enable_ftb_team_sharing.tooltip": "접속 중인 모든 팀원에게 잡은 물고기 항목이 해금되도록 켜거나 끕니다.\n접속하지 않은 플레이어에게는 항목이 지급되지 않습니다.",
-  "starcatcher.configuration.enable_seasons": "Seasons 모드 호환 활성화",
   "starcatcher.configuration.vanishing_rate_multiplier": "전역 소멸률 배율",
   "starcatcher.configuration.vanishing_rate_multiplier.tooltip": "소멸률을 조정합니다. 물고기의 난이도를 전체적으로 조절하고 싶을 때 유용합니다.",
   "starcatcher.configuration.moving_speed_multiplier": "전역 이동 속도 배율",
@@ -723,29 +705,11 @@
 
   "tooltip.modifier.starcatcher.freeze_on_miss": "스위트스팟을 놓치면 손잡이가 잠시 얼어버릴 수 있다.",
 
-  "tooltip.modifier.starcatcher.spawn_frozen_sweetspots": "가끔씩 얼어붙은 스위트스팟이 나타날 수 있다.",
-
-  "tooltip.modifier.starcatcher.spawn_tnt_sweetspots": "폭발 스위트스팟이 나타날 수 있다",
-
-  "tooltip.modifier.starcatcher.spawn_treasure_on_three_hits": "스위트스팟을 세 번 연속으로 정확히 맞추면 보물 상자를 소환한다",
-
-  "tooltip.modifier.starcatcher.slower_moving_sweetspots": "움직이는 스위트스팟의 속도를 늦춘다",
-
   "tooltip.modifier.starcatcher.stop_decay_on_hit": "스위트스팟을 맞춘 후 잠시 동안 물고기가 도망가지 못하게 한다",
-
-  "tooltip.modifier.starcatcher.harder_with_treasure_on_perfect": "낚시가 평소보다 어려울 수 있지만, 완벽하게 낚시에 성공하면 보물을 얻는다",
-
-  "tooltip.modifier.starcatcher.no_flip": "더 이상 스위트스팟을 맞춘 후 방향이 뒤집히지 않습니다",
-
-  "tooltip.modifier.starcatcher.slower_vanishing": "사라지는 스위트스팟이 더 오래 유지됩니다",
 
   "tooltip.modifier.starcatcher.bigger_green_sweetspots": "녹색 스위트스팟이 약간 더 커집니다",
 
   "tooltip.modifier.starcatcher.add_leaves_spots": "나뭇잎 스위트스팟이 무작위로 나타난다",
-
-  "tooltip.modifier.starcatcher.add_aqua_sweetspot": "추가적인 아쿠아 스위트스팟이 추가됩니다",
-
-  "tooltip.modifier.starcatcher.add_three_aqua_sweetspot": "추가적인 아쿠아 스위트스팟이 세 개 추가됩니다",
 
   "tooltip.modifier.starcatcher.flip_every_hit": "스위트스팟을 타격할 때마다 방향을 뒤집습니다",
 
@@ -843,18 +807,13 @@
 
   "tooltip.modifier.starcatcher.force_fish_entity": "가능하다면, 대신 살아있는 물고기를 낚는다",
 
-  "tooltip.modifier.starcatcher.guarantee_new_fish_always": "가능하다면, 아직 발견되지 않은 물고기가 미끼를 물 것입니다",
-  "tooltip.modifier.starcatcher.guarantee_new_fish_half": "아직 발견되지 않은 물고기가 더 쉽게 뭅니다",
-
   "tooltip.modifier.starcatcher.extra_base_catch": "%s마리의 추가 물고기가 함께 잡힌다.",
   "tooltip.modifier.starcatcher.extra_base_catch.perfect": "완벽한 낚시에는 물고기 %s마리가 추가로 딸려옵니다",
-  "tooltip.modifier.starcatcher.extra_base_catch.1": "일",
 
   "tooltip.tackle.starcatcher.kimbe": "킴베",
   "tooltip.tackle.starcatcher.clear": "깨끗한",
   "tooltip.tackle.starcatcher.colorful": "화려한",
   "tooltip.tackle.starcatcher.pearl": "진주",
-  "tooltip.tackle.starcatcher.base": "심플",
   "tooltip.tackle.starcatcher.frog": "개구리",
   "tooltip.tackle.starcatcher.king": "왕",
   "tooltip.tackle.starcatcher.valley": "골짜기",
@@ -871,7 +830,6 @@
   "item.starcatcher.amethyst_hook": "자수정 낚싯바늘",
   "item.starcatcher.stone_hook": "돌 낚싯바늘",
   "item.starcatcher.split_hook": "이중 낚싯바늘",
-  "item.starcatcher.stabilizing_hook": "안정적인 낚싯바늘",
   "item.starcatcher.heavy_hook": "중형 낚싯바늘",
   "item.starcatcher.vanilla_hook": "바닐라-향 낚싯바늘",
   "item.starcatcher.copper_hook": "구리 낚싯바늘",
@@ -892,7 +850,6 @@
   "item.starcatcher.steady_bobber": "꾸준한 낚시찌",
   "item.starcatcher.leaf_bobber": "이파리 낚시찌",
   "item.starcatcher.clear_bobber": "투명한 낚시찌",
-  "item.starcatcher.deep_dark_bobber": "깊은 어둠 낚시찌",
   "item.starcatcher.vanilla_bobber": "바닐라-향 낚시찌",
   "item.starcatcher.slimey_bobber": "끈적한 낚시찌",
   "item.starcatcher.glowing_bobber": "발광 낚시찌",
@@ -918,7 +875,6 @@
   "item.starcatcher.legendary_bait": "전설 미끼",
 
 
-  "tooltip.starcatcher.templates": "외형 형판:",
   "tooltip.starcatcher.tackle": "찌 외형:",
 
   "item.starcatcher.kimbe_smithing_template": "킴비 찌 대장장이 형판",
@@ -947,14 +903,10 @@
 
   "item.starcatcher.missingno": "공기",
   "item.starcatcher.unknown_fish": "알 수 없는 물고기",
-  "tooltips.starcatcher.unknown_fish.0": "미니게임에서 낚시로 잡은 아이템을 숨기는 데 사용되는 템플릿 물고기",
 
 
 
 
-
-  "container.starcatcher.tackle_box.itemCount": "%s x%s",
-  "container.starcatcher.tackle_box.more": "그리고 %s개 더...",
 
   "block.starcatcher.tackle_box": "낚시 도구 상자",
   "block.starcatcher.tackle_box_white": "하얀색 낚시 도구 상자",
@@ -1000,7 +952,6 @@
   "gui.starcatcher.fish_crate.close": "물고기 %s마리, 클릭하여 닫기",
 
   "block.starcatcher.aquarium": "수족관",
-  "block.starcatcher.aquarium.dead_fish": "죽은 물고기는 수족관에 넣을 수 없다...",
   "block.starcatcher.aquarium.needs_ground": "이것을 놓으려면 수족관에 바닥 블록이 필요하다...",
   "block.starcatcher.aquarium.full": "물고기가 들어가기엔 너무 비좁아 보인다...",
 
@@ -1025,7 +976,6 @@
   "tooltip.starcatcher.fish_radar.0": "주변 지역의 물고기를 미래지향적인 방식으로 ",
   "tooltip.starcatcher.fish_radar.1": "보여주는 편리한 레이더입니다.",
 
-  "item.starcatcher.pearl": "진주",
   "block.starcatcher.pearl": "진주",
   "tooltip.starcatcher.pearl.0": "조개에서 얻은 아름다운 진주",
 
@@ -1033,17 +983,9 @@
   "tooltip.starcatcher.fish_bones.0": "생선의 뼈. 한때 행복했을",
   "tooltip.starcatcher.fish_bones.1": "물고기가 남긴 유일한 흔적이다.",
 
-  "item.starcatcher.waterlogged_satchel": "물에 젖은 가방",
-  "tooltip.starcatcher.waterlogged_satchel.0": "물속 깊은 곳에 숨겨진,",
-  "tooltip.starcatcher.waterlogged_satchel.1": "여러 가지 비밀이 담긴 가방.",
-
   "item.starcatcher.treasure": "보물",
   "tooltip.starcatcher.treasure.0": "숙련된 낚시꾼이 낚아 올린 반짝이는 보물.",
   "tooltip.starcatcher.treasure.1": "그 안에 무엇이 숨겨져 있을까?",
-
-  "item.starcatcher.scalding_treasure": "뜨거운 보물",
-  "tooltip.starcatcher.scalding_treasure.0": "네더의 끓어오르는 용암 속에서 직접",
-  "tooltip.starcatcher.scalding_treasure.1": "낚아 올린 보물. 뭐가 들었을까?",
 
   "block.starcatcher.trophy_copper": "구리 트로피",
   "block.starcatcher.trophy_iron": "철 트로피",
@@ -1073,7 +1015,6 @@
   "gui.guide.seasons.spring_autumn": "봄과 가을",
   "gui.guide.seasons.spring_winter": "봄과 겨울",
   "gui.guide.seasons.summer_autumn": "여름과 가을",
-  "gui.guide.seasons.summer_winter": "여름과 겨울",
   "gui.guide.seasons.autumn_winter": "가을과 겨울",
 
   "gui.guide.seasons.around_spring": "봄 즈음",
@@ -1146,19 +1087,15 @@
   "gui.guide.units.metric": "미터법 (cm & kg)",
   "gui.guide.units.imperial": "임페리얼  (in & lb)",
 
-  "gui.guide.units.cheeseburger": "치즈버거",
   "gui.guide.units.cheeseburger.size": "치즈버거 키",
   "gui.guide.units.cheeseburger.weight": "치즈버거 무게",
 
-  "gui.guide.units.developer": "개발자",
   "gui.guide.units.developer.size": "wd의 크기",
   "gui.guide.units.developer.weight": "wd의 무게",
 
-  "gui.guide.units.banana": "바나나",
   "gui.guide.units.banana.size": "바나나의 크기",
   "gui.guide.units.banana.weight": "바나나의 무게",
 
-  "gui.guide.units.duck": "평범한 오리",
   "gui.guide.units.duck.size": "오리의 크기",
   "gui.guide.units.duck.weight": "오리의 무게",
 
@@ -1168,7 +1105,6 @@
 
 
 
-  "gui.guide.not_caught_yet_fish_name": "-------",
   "gui.guide.not_caught_fish_name": "공기",
   "gui.guide.caught": "잡음:",
   "gui.guide.not_caught": "------",
@@ -1191,9 +1127,7 @@
   "gui.guide.entity": "전능한 지렁이를 미끼로 사용하면 산 채로 잡을 수 있습니다!",
   "gui.guide.always_entity": "이 물고기는 평소보다 더 활발하네요!",
 
-  "gui.guide.fishing": "낚시에 관한 모든 것:",
   "gui.guide.index.basics": "기본 사항",
-  "gui.guide.index.sweetspots": "스위트스팟 유형",
   "gui.guide.index.fish_of_the_day": "오늘의 물고기 & 황금 물고기",
   "gui.guide.fish_of_the_day.today": "오늘의 물고기:",
   "gui.guide.fish_of_the_day.none": "오늘 밤은 빛나는 별이 없습니다...",
@@ -1210,7 +1144,6 @@
   "gui.guide.index.messages": "병 속에 담긴 편지 & 비밀",
   "gui.guide.index.selling_bin": "물고기를 판매하세요!",
   "gui.guide.index.aquarium": "수족관",
-  "gui.guide.index.display": "전시대 & 물고기 부활",
   "gui.guide.index.stats_leaderboard": "스탯 & 순위표",
   "gui.guide.index.trophies_wiki": "트로피 & 위키",
 
@@ -1726,24 +1659,15 @@
   "gui.guide.hover.caught_limit": "포획 제한: %s",
 
   "gui.guide.dimension": "차원: ",
-  "gui.guide.dimension_tags": "차원 태그:",
-  "gui.guide.dimensions": "차원: ",
   "gui.guide.dimension.empty": "[차원 없음]",
   "gui.guide.biome": "생물군계: ",
   "gui.guide.biome_tags": "생물군계 태그: ",
-  "gui.guide.biomes": "생물군계: ",
   "gui.guide.biomes.empty": "[생물군계 없음]",
   "gui.guide.blacklisted_biomes": "제외된 생물군계: ",
   "gui.guide.blacklisted_biome_tags": "제외된 생물군계 태그: ",
-  "gui.guide.blacklisted_dimensions": "제외된 차원: ",
   "gui.guide.bait.prefer": "선호:",
   "gui.guide.bait.require": "필수:",
   "gui.guide.weather": "날씨: ",
-  "gui.guide.raining": "비",
-  "gui.guide.thundering": "천둥",
-  "gui.guide.clear_chance": "맑음으로 인한 확률 증가: %s",
-  "gui.guide.rain_chance": "비로 인한 확률 증가: %s",
-  "gui.guide.thunder_chance": "천둥으로 인한 확률 증가: %s",
   "gui.guide.daytime": "시간대: ",
   "gui.guide.moon_phase": "달 위상: ",
   "gui.guide.luck": "행운: ",
@@ -1763,7 +1687,6 @@
   "gui.guide.caught_limit": "포획 한도:",
   "gui.guide.caught_limit.caught": "이미 잡음",
   "gui.guide.caught_limit.not_caught": "잡지 않음",
-  "gui.guide.rarity_count.caught": "포획:",
   "gui.guide.caught_fish": "필요:",
   "gui.guide.fluid": "액체: ",
   "gui.guide.chance": "%s 확률",
@@ -1784,9 +1707,7 @@
   "gui.guide.midnight": "자정",
   "gui.guide.below": "%s 아래",
   "gui.guide.above": "%s 위",
-  "gui.guide.around": "%s 근처",
   "gui.guide.between": "%s와 %s 사이",
-  "gui.guide.no_restriction": "-------",
   "gui.guide.rarity_count.single": "%s 물고기",
   "gui.guide.bait_chance_added": "미끼로 추가된 가중치:",
   "gui.guide.rarity_count.all": "모든 %s 물고기",
@@ -2417,11 +2338,6 @@
   "tooltip.starcatcher.broken_bottle.0": "깨진 병이 깨지기 전의 시절을 회상한다.",
   "tooltip.starcatcher.broken_bottle.1": "어떤 것들은 결코 예전처럼 돌아가지 않는다.",
 
-  "item.starcatcher.secret_note": "비밀 노트",
-  "tooltip.starcatcher.secret_note.0": "시간 속에 거의 잊혀질 뻔한 비밀 노트.",
-  "tooltip.starcatcher.secret_note.1": "더 이상 우리 곁에 없는 이들의 생각 외에는",
-  "tooltip.starcatcher.secret_note.2": "아무것도 담겨있지 않다.",
-
   "item.starcatcher.settings": "설정",
 
   "item.starcatcher.starcaught_fish": "스타캐쳐 물고기",
@@ -2436,7 +2352,6 @@
   "tooltip.starcatcher.starcaught_bucket.name": "양동이에 담은 %s",
 
   "item.starcatcher.starcaught_lava_bucket": "스타캐치 용암 양동이",
-  "tooltip.starcatcher.starcaught_lava_bucket.name": "양동이에 담은 %s",
 
   "tooltip.starcatcher.starcaught_bucket.creative.0": "[크리에이티브 모드] 이 양동이는 항상 케르베가오리를 생성합니다. 특정 [X 양동이]를 얻으려면 양동이를 미끼로 사용하여 일반적인 방법으로 잡아야 합니다.",
   "tooltip.starcatcher.starcaught_bucket.creative.1": "물고기 엔티티를 소환하려면 크리에이티브 모드에서 물고기 아이템을 들고 땅을 마우스 오른쪽 버튼으로 클릭하세요.",
@@ -2825,10 +2740,6 @@
   "item.starcatcher.sea_bass": "농어",
   "tooltip.starcatcher.sea_bass.0": "농어다!",
   "tooltip.starcatcher.sea_bass.1": "아니, 잠깐만—최소한 C+는 될 거야!",
-
-  "item.starcatcher.waterlogged_bottle": "물에 젖은 병",
-  "tooltip.starcatcher.waterlogged_bottle.0": "아주 오래전에 바다에 던져진 병.",
-  "tooltip.starcatcher.waterlogged_bottle.1": "그 안에 무엇이 담겨 있었건, 이제는 오래전에 사라진 것이다.",
 
   "item.starcatcher.bigeye_tuna": "큰눈다랑어",
   "tooltip.starcatcher.bigeye_tuna.0": "큰 눈이 특징인 거대한 물고기.",

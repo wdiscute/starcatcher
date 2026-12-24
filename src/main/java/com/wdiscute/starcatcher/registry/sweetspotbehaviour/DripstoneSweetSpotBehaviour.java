@@ -11,8 +11,8 @@ import net.minecraft.client.gui.GuiGraphics;
 public class DripstoneSweetSpotBehaviour extends NormalSweetSpotBehaviour
 {
     //falls towards the center after a miss
-    boolean falling = false;
-    int fallTicks = 0;
+    public boolean falling = false;
+    public int fallTicks = 0;
 
     @Override
     public void tick(FishingMinigameScreen instance, ActiveSweetSpot ass)

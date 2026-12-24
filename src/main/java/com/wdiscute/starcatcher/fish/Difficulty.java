@@ -122,7 +122,7 @@ public record Difficulty(
 
     public static Difficulty EASY_DEEP_DARK = new Difficulty(
             200, 7, 5, 1,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK, SweetSpot.GLOWING, SweetSpot.GLOWING
     );
 
@@ -169,7 +169,7 @@ public record Difficulty(
 
     public static Difficulty MEDIUM_DEEP_DARK = new Difficulty(
             300, 10, 15, 0.7f,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK, SweetSpot.GLOWING
     );
 
@@ -223,7 +223,7 @@ public record Difficulty(
 
     public static Difficulty HARD_DEEP_DARK = new Difficulty(
             500, 11, 20, 1,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK);
 
     public static Difficulty HARD_STONE = new Difficulty(
@@ -386,7 +386,7 @@ public record Difficulty(
 
     public static Difficulty WARD = new Difficulty(
             1000, 10, 20, 1f,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK
     );
 
@@ -395,7 +395,7 @@ public record Difficulty(
             List.of());
 
     public static Difficulty CERBERAY = new Difficulty(
-            500, 14, 10, 1.5f,
+            500, 14, 15, 1.5f,
             List.of(
                     new Nikdo53Modifier(2, "")
             ),
@@ -418,7 +418,7 @@ public record Difficulty(
             List.of(
                     new BurnOnMissModifier(40, 10, 10, ""),
                     new Nikdo53Modifier(1, ""),
-                    new DeepDarkModifier(""),
+                    new DeepDarkModifier(40, 0, ""),
                     new MyceliumModifier(6, 1, ""),
                     new SpawnSweetSpotsModifier(100, 0.3f, SweetSpot.MIRAGE_NORMAL, false, ""),
                     new AddLeavesSweetspotsModifier(0.025f, "")

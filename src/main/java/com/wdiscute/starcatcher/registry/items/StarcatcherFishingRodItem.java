@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.data.attachments.FishingBobAttachment;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -60,7 +61,7 @@ public class StarcatcherFishingRodItem extends Item
         FishingBobAttachment fishingBobAttachment = SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB.get());
 
         //get tackle skin
-        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.get(Starcatcher.BASE));
+        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.get(SCDataEntries.DEFAULT_TACKLE_SKIN.get()));
 
         //if player is not fishing, cast
         if (fishingBobAttachment.isEmpty())

@@ -78,6 +78,34 @@ public abstract class AbstractMinigameModifier implements Modifier
     {
     }
 
+    /**
+     * Changes the size of the hitbox of a spot, in degrees.
+     * Spots that can't be hit still can't be hit
+     */
+    public int modifyHitbox(FishingMinigameScreen instance, ActiveSweetSpot ass, int size)
+    {
+        return size;
+    }
+
+    /**
+     * Changes the progress given by a hit, only runs for spots with a positive reward.
+     * Treasure spots don't give progress, so it doesn't run for them
+     */
+    public float modifyReward(FishingMinigameScreen instance, ActiveSweetSpot ass, float reward)
+    {
+        return reward;
+    }
+
+    /**
+     * Runs on a miss, before anything else happens
+     *
+     * @return whether the miss should be ignored, onMiss doesn't run and there's no penalty
+     */
+    public boolean forgiveMiss(FishingMinigameScreen instance)
+    {
+        return false;
+    }
+
     public void tick(FishingMinigameScreen instance)
     {
     }

@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.client.Minecraft;
@@ -50,7 +51,7 @@ public record CBFishingStartedPayload(FishProperties fp, MaybeStack treasure,
     public static void client(CBFishingStartedPayload data, IPayloadContext context)
     {
         //get tackle skin from the rod the minigame was started with, backup of default from registry
-        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(data.rod().toStack(), SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.get(Starcatcher.rl("base")));
+        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(data.rod().toStack(), SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.get(SCDataEntries.DEFAULT_TACKLE_SKIN.get()));
 
         //only minigame modifiers do anything in the minigame screen
         List<AbstractMinigameModifier> extraModifiers = data.modifiers().stream()

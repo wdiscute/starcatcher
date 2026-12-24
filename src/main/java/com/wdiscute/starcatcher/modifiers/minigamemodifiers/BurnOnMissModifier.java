@@ -16,6 +16,9 @@ public class BurnOnMissModifier extends AbstractMinigameModifier
     int rampTime;
     int extraSpeed;
 
+    private BurningSpotModifier fire = null;
+    private boolean missed = false;
+
     public static final ScreenUtils.Image OVERLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/modifiers/burn.png"), 96, 96);
 
     public static final MapCodec<BurnOnMissModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
@@ -35,10 +38,31 @@ public class BurnOnMissModifier extends AbstractMinigameModifier
     }
 
     @Override
+    public void onAdd(FishingMinigameScreen instance)
+    {
+        super.onAdd(instance);
+        fire = null;
+        missed = false;
+    }
+
+    @Override
+    public void tick(FishingMinigameScreen instance)
+    {
+        super.tick(instance);
+        if (!missed) return;
+        missed = false;
+
+        //set a sweet-spot on fire, only one at a time
+        if (fire == null || fire.isOut())
+            fire = BurningSpotModifier.light(instance, null, 1);
+    }
+
+    @Override
     public void onMiss(FishingMinigameScreen instance)
     {
         super.onMiss(instance);
-        instance.addUniqueModifier(new BurnHandleWhileActiveModifier(length, rampTime, extraSpeed));
+        instance.addUniqueModifier(new BurnHandleWhileActiveModifier(length, rampTime, extraSpeed, true));
+        missed = true;
     }
 
     @Override

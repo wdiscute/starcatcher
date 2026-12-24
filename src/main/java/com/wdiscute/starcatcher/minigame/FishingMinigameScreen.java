@@ -626,7 +626,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         for (ActiveSweetSpot ass : activeSweetSpots.reversed())
         {
             //if can hit spot
-            if (ass.canHit && doDegreesOverlapWithLeeway(getHandlePosPrecise(), ass.pos, ass.thickness / 2)
+            if (ass.canHit && doDegreesOverlapWithLeeway(getHandlePosPrecise(), ass.pos, getHitbox(ass) / 2)
                 && modifiers.stream().allMatch(o -> o.canHitSpot(this, ass)))
             {
                 //trigger modifiers on-hit, skip this spot if any returns true
@@ -646,7 +646,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         }
 
 
-        if (!hitSomething)
+        //miss, unless any modifier forgives it
+        if (!hitSomething && modifiers.stream().noneMatch(o -> o.forgiveMiss(this)))
         {
             this.modifiers.forEach(o -> o.onMiss(this));
 
@@ -660,6 +661,29 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
             progress -= penalty;
         }
+    }
+
+    //size of the spot's hitbox in degrees
+    public int getHitbox(ActiveSweetSpot ass)
+    {
+        int size = ass.thickness;
+
+        for (AbstractMinigameModifier mod : modifiers)
+            size = mod.modifyHitbox(this, ass, size);
+
+        return size;
+    }
+
+    //gives the progress of the spot that was hit
+    public void addReward(ActiveSweetSpot ass)
+    {
+        float reward = ass.reward;
+
+        if (reward > 0)
+            for (AbstractMinigameModifier mod : modifiers)
+                reward = mod.modifyReward(this, ass, reward);
+
+        progress += reward;
     }
 
     public float getHandlePosPrecise()

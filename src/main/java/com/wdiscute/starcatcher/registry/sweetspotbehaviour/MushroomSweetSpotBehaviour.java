@@ -21,7 +21,7 @@ public class MushroomSweetSpotBehaviour extends AbstractSweetSpotBehaviour
         super.onHit(instance, ass);
         if (instance.getModifiers().stream().noneMatch(o -> o.skipHitParticles(instance)))
             instance.addParticles(ass.pos, 30, ass.particleColor);
-        instance.progress += ass.reward;
+        instance.addReward(ass);
         if (ass.isFlip) instance.currentRotation *= -1;
         ass.pos = instance.getRandomFreePosition(ass.thickness);
         if (instance.shouldPlayHitSound())

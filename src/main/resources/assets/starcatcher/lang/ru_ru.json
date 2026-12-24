@@ -40,8 +40,8 @@
   "stat.starcatcher.starcaught_fish_missed": "Звездолов - Упущено рыбы",
   "stat.starcatcher.starcaught_treasures": "Звездолов - Поймано сокровищ",
 
-  "stat.starcatcher.sticks_spent_fishing": "Звездолов - Тиков за рыбалкой",
-  "stat.starcatcher.sbait_used": "Звездолов - Израсходовано наживки",
+  "stat.starcatcher.ticks_spent_fishing": "Звездолов - Тиков за рыбалкой",
+  "stat.starcatcher.bait_used": "Звездолов - Израсходовано наживки",
 
   "stat.starcatcher.trash_caught": "Звездолов - Выловлено мусора",
   "stat.starcatcher.common_caught": "Звездолов - Поймано обычной рыбы",
@@ -62,7 +62,6 @@
   "emi.starcatcher.entity_entry" : "Эта запись всегда призывает %s",
 
   "emi.category.starcatcher.fishing" : "Рыбалка Ловца Звёзд",
-  "emi.category.starcatcher.smithing" : "Кузнечное дело Ловца Звёзд",
 
   "emi.info.starcatcher.worms.0" : "Черви имеют разные рыболовные модификаторы при использовании в качестве наживки.",
   "emi.info.starcatcher.worms.1" : "Можно компостировать.",
@@ -98,17 +97,12 @@
 
 
 
-  "tag.starcatcher.is_overworld" : "Подобные Верхнему миру",
-  "tag.starcatcher.is_nether" : "Подобные Нижнему миру",
-  "tag.starcatcher.is_end" : "Подобные Краю",
-
   "tag.starcatcher.is_beach" : "Пляжи",
   "tag.starcatcher.is_birch_forest" : "Берёзовые леса",
   "tag.starcatcher.is_cherry_grove" : "Вишнёвые рощи",
   "tag.starcatcher.is_crimson_forest" : "Багровый лес",
   "tag.starcatcher.is_warped_forest" : "Искажённый лес",
   "tag.starcatcher.is_cold_lake" : "Холодные озёра",
-  "tag.starcatcher.is_cold_ocean" : "Холодные океаны",
   "tag.starcatcher.is_frozen_ocean" : "Замёрзшие океаны",
   "tag.starcatcher.is_cold_river" : "Холодные реки",
   "tag.starcatcher.is_dark_forest" : "Тёмные леса",
@@ -132,7 +126,6 @@
   "tag.minecraft.is_forest" : "Леса",
   "tag.minecraft.is_hill" : "Холмы",
   "tag.minecraft.is_jungle" : "Джунгли",
-  "tag.starcatcher.lush_and_jungle" : "Джунгли и Пышные пещеры",
   "tag.minecraft.is_mountain" : "Горы",
   "tag.minecraft.is_nether" : "Биомы Нижнего мира",
   "tag.minecraft.is_ocean" : "Океаны",
@@ -167,13 +160,10 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Легендарные рыбы",
 
 
-  "tag.starcatcher.aquarium_guide_display" : "Взаимодействия аквариума для путеводителя",
   "tag.starcatcher.placeable_in_display" : "Размещаемое в блоке дисплея",
   "tag.starcatcher.placeable_in_tackle_box" : "Размещаемое в ящике для снастей",
-  "tag.starcatcher.placeable_in_tackle_box_fish_slot" : "Размещаемое в слот рыбы ящика для снастей",
   "tag.starcatcher.tackle_boxes" : "Ящики для снастей",
   "tag.starcatcher.tackle_skins" : "образы снастей",
-  "tag.starcatcher.trash" : "Мусор",
   "tag.starcatcher.worms" : "Черви",
 
   "tag.starcatcher.crabs" : "Крабы",
@@ -193,7 +183,6 @@
 
   "sounds.starcatcher.biting" : "Рыба клюёт!",
   "sounds.starcatcher.cast" : "Заброс удочки",
-  "sounds.starcatcher.failed" : "Провал мини-игры рыбалки",
   "sounds.starcatcher.missed" : "Рыба уплыла",
   "sounds.starcatcher.boop" : "Рыболовный буп",
   "sounds.starcatcher.reel" : "Удочка смотана",
@@ -240,7 +229,6 @@
   "starcatcher.configuration.enable_minigame" : "Включить мини-игру рыбалки",
   "starcatcher.configuration.enable_guide_help_pages" : "Включить справку путеводителя",
   "starcatcher.configuration.enable_ftb_team_sharing" : "Включить обмен FTBTeams",
-  "starcatcher.configuration.enable_seasons" : "Включить совместимость с сезонами",
   "starcatcher.configuration.vanishing_rate_multiplier" : "Глобальный множитель скорости исчезновения",
   "starcatcher.configuration.moving_speed_multiplier" : "Глобальный множитель скорости движения",
   "starcatcher.configuration.penalty_multiplier" : "Глобальный множитель штрафа",
@@ -373,29 +361,11 @@
 
   "tooltip.modifier.starcatcher.freeze_on_miss": "Промах по точке заморозит катушку на короткое время",
 
-  "tooltip.modifier.starcatcher.spawn_frozen_sweetspots": "Время от времени может появиться замороженная точка",
-
-  "tooltip.modifier.starcatcher.spawn_tnt_sweetspots": "Могут появляться взрывные точки",
-
-  "tooltip.modifier.starcatcher.spawn_treasure_on_three_hits": "Три успешных попадания подряд призовут сундук с сокровищами",
-
-  "tooltip.modifier.starcatcher.slower_moving_sweetspots": "Замедляет движущиеся точки",
-
   "tooltip.modifier.starcatcher.stop_decay_on_hit": "Ненадолго не даёт рыбе уплыть после попадания по точке",
-
-  "tooltip.modifier.starcatcher.harder_with_treasure_on_perfect": "Улов будет сложнее обычного, но идеальная поимка даёт сокровище",
-
-  "tooltip.modifier.starcatcher.no_flip": "Точки больше не переворачиваются при попадании",
-
-  "tooltip.modifier.starcatcher.slower_vanishing": "Исчезающие точки исчезают дольше",
 
   "tooltip.modifier.starcatcher.bigger_green_sweetspots": "Зелёные точки будут немного больше",
 
   "tooltip.modifier.starcatcher.add_leaves_spots": "В случайные моменты появляются листяные точки",
-
-  "tooltip.modifier.starcatcher.add_aqua_sweetspot": "Добавляется дополнительная водяная точка",
-
-  "tooltip.modifier.starcatcher.add_three_aqua_sweetspot": "Добавляются три дополнительные водяные точки",
 
   "tooltip.modifier.starcatcher.flip_every_hit": "При каждом попадании по точке происходит переворот",
 
@@ -484,17 +454,12 @@
 
   "tooltip.modifier.starcatcher.force_fish_entity": "Если возможно, поймается живая рыба",
 
-  "tooltip.modifier.starcatcher.guarantee_new_fish_always": "Если возможно, клюнет неоткрытая рыба",
-  "tooltip.modifier.starcatcher.guarantee_new_fish_half": "Неоткрытая рыба клюёт с большей вероятностью",
-
   "tooltip.modifier.starcatcher.extra_base_catch": "Дополнительных рыб вместе с уловом: %s",
-  "tooltip.modifier.starcatcher.extra_base_catch.1": "одна",
 
   "tooltip.tackle.starcatcher.kimbe": "Кимбе",
   "tooltip.tackle.starcatcher.clear": "Прозрачный",
   "tooltip.tackle.starcatcher.colorful": "Красочный",
   "tooltip.tackle.starcatcher.pearl": "Жемчужный",
-  "tooltip.tackle.starcatcher.base": "Простой",
   "tooltip.tackle.starcatcher.frog": "Лягушачий",
   "tooltip.tackle.starcatcher.king": "Королевский",
   "tooltip.tackle.starcatcher.valley": "Долина",
@@ -511,7 +476,6 @@
   "item.starcatcher.amethyst_hook": "Аметистовый крючок",
   "item.starcatcher.stone_hook": "Каменный крючок",
   "item.starcatcher.split_hook": "Раздвоенный крючок",
-  "item.starcatcher.stabilizing_hook": "Стабилизирующий крючок",
   "item.starcatcher.heavy_hook": "Тяжёлый крючок",
   "item.starcatcher.vanilla_hook": "Крючок ванильного вкуса",
   "item.starcatcher.copper_hook": "Медный крючок",
@@ -531,7 +495,6 @@
   "item.starcatcher.steady_bobber": "Устойчивый поплавок",
   "item.starcatcher.leaf_bobber": "Листяной поплавок",
   "item.starcatcher.clear_bobber": "Прозрачный поплавок",
-  "item.starcatcher.deep_dark_bobber": "Поплавок Глубокой тьмы",
   "item.starcatcher.vanilla_bobber": "Ванильный поплавок",
   "item.starcatcher.slimey_bobber": "Слизистый поплавок",
   "item.starcatcher.glowing_bobber": "Светящийся поплавок",
@@ -557,7 +520,6 @@
   "item.starcatcher.legendary_bait": "Легендарная наживка",
 
 
-  "tooltip.starcatcher.templates": "Косметический шаблон:",
   "tooltip.starcatcher.tackle": "образ снасти:",
 
   "item.starcatcher.kimbe_smithing_template": "Кузнечный шаблон снасти Кимбе",
@@ -586,15 +548,12 @@
 
   "item.starcatcher.missingno": "???",
   "item.starcatcher.unknown_fish": "Неизвестная рыба",
-  "tooltips.starcatcher.unknown_fish.0": "Шаблон-рыба для мини-игры, скрывающая добычу.",
 
 
 
 
 
-  "container.starcatcher.tackle_box.itemCount" : "%s x%s",
   "container.starcatcher.tackle_box.unknownContents" : "%s x%s",
-  "container.starcatcher.tackle_box.more" : "и ещё %s...",
 
   "block.starcatcher.tackle_box" : "Ящик для снастей",
   "block.starcatcher.tackle_box_white" : "Белый ящик для снастей",
@@ -637,24 +596,15 @@
   "tooltip.starcatcher.fish_radar.0": "Удобный радар, показывающий рыбу",
   "tooltip.starcatcher.fish_radar.1": "в округе абсолютно футуристичным способом.",
 
-  "item.starcatcher.pearl" : "Жемчуг",
   "tooltip.starcatcher.pearl.0" : "Красивая жемчужина, полученная из моллюска.",
 
   "item.starcatcher.fish_bones" : "Рыбьи кости",
   "tooltip.starcatcher.fish_bones.0" : "Пара рыбьих костей.",
   "tooltip.starcatcher.fish_bones.1" : "Всё, что осталось от когда-то счастливой рыбы.",
 
-  "item.starcatcher.waterlogged_satchel" : "Промокшая сумка",
-  "tooltip.starcatcher.waterlogged_satchel.0" : "Сумка, хранящая немало тайн",
-  "tooltip.starcatcher.waterlogged_satchel.1" : "подводных глубин.",
-
   "item.starcatcher.treasure" : "Сокровище",
   "tooltip.starcatcher.treasure.0" : "Блестящее сокровище, выловленное умелым рыбаком.",
   "tooltip.starcatcher.treasure.1" : "Что же скрыто внутри?",
-
-  "item.starcatcher.scalding_treasure" : "Обжигающее сокровище",
-  "tooltip.starcatcher.scalding_treasure.0" : "Сокровище, выловленное прямо из",
-  "tooltip.starcatcher.scalding_treasure.1" : "обжигающих земель Незера. Что внутри?",
 
   "block.starcatcher.trophy_copper" : "Медный трофей",
   "block.starcatcher.trophy_iron" : "Железный трофей",
@@ -684,7 +634,6 @@
   "gui.guide.seasons.spring_autumn" : "Весна и осень",
   "gui.guide.seasons.spring_winter" : "Весна и зима",
   "gui.guide.seasons.summer_autumn" : "Лето и осень",
-  "gui.guide.seasons.summer_winter" : "Лето и зима",
   "gui.guide.seasons.autumn_winter" : "Осень и зима",
 
   "gui.guide.seasons.around_spring" : "Около весны",
@@ -750,19 +699,15 @@
   "gui.guide.units.metric" : "Метрическая (см и кг)",
   "gui.guide.units.imperial" : "Имперская (дюймы и фунты)",
 
-  "gui.guide.units.cheeseburger" : "Чизбургер",
   "gui.guide.units.cheeseburger.size" : "Чизбургеры",
   "gui.guide.units.cheeseburger.weight" : "Чизбургеры",
 
-  "gui.guide.units.developer" : "Разработчик",
   "gui.guide.units.developer.size" : "wds",
   "gui.guide.units.developer.weight" : "wds",
 
-  "gui.guide.units.banana" : "Банан",
   "gui.guide.units.banana.size" : "Бананы",
   "gui.guide.units.banana.weight" : "Бананы",
 
-  "gui.guide.units.duck" : "Средняя утка",
   "gui.guide.units.duck.size" : "Утки",
   "gui.guide.units.duck.weight" : "Утки",
 
@@ -772,7 +717,6 @@
 
 
 
-  "gui.guide.not_caught_yet_fish_name" : "-------",
   "gui.guide.not_caught_fish_name" : "???",
   "gui.guide.caught" : "Поймано:",
   "gui.guide.not_caught" : "------",
@@ -792,9 +736,7 @@
   "gui.guide.entity" : "Можно поймать живой, используя Всесильного червя как наживку!",
   "gui.guide.always_entity" : "Эта рыба живее, чем обычно!",
 
-  "gui.guide.fishing" : "Всё о рыбалке:",
   "gui.guide.index.basics" : "Основы",
-  "gui.guide.index.sweetspots" : "Типы идеальных зон",
   "gui.guide.index.treasures" : "Сокровища",
   "gui.guide.index.upgrades" : "Улучшения и модификаторы",
   "gui.guide.index.tackle_box" : "Ящики для снастей и насадки",
@@ -806,7 +748,6 @@
   "gui.guide.index.messages" : "Письма и послания в бутылке",
   "gui.guide.index.selling_bin" : "Продажа рыбы!",
   "gui.guide.index.aquarium" : "Аквариумы",
-  "gui.guide.index.display" : "Дисплей",
 
 
 
@@ -1266,24 +1207,15 @@
   "gui.guide.hover.caught_limit" : "Лимит улова: %s",
 
   "gui.guide.dimension" : "Измерение: ",
-  "gui.guide.dimension_tags" : "Теги измерений: ",
-  "gui.guide.dimensions" : "Измерения: ",
   "gui.guide.dimension.empty" : "[Нет измерений]",
   "gui.guide.biome" : "Биом: ",
   "gui.guide.biome_tags" : "Теги биома: ",
-  "gui.guide.biomes" : "Биомы: ",
   "gui.guide.biomes.empty" : "[Нет биомов]",
   "gui.guide.blacklisted_biomes" : "Запрещённые биомы: ",
   "gui.guide.blacklisted_biome_tags" : "Запрещённые теги биомов: ",
-  "gui.guide.blacklisted_dimensions" : "Запрещённые измерения: ",
   "gui.guide.bait.prefer" : "Предпочитает: ",
   "gui.guide.bait.require" : "Требует: ",
   "gui.guide.weather" : "Погода: ",
-  "gui.guide.raining" : "Дождь",
-  "gui.guide.thundering" : "Гроза",
-  "gui.guide.clear_chance" : "Добавленный шанс ясной погоды: %s",
-  "gui.guide.rain_chance" : "Добавленный шанс дождя: %s",
-  "gui.guide.thunder_chance" : "Добавленный шанс грозы: %s",
   "gui.guide.daytime" : "Время суток: ",
   "gui.guide.moon_phase" : "Фаза луны: ",
   "gui.guide.luck" : "Удача: ",
@@ -1295,7 +1227,6 @@
   "gui.guide.caught_limit" : "Лимит улова: ",
   "gui.guide.caught_limit.caught" : "Уже поймана",
   "gui.guide.caught_limit.not_caught" : "Не поймана",
-  "gui.guide.rarity_count.caught" : "Поймано: ",
   "gui.guide.fluid" : "Жидкость: ",
   "gui.guide.chance" : "%s шанс",
 
@@ -1315,9 +1246,7 @@
   "gui.guide.midnight" : "Полночь",
   "gui.guide.below" : "Ниже %s",
   "gui.guide.above" : "Выше %s",
-  "gui.guide.around" : "Около %s",
   "gui.guide.between" : "Между %s и %s",
-  "gui.guide.no_restriction" : "-------",
   "gui.guide.rarity_count.single" : "%s рыб",
   "gui.guide.bait_chance_added" : "Шанс, добавленный наживкой:",
   "gui.guide.rarity_count.all" : "Все %s рыб",
@@ -1532,11 +1461,6 @@
   "tooltip.starcatcher.broken_bottle.0" : "Остатки когда-то целой бутылки.",
   "tooltip.starcatcher.broken_bottle.1" : "Некоторые вещи уже никогда не станут прежними.",
 
-  "item.starcatcher.secret_note" : "Секретная записка",
-  "tooltip.starcatcher.secret_note.0" : "Старая секретная записка, почти утерянная временем.",
-  "tooltip.starcatcher.secret_note.1" : "Хранящая лишь мысли тех, кого",
-  "tooltip.starcatcher.secret_note.2" : "скорее всего уже нет среди нас.",
-
   "item.starcatcher.settings" : "Настройки",
 
   "item.starcatcher.starcaught_fish" : "Звёздная рыба",
@@ -1551,7 +1475,6 @@
   "tooltip.starcatcher.starcaught_bucket.name" : "Ведро с %s",
 
   "item.starcatcher.starcaught_lava_bucket" : "Лавовое ведро Ловца Звёзд",
-  "tooltip.starcatcher.starcaught_lava_bucket.name" : "Ведро лавы с %s",
 
   "tooltip.starcatcher.starcaught_bucket.creative.0" : "[ТВОРЧЕСКИЙ РЕЖИМ] Это ведро всегда вызывает Церберая. Чтобы получить соответствующее [Ведро с Х], необходимо поймать рыбу обычным способом, используя ведро как наживку.",
   "tooltip.starcatcher.starcaught_bucket.creative.1" : "Если вы хотите призвать сущность рыбы, вы можете нажать ПКМ по земле предметом рыбы в творческом режиме.",
@@ -1940,10 +1863,6 @@
   "item.starcatcher.sea_bass" : "Морской окунь",
   "tooltip.starcatcher.sea_bass.0" : "Морской окунь!",
   "tooltip.starcatcher.sea_bass.1" : "Нет, погодите — тут минимум тройка с плюсом!",
-
-  "item.starcatcher.waterlogged_bottle" : "Затонувшая бутылка",
-  "tooltip.starcatcher.waterlogged_bottle.0" : "Бутылка, брошенная в океан много лет назад.",
-  "tooltip.starcatcher.waterlogged_bottle.1" : "Что бы ни было внутри — давно пропало.",
 
   "item.starcatcher.bigeye_tuna" : "Большеглазый тунец",
   "tooltip.starcatcher.bigeye_tuna.0" : "Большая, тяжёлая рыба, известная своим огромным глазом.",

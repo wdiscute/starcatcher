@@ -11,7 +11,7 @@
   "difficulty": {
     "decay": 1.5,
     "hp": 500,
-    "missPenalty": 10,
+    "missPenalty": 15,
     "modifiers": [
       {
         "type": "starcatcher:burn_on_miss",

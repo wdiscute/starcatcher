@@ -175,6 +175,12 @@
       { "name": "minecraft:entity.slime.hurt", "type": "event" }
     ]
   },
+  "minigame_miss_forgiven": {
+    "subtitle": "sounds.starcatcher.minigame_miss_forgiven",
+    "sounds": [
+      { "name": "minecraft:item.shield.block", "type": "event" }
+    ]
+  },
   "minigame_handle_burn": {
     "subtitle": "sounds.starcatcher.minigame_handle_burn",
     "sounds": [

@@ -19,14 +19,21 @@ import java.awt.*;
 
 public class DeepDarkModifier extends AbstractMinigameModifier
 {
+    final int sculkDarkness;
+    final int otherDarkness;
+
     public static final MapCodec<DeepDarkModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
+                    Codec.INT.optionalFieldOf("sculk_darkness", 40).forGetter(o -> o.sculkDarkness),
+                    Codec.INT.optionalFieldOf("other_darkness", 0).forGetter(o -> o.otherDarkness),
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, DeepDarkModifier::new));
 
-    public DeepDarkModifier(String translationOverride)
+    public DeepDarkModifier(int sculkDarkness, int otherDarkness, String translationOverride)
     {
         super(translationOverride);
+        this.sculkDarkness = sculkDarkness;
+        this.otherDarkness = otherDarkness;
     }
 
     @Override
@@ -34,15 +41,18 @@ public class DeepDarkModifier extends AbstractMinigameModifier
     {
         if(ass.behaviour instanceof GlowingSweetSpotBehaviour) return false;
 
+        int darkness = otherDarkness;
+
         if(ass.behaviour instanceof SculkSweetSpotBehaviour)
         {
-            Object data = instance.modifierData.computeIfAbsent(getIdentifier(), o -> 0);
-
-            if (data instanceof Integer i)
-                instance.modifierData.put(getIdentifier(), i + 40);
-
+            darkness = sculkDarkness;
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_DARKNESS.get(), 1f, 1f);
         }
+
+        Object data = instance.modifierData.computeIfAbsent(getIdentifier(), o -> 0);
+
+        if (data instanceof Integer i)
+            instance.modifierData.put(getIdentifier(), i + darkness);
 
         return super.onHit(instance, ass);
     }
@@ -95,6 +105,6 @@ public class DeepDarkModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[DeepDarkModifier@" + Integer.toHexString(hashCode()) + "]";
+        return "[DeepDarkModifier@" + Integer.toHexString(hashCode()) + "] (sculkDarkness: " + sculkDarkness + " / otherDarkness: " + otherDarkness + ")";
     }
 }

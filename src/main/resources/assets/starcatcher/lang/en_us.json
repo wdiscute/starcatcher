@@ -98,8 +98,8 @@
   "advancements.starcatcher.catch_every_biome.title": "All of you, come here!",
   "advancements.starcatcher.catch_every_biome.description": "Catch a Fish from snowy, warm, cherry, swamp, cave, Nether and End",
 
-  "advancements.starcatcher.catch_mechanical_fish.title": "Clank Clank",
-  "advancements.starcatcher.catch_mechanical_fish.description": "Catch a mechanical Fish",
+  "advancements.starcatcher.clockwork_catch.title": "Clank Clank",
+  "advancements.starcatcher.clockwork_catch.description": "Catch a mechanical Fish",
 
   "advancements.starcatcher.tournament_top_3.title": "Ahhhh almost almost",
   "advancements.starcatcher.tournament_top_3.description": "Finish a Tournament in the top 3",
@@ -121,9 +121,6 @@
 
   "advancements.starcatcher.miss_vesani.title": "How can I catch this fish???",
   "advancements.starcatcher.miss_vesani.description": "Let a very specific fish off the hook",
-
-  "advancements.starcatcher.clockwork_catch.title": "Clockwork Catch",
-  "advancements.starcatcher.clockwork_catch.description": "Catch a create-themed Fish",
 
 
   "gui.starcatcher.star_info.open_in_guide" : "[%s] to open in guide",
@@ -156,8 +153,8 @@
   "stat.starcatcher.starcaught_fish_missed": "Starcatcher - Starcaught Fish Missed",
   "stat.starcatcher.starcaught_treasures": "Starcatcher - Treasures Caught",
 
-  "stat.starcatcher.sticks_spent_fishing": "Starcatcher - Ticks Spent Fishing",
-  "stat.starcatcher.sbait_used": "Starcatcher - Bait Consumed",
+  "stat.starcatcher.ticks_spent_fishing": "Starcatcher - Ticks Spent Fishing",
+  "stat.starcatcher.bait_used": "Starcatcher - Bait Consumed",
 
   "stat.starcatcher.trash_caught": "Starcatcher - Trash Caught",
   "stat.starcatcher.common_caught": "Starcatcher - Common Fish Caught",
@@ -178,7 +175,6 @@
   "emi.starcatcher.entity_entry" : "This entry will always spawn a %s",
 
   "emi.category.starcatcher.fishing" : "Starcatcher's Fishing",
-  "emi.category.starcatcher.smithing" : "Starcatcher's Smithing",
   "emi.category.starcatcher.aquarium" : "Starcatcher's Aquarium",
   "emi.starcatcher.aquarium.type.ground" : "Ground",
   "emi.starcatcher.aquarium.type.decoration" : "Decoration",
@@ -230,17 +226,12 @@
 
 
 
-  "tag.starcatcher.is_overworld" : "Overworld-like",
-  "tag.starcatcher.is_nether" : "Nether-like",
-  "tag.starcatcher.is_end" : "End-like",
-
   "tag.starcatcher.is_beach" : "Beaches",
   "tag.starcatcher.is_birch_forest" : "Birch Forests",
   "tag.starcatcher.is_cherry_grove" : "Cherry Groves",
   "tag.starcatcher.is_crimson_forest" : "Crimson Forest",
   "tag.starcatcher.is_warped_forest" : "Warped Forest",
   "tag.starcatcher.is_cold_lake" : "Cold Lakes",
-  "tag.starcatcher.is_cold_ocean" : "Cold Oceans",
   "tag.starcatcher.is_frozen_ocean" : "Frozen Oceans",
   "tag.starcatcher.is_cold_river" : "Cold Rivers",
   "tag.starcatcher.is_dark_forest" : "Dark Forests",
@@ -264,7 +255,6 @@
   "tag.minecraft.is_forest" : "Forests",
   "tag.minecraft.is_hill" : "Hills",
   "tag.minecraft.is_jungle" : "Jungles",
-  "tag.starcatcher.lush_and_jungle" : "Jungles & Lush Caves",
   "tag.minecraft.is_mountain" : "Mountains",
   "tag.minecraft.is_nether" : "Nether Biomes",
   "tag.minecraft.is_ocean" : "All Oceans",
@@ -281,10 +271,12 @@
   "tag.starcatcher.rods" : "Starcatcher Rods",
   "tag.starcatcher.templates" : "Fishing Rod Templates",
   "tag.starcatcher.bucketable_fishes" : "Starcatcher Bucketable Fishes",
+  "tag.starcatcher.displayable_fishes" : "Displayable Fishes",
   "tag.starcatcher.fishable" : "Fishable",
   "tag.starcatcher.starcaught_fishable" : "Starcaught Fishable",
   "tag.starcatcher.starcaught_fishable_fish" : "Starcaught Fishable Fish",
   "tag.starcatcher.hats" : "Hats",
+  "tag.starcatcher.fish_plaques" : "Fish Plaques",
 
   "tag.starcatcher.common_fishes" : "Common Fishes",
   "tag.starcatcher.uncommon_fishes" : "Uncommon Fishes",
@@ -299,13 +291,11 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Legendary Fishes",
 
 
-  "tag.starcatcher.aquarium_guide_display" : "Aquarium Interactions For The Guide",
   "tag.starcatcher.placeable_in_display" : "Placeable In The Display Block",
   "tag.starcatcher.placeable_in_tackle_box" : "Placeable In Tackle Box",
-  "tag.starcatcher.placeable_in_tackle_box_fish_slot" : "Placeable In Tackle Box Fish Slot",
   "tag.starcatcher.tackle_boxes" : "Tackle Boxes",
+  "tag.starcatcher.tackle_box_boats" : "Tackle Box Boats",
   "tag.starcatcher.tackle_skins" : "Tackle Skins",
-  "tag.starcatcher.trash" : "Trash",
   "tag.starcatcher.worms" : "Worms",
 
   "tag.starcatcher.crabs" : "Crabs",
@@ -314,7 +304,9 @@
 
   "tag.starcatcher.has_radar_layer" : "Has Fish Radar Layer",
   "tag.starcatcher.has_tracker_layer" : "Has Fish Tracker Layer",
+  "tag.starcatcher.has_star_sky" : "Shows Constellations",
   "tag.starcatcher.has_farmland_interaction" : "Has Farmland Interaction",
+  "tag.starcatcher.has_targeted_bait" : "Has Targeted Bait",
 
 
 
@@ -338,6 +330,7 @@
   "sounds.starcatcher.minigame_leaf_appear" : "Leaf sweet-spot appears",
   "sounds.starcatcher.minigame_mushroom_hit" : "Mushroom sweet-spot hit",
   "sounds.starcatcher.minigame_bounce_back" : "Fish bounces back",
+  "sounds.starcatcher.minigame_miss_forgiven" : "Miss forgiven",
   "sounds.starcatcher.minigame_handle_burn" : "Handle burns",
   "sounds.starcatcher.minigame_handle_freeze" : "Handle freezes",
   "sounds.starcatcher.minigame_darkness" : "Darkness creeps in",
@@ -367,7 +360,6 @@
 
   "sounds.starcatcher.biting" : "Fish biting sounds!",
   "sounds.starcatcher.cast" : "Fishing rod cast",
-  "sounds.starcatcher.failed" : "Fishing minigame failed",
   "sounds.starcatcher.missed" : "Fish swam away",
   "sounds.starcatcher.boop" : "Fishing boop",
   "sounds.starcatcher.reel" : "Fishing rod reeled in",
@@ -390,6 +382,8 @@
   "commands.starcatcher.modifier.cleared" : "Cleared the modifiers of %s",
   "commands.starcatcher.modifier.invalid" : "Invalid modifier: %s",
   "commands.starcatcher.modifier.not_found" : "Nobody has the modifier %s",
+  "commands.starcatcher.minigame.disabled" : "Disabled the fishing minigame for %s",
+  "commands.starcatcher.minigame.enabled" : "Enabled the fishing minigame for %s",
   "commands.starcatcher.debug.why.title" : "%s (base chance %s)",
   "commands.starcatcher.debug.why.available" : "Can be caught here with a weight of %s",
   "commands.starcatcher.debug.why.unavailable" : "Can't be caught here",
@@ -401,6 +395,7 @@
   "commands.starcatcher.debug.item.catch_data" : "Changed the catch data of %s",
   "commands.starcatcher.debug.item.tackle_skin" : "Added tackle skin %s to %s",
   "commands.starcatcher.debug.gave_messages" : "Gave %s messages",
+  "commands.starcatcher.debug.gave_items" : "Gave %s items",
   "commands.starcatcher.debug.showcase.placed" : "Placed %s fish",
   "commands.starcatcher.debug.showcase.summoned" : "Summoned %s fish",
   "commands.starcatcher.debug.showcase.no_space" : "Not enough space, there's a block at %s",
@@ -425,9 +420,6 @@
   "commands.starcatcher.config.unknown_key" : "Unknown server config %s",
   "commands.starcatcher.config.invalid_value" : "%s is not a valid value for %s, accepts %s",
 
-  "starcatcher.configuration.swap_slider.type": "Type",
-  "starcatcher.configuration.swap_slider.sliders": "Sliders",
-  "starcatcher.configuration.swap_slider.tooltip": "Swap between sliders and typing values in text fields.\nRight click a slider to reset it to default.",
   "starcatcher.configuration.ui_settings": "UI Moving & Scale",
   "starcatcher.configuration.ui_settings.tooltip": "Position and scale of the ui overlays",
   "starcatcher.configuration.ui_minigame": "Minigame",
@@ -550,7 +542,6 @@
   "starcatcher.configuration.enable_guide_help_pages.tooltip" : "Whether players should see and access the guide help pages",
   "starcatcher.configuration.enable_ftb_team_sharing" : "Enable FTBTeams Sharing",
   "starcatcher.configuration.enable_ftb_team_sharing.tooltip" : "Enables/disables fishes caught being unlocked for all online team members.\nOffline players won't be awarded the entry.",
-  "starcatcher.configuration.enable_seasons" : "Enable Seasons Compatibility",
   "starcatcher.configuration.vanishing_rate_multiplier" : "Global Vanishing Rate Multiplier",
   "starcatcher.configuration.vanishing_rate_multiplier.tooltip" : "Adjusts the vanishing rate, useful if you want to adjust the fishes' difficulty globally.",
   "starcatcher.configuration.moving_speed_multiplier" : "Global Moving Speed Multiplier",
@@ -626,6 +617,9 @@
   "entity.starcatcher.tackle_box_boat" : "Tackle Box Boat",
   "entity.starcatcher.thrown_bait" : "Targeted Bait",
   "entity.starcatcher.bait" : "Bait",
+  "entity.starcatcher.fishing_bob" : "Fishing Bobber",
+  "entity.starcatcher.broken_bottle" : "Broken Bottle",
+  "entity.starcatcher.bottled_letter" : "Bottled Letter",
 
   "gui.starcatcher.bait_out" : "You've run out of bait...",
   "gui.starcatcher.bait_running_low" : "Your bait is running low...",
@@ -683,6 +677,10 @@
 
   "tooltip.modifier.starcatcher.bounce_back": "Prevents the fish from swimming away once by bouncing it back up",
 
+  "tooltip.modifier.starcatcher.rebound": "Hitting a sweet-spot right after a miss gives back the progress you lost",
+
+  "tooltip.modifier.starcatcher.forgive_first_miss": "Your first miss is forgiven and won't ruin a perfect catch",
+
   "tooltip.modifier.starcatcher.boost_throw_speed": "Your bobber will fly REALLY far",
 
   "tooltip.modifier.starcatcher.survives_lava": "Allows for lava-fishing",
@@ -721,40 +719,51 @@
   "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.always": "Perfect catches award a treasure",
   "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.shift": "Perfect catches award treasure on a %s%% chance",
 
+  "tooltip.modifier.starcatcher.treasure_on_distance": "The farther away you catch a fish, the likelier it brings a treasure",
+  "tooltip.modifier.starcatcher.treasure_on_distance.shift": "%s%% chance of a treasure for every block between you and the bobber, up to %s%%",
+
   "tooltip.modifier.starcatcher.spawn_treasure_on_hit_x": "A treasure spawns after %s consecutive hits",
 
   "tooltip.modifier.starcatcher.roll_percentile": "Fish are bigger and heavier",
   "tooltip.modifier.starcatcher.roll_percentile.shift": "Percentile will be rolled an extra %s times, picking the lowest one.",
 
+  "tooltip.modifier.starcatcher.bigger_fish_on_hits": "The more sweet-spots you hit in a row, the bigger the fish",
+  "tooltip.modifier.starcatcher.bigger_fish_on_hits.shift": "Size is rolled an extra time for every %s hits in a row, up to %s times, keeping the biggest",
+
   "tooltip.modifier.starcatcher.hide_catch": "You can no longer see your catch whilst fishing",
 
   "tooltip.modifier.starcatcher.freeze_on_miss": "Missing a sweet-spot will cause your handle to freeze up for a short period",
 
-  "tooltip.modifier.starcatcher.spawn_frozen_sweetspots": "Every so often a frozen sweet-spot might show up",
-
-  "tooltip.modifier.starcatcher.spawn_tnt_sweetspots": "Explosive sweet-spots might show up",
-
-  "tooltip.modifier.starcatcher.spawn_treasure_on_three_hits": "Successfully hitting 3 sweet-spots in a row will summon a treasure chest",
-
-  "tooltip.modifier.starcatcher.slower_moving_sweetspots": "Slows down moving sweet-spots",
+  "tooltip.modifier.starcatcher.freeze_fish_on_miss": "Missing a sweet-spot freezes the fish, stopping it from swimming away for a while",
+  "tooltip.modifier.starcatcher.freeze_fish_on_miss.shift": "Missing a sweet-spot stops the fish from swimming away for %s seconds",
 
   "tooltip.modifier.starcatcher.stop_decay_on_hit": "Prevents the fish from swimming away for a short period after a hit",
-
-  "tooltip.modifier.starcatcher.harder_with_treasure_on_perfect": "The catch will be harder than usual, but a perfect catch awards a treasure",
-
-  "tooltip.modifier.starcatcher.no_flip": "Sweet-spots will no longer flip when hit",
-
-  "tooltip.modifier.starcatcher.slower_vanishing": "Vanishing sweet-spots will take longer to vanish",
 
   "tooltip.modifier.starcatcher.bigger_green_sweetspots": "Green sweet-spots will be slightly bigger",
 
   "tooltip.modifier.starcatcher.add_leaves_spots": "Leaf sweet-spots will appear at random",
 
-  "tooltip.modifier.starcatcher.add_aqua_sweetspot": "An extra aqua sweet-spot is added",
-
-  "tooltip.modifier.starcatcher.add_three_aqua_sweetspot": "Three extra aqua sweet-spots are added",
-
   "tooltip.modifier.starcatcher.flip_every_hit": "Flip every time you hit a sweet-spot",
+
+  "tooltip.modifier.starcatcher.combo": "Every hit in a row speeds up the handle and reels in more, until you miss",
+  "tooltip.modifier.starcatcher.combo.shift": "Every hit in a row speeds up the handle by %s%% and reels in %s%% more, up to %s hits",
+
+  "tooltip.modifier.starcatcher.hot_spot": "A burning sweet-spot reels in a lot more, but sets your handle on fire",
+  "tooltip.modifier.starcatcher.hot_spot.shift": "The burning sweet-spot reels in %sx as much and sets your handle on fire. The fire jumps when hit",
+
+  "tooltip.modifier.starcatcher.last_stand": "Hits reel in more while the fish is about to escape",
+  "tooltip.modifier.starcatcher.last_stand.shift": "Below %s%% progress, hits reel in %sx as much",
+
+  "tooltip.modifier.starcatcher.flip_sweetspots_on_miss": "Missing may flip the direction of moving sweet-spots",
+  "tooltip.modifier.starcatcher.move_sweetspots_on_miss": "Missing moves every sweet-spot somewhere else",
+  "tooltip.modifier.starcatcher.spawn_sweetspots": "Extra sweet-spots will appear at random",
+  "tooltip.modifier.starcatcher.spawn_treasure": "Hitting a sweet-spot may summon a treasure",
+  "tooltip.modifier.starcatcher.teleport": "Hits teleport your handle to the marked spot, misses teleport it at random",
+  "tooltip.modifier.starcatcher.multi_layer": "Sweet-spots are spread across multiple layers",
+  "tooltip.modifier.starcatcher.pull_down": "The fishing rod and progress bar are upside down",
+  "tooltip.modifier.starcatcher.kimbe_marker": "Marks where your last hit or miss landed",
+  "tooltip.modifier.starcatcher.disable_hit_sounds": "Hits no longer make a sound",
+  "tooltip.modifier.starcatcher.disable_miss_sounds": "Misses no longer make a sound",
 
   "tooltip.modifier.number.1": "One",
   "tooltip.modifier.number.2": "Two",
@@ -795,6 +804,14 @@
   "tooltip.modifier.starcatcher.adjust_lure_time.shift.max_ticks": "Adjusts maximum ticks to fish by %s%%",
   "tooltip.modifier.starcatcher.adjust_lure_time.shift.random": "Adjusts the chance of biting every tick by %s%%",
 
+  "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak": "Perfect catches in a row make fish bite faster",
+  "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak.shift": "Every perfect catch in a row decreases lure time by %s%%, up to %s%%",
+
+  "tooltip.modifier.starcatcher.storm_chaser.rain": "Fish bite faster in the rain",
+  "tooltip.modifier.starcatcher.storm_chaser.rain.shift": "Adjusts lure time by %s%% in the rain",
+  "tooltip.modifier.starcatcher.storm_chaser.thunder": "Perfect catches bring a treasure in thunderstorms",
+  "tooltip.modifier.starcatcher.storm_chaser.thunder.shift": "Perfect catches in thunderstorms bring a treasure on a %s%% chance",
+
   "tooltip.modifier.starcatcher.increase_chance": "You're more likely to catch a %s",
   "tooltip.modifier.starcatcher.increase_chance.shift": "Increases the weight of catching a %s by %s",
   "tooltip.modifier.starcatcher.fish_of_the_day": "The fish of the day is more likely to bite and to be golden",
@@ -816,6 +833,9 @@
   "tooltip.modifier.starcatcher.adjust_hp.decrease": "Fish will be easier to reel in",
   "tooltip.modifier.starcatcher.adjust_hp.shift": "Adjusts the hp of fish by %s%%",
 
+  "tooltip.modifier.starcatcher.familiar_fish": "The more you catch a fish, the easier it gets to reel in",
+  "tooltip.modifier.starcatcher.familiar_fish.shift": "Each time you catch a fish, it swims away slower and its miss penalty drops by %s%%, up to %s%%",
+
   "tooltip.modifier.starcatcher.vanilla_fishing_loot": "Restores vanilla fishing loot",
   "tooltip.modifier.starcatcher.skip_minigame": "Skips the minigame",
   "tooltip.modifier.starcatcher.skip_minigame_if_trigger_found": "Skips the minigame when paired with the right tackle",
@@ -828,7 +848,7 @@
 
   "tooltip.modifier.starcatcher.luck_attribute": "The luckier you are, the more likely a golden fish is to bite",
 
-  "tooltip.modifier.starcatcher.burn_on_miss": "Missing will cause your handle to light on fire",
+  "tooltip.modifier.starcatcher.burn_on_miss": "Missing sets your handle and a sweet-spot on fire",
   "tooltip.modifier.starcatcher.mycelium": "Missing or hitting anything but a leg grows mycelium on your handle, slowing it down. Hitting legs removes it",
 
   "tooltip.modifier.starcatcher.deep_dark": "Hitting sweet-spots will consume you in darkness",
@@ -850,18 +870,19 @@
 
   "tooltip.modifier.starcatcher.force_fish_entity": "If available, will catch the live fish instead",
 
-  "tooltip.modifier.starcatcher.guarantee_new_fish_always": "If available, an undiscovered fish will bite",
-  "tooltip.modifier.starcatcher.guarantee_new_fish_half": "An undiscovered fish is more likely to bite",
-
   "tooltip.modifier.starcatcher.extra_base_catch": "%s extra fish will come alongside your catch",
   "tooltip.modifier.starcatcher.extra_base_catch.perfect": "%s extra fish will come alongside perfect catches",
-  "tooltip.modifier.starcatcher.extra_base_catch.1": "One",
+
+  "tooltip.modifier.starcatcher.fish_messages": "You may fish up messages written by other players",
+  "tooltip.modifier.starcatcher.ftb_teams_share": "Your catches are also unlocked for your online teammates",
+  "tooltip.modifier.starcatcher.little_joys": "Fish bite right away on Little Joys fishing spots, with extra loot",
+  "tooltip.modifier.starcatcher.quality_food": "Your catches can have a quality",
+  "tooltip.modifier.starcatcher.empty": "Does nothing",
 
   "tooltip.tackle.starcatcher.kimbe": "Kimbe",
   "tooltip.tackle.starcatcher.clear": "Clear",
   "tooltip.tackle.starcatcher.colorful": "Colorful",
   "tooltip.tackle.starcatcher.pearl": "Pearl",
-  "tooltip.tackle.starcatcher.base": "Simple",
   "tooltip.tackle.starcatcher.frog": "Frog",
   "tooltip.tackle.starcatcher.king": "King",
   "tooltip.tackle.starcatcher.valley": "Valley",
@@ -878,7 +899,6 @@
   "item.starcatcher.amethyst_hook": "Amethyst Hook",
   "item.starcatcher.stone_hook": "Stone Hook",
   "item.starcatcher.split_hook": "Split Hook",
-  "item.starcatcher.stabilizing_hook": "Stabilizing Hook",
   "item.starcatcher.heavy_hook": "Heavy Hook",
   "item.starcatcher.vanilla_hook": "Vanilla-flavoured Hook",
   "item.starcatcher.copper_hook": "Copper Hook",
@@ -899,7 +919,6 @@
   "item.starcatcher.steady_bobber": "Steady Bobber",
   "item.starcatcher.leaf_bobber": "Leafy Bobber",
   "item.starcatcher.clear_bobber": "Clear Bobber",
-  "item.starcatcher.deep_dark_bobber": "Deep Dark Bobber",
   "item.starcatcher.vanilla_bobber": "Vanilla-flavoured Bobber",
   "item.starcatcher.slimey_bobber": "Slimey Bobber",
   "item.starcatcher.glowing_bobber": "Glowing Bobber",
@@ -925,7 +944,6 @@
   "item.starcatcher.legendary_bait": "Legendary Bait",
 
 
-  "tooltip.starcatcher.templates": "Cosmetic Template:",
   "tooltip.starcatcher.tackle": "Tackle Skin:",
 
   "item.starcatcher.kimbe_smithing_template": "Kimbe Tackle Smithing Template",
@@ -954,14 +972,11 @@
 
   "item.starcatcher.missingno": "???",
   "item.starcatcher.unknown_fish": "Unknown Fish",
-  "tooltips.starcatcher.unknown_fish.0": "template fish used in the minigame for entries which hide the item being fished",
 
 
 
 
 
-  "container.starcatcher.tackle_box.itemCount" : "%s x%s",
-  "container.starcatcher.tackle_box.more" : "and %s more...",
   "container.starcatcher.tackle_box.full" : "This tackle box can not hold any more fish!",
 
   "block.starcatcher.tackle_box" : "Tackle Box",
@@ -1008,7 +1023,6 @@
   "gui.starcatcher.fish_crate.close" : "%s fish, click to close",
 
   "block.starcatcher.aquarium" : "Aquarium",
-  "block.starcatcher.aquarium.dead_fish" : "Dead fish don't go in an aquarium...",
   "block.starcatcher.aquarium.needs_ground" : "The aquarium needs a ground block to place this...",
   "block.starcatcher.aquarium.full" : "The fish would feel too cramped in there..,",
 
@@ -1033,7 +1047,6 @@
   "tooltip.starcatcher.fish_radar.0": "A handy radar which displays the fishes",
   "tooltip.starcatcher.fish_radar.1": "around the area in a totally futuristic way.",
 
-  "item.starcatcher.pearl" : "Pearl",
   "block.starcatcher.pearl" : "Pearl",
   "tooltip.starcatcher.pearl.0" : "A beautiful pearl obtained from a clam.",
 
@@ -1041,17 +1054,9 @@
   "tooltip.starcatcher.fish_bones.0" : "Some fish bones. All that",
   "tooltip.starcatcher.fish_bones.1" : "remains of a once happy fish.",
 
-  "item.starcatcher.waterlogged_satchel" : "Waterlogged Satchel",
-  "tooltip.starcatcher.waterlogged_satchel.0" : "A satchel containing many secrets",
-  "tooltip.starcatcher.waterlogged_satchel.1" : "from the waters underneath.",
-
   "item.starcatcher.treasure" : "Treasure",
   "tooltip.starcatcher.treasure.0" : "A shiny treasure fished by a skilled angler.",
   "tooltip.starcatcher.treasure.1" : "What could be hiding inside?",
-
-  "item.starcatcher.scalding_treasure" : "Scalding Treasure",
-  "tooltip.starcatcher.scalding_treasure.0" : "A treasure fished directly from the scalding",
-  "tooltip.starcatcher.scalding_treasure.1" : "lands of the Nether. What's inside?",
 
   "block.starcatcher.trophy_copper" : "Copper Trophy",
   "block.starcatcher.trophy_iron" : "Iron Trophy",
@@ -1081,7 +1086,6 @@
   "gui.guide.seasons.spring_autumn" : "Spring & Autumn",
   "gui.guide.seasons.spring_winter" : "Spring & Winter",
   "gui.guide.seasons.summer_autumn" : "Summer & Autumn",
-  "gui.guide.seasons.summer_winter" : "Summer & Winter",
   "gui.guide.seasons.autumn_winter" : "Autumn & Winter",
 
   "gui.guide.seasons.around_spring" : "Around Spring",
@@ -1154,16 +1158,12 @@
   "gui.guide.units.metric" : "Metric (cm & kg)",
   "gui.guide.units.imperial" : "Imperial (in & lb)",
 
-  "gui.guide.units.cheeseburger" : "Cheeseburger",
   "gui.guide.units.cheeseburger.weight" : "Cheeseburgers heavy",
 
-  "gui.guide.units.developer" : "Developer",
   "gui.guide.units.developer.size" : "wds tall",
 
-  "gui.guide.units.banana" : "Banana",
   "gui.guide.units.banana.size" : "Bananas tall",
 
-  "gui.guide.units.duck" : "Average Duck",
   "gui.guide.units.duck.weight" : "Ducks heavy",
 
   "gui.guide.units.fisherman.size" : "it was so big, like %s cm",
@@ -1181,7 +1181,6 @@
 
 
 
-  "gui.guide.not_caught_yet_fish_name" : "-------",
   "gui.guide.not_caught_fish_name" : "???",
   "gui.guide.caught" : "Caught:",
   "gui.guide.not_caught" : "------",
@@ -1204,9 +1203,7 @@
   "gui.guide.entity" : "Can be caught alive when using an Almighty Worm as a bait!",
   "gui.guide.always_entity" : "This fish is more lively than usual!",
 
-  "gui.guide.fishing" : "All about fishing:",
   "gui.guide.index.basics" : "The Basics",
-  "gui.guide.index.sweetspots" : "Sweet-spot Types",
   "gui.guide.index.fish_of_the_day" : "Fish of the Day & Golden Fish",
   "gui.guide.fish_of_the_day.today" : "Fish of the Day:",
   "gui.guide.fish_of_the_day.none" : "No star glows tonight...",
@@ -1223,7 +1220,6 @@
   "gui.guide.index.messages" : "Messages-in-a-bottle & secrets",
   "gui.guide.index.selling_bin" : "Selling Your Fishes!",
   "gui.guide.index.aquarium" : "Aquariums",
-  "gui.guide.index.display" : "Display & Fish Reviving",
   "gui.guide.index.stats_leaderboard" : "Stats & Leaderboard",
   "gui.guide.index.trophies_wiki" : "Trophies & Wiki",
 
@@ -1739,24 +1735,15 @@
   "gui.guide.hover.caught_limit" : "Caught Limit: %s",
 
   "gui.guide.dimension" : "Dimension: ",
-  "gui.guide.dimension_tags" : "Dimension Tags: ",
-  "gui.guide.dimensions" : "Dimensions: ",
   "gui.guide.dimension.empty" : "[No Dimensions]",
   "gui.guide.biome" : "Biome: ",
   "gui.guide.biome_tags" : "Biome Tags: ",
-  "gui.guide.biomes" : "Biomes: ",
   "gui.guide.biomes.empty" : "[No Biomes]",
   "gui.guide.blacklisted_biomes" : "Blacklisted Biomes: ",
   "gui.guide.blacklisted_biome_tags" : "Blacklisted Biome Tags: ",
-  "gui.guide.blacklisted_dimensions" : "Blacklisted Dimensions: ",
   "gui.guide.bait.prefer" : "Prefers: ",
   "gui.guide.bait.require" : "Requires: ",
   "gui.guide.weather" : "Weather: ",
-  "gui.guide.raining" : "Raining",
-  "gui.guide.thundering" : "Thundering",
-  "gui.guide.clear_chance" : "Clear weather chance added: %s",
-  "gui.guide.rain_chance" : "Raining chance added: %s",
-  "gui.guide.thunder_chance" : "Thunderstorm chance added: %s",
   "gui.guide.daytime" : "Daytime: ",
   "gui.guide.moon_phase" : "Moon Phase: ",
   "gui.guide.luck" : "Luck: ",
@@ -1776,7 +1763,6 @@
   "gui.guide.caught_limit" : "Caught Limit: ",
   "gui.guide.caught_limit.caught" : "Already Caught",
   "gui.guide.caught_limit.not_caught" : "Not Caught",
-  "gui.guide.rarity_count.caught" : "Caught: ",
   "gui.guide.caught_fish" : "Requires: ",
   "gui.guide.fluid" : "Fluid: ",
   "gui.guide.chance" : "%s Chance",
@@ -1797,9 +1783,7 @@
   "gui.guide.midnight" : "Midnight",
   "gui.guide.below" : "Below %s",
   "gui.guide.above" : "Above %s",
-  "gui.guide.around" : "Around %s",
   "gui.guide.between" : "Between %s and %s",
-  "gui.guide.no_restriction" : "-------",
   "gui.guide.rarity_count.single" : "%s fishes",
   "gui.guide.bait_chance_added" : "Weight added by bait:",
   "gui.guide.rarity_count.all" : "All %s fishes",
@@ -2430,11 +2414,6 @@
   "tooltip.starcatcher.broken_bottle.0" : "A broken bottle reminiscing the times it was unbroken.",
   "tooltip.starcatcher.broken_bottle.1" : "Some things never go back to the way they were before.",
 
-  "item.starcatcher.secret_note" : "Secret Note",
-  "tooltip.starcatcher.secret_note.0" : "An old secret note almost lost to time.",
-  "tooltip.starcatcher.secret_note.1" : "Holding nothing more than the thoughts of",
-  "tooltip.starcatcher.secret_note.2" : "those probably not amongst us anymore.",
-
   "item.starcatcher.settings" : "Settings",
 
   "item.starcatcher.starcaught_fish" : "Starcaught Fish",
@@ -2449,7 +2428,6 @@
   "tooltip.starcatcher.starcaught_bucket.name" : "Bucket of %s",
 
   "item.starcatcher.starcaught_lava_bucket" : "Starcaught Lava Bucket",
-  "tooltip.starcatcher.starcaught_lava_bucket.name" : "Bucket of %s",
 
   "tooltip.starcatcher.starcaught_bucket.creative.0" : "[CREATIVE MODE] This bucket will always spawn a CERBERAY. To get the corresponding [Bucket of X] you must catch it through normal means using a bucket as bait.",
   "tooltip.starcatcher.starcaught_bucket.creative.1" : "If you wish to summon the fish entity, you can right click on the ground with the fish item in creative mode.",
@@ -2838,10 +2816,6 @@
   "item.starcatcher.sea_bass" : "Sea Bass",
   "tooltip.starcatcher.sea_bass.0" : "A sea bass!",
   "tooltip.starcatcher.sea_bass.1" : "No, wait—it's at least a C+!",
-
-  "item.starcatcher.waterlogged_bottle" : "Waterlogged Bottle",
-  "tooltip.starcatcher.waterlogged_bottle.0" : "A bottle thrown into the ocean many moons ago.",
-  "tooltip.starcatcher.waterlogged_bottle.1" : "Whatever it once held is long gone by now.",
 
   "item.starcatcher.bigeye_tuna" : "Bigeye Tuna",
   "tooltip.starcatcher.bigeye_tuna.0" : "A big heavy fish known for its big eye.",

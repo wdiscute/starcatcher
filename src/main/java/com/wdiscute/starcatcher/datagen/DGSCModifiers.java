@@ -56,7 +56,8 @@ public class DGSCModifiers
     public static void addItemModifiers(DataMapProvider.Builder<List<Modifier>, Item> modifiers)
     {
         modifiers.add(SCItems.SLIMEY_BOBBER, List.of(
-                new BounceBackModifier("")
+                new BounceBackModifier(""),
+                new ReboundModifier("")
         ), false);
 
         modifiers.add(SCItems.CLEAR_BOBBER, List.of(
@@ -123,7 +124,7 @@ public class DGSCModifiers
 
         modifiers.add(SCItems.ECHOING_HOOK, List.of(
                 new NewCatchIncreaseModifier(15, ""),
-                new DeepDarkModifier("")
+                new DeepDarkModifier(10, 10, "")
         ), false);
 
         modifiers.add(SCItems.AMETHYST_HOOK, List.of(
@@ -242,7 +243,7 @@ public class DGSCModifiers
         //hats
         modifiers.add(SCBlocks.FISHERMAN_HAT_CYAN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustDecayRateModifier(0.6f, "")
+                        new FasterLureOnPerfectStreakModifier(0.05f, 0.5f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PURPLE.asItem().builtInRegistryHolder(),
@@ -252,12 +253,12 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_MAGENTA.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustBaseHandleSpeedModifier(1.25f, "")
+                        new ComboModifier(0.05f, 0.1f, 10, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PINK.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustPenaltyModifier(0.4f, "")
+                        new ForgiveFirstMissModifier("")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BLACK.asItem().builtInRegistryHolder(),
@@ -288,10 +289,7 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_GREEN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new RestrictedRaritiesModifier(List.of(Rarity.EPIC, Rarity.LEGENDARY), ""),
-                        new AdjustHPModifier(0.5f, ""),
-                        new ExtraExpBasedOnPerformanceModifier(""),
-                        new AdjustDecayRateModifier(1.5f, "")
+                        new FamiliarFishModifier(0.01f, 0.25f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIME.asItem().builtInRegistryHolder(),
@@ -307,12 +305,14 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_WHITE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new RollPercentileModifier(2, "")
+                        new BiggerFishOnHitsModifier(3, 5, ""),
+                        new ExtraExpBasedOnPerformanceModifier("")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BROWN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new BoostThrowSpeedModifier(2.5f, "")
+                        new BoostThrowSpeedModifier(2.5f, ""),
+                        new TreasureOnDistanceModifier(0.005f, 0.4f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_YELLOW.asItem().builtInRegistryHolder(),
@@ -325,27 +325,23 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_RED.asItem().builtInRegistryHolder(),
                 List.of(
-                        new IgnoreDaytimeRestrictionsModifier(0.5f, ""),
-                        new FlipEveryHitModifier("")
+                        new HotSpotModifier(2, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BLUE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new IgnoreWeatherRestrictionsModifier(0.5f, ""),
-                        new FlipEveryHitModifier(""),
-                        new AdjustBaseHandleSpeedModifier(0.75f, "")
+                        new StormChaserModifier(0.6f, 1, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIGHT_BLUE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustLureTimeModifier(1.4f, 1.4f, 1.4f, ""),
-                        new AddBasicSweetSpotModifier(Difficulty.SweetSpot.DRIPSTONE, "tooltip.modifier.starcatcher.dripstone_bobber"),
-                        new FreezeOnMissModifier(40, 10, "")
+                        new FreezeFishOnMissModifier(100, ""),
+                        new AdjustPenaltyModifier(0.75f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_ORANGE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AddBasicSweetSpotModifier(Difficulty.SweetSpot.GLOWING, "tooltip.modifier.starcatcher.glowing_bobber")
+                        new LastStandModifier(0.2f, 2, "")
                 ), false);
     }
 

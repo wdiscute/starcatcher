@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -81,6 +82,12 @@ public abstract class AbstractCatchModifier implements Modifier
     public boolean forceSkipMinigame(FishingBobEntity fbe)
     {
         return false;
+    }
+
+    //extra minigame modifiers for this catch only
+    public List<AbstractMinigameModifier> addToMinigame(FishingBobEntity fbe)
+    {
+        return List.of();
     }
 
     public boolean shouldStopFishing(FishingBobEntity fbe)

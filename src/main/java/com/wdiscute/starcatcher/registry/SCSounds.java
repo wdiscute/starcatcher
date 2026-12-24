@@ -51,6 +51,7 @@ public interface SCSounds
     Supplier<SoundEvent> MINIGAME_LEAF_APPEAR = registerSoundEvent("minigame_leaf_appear");
     Supplier<SoundEvent> MINIGAME_MUSHROOM_HIT = registerSoundEvent("minigame_mushroom_hit");
     Supplier<SoundEvent> MINIGAME_BOUNCE_BACK = registerSoundEvent("minigame_bounce_back");
+    Supplier<SoundEvent> MINIGAME_MISS_FORGIVEN = registerSoundEvent("minigame_miss_forgiven");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN = registerSoundEvent("minigame_handle_burn");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN_SHOOT = registerSoundEvent("minigame_handle_burn_shoot");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN_EXTINGUISH = registerSoundEvent("minigame_handle_burn_extinguish");
