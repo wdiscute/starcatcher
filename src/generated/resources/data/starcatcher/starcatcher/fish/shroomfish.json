@@ -14,6 +14,10 @@
     "missPenalty": 40,
     "modifiers": [
       {
+        "type": "starcatcher:mycelium_particles",
+        "chance_per_tick": 0.02
+      },
+      {
         "type": "starcatcher:spawn_sweetspots",
         "chance": 0.5,
         "cooldown": 40,

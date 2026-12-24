@@ -858,6 +858,10 @@
 
   "tooltip.modifier.starcatcher.deep_dark": "Hitting sweet-spots will consume you in darkness",
   "tooltip.modifier.starcatcher.falling_cherry_leaves": "Cherry leaves fall around the minigame",
+  "tooltip.modifier.starcatcher.falling_spores": "Spore blossom particles fall around the minigame",
+  "tooltip.modifier.starcatcher.falling_snow": "Snow falls around the minigame while it's snowing",
+  "tooltip.modifier.starcatcher.fireflies": "Fireflies fly around the minigame at night",
+  "tooltip.modifier.starcatcher.mycelium_particles": "Mycelium particles rarely float around the minigame",
 
   "tooltip.modifier.starcatcher.ignore_daytime_restrictions": "Ignores fishing daytime restrictions",
   "tooltip.modifier.starcatcher.ignore_daytime_restrictions.maybe": "Fishing daytime restrictions will sometimes be bypassed",

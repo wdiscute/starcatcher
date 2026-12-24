@@ -269,5 +269,9 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("last_stand"), LastStandModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("extra_starting_progress"), ExtraStartingProgressModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("falling_cherry_leaves"), FallingCherryLeavesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("falling_spores"), FallingSporesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("falling_snow"), FallingSnowModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("fireflies"), FirefliesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("mycelium_particles"), MyceliumParticlesModifier.CODEC);
     }
 }

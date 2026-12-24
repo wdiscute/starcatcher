@@ -14,6 +14,10 @@
     "missPenalty": 5,
     "modifiers": [
       {
+        "type": "starcatcher:falling_snow",
+        "chance_per_tick": 0.2
+      },
+      {
         "type": "starcatcher:freeze_on_miss",
         "length": 40,
         "rampTime": 10

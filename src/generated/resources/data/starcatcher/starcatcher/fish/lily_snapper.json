@@ -12,7 +12,12 @@
     "decay": 1.0,
     "hp": 200,
     "missPenalty": 20,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:fireflies",
+        "chance_per_tick": 0.06
+      }
+    ],
     "speed": 11,
     "sweetspots": [
       {

@@ -12,7 +12,12 @@
     "decay": 1.0,
     "hp": 160,
     "missPenalty": 20,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:falling_spores",
+        "chance_per_tick": 0.03
+      }
+    ],
     "speed": 10,
     "sweetspots": [
       {

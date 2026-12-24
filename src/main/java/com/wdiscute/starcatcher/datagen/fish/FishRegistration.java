@@ -8,6 +8,10 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.BurnOnMissModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingCherryLeavesModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingSnowModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingSporesModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FirefliesModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.MyceliumParticlesModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.TeleportModifier;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -102,6 +106,19 @@ public final class FishRegistration
 
         if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.CHERRY_GROVES)))
             return fp.withDifficulty(fp.dif().addModifier(new FallingCherryLeavesModifier(0.1f, "")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.LUSH_CAVES)))
+            return fp.withDifficulty(fp.dif().addModifier(new FallingSporesModifier(0.03f, "")));
+
+        List<BiomeRestriction> coldBiomes = List.of(BiomeRestriction.COLD_LAKES, BiomeRestriction.COLD_RIVERS, BiomeRestriction.ICE_SPIKES, BiomeRestriction.FROZEN_OCEAN);
+        if (fp.restrictions().stream().anyMatch(coldBiomes::contains))
+            return fp.withDifficulty(fp.dif().addModifier(new FallingSnowModifier(0.2f, "")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.SWAMPS)))
+            return fp.withDifficulty(fp.dif().addModifier(new FirefliesModifier(0.06f, "")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.MUSHROOM_FIELDS)))
+            return fp.withDifficulty(fp.dif().addModifier(new MyceliumParticlesModifier(0.02f, "")));
 
         return fp;
     }
