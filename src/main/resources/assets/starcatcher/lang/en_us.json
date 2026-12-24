@@ -63,7 +63,7 @@
   "advancements.starcatcher.catch_golden_fish.description": "Catch a Golden Fish",
 
   "advancements.starcatcher.wear_hat.title": "Fancy! But in a fishy way.",
-  "advancements.starcatcher.wear_hat.description": "Wear a Fisherman Hat",
+  "advancements.starcatcher.wear_hat.description": "Wear a Fisherman's Hat",
 
   "advancements.starcatcher.obtain_rod_skin.title": "Now we're talking!",
   "advancements.starcatcher.obtain_rod_skin.description": "Obtain a Rod Skin Smithing Template",
@@ -203,7 +203,7 @@
 
   "emi.info.starcatcher.pearl_template.0" : "This template may be found rarely when collecting pearls from clams.",
 
-  "emi.info.starcatcher.hat.0" : "Fisherman's hats may be found rarely inside Shipwrecks's chests.",
+  "emi.info.starcatcher.hat.0" : "Fisherman's hats may be found rarely inside shipwreck chests.",
 
   "emi.info.starcatcher.aquarium.0" : "Aquariums can be decorated by interacting with different blocks and items.",
   "emi.info.starcatcher.aquarium.1" : "Place blocks as the ground, then add decorations like corals, kelp, seagrass, sea pickles, boats and more. Hold shift and right click with an empty hand to remove them.",
@@ -212,7 +212,7 @@
 
   "starcatcher.tip.legendary_fish" : "Most legendary fish love legendary bait!",
   "starcatcher.tip.too_hard" : "A fish feels too hard? Better rethink which Bobber & Hook you're using!",
-  "starcatcher.tip.fisherman_hat" : "Fisherman Hats can be found rarely inside shipwrecks.",
+  "starcatcher.tip.fisherman_hat" : "Fisherman's Hats can be found rarely inside shipwrecks.",
   "starcatcher.tip.templates" : "Fishing templates can be used to modify the look of your rod!",
   "starcatcher.tip.tackle_box" : "Lots of fishes filling up your inventory? Better place them in a tackle box!",
   "starcatcher.tip.secret_messages" : "Secret messages may sometimes be fished up! Who knows what stories they might tell...",
@@ -436,7 +436,7 @@
   "commands.starcatcher.config.invalid_value" : "%s is not a valid value for %s, accepts %s",
 
   "starcatcher.configuration.ui_settings": "UI Moving & Scale",
-  "starcatcher.configuration.ui_settings.tooltip": "Position and scale of the ui overlays",
+  "starcatcher.configuration.ui_settings.tooltip": "Position and scale of the UI overlays",
   "starcatcher.configuration.ui_minigame": "Minigame",
   "starcatcher.configuration.ui_tournament": "Tournament",
   "starcatcher.configuration.ui_radar": "Radar",
@@ -516,7 +516,7 @@
   "starcatcher.configuration.size_unit.tooltip" : "Unit used to show fish size",
   "starcatcher.configuration.weight_unit" : "Weight Unit",
   "starcatcher.configuration.weight_unit.tooltip" : "Unit used to show fish weight",
-  "starcatcher.configuration.sort" : "Guide Sort order",
+  "starcatcher.configuration.sort" : "Guide Sort Order",
   "starcatcher.configuration.sort.tooltip" : "Order of the fish entries in the guide",
   "starcatcher.configuration.show_golden_in_guide" : "Show Golden Fish in Guide",
   "starcatcher.configuration.show_golden_in_guide.tooltip" : "Shows fish in the guide index and entries as golden once a golden one has been caught",
@@ -526,7 +526,7 @@
   "starcatcher.configuration.enable_villager_sounds.tooltip" : "Controls whether villager sounds for winning and losing the minigame should play. Does not affect tackle skins with custom sounds.",
   "starcatcher.configuration.enable_hit_sounds" : "Sweet-spot Hit Sounds",
   "starcatcher.configuration.enable_hit_sounds.tooltip" : "Should sweet-spots play the hit sounds",
-  "starcatcher.configuration.enable_miss_sound" : "Minigame miss Sound",
+  "starcatcher.configuration.enable_miss_sound" : "Minigame Miss Sound",
   "starcatcher.configuration.enable_miss_sound.tooltip" : "Should missing a sweet-spot play the miss sound",
   "starcatcher.configuration.show_caught_fish_overlay" : "Show Caught Fish Overlay",
   "starcatcher.configuration.show_caught_fish_overlay.tooltip" : "Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish",
@@ -541,7 +541,7 @@
   "starcatcher.configuration.remove_notif_on_hover" : "Remove New Fish Notif on Hover",
   "starcatcher.configuration.remove_notif_on_hover.tooltip" : "If enabled the new fish notifications will be removed when hovering on the index, instead of only when visiting the specific fish entry",
   "starcatcher.configuration.overlay_update_frequency" : "Overlay Update Frequency",
-  "starcatcher.configuration.overlay_update_frequency.tooltip" : "How many MS to wait before refreshing starcatcher's ui overlays (not in minigame)",
+  "starcatcher.configuration.overlay_update_frequency.tooltip" : "How many MS to wait before refreshing Starcatcher's UI overlays (not in minigame)",
 
   "starcatcher.configuration.give_guide" : "Give Guide",
   "starcatcher.configuration.give_guide.tooltip" : "Award guide when joining the world/server once per player",
@@ -550,7 +550,7 @@
   "starcatcher.configuration.disable_vanilla_rod" : "Disable Vanilla Rod",
   "starcatcher.configuration.disable_vanilla_rod.tooltip" : "Disables the vanilla rod, it can still be used for crafting",
   "starcatcher.configuration.enable_worms" : "Worms From Bonemealing Farmland",
-  "starcatcher.configuration.enable_worms.tooltip" : "Enables/disables the ability to bonemeal block for worms.",
+  "starcatcher.configuration.enable_worms.tooltip" : "Enables/disables the ability to bonemeal farmland for worms.",
   "starcatcher.configuration.enable_minigame" : "Enable Fishing Minigame",
   "starcatcher.configuration.enable_minigame.tooltip" : "Enables/disables the fishing minigame",
   "starcatcher.configuration.enable_guide_help_pages" : "Enable Guide Help",
@@ -571,7 +571,7 @@
   "starcatcher.configuration.handle_speed_multiplier.tooltip" : "Adjusts the handle speed, useful if you want to adjust the fishes' difficulty globally.",
   "starcatcher.configuration.hide_entries_until_found" : "Hide Guide Entries Until Found",
   "starcatcher.configuration.hide_entries_until_found.tooltip" : "Hides entries in the guide book until one has been caught.",
-  "starcatcher.configuration.save_data_to_items" : "Size, Weight, Rarity & Golden NBT saving",
+  "starcatcher.configuration.save_data_to_items" : "Size, Weight, Rarity & Golden NBT Saving",
   "starcatcher.configuration.save_data_to_items.tooltip" : "If enabled the size, weight, percentile, rarity & golden values will be saved to the item for displaying",
   "starcatcher.configuration.single_golden_catch" : "Golden Fish Single Catch Only",
   "starcatcher.configuration.single_golden_catch.tooltip" : "If enabled each golden fish can only be caught once per player. If disabled golden fish can be caught again.",
@@ -583,7 +583,7 @@
   "starcatcher.configuration.base_chance_per_second" : "Base %% Chance To Bite Per Second",
   "starcatcher.configuration.base_chance_per_second.tooltip" : "Chance of a bite every second between the minimum and maximum ticks",
   "starcatcher.configuration.restrict_tackle_box_to_tag" : "Restrict Tackle Box To Tag",
-  "starcatcher.configuration.restrict_tackle_box_to_tag.tooltip" : "Restricts items placeable inside the tackle box to #starcatcher:placeable_in_tacle_box",
+  "starcatcher.configuration.restrict_tackle_box_to_tag.tooltip" : "Restricts items placeable inside the tackle box to #starcatcher:placeable_in_tackle_box",
   "starcatcher.configuration.fish_percentile_size_max_scale" : "Fish Model Max Scale",
   "starcatcher.configuration.fish_percentile_size_max_scale.tooltip" : "Controls the maximum scale of the fish model based on the size and weight percentile",
   "starcatcher.configuration.fish_percentile_size_min_scale" : "Fish Model Min Scale",
@@ -730,14 +730,18 @@
   "tooltip.modifier.starcatcher.extra_golden_chance.base": "A golden fish is more likely to bite",
   "tooltip.modifier.starcatcher.extra_golden_chance.base.shift": "A golden fish is %s%% more likely to bite",
 
-  "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch": "Perfect catch may award a treasure",
+  "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch": "Perfect catches may award a treasure",
   "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.always": "Perfect catches award a treasure",
-  "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.shift": "Perfect catches award treasure on a %s%% chance",
+  "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.shift": "Perfect catches award treasure with a %s%% chance",
 
   "tooltip.modifier.starcatcher.treasure_on_distance": "The farther away you catch a fish, the likelier it brings a treasure",
   "tooltip.modifier.starcatcher.treasure_on_distance.shift": "%s%% chance of a treasure for every block between you and the bobber, up to %s%%",
 
   "tooltip.modifier.starcatcher.spawn_treasure_on_hit_x": "A treasure spawns after %s consecutive hits",
+
+  "tooltip.modifier.starcatcher.mora_jai_treasure": "Treasures will always be a Mora Jai",
+  "tooltip.modifier.starcatcher.mora_jai_treasure.maybe": "Treasures may be a Mora Jai",
+  "tooltip.modifier.starcatcher.mora_jai_treasure.shift": "Treasures have a %s%% chance of being a Mora Jai",
 
   "tooltip.modifier.starcatcher.roll_percentile": "Fish are bigger and heavier",
   "tooltip.modifier.starcatcher.roll_percentile.shift": "Percentile will be rolled an extra %s times, picking the lowest one.",
@@ -802,7 +806,7 @@
   "tooltip.modifier.starcatcher.adjust_handle_speed.increase": "Increases the handle's rotation speed",
   "tooltip.modifier.starcatcher.adjust_handle_speed.decrease": "Decreases the handle's rotation speed",
   "tooltip.modifier.starcatcher.adjust_handle_speed.big_decrease": "Tremendously decreases the handle's rotation speed",
-  "tooltip.modifier.starcatcher.adjust_handle_speed.shift": "Adjusts the handle's rotation speed by %s%%",
+  "tooltip.modifier.starcatcher.adjust_handle_speed.shift": "Adjusts the handle's rotation speed to %s%%",
 
   "tooltip.modifier.starcatcher.add_basic_sweetspot": "Adds a sweet-spot",
   "tooltip.modifier.starcatcher.dripstone_bobber": "Adds a Dripstone sweet-spot",
@@ -812,15 +816,15 @@
   "tooltip.modifier.starcatcher.adjust_vanishing_rate.increase": "Increases the vanishing rate of sweet-spots",
   "tooltip.modifier.starcatcher.adjust_vanishing_rate.decrease": "Decreases the vanishing rate of sweet-spots",
   "tooltip.modifier.starcatcher.adjust_vanishing_rate.big_decrease": "Tremendously decreases the vanishing rate of sweet-spots",
-  "tooltip.modifier.starcatcher.adjust_vanishing_rate.shift": "Adjusts the vanishing rate of sweet-spots by %s%%",
+  "tooltip.modifier.starcatcher.adjust_vanishing_rate.shift": "Adjusts the vanishing rate of sweet-spots to %s%%",
 
   "tooltip.modifier.starcatcher.adjust_lure_time.big_increase": "Tremendously increases lure time",
   "tooltip.modifier.starcatcher.adjust_lure_time.increase": "Increases lure time",
   "tooltip.modifier.starcatcher.adjust_lure_time.decrease": "Decreases lure time",
   "tooltip.modifier.starcatcher.adjust_lure_time.big_decrease": "Tremendously decreases lure time",
-  "tooltip.modifier.starcatcher.adjust_lure_time.shift.min_ticks": "Adjusts minimum ticks to fish by %s%%",
-  "tooltip.modifier.starcatcher.adjust_lure_time.shift.max_ticks": "Adjusts maximum ticks to fish by %s%%",
-  "tooltip.modifier.starcatcher.adjust_lure_time.shift.random": "Adjusts the chance of biting every tick by %s%%",
+  "tooltip.modifier.starcatcher.adjust_lure_time.shift.min_ticks": "Adjusts minimum ticks to fish to %s%%",
+  "tooltip.modifier.starcatcher.adjust_lure_time.shift.max_ticks": "Adjusts maximum ticks to fish to %s%%",
+  "tooltip.modifier.starcatcher.adjust_lure_time.shift.random": "Adjusts the chance of biting every tick to %s%% of normal",
 
   "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak": "Perfect catches in a row make fish bite faster",
   "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak.shift": "Every perfect catch in a row decreases lure time by %s%%, up to %s%%",
@@ -832,9 +836,9 @@
   "tooltip.modifier.starcatcher.fishing_frenzy.golden.shift": "Every perfect catch in a frenzy adds %s%% golden chance",
 
   "tooltip.modifier.starcatcher.storm_chaser.rain": "Fish bite faster in the rain",
-  "tooltip.modifier.starcatcher.storm_chaser.rain.shift": "Adjusts lure time by %s%% in the rain",
+  "tooltip.modifier.starcatcher.storm_chaser.rain.shift": "Adjusts lure time to %s%% in the rain",
   "tooltip.modifier.starcatcher.storm_chaser.thunder": "Perfect catches bring a treasure in thunderstorms",
-  "tooltip.modifier.starcatcher.storm_chaser.thunder.shift": "Perfect catches in thunderstorms bring a treasure on a %s%% chance",
+  "tooltip.modifier.starcatcher.storm_chaser.thunder.shift": "Perfect catches in thunderstorms bring a treasure with a %s%% chance",
 
   "tooltip.modifier.starcatcher.increase_chance": "You're more likely to catch a %s",
   "tooltip.modifier.starcatcher.increase_chance.shift": "Increases the weight of catching a %s by %s",
@@ -843,19 +847,19 @@
 
   "tooltip.modifier.starcatcher.adjust_moving_sweetspots.increase": "Increases the speed of moving sweet-spots",
   "tooltip.modifier.starcatcher.adjust_moving_sweetspots.decrease": "Decreases the speed of moving sweet-spots",
-  "tooltip.modifier.starcatcher.adjust_moving_sweetspots.shift": "Adjusts the speed of moving sweet-spots by %s%%",
+  "tooltip.modifier.starcatcher.adjust_moving_sweetspots.shift": "Adjusts the speed of moving sweet-spots to %s%%",
 
   "tooltip.modifier.starcatcher.adjust_decay_rate.increase": "Increases the rate at which fish swim away",
   "tooltip.modifier.starcatcher.adjust_decay_rate.decrease": "Decreases the rate at which fish swim away",
-  "tooltip.modifier.starcatcher.adjust_decay_rate.shift": "Adjusts the rate of decay of fishes by %s%%",
+  "tooltip.modifier.starcatcher.adjust_decay_rate.shift": "Adjusts the rate of decay of fishes to %s%%",
 
   "tooltip.modifier.starcatcher.adjust_penalty_rate.increase": "Increases the penalty for missing sweet-spots",
   "tooltip.modifier.starcatcher.adjust_penalty_rate.decrease": "Decreases the penalty for missing sweet-spots",
-  "tooltip.modifier.starcatcher.adjust_penalty_rate.shift": "Adjusts the penalty of missing sweet-spots by %s%%",
+  "tooltip.modifier.starcatcher.adjust_penalty_rate.shift": "Adjusts the penalty of missing sweet-spots to %s%%",
 
   "tooltip.modifier.starcatcher.adjust_hp.increase": "Fish will be harder to reel in",
   "tooltip.modifier.starcatcher.adjust_hp.decrease": "Fish will be easier to reel in",
-  "tooltip.modifier.starcatcher.adjust_hp.shift": "Adjusts the hp of fish by %s%%",
+  "tooltip.modifier.starcatcher.adjust_hp.shift": "Adjusts the HP of fish to %s%%",
 
   "tooltip.modifier.starcatcher.familiar_fish": "The more you catch a fish, the easier it gets to reel in",
   "tooltip.modifier.starcatcher.familiar_fish.shift": "Each time you catch a fish, it swims away slower and its miss penalty drops by %s%%, up to %s%%",
@@ -872,7 +876,7 @@
   "tooltip.modifier.starcatcher.remove_base_fished_item": "You no longer reel in the fish itself",
   "tooltip.modifier.starcatcher.force_select_fish": "A specific catch is more likely to bite",
   "tooltip.modifier.starcatcher.force_select_fish_from_entry": "A specific catch is more likely to bite",
-  "tooltip.modifier.starcatcher.skip_minigame_if_vanilla_bobber": "Skips minigame if equipped alongsides the Vanilla-flavoured Bobber",
+  "tooltip.modifier.starcatcher.skip_minigame_if_vanilla_bobber": "Skips minigame if equipped alongside the Vanilla-flavored Bobber",
 
 
   "tooltip.modifier.starcatcher.luck_attribute": "The luckier you are, the more likely a golden fish is to bite",
@@ -937,11 +941,11 @@
   "item.starcatcher.stone_hook": "Stone Hook",
   "item.starcatcher.split_hook": "Split Hook",
   "item.starcatcher.heavy_hook": "Heavy Hook",
-  "item.starcatcher.vanilla_hook": "Vanilla-flavoured Hook",
+  "item.starcatcher.vanilla_hook": "Vanilla-flavored Hook",
   "item.starcatcher.copper_hook": "Copper Hook",
   "item.starcatcher.exposed_copper_hook": "Exposed Copper Hook",
   "item.starcatcher.weathered_copper_hook": "Weathered Copper Hook",
-  "item.starcatcher.oxidised_copper_hook": "Oxidised Copper Hook",
+  "item.starcatcher.oxidised_copper_hook": "Oxidized Copper Hook",
   "item.starcatcher.echoing_hook": "Echoing Hook",
   "item.starcatcher.frozen_hook": "Frozen Hook",
   "item.starcatcher.rusty_hook": "Rusty Hook",
@@ -956,7 +960,7 @@
   "item.starcatcher.steady_bobber": "Steady Bobber",
   "item.starcatcher.leaf_bobber": "Leafy Bobber",
   "item.starcatcher.clear_bobber": "Clear Bobber",
-  "item.starcatcher.vanilla_bobber": "Vanilla-flavoured Bobber",
+  "item.starcatcher.vanilla_bobber": "Vanilla-flavored Bobber",
   "item.starcatcher.slimey_bobber": "Slimey Bobber",
   "item.starcatcher.glowing_bobber": "Glowing Bobber",
   "item.starcatcher.golden_bobber": "Golden Bobber",
@@ -1000,7 +1004,7 @@
   "item.starcatcher.azure_crystal_skin_smithing_template": "Azure Crystal Skin Smithing Template",
   "item.starcatcher.bamboo_skin_smithing_template": "Bamboo Skin Smithing Template",
   "item.starcatcher.obsidian_skin_smithing_template": "Obsidian Skin Smithing Template",
-  "item.starcatcher.boner_skin_smithing_template": "Bone Skin Smithing Template",
+  "item.starcatcher.boner_skin_smithing_template": "Boner Skin Smithing Template",
   "item.starcatcher.sky_skin_smithing_template": "Sky Skin Smithing Template",
   "item.starcatcher.lush_glowberry_skin_smithing_template": "Lush Glowberry Skin Smithing Template",
   "item.starcatcher.humble_skin_smithing_template": "Humble Skin Smithing Template",
@@ -1014,7 +1018,7 @@
 
 
 
-  "container.starcatcher.tackle_box.full" : "This tackle box can not hold any more fish!",
+  "container.starcatcher.tackle_box.full" : "This tackle box cannot hold any more fish!",
 
   "block.starcatcher.tackle_box" : "Tackle Box",
   "block.starcatcher.tackle_box_white" : "White Tackle Box",
@@ -1034,15 +1038,15 @@
   "block.starcatcher.tackle_box_cyan" : "Cyan Tackle Box",
   "block.starcatcher.tackle_box_green" : "Green Tackle Box",
 
-  "item.starcatcher.oak_tackle_box_boat" : "Oak Tackle box Boat",
-  "item.starcatcher.dark_oak_tackle_box_boat" : "Dark Oak Tackle box Boat",
-  "item.starcatcher.cherry_tackle_box_boat" : "Cherry Tackle box Boat",
-  "item.starcatcher.bamboo_tackle_box_boat" : "Bamboo Tackle box Raft",
-  "item.starcatcher.spruce_tackle_box_boat" : "Spruce Tackle box Boat",
-  "item.starcatcher.birch_tackle_box_boat" : "Birch Tackle box Boat",
-  "item.starcatcher.mangrove_tackle_box_boat" : "Mangrove Tackle box Boat",
-  "item.starcatcher.acacia_tackle_box_boat" : "Acacia Tackle box Boat",
-  "item.starcatcher.jungle_tackle_box_boat" : "Jungle Tackle box Boat",
+  "item.starcatcher.oak_tackle_box_boat" : "Oak Tackle Box Boat",
+  "item.starcatcher.dark_oak_tackle_box_boat" : "Dark Oak Tackle Box Boat",
+  "item.starcatcher.cherry_tackle_box_boat" : "Cherry Tackle Box Boat",
+  "item.starcatcher.bamboo_tackle_box_boat" : "Bamboo Tackle Box Raft",
+  "item.starcatcher.spruce_tackle_box_boat" : "Spruce Tackle Box Boat",
+  "item.starcatcher.birch_tackle_box_boat" : "Birch Tackle Box Boat",
+  "item.starcatcher.mangrove_tackle_box_boat" : "Mangrove Tackle Box Boat",
+  "item.starcatcher.acacia_tackle_box_boat" : "Acacia Tackle Box Boat",
+  "item.starcatcher.jungle_tackle_box_boat" : "Jungle Tackle Box Boat",
 
   "block.starcatcher.oak_fish_plaque" : "Oak Fish Plaque",
   "block.starcatcher.dark_oak_fish_plaque" : "Dark Oak Fish Plaque",
@@ -1061,7 +1065,7 @@
 
   "block.starcatcher.aquarium" : "Aquarium",
   "block.starcatcher.aquarium.needs_ground" : "The aquarium needs a ground block to place this...",
-  "block.starcatcher.aquarium.full" : "The fish would feel too cramped in there..,",
+  "block.starcatcher.aquarium.full" : "The fish would feel too cramped in there...",
 
   "block.starcatcher.fisherman_hat_black": "Black Fisherman's Hat",
   "block.starcatcher.fisherman_hat_blue": "Blue Fisherman's Hat",
@@ -1094,6 +1098,8 @@
   "item.starcatcher.treasure" : "Treasure",
   "tooltip.starcatcher.treasure.0" : "A shiny treasure fished by a skilled angler.",
   "tooltip.starcatcher.treasure.1" : "What could be hiding inside?",
+
+  "block.starcatcher.mora_jai" : "Mora Jai",
 
   "block.starcatcher.trophy_copper" : "Copper Trophy",
   "block.starcatcher.trophy_iron" : "Iron Trophy",
@@ -1401,8 +1407,8 @@
   "gui.guide.page.3.right.9" : "perfect catches even more.",
   "gui.guide.page.3.right.10" : "",
   "gui.guide.page.3.right.11" : "  Usually fish can only be",
-  "gui.guide.page.3.right.12" : "be caught golden once,",
-  "gui.guide.page.3.right.13" : "however the Fish of the Day,",
+  "gui.guide.page.3.right.12" : "caught golden once,",
+  "gui.guide.page.3.right.13" : "however the Fish of the Day",
   "gui.guide.page.3.right.14" : "can always be golden!",
   "gui.guide.page.3.right.15" : "",
   "gui.guide.page.3.right.16" : "  Golden fish sell for 10x!",
@@ -1460,7 +1466,7 @@
   "gui.guide.page.5.left.9" : "The best an angler can wish",
   "gui.guide.page.5.left.10" : "for is a <sclegendary>Netherite Upgraded</sclegendary>",
   "gui.guide.page.5.left.11" : "rod, boosting your stats,",
-  "gui.guide.page.5.left.12" : "and unlocking for lava",
+  "gui.guide.page.5.left.12" : "and unlocking lava",
   "gui.guide.page.5.left.13" : "fishing, but that will",
   "gui.guide.page.5.left.14" : "take a while to get to.",
   "gui.guide.page.5.left.15" : "",
@@ -1480,7 +1486,7 @@
   "gui.guide.page.5.right.10" : "modifiers which range from",
   "gui.guide.page.5.right.11" : "decreasing lure time,",
   "gui.guide.page.5.right.12" : "to completely changing",
-  "gui.guide.page.5.right.13" : "the fish behaviour!",
+  "gui.guide.page.5.right.13" : "the fish behavior!",
   "gui.guide.page.5.right.14" : "",
   "gui.guide.page.5.right.15" : "  Cosmetics such as",
   "gui.guide.page.5.right.16" : "fishing hats may also",
@@ -1725,7 +1731,7 @@
   "gui.guide.leaderboard.change" : "Click to change",
   "gui.guide.leaderboard.type.unique_caught" : "Unique Caught",
   "gui.guide.leaderboard.type.total_caught" : "Total Caught",
-  "gui.guide.leaderboard.type.angler_score" : "Angler's Score",
+  "gui.guide.leaderboard.type.angler_score" : "Angler Score",
   "gui.guide.leaderboard.type.golden_caught" : "Golden Caught",
   "gui.guide.leaderboard.type.perfect_caught" : "Perfect Caught",
   "gui.guide.leaderboard.type.catch_rate" : "Catch Rate",
@@ -1913,7 +1919,7 @@
   "gui.starcatcher.tournament.entry_cost.free" : "Free entry",
   "gui.starcatcher.tournament.entry_cost.set" : "Left click to set your main-hand item as the entry cost.",
   "gui.starcatcher.tournament.entry_cost.scroll" : "Scroll to change the amount.",
-  "gui.starcatcher.tournament.entry_cost.clear" : "Right-click to remove.",
+  "gui.starcatcher.tournament.entry_cost.clear" : "Right click to remove.",
   "gui.starcatcher.tournament.entry_cost.locked" : "Can't be changed after players sign up.",
   "gui.starcatcher.tournament.cannot_afford" : "You need %sx %s to sign up!",
   "gui.starcatcher.tournament.removed_already_playing" : "%s has started but you were removed from it since you're already in an active tournament.",
@@ -1937,7 +1943,7 @@
   "starcatcher.message.amethyst_hook.5" : "That's what past me thought anyways,",
   "starcatcher.message.amethyst_hook.6" : "if I knew I would accidentally drop my amethyst",
   "starcatcher.message.amethyst_hook.7" : "hook down by the deepslate water lakes,",
-  "starcatcher.message.amethyst_hook.8" : "I would have never went down there.",
+  "starcatcher.message.amethyst_hook.8" : "I would have never gone down there.",
   "starcatcher.message.amethyst_hook.9" : "",
   "starcatcher.message.amethyst_hook.10" : "If anyone finds this letter drifting amid the",
   "starcatcher.message.amethyst_hook.11" : "oceans, you are welcome to take my precious",
@@ -1967,7 +1973,7 @@
 
   "starcatcher.message.lava_proof_2.0" : "",
   "starcatcher.message.lava_proof_2.1" : "If anyone finds this letter, I would like",
-  "starcatcher.message.lava_proof_2.2" : "to apologise about my previous letter.",
+  "starcatcher.message.lava_proof_2.2" : "to apologize about my previous letter.",
   "starcatcher.message.lava_proof_2.3" : "",
   "starcatcher.message.lava_proof_2.4" : "These <sclava>Lava-Proof™</sclava> bottles really work.",
   "starcatcher.message.lava_proof_2.5" : "",
@@ -2014,7 +2020,7 @@
   "starcatcher.message.hopeless.10" : "",
   "starcatcher.message.hopeless.11" : "It really is my fault. How could I be such a",
   "starcatcher.message.hopeless.12" : "fool as to believe an item could possibly",
-  "starcatcher.message.hopeless.13" : "allow you to breath underwater. Unbelievable.",
+  "starcatcher.message.hopeless.13" : "allow you to breathe underwater. Unbelievable.",
   "starcatcher.message.hopeless.14" : "",
   "starcatcher.message.hopeless.15" : "",
   "starcatcher.message.hopeless.sender" : "Gauward",
@@ -2077,7 +2083,7 @@
   "starcatcher.message.cloud_bobber.1" : "",
   "starcatcher.message.cloud_bobber.2" : "Good news, I finally got my hands on a",
   "starcatcher.message.cloud_bobber.3" : "new rod. Bad news, I already lost my",
-  "starcatcher.message.cloud_bobber.4" : "<scrare>Cloud Bobber</scrare>.",
+  "starcatcher.message.cloud_bobber.4" : "<scrare>Cloudy Bobber</scrare>.",
   "starcatcher.message.cloud_bobber.5" : "",
   "starcatcher.message.cloud_bobber.6" : "I'd dug a little pond way up in the",
   "starcatcher.message.cloud_bobber.7" : "clouds, higher than any mountain. Perfect",
@@ -2096,7 +2102,7 @@
   "starcatcher.message.frozen_hook.2" : "Who in their right mind goes fishing in",
   "starcatcher.message.frozen_hook.3" : "the ice spikes during a snowstorm?",
   "starcatcher.message.frozen_hook.4" : "",
-  "starcatcher.message.frozen_hook.5" : "I do, Apparently.",
+  "starcatcher.message.frozen_hook.5" : "I do, apparently.",
   "starcatcher.message.frozen_hook.6" : "",
   "starcatcher.message.frozen_hook.7" : "The cold got so bad my fingers went numb",
   "starcatcher.message.frozen_hook.8" : "and my <scrare>Frozen Hook</scrare> slipped right into",
@@ -2113,8 +2119,8 @@
   "starcatcher.message.echoing_hook.1" : "",
   "starcatcher.message.echoing_hook.2" : "This is the last time, I swear.",
   "starcatcher.message.echoing_hook.3" : "",
-  "starcatcher.message.echoing_hook.4" : "I followed a strange sound into the caves",
-  "starcatcher.message.echoing_hook.5" : ", down to where the sculk grows.",
+  "starcatcher.message.echoing_hook.4" : "I followed a strange sound into the caves,",
+  "starcatcher.message.echoing_hook.5" : "down to where the sculk grows.",
   "starcatcher.message.echoing_hook.6" : "Attached a weird dark shard to my hook",
   "starcatcher.message.echoing_hook.7" : "and in the pitch black it just...",
   "starcatcher.message.echoing_hook.8" : "disappeared. I heard it echo for minutes.",
@@ -2241,7 +2247,7 @@
   "starcatcher.message.pen_pal_1.3" : "My name is Marisol. I live on a tiny",
   "starcatcher.message.pen_pal_1.4" : "island where the water is so warm you",
   "starcatcher.message.pen_pal_1.5" : "could fall asleep floating in it. The",
-  "starcatcher.message.pen_pal_1.6" : "coral here glows every colour you can",
+  "starcatcher.message.pen_pal_1.6" : "coral here glows every color you can",
   "starcatcher.message.pen_pal_1.7" : "think of.",
   "starcatcher.message.pen_pal_1.8" : "",
   "starcatcher.message.pen_pal_1.9" : "It gets lonely sometimes. If this reaches",
@@ -2312,7 +2318,7 @@
   "starcatcher.message.older_anglers_1.6" : "fish taught us to wait.",
   "starcatcher.message.older_anglers_1.7" : "",
   "starcatcher.message.older_anglers_1.8" : "We cast at dawn and dusk, when the water",
-  "starcatcher.message.older_anglers_1.9" : "and the sky are the same colour and it's",
+  "starcatcher.message.older_anglers_1.9" : "and the sky are the same color and it's",
   "starcatcher.message.older_anglers_1.10" : "hard to tell which one you're fishing.",
   "starcatcher.message.older_anglers_1.11" : "",
   "starcatcher.message.older_anglers_1.12" : "Some of us caught stars that way.",
@@ -2336,7 +2342,7 @@
   "starcatcher.message.older_anglers_2.12" : "gone. We cast our lines to the waters",
   "starcatcher.message.older_anglers_2.13" : "and wait. That's all we can do.",
   "starcatcher.message.older_anglers_2.14" : "",
-  "starcatcher.message.older_anglers_2.15" : "In the sky above they star now. Waiting.",
+  "starcatcher.message.older_anglers_2.15" : "In the sky above they stay now. Waiting.",
   "starcatcher.message.older_anglers_2.sender" : "<scolderangler>Older Anglers</scolderangler>",
 
   "starcatcher.message.older_anglers_3.0" : "",
@@ -2379,7 +2385,7 @@
   "starcatcher.message.fish_complaint.1" : "Dear <scplayer></scplayer>,",
   "starcatcher.message.fish_complaint.2" : "",
   "starcatcher.message.fish_complaint.3" : "This is a formal complaint on behalf of",
-  "starcatcher.message.fish_complaint.4" : "every fish in every ocean, river, lake",
+  "starcatcher.message.fish_complaint.4" : "every fish in every ocean, river, lake,",
   "starcatcher.message.fish_complaint.5" : "nether, end, and even the skies.",
   "starcatcher.message.fish_complaint.6" : "",
   "starcatcher.message.fish_complaint.7" : "You have caught five hundred of us.",
@@ -2429,7 +2435,7 @@
 
 
   "item.starcatcher.letter" : "Letter",
-  "tooltip.starcatcher.letter.0" : "A letter awaiting to be written and sent off.",
+  "tooltip.starcatcher.letter.0" : "A letter waiting to be written and sent off.",
 
   "item.starcatcher.bottled_letter" : "Bottled Letter",
   "tooltip.starcatcher.bottled_letter.0" : "A letter imprisoned in a bottle.",
@@ -2449,13 +2455,13 @@
   "tooltip.starcatcher.message.1" : "Who knows how long it's been drifting in the waves to reach you.",
 
   "item.starcatcher.broken_bottle" : "Broken Bottle",
-  "tooltip.starcatcher.broken_bottle.0" : "A broken bottle reminiscing the times it was unbroken.",
+  "tooltip.starcatcher.broken_bottle.0" : "A broken bottle reminiscing about the times it was unbroken.",
   "tooltip.starcatcher.broken_bottle.1" : "Some things never go back to the way they were before.",
 
   "item.starcatcher.settings" : "Settings",
 
   "item.starcatcher.starcaught_fish" : "Starcaught Fish",
-  "tooltip.starcatcher.starcaught_fish.0" : "A starcaught fish, stripped from its uniqueness to fit with the rest of the stack.",
+  "tooltip.starcatcher.starcaught_fish.0" : "A starcaught fish, stripped of its uniqueness to fit with the rest of the stack.",
   "tooltip.starcatcher.starcaught_fish.1" : "A shame it had to end this way really.",
 
   "item.starcatcher.cooked_starcaught_fish" : "Cooked Starcaught Fish",
@@ -2525,10 +2531,10 @@
   "item.starcatcher.elderscale" : "Elderscale",
   "tooltip.starcatcher.elderscale.0" : "A deceiving fish often found in lakes.",
   "tooltip.starcatcher.elderscale.1" : "Elderscales may live up to several decades but often spend their youth hiding.",
-  "tooltip.starcatcher.elderscale.2" : "Spotting a young one is little more than a rumor, therefore its name.",
+  "tooltip.starcatcher.elderscale.2" : "Spotting a young one is little more than a rumor, hence its name.",
 
   "item.starcatcher.sunny_sturgeon" : "Sunny Sturgeon",
-  "tooltip.starcatcher.sunny_sturgeon.0" : "A rare sturgeon often found high up in mountains during sunny days.",
+  "tooltip.starcatcher.sunny_sturgeon.0" : "An uncommon sturgeon often found high up in mountains during the day.",
 
 
 
@@ -2541,7 +2547,7 @@
 
   "item.starcatcher.sun_seeking_carp" : "Sun Seeking Carp",
   "tooltip.starcatcher.sun_seeking_carp.0" : "A rare sun-loving carp,",
-  "tooltip.starcatcher.sun_seeking_carp.1" : "seen only during daytime poking its head out the water.",
+  "tooltip.starcatcher.sun_seeking_carp.1" : "seen only around noon, poking its head out of the water.",
 
 
 
@@ -2624,7 +2630,7 @@
   "item.starcatcher.glimmergill" : "Glimmergill",
   "tooltip.starcatcher.glimmergill.0" : "This fish's scales are covered in a type of ice",
   "tooltip.starcatcher.glimmergill.1" : "which reflects light in a very particular way.",
-  "tooltip.starcatcher.glimmergill.2" : "Curious prey wander into its body and get cut in its sharp scales.",
+  "tooltip.starcatcher.glimmergill.2" : "Curious prey wander into its body and get cut on its sharp scales.",
 
   "item.starcatcher.cryospine" : "Cryospine",
   "tooltip.starcatcher.cryospine.0" : "A half-frozen fish often ignored due to its low nutritional value.",
@@ -2641,7 +2647,7 @@
 
   "item.starcatcher.king_of_the_frost" : "King of the Frost",
   "tooltip.starcatcher.king_of_the_frost.0" : "The <sclegendary>legendary</sclegendary> King of the Frost, ruling over all the icebergs.",
-  "tooltip.starcatcher.king_of_the_frost.1" : "Its tentacles wrap around pray and bring them to the depths of the oceans until they drown.",
+  "tooltip.starcatcher.king_of_the_frost.1" : "Its tentacles wrap around prey and bring them to the depths of the oceans until they drown.",
   "tooltip.starcatcher.king_of_the_frost.2" : "Anglers are extremely cautious of it when sailing through the Icebergs of the Overworld.",
 
 
@@ -2649,7 +2655,7 @@
 
 
   "item.starcatcher.sandtail" : "Sandtail",
-  "tooltip.starcatcher.sandtail.0" : "A long sand-covered fish, found only in warm climates",
+  "tooltip.starcatcher.sandtail.0" : "A long sand-covered fish, found only in warm climates.",
 
   "item.starcatcher.scorchfish" : "Scorchfish",
   "tooltip.starcatcher.scorchfish.0" : "A fish species which despises the rain,",
@@ -2665,7 +2671,7 @@
 
 
   "item.starcatcher.agave_bream" : "Agave Bream",
-  "tooltip.starcatcher.agave_bream.0" : "A rare bream which emerges only on clear nights.",
+  "tooltip.starcatcher.agave_bream.0" : "A rare bream which lives in warm climates.",
   "tooltip.starcatcher.agave_bream.1" : "Its long fins help it navigate the murky waters of desert oases.",
   "tooltip.starcatcher.agave_bream.2" : "It is said to have a fondness for mangosteens.",
 
@@ -2719,7 +2725,7 @@
   "tooltip.starcatcher.pale_pinfish.2" : "where pale gardens exist.",
 
   "item.starcatcher.pinfish" : "Pinfish",
-  "tooltip.starcatcher.pinfish.0" : "A tiny pale pinfish, only found around midnight.",
+  "tooltip.starcatcher.pinfish.0" : "A tiny pale pinfish, only found at night.",
 
   "item.starcatcher.pale_carp" : "Pale Carp",
   "tooltip.starcatcher.pale_carp.0" : "A carp species common to the [redacted].",
@@ -2737,7 +2743,7 @@
   "tooltip.starcatcher.vesani.0" : "This species of fish is really good",
   "tooltip.starcatcher.vesani.1" : "at camouflaging as other species.",
   "tooltip.starcatcher.vesani.2" : "It's unusual to see them out in the",
-  "tooltip.starcatcher.vesani.3" : "open with its normal appearance.",
+  "tooltip.starcatcher.vesani.3" : "open with their normal appearance.",
 
   "item.starcatcher.petaldrift_carp" : "Petaldrift Carp",
   "tooltip.starcatcher.petaldrift_carp.0" : "A pink carp common to cherry groves which",
@@ -2745,7 +2751,7 @@
 
   "item.starcatcher.pink_koi" : "Pink Koi",
   "tooltip.starcatcher.pink_koi.0" : "A pink koi most commonly found in cherry groves.",
-  "tooltip.starcatcher.pink_koi.1" : "It comes out during rainy days to feed.",
+  "tooltip.starcatcher.pink_koi.1" : "It comes out to feed whatever the weather.",
 
   "item.starcatcher.rose_siamese_fish" : "Rose Siamese Fish",
   "tooltip.starcatcher.rose_siamese_fish.0" : "A rare gorgeous fish found during rainy days.",
@@ -2778,7 +2784,7 @@
 
   "item.starcatcher.willow_bream" : "Willow Bream",
   "tooltip.starcatcher.willow_bream.0" : "A tricky catch only found during nighttime.",
-  "tooltip.starcatcher.willow_bream.1" : "Its blue scales makes it incredibly hard to track whilst reeling it in.",
+  "tooltip.starcatcher.willow_bream.1" : "Its blue scales make it incredibly hard to track whilst reeling it in.",
 
   "item.starcatcher.drifting_bream" : "Drifting Bream",
   "tooltip.starcatcher.drifting_bream.0" : "A species of bream known for slowly",
@@ -2786,7 +2792,7 @@
 
   "item.starcatcher.downfall_bream" : "Downfall Bream",
   "tooltip.starcatcher.downfall_bream.0" : "A hard to spot but easy to catch bream,",
-  "tooltip.starcatcher.downfall_bream.1" : "only coming out during rainy nights.",
+  "tooltip.starcatcher.downfall_bream.1" : "only coming out when it's raining.",
 
   "item.starcatcher.hollowbelly_darter" : "Hollowbelly Darter",
   "tooltip.starcatcher.hollowbelly_darter.0" : "A really small easy to catch river fish.",
@@ -2796,7 +2802,7 @@
 
   "item.starcatcher.bluegigi" : "Bluegigi",
   "tooltip.starcatcher.bluegigi.0" : "Not to be confused with a bluegill,",
-  "tooltip.starcatcher.bluegigi.1" : "this small fish is rather common around rivers.",
+  "tooltip.starcatcher.bluegigi.1" : "this small fish is a rare find in rivers.",
 
   "item.starcatcher.dried_seaweed" : "Dried Seaweed",
   "tooltip.starcatcher.dried_seaweed.0" : "A piece of dead seaweed which got",
@@ -2811,7 +2817,7 @@
 
   "item.starcatcher.crystalback_minnow" : "Crystalback Minnow",
   "tooltip.starcatcher.crystalback_minnow.0" : "A really small fish often used as bait.",
-  "tooltip.starcatcher.crystalback_minnow.1" : "This specific species is most common at nighttime.",
+  "tooltip.starcatcher.crystalback_minnow.1" : "This specific species only comes out at nighttime.",
 
   "item.starcatcher.azure_crystalback_minnow" : "Azure Crystalback Minnow",
   "tooltip.starcatcher.azure_crystalback_minnow.0" : "A rare mutation of the crystalback minnow",
@@ -2819,7 +2825,7 @@
   "tooltip.starcatcher.azure_crystalback_minnow.2" : "A challenging catch due to its tiny size.",
 
   "item.starcatcher.blue_crystal_fin" : "Blue Crystal Fin",
-  "tooltip.starcatcher.blue_crystal_fin.0" : "An uncommon fish most commonly found during daytime.",
+  "tooltip.starcatcher.blue_crystal_fin.0" : "A rare fish only found during daytime.",
 
   "item.starcatcher.mothfish" : "Mothfish",
   "tooltip.starcatcher.mothfish.0" : "This fish has developed a layer of fur to help it overcome the cold.",
@@ -2827,14 +2833,14 @@
 
 
   "item.starcatcher.morganite" : "Morganite",
-  "tooltip.starcatcher.morganite.0" : "An ocean fish resembling morganite gemstones.",
+  "tooltip.starcatcher.morganite.0" : "A cave fish resembling morganite gemstones, only seen when it's raining.",
 
   "item.starcatcher.ironjaw_herring" : "Ironjaw Herring",
   "tooltip.starcatcher.ironjaw_herring.0" : "This type of herring is common to the ocean and often",
   "tooltip.starcatcher.ironjaw_herring.1" : "has a petrified silvery jaw resembling iron.",
 
   "item.starcatcher.blue_herring" : "Blue Herring",
-  "tooltip.starcatcher.blue_herring.0" : "A very illusive fish, always searching for the 46th ocean.",
+  "tooltip.starcatcher.blue_herring.0" : "A very elusive fish, always searching for the 46th ocean.",
   "tooltip.starcatcher.blue_herring.1" : "Fishermen use it for directions, as it always goes back to where it all started.",
 
   "item.starcatcher.deepjaw_herring" : "Deepjaw Herring",
@@ -2857,7 +2863,7 @@
 
   "item.starcatcher.bigeye_tuna" : "Bigeye Tuna",
   "tooltip.starcatcher.bigeye_tuna.0" : "A big heavy fish known for its big eye.",
-  "tooltip.starcatcher.bigeye_tuna.1" : "This species is only found in deep ocean waters.",
+  "tooltip.starcatcher.bigeye_tuna.1" : "This species is only found in oceans at night.",
   "tooltip.starcatcher.bigeye_tuna.2" : "It's said to hang around other Kaupen fish.",
 
   "block.starcatcher.conch" : "Conch",
@@ -2884,14 +2890,14 @@
 
   "item.starcatcher.geode_eel" : "Geode Eel",
   "tooltip.starcatcher.geode_eel.0" : "A shiny, heavy, long eel.",
-  "tooltip.starcatcher.geode_eel.1" : "Their color and texture comes from infused amethyst",
+  "tooltip.starcatcher.geode_eel.1" : "Their color and texture come from infused amethyst",
   "tooltip.starcatcher.geode_eel.2" : "due to their eggs being hatched inside amethyst geodes.",
 
 
 
   "item.starcatcher.whiteveil" : "Whiteveil",
   "tooltip.starcatcher.whiteveil.0" : "A pale long-finned fish common underground.",
-  "tooltip.starcatcher.whiteveil.1" : "surprisingly heavy for what looks like a ghost.",
+  "tooltip.starcatcher.whiteveil.1" : "Surprisingly heavy for what looks like a ghost.",
 
   "item.starcatcher.black_eel" : "Black Eel",
   "tooltip.starcatcher.black_eel.0" : "A carnivorous black eel common underground.",
@@ -2914,7 +2920,7 @@
 
   "item.starcatcher.fossilized_angelfish" : "Fossilized Angelfish",
   "tooltip.starcatcher.fossilized_angelfish.0" : "An angelfish resembling a fossil.",
-  "tooltip.starcatcher.fossilized_angelfish.1" : "It is not actually fossilised and is often",
+  "tooltip.starcatcher.fossilized_angelfish.1" : "It is not actually fossilized and is often",
   "tooltip.starcatcher.fossilized_angelfish.2" : "ignored due to its low nutritional value,",
   "tooltip.starcatcher.fossilized_angelfish.3" : "heavy weight, and high difficulty to catch.",
 
@@ -2924,7 +2930,7 @@
 
   "item.starcatcher.vivid_moss" : "Vivid Moss",
   "tooltip.starcatcher.vivid_moss.0" : "A piece of moss resembling a fish found in lush caves.",
-  "tooltip.starcatcher.vivid_moss.1" : "Or perhaps an actual fish consumed in moss?",
+  "tooltip.starcatcher.vivid_moss.1" : "Or perhaps an actual fish covered in moss?",
   "tooltip.starcatcher.vivid_moss.2" : "Either way it shouldn't give you much trouble catching it.",
 
   "item.starcatcher.the_quarrish" : "The Quarrish",
@@ -3005,7 +3011,7 @@
   "tooltip.starcatcher.molten_shrimp.0" : "A small shrimp found in lava rivers underground.",
 
   "item.starcatcher.obsidian_crab" : "Obsidian Crab",
-  "tooltip.starcatcher.obsidian_crab.0" : "An illusive crab found close to underground lava pools.",
+  "tooltip.starcatcher.obsidian_crab.0" : "An elusive crab found close to underground lava pools.",
 
 
 
@@ -3036,7 +3042,7 @@
   "tooltip.starcatcher.lava_crab.1" : "and evolved a protective shell out of netherrack.",
 
   "item.starcatcher.magma_fish" : "Magma Fish",
-  "tooltip.starcatcher.magma_fish.0" : "A common Nether fish known for its red glowing fins.",
+  "tooltip.starcatcher.magma_fish.0" : "An uncommon Nether fish known for its red glowing fins.",
 
   "item.starcatcher.glowstone_seeker" : "Glowstone Seeker",
   "tooltip.starcatcher.glowstone_seeker.0" : "A fish which seems to be weirdly attracted",
@@ -3069,7 +3075,7 @@
 
   "item.starcatcher.dreamliner" : "Dreamliner",
   "tooltip.starcatcher.dreamliner.0" : "A fish found swimming through the endless void of the End.",
-  "tooltip.starcatcher.dreamliner.1" : "It's said to be a 787 in its past life.",
+  "tooltip.starcatcher.dreamliner.1" : "It's said to have been a 787 in its past life.",
 
   "item.starcatcher.voidbiter" : "Voidbiter",
   "tooltip.starcatcher.voidbiter.0" : "A <sclegendary>legendary</sclegendary> fish found floating in the vast void of the End.",
@@ -3082,7 +3088,7 @@
   "tooltip.starcatcher.purple_carp.2" : "although no one is sure how to cook it.",
 
   "item.starcatcher.voidfin" : "Voidfin",
-  "tooltip.starcatcher.voidfin.0" : "A pale purple fish known for its large fins used to glide the void.",
+  "tooltip.starcatcher.voidfin.0" : "A pale purple fish known for its large fins used to glide through the void.",
 
   "item.starcatcher.spacejelly" : "Spacejelly",
   "tooltip.starcatcher.spacejelly.0" : "An incredibly light pink jellyfish.",
@@ -3131,14 +3137,14 @@
   "tooltip.starcatcher.pipehead.2" : "It would appear this one got loose and started drifting the oceans.",
 
   "item.starcatcher.cogtopus" : "Cogtopus",
-  "tooltip.starcatcher.cogtopus.0" : "A very intelligent machine made to mimic the behaviour of octopuses.",
+  "tooltip.starcatcher.cogtopus.0" : "A very intelligent machine made to mimic the behavior of octopuses.",
   "tooltip.starcatcher.cogtopus.1" : "Each of its brains (cogs) controls a different arm, making it able to maneuver anywhere it pleases.",
 
   "item.starcatcher.eel_dynamo" : "Eel Dynamo",
-  "tooltip.starcatcher.eel_dynamo.0" : "A oily slippery eel ran by gears.",
+  "tooltip.starcatcher.eel_dynamo.0" : "An oily, slippery eel run by gears.",
 
   "item.starcatcher.drive_pike" : "Drive Pike",
-  "tooltip.starcatcher.drive_pike.0" : "An aggressive machine made to control the fish population around rivers.",
+  "tooltip.starcatcher.drive_pike.0" : "An aggressive machine made to control the fish population in the Nether.",
 
   "item.starcatcher.brassgill" : "Brassgill",
   "tooltip.starcatcher.brassgill.0" : "A mechanical construct resembling the embergill,",
