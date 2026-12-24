@@ -7,6 +7,8 @@ import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
+import com.wdiscute.starcatcher.morajai.MoraJai;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.SCBlocks;
@@ -169,7 +171,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.empty(context)
-                        .withFish(SCItems.VALLEY_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.VALLEY_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .addRestriction(DimensionRestriction.OVERWORLD)
                         .addRestriction(StructureRestriction.VILLAGES)
@@ -181,7 +183,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.swamp(context)
-                        .withFish(SCItems.FROG_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.FROG_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -191,7 +193,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.netherLavaBasaltDeltas(context)
-                        .withFish(SCItems.SURVIVOR_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.SURVIVOR_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -201,7 +203,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.river(context)
-                        .withFish(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -211,7 +213,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.forest(context)
-                        .withFish(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.NATURALIST_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -221,7 +223,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.netherLavaBasaltDeltas(context)
-                        .withFish(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.MAGMAFORGED_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -231,7 +233,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.swamp(context)
-                        .withFish(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.SLIMED_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -241,7 +243,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.bambooJungle(context)
-                        .withFish(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.BAMBOO_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -251,7 +253,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.surfaceLava(context)
-                        .withFish(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.OBSIDIAN_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withWeather(WeatherRestriction.RAIN)
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
@@ -262,7 +264,7 @@ public class DGTrophies
         FishRegistration.register(
                 context,
                 PresetRestrictions.soulSandValley(context)
-                        .withFish(SCItems.BONER_SKIN_SMITHING_TEMPLATE)
+                        .withFish(MoraJaiItem.withTreasure(SCItems.BONER_SKIN_SMITHING_TEMPLATE.toStack()))
                         .withDifficulty(Difficulty.TRASH)
                         .withHasGuideEntry(false)
                         .withPercentageChance(0.01f)
@@ -288,7 +290,9 @@ public class DGTrophies
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.EPIC, 10, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(
+                                    new RarityCountRestriction.RarityCount(Rarity.EPIC, 10, RarityCountRestriction.RarityCount.CountType.TOTAL),
+                                    new RarityCountRestriction.RarityCount(Rarity.NONE, 60, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .message()
             );
         }
@@ -322,7 +326,9 @@ public class DGTrophies
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.RARE, 15, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(
+                                    new RarityCountRestriction.RarityCount(Rarity.RARE, 15, RarityCountRestriction.RarityCount.CountType.TOTAL),
+                                    new RarityCountRestriction.RarityCount(Rarity.NONE, 145, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/hopeful")))
                             .message()
             );
@@ -336,6 +342,7 @@ public class DGTrophies
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/lava_1"),
                     PresetRestrictions.surfaceLava(context)
+                            .withDaytimeRestriction(DaytimeRestriction.NIGHT)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
@@ -352,6 +359,7 @@ public class DGTrophies
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/lava_2"),
                     PresetRestrictions.surfaceLava(context)
+                            .withDaytimeRestriction(DaytimeRestriction.DAY)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
@@ -425,7 +433,9 @@ public class DGTrophies
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.EPIC, 15, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(
+                                    new RarityCountRestriction.RarityCount(Rarity.EPIC, 15, RarityCountRestriction.RarityCount.CountType.TOTAL),
+                                    new RarityCountRestriction.RarityCount(Rarity.NONE, 165, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/amethyst_hook")))
                             .message()
             );
@@ -437,13 +447,14 @@ public class DGTrophies
             SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.FROZEN_HOOK);
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/frozen_hook"),
-                    PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                    PresetRestrictions.lake(context)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.EPIC, 20, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(
+                                    new RarityCountRestriction.RarityCount(Rarity.EPIC, 20, RarityCountRestriction.RarityCount.CountType.TOTAL),
+                                    new RarityCountRestriction.RarityCount(Rarity.NONE, 200, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/cloud_bobber")))
                             .message()
             );
@@ -455,13 +466,12 @@ public class DGTrophies
             SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.ECHOING_HOOK);
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/echoing_hook"),
-                    PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                    PresetRestrictions.river(context)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.LEGENDARY, 1, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 240, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/frozen_hook")))
                             .message()
             );
@@ -473,13 +483,12 @@ public class DGTrophies
             SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.HEART_OF_THE_SEA);
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/heart_of_the_sea"),
-                    PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                    PresetRestrictions.allOceans(context)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.LEGENDARY, 1, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 220, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/hopeless")))
                             .message()
             );
@@ -508,12 +517,16 @@ public class DGTrophies
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/trial_key"),
                     PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                            .addRestriction(DimensionRestriction.OVERWORLD)
+                            .addRestriction(ElevationRestriction.BELOW_FIFTY)
+                            .addRestriction(FluidRestriction.WATER)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.RARE, 20, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRarityRestriction(
+                                    new RarityCountRestriction.RarityCount(Rarity.RARE, 15, RarityCountRestriction.RarityCount.CountType.TOTAL),
+                                    new RarityCountRestriction.RarityCount(Rarity.NONE, 100, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .message()
             );
         }
@@ -649,7 +662,27 @@ public class DGTrophies
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 105, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/amethyst_hook")))
+                            .message()
+            );
+        }
+
+        //older anglers, boxes
+        {
+            ItemStack stack = SCItems.MESSAGE_IN_A_BOTTLE.toStack();
+            SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.OLDER_ANGLERS_BOXES);
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/older_anglers_boxes"),
+                    PresetRestrictions.empty(context)
+                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                            .withDaytimeRestriction(DaytimeRestriction.DAWN_AND_DUSK)
+                            .withFish(stack)
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 190, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/older_anglers_1")))
                             .message()
             );
         }
@@ -689,20 +722,22 @@ public class DGTrophies
             );
         }
 
-        //older anglers, trophy
+        //last mora jai box, older anglers trophy letter
         {
-            ItemStack stack = SCItems.MESSAGE_IN_A_BOTTLE.toStack();
-            SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.OLDER_ANGLERS_TROPHY);
+            ItemStack letter = SCItems.MESSAGE.toStack();
+            SCDataComponents.set(letter, SCDataComponents.MESSAGE, Message.BuiltIn.OLDER_ANGLERS_TROPHY);
+            ItemStack stack = MoraJaiItem.withTreasure(letter);
+            SCDataComponents.set(stack, SCDataComponents.MORA_JAI, MoraJai.LAST_BOX);
             FishRegistration.registerRaw(context,
-                    FishRegistration.key("message/older_anglers_trophy"),
+                    FishRegistration.key("last_mora_jai_box"),
                     PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
                             .withFish(stack)
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
+                            .withRarity(Rarity.LEGENDARY)
                             .withHasGuideEntry(false)
-                            .addRestriction(new CaughtFishRestriction(Starcatcher.rl("trophy_of_the_older_angler")))
-                            .message()
+                            .addRestriction(new AdvancementRestriction(Starcatcher.rl("obtain_older_angler_trophy"), ""))
+                            .extra()
             );
         }
 
@@ -752,6 +787,62 @@ public class DGTrophies
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/rival_1"), Starcatcher.rl("king_of_the_frost")))
+                            .message()
+            );
+        }
+
+        //locksmith, yellow, purple and gray tiles
+        {
+            ItemStack stack = SCItems.MESSAGE_IN_A_BOTTLE.toStack();
+            SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.LOCKSMITH_1);
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/locksmith_1"),
+                    PresetRestrictions.empty(context)
+                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                            .withDaytimeRestriction(DaytimeRestriction.DAY)
+                            .withFish(stack)
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 50, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .message()
+            );
+        }
+
+        //locksmith, black and green tiles
+        {
+            ItemStack stack = SCItems.MESSAGE_IN_A_BOTTLE.toStack();
+            SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.LOCKSMITH_2);
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/locksmith_2"),
+                    PresetRestrictions.empty(context)
+                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                            .withDaytimeRestriction(DaytimeRestriction.NIGHT)
+                            .withFish(stack)
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 85, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_1")))
+                            .message()
+            );
+        }
+
+        //locksmith, pink and orange tiles
+        {
+            ItemStack stack = SCItems.MESSAGE_IN_A_BOTTLE.toStack();
+            SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.LOCKSMITH_3);
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/locksmith_3"),
+                    PresetRestrictions.empty(context)
+                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                            .withDaytimeRestriction(DaytimeRestriction.DAY)
+                            .withFish(stack)
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 125, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_2")))
                             .message()
             );
         }

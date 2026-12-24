@@ -72,6 +72,16 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
                                 .include(SCDataComponents.FISH_CRATE_FISHES.get())
                         ))));
 
+        //keeps the puzzle, treasure and name
+        add(MORA_JAI_BOX.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(MORA_JAI_BOX.get())
+                        .apply(CopyComponentsFunction
+                                .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(DataComponents.CUSTOM_NAME)
+                                .include(SCDataComponents.MORA_JAI.get())
+                                .include(SCDataComponents.MORA_JAI_TREASURE.get())
+                        ))));
+
         dropSelf(DISPLAY.get());
 
         add(TROPHY_COPPER.get(), dropSelfAlways(TROPHY_COPPER.get()));
@@ -130,6 +140,7 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
 
         list.add(AQUARIUM.get());
         list.add(FISH_CRATE.get());
+        list.add(MORA_JAI_BOX.get());
         list.add(DISPLAY.get());
 
         list.add(CLAM.get());

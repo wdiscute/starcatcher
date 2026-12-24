@@ -1340,7 +1340,7 @@
   "starcatcher.message.amethyst_hook.13" : "одну эпическую рыбу, <scuncommon>Старшие Рыбаки</scuncommon>",
   "starcatcher.message.amethyst_hook.14" : "ниспошлют тебе своё благословение, и",
   "starcatcher.message.amethyst_hook.15" : "мой аметистовый крючок клюнет на твой.",
-  "starcatcher.message.amethyst_hook.sender" : "Рогуй",
+  "starcatcher.message.amethyst_hook.sender" : "Сантьяго",
 
   "starcatcher.message.lava_proof_1.0" : "",
   "starcatcher.message.lava_proof_1.1" : "'Покупайте мои бутылки! Покупайте мои бутылки!'",
@@ -1394,7 +1394,7 @@
   "starcatcher.message.hopeful.13" : "",
   "starcatcher.message.hopeful.14" : "",
   "starcatcher.message.hopeful.15" : "",
-  "starcatcher.message.hopeful.sender" : "Гауорд",
+  "starcatcher.message.hopeful.sender" : "Ахав",
 
   "starcatcher.message.hopeless.0" : "",
   "starcatcher.message.hopeless.1" : "",
@@ -1403,7 +1403,7 @@
   "starcatcher.message.hopeless.4" : "",
   "starcatcher.message.hopeless.5" : "Это бесполезно. Нет никакого <scrare>Сердца</scrare>",
   "starcatcher.message.hopeless.6" : "<scrare>Моря</scrare>. Эти УБЛЮДКИ солгали мне.",
-  "starcatcher.message.hopeless.7" : "Я никогда не вернусь домой. Маленький Джимми",
+  "starcatcher.message.hopeless.7" : "Я никогда не вернусь домой. Маленький Ивар",
   "starcatcher.message.hopeless.8" : "навсегда будет жить с мыслью, что его отец",
   "starcatcher.message.hopeless.9" : "погнался за вымышленным всесильным предметом.",
   "starcatcher.message.hopeless.10" : "",
@@ -1412,7 +1412,7 @@
   "starcatcher.message.hopeless.13" : "позволить дышать под водой. Невероятно.",
   "starcatcher.message.hopeless.14" : "",
   "starcatcher.message.hopeless.15" : "",
-  "starcatcher.message.hopeless.sender" : "Гауорд",
+  "starcatcher.message.hopeless.sender" : "Ахав",
 
   "starcatcher.message.true_blue.0"  : "   Что-то вставлено,",
   "starcatcher.message.true_blue.1"  : "   или вынуто, или изучено.",

@@ -14,6 +14,7 @@ import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlock;
 import com.wdiscute.starcatcher.blocks.stand.StandBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.morajai.MoraJaiBlock;
 import com.wdiscute.starcatcher.registry.items.HatItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
@@ -52,6 +53,8 @@ public interface SCBlocks
     DeferredBlock<Block> AQUARIUM = registerBlock("aquarium", AquariumBlock::new);
 
     DeferredBlock<Block> FISH_CRATE = registerFishCrate("fish_crate", FishCrateBlock::new);
+
+    DeferredBlock<Block> MORA_JAI_BOX = BLOCKS.register("mora_jai_box", MoraJaiBlock::new);
 
     DeferredBlock<Block> CLAM = registerBlock("clam", ClamBlock::new);
 

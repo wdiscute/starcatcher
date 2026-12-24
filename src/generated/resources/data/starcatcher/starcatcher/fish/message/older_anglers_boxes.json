@@ -13,24 +13,24 @@
             -1902890649,
             38309877
           ],
-          "sender_display_name": "starcatcher.message.older_anglers_trophy.sender",
+          "sender_display_name": "starcatcher.message.older_anglers_boxes.sender",
           "text": [
-            "starcatcher.message.older_anglers_trophy.0",
-            "starcatcher.message.older_anglers_trophy.1",
-            "starcatcher.message.older_anglers_trophy.2",
-            "starcatcher.message.older_anglers_trophy.3",
-            "starcatcher.message.older_anglers_trophy.4",
-            "starcatcher.message.older_anglers_trophy.5",
-            "starcatcher.message.older_anglers_trophy.6",
-            "starcatcher.message.older_anglers_trophy.7",
-            "starcatcher.message.older_anglers_trophy.8",
-            "starcatcher.message.older_anglers_trophy.9",
-            "starcatcher.message.older_anglers_trophy.10",
-            "starcatcher.message.older_anglers_trophy.11",
-            "starcatcher.message.older_anglers_trophy.12",
-            "starcatcher.message.older_anglers_trophy.13",
-            "starcatcher.message.older_anglers_trophy.14",
-            "starcatcher.message.older_anglers_trophy.15"
+            "starcatcher.message.older_anglers_boxes.0",
+            "starcatcher.message.older_anglers_boxes.1",
+            "starcatcher.message.older_anglers_boxes.2",
+            "starcatcher.message.older_anglers_boxes.3",
+            "starcatcher.message.older_anglers_boxes.4",
+            "starcatcher.message.older_anglers_boxes.5",
+            "starcatcher.message.older_anglers_boxes.6",
+            "starcatcher.message.older_anglers_boxes.7",
+            "starcatcher.message.older_anglers_boxes.8",
+            "starcatcher.message.older_anglers_boxes.9",
+            "starcatcher.message.older_anglers_boxes.10",
+            "starcatcher.message.older_anglers_boxes.11",
+            "starcatcher.message.older_anglers_boxes.12",
+            "starcatcher.message.older_anglers_boxes.13",
+            "starcatcher.message.older_anglers_boxes.14",
+            "starcatcher.message.older_anglers_boxes.15"
           ]
         }
       },
@@ -76,13 +76,36 @@
       "translation_override": "gui.guide.elevation.surface"
     },
     {
+      "type": "starcatcher:daytime_restriction",
+      "ranges": [
+        {
+          "max": 13700,
+          "min": 12400
+        },
+        {
+          "max": 23700,
+          "min": 22500
+        }
+      ],
+      "translation_override": "gui.guide.dawn_and_dusk"
+    },
+    {
       "type": "starcatcher:caught_limit",
       "limit": 1
     },
     {
+      "type": "starcatcher:rarity_count",
+      "rarities": [
+        {
+          "count": 190,
+          "count_type": "total"
+        }
+      ]
+    },
+    {
       "type": "starcatcher:caught_fish",
       "fishes": [
-        "starcatcher:trophy_of_the_older_angler"
+        "starcatcher:message/older_anglers_1"
       ]
     }
   ],

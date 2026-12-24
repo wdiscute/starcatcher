@@ -94,6 +94,15 @@
       "limit": 1
     },
     {
+      "type": "starcatcher:rarity_count",
+      "rarities": [
+        {
+          "count": 105,
+          "count_type": "total"
+        }
+      ]
+    },
+    {
       "type": "starcatcher:caught_fish",
       "fishes": [
         "starcatcher:message/amethyst_hook"

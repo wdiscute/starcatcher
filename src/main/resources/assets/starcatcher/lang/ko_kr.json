@@ -1945,7 +1945,7 @@
   "starcatcher.message.amethyst_hook.13": "낚는다면,  <scolderangler>고대 낚시꾼들</scolderangler>이 당신을",
   "starcatcher.message.amethyst_hook.14": "축복하여 빛내시니 자수정 낚싯바늘이 당신의",
   "starcatcher.message.amethyst_hook.15": "낚싯바늘에 걸리게 될 겁니다.",
-  "starcatcher.message.amethyst_hook.sender": "로기",
+  "starcatcher.message.amethyst_hook.sender": "산티아고",
 
   "starcatcher.message.lava_proof_1.0": "",
   "starcatcher.message.lava_proof_1.1": "병 사세요! 병 사세요!",
@@ -1999,7 +1999,7 @@
   "starcatcher.message.hopeful.13": "",
   "starcatcher.message.hopeful.14": "",
   "starcatcher.message.hopeful.15": "",
-  "starcatcher.message.hopeful.sender": "가워드",
+  "starcatcher.message.hopeful.sender": "에이해브",
 
   "starcatcher.message.hopeless.0": "",
   "starcatcher.message.hopeless.1": "",
@@ -2009,7 +2009,7 @@
   "starcatcher.message.hopeless.5": "이건 절망적이야. <scrare>바다의 심장</scrare>같은 건",
   "starcatcher.message.hopeless.6": "없어. 그 개자식들이 날 속였어.",
   "starcatcher.message.hopeless.7": "난 절대 집으로 돌아가지 않을거야.",
-  "starcatcher.message.hopeless.8": "어린 지미는 평생 제 아비가 상상속의",
+  "starcatcher.message.hopeless.8": "어린 이바르는 평생 제 아비가 상상속의",
   "starcatcher.message.hopeless.9": "전능한 보물을 찾아 떠났다고 생각하겠지.",
   "starcatcher.message.hopeless.10": "",
   "starcatcher.message.hopeless.11": "다 내 잘못이야. 물 속에서 숨을 쉴 수 ",
@@ -2017,7 +2017,7 @@
   "starcatcher.message.hopeless.13": "나라니. 믿을 수가 없네.",
   "starcatcher.message.hopeless.14": "",
   "starcatcher.message.hopeless.15": "",
-  "starcatcher.message.hopeless.sender": "가워드",
+  "starcatcher.message.hopeless.sender": "에이해브",
 
   "starcatcher.message.true_blue.0": "   무언가가 삽입되고,",
   "starcatcher.message.true_blue.1": "   추출되고, 검사됐어.",
@@ -2089,7 +2089,7 @@
   "starcatcher.message.cloud_bobber.13": "나는 다시 올라갈 생각이 없다.",
   "starcatcher.message.cloud_bobber.14": "",
   "starcatcher.message.cloud_bobber.15": "추신. 자수정 낚싯바늘은 아직 못 찾았다.",
-  "starcatcher.message.cloud_bobber.sender": "로기",
+  "starcatcher.message.cloud_bobber.sender": "산티아고",
 
   "starcatcher.message.frozen_hook.0": "77일 차",
   "starcatcher.message.frozen_hook.1": "",
@@ -2107,7 +2107,7 @@
   "starcatcher.message.frozen_hook.13": "",
   "starcatcher.message.frozen_hook.14": "건질 수 있다면 가져가도 좋다.",
   "starcatcher.message.frozen_hook.15": "난 이런 곳은 이제 끝이다.",
-  "starcatcher.message.frozen_hook.sender": "로기",
+  "starcatcher.message.frozen_hook.sender": "산티아고",
 
   "starcatcher.message.echoing_hook.0": "102일 차",
   "starcatcher.message.echoing_hook.1": "",
@@ -2125,12 +2125,12 @@
   "starcatcher.message.echoing_hook.13": "나보다 용감하다면, 빛이 닿지 않는",
   "starcatcher.message.echoing_hook.14": "곳에서 낚시해 봐. 그리고 제발, 조용히.",
   "starcatcher.message.echoing_hook.15": "",
-  "starcatcher.message.echoing_hook.sender": "로기",
+  "starcatcher.message.echoing_hook.sender": "산티아고",
 
   "starcatcher.message.heart_of_the_sea.0": "",
   "starcatcher.message.heart_of_the_sea.1": "이걸 발견한 분께,",
   "starcatcher.message.heart_of_the_sea.2": "",
-  "starcatcher.message.heart_of_the_sea.3": "제 이름은 지미예요. 아빠 고워드는",
+  "starcatcher.message.heart_of_the_sea.3": "제 이름은 이바르예요. 아빠 에이해브는",
   "starcatcher.message.heart_of_the_sea.4": "오래전 <scrare>바다의 심장</scrare>을 찾아",
   "starcatcher.message.heart_of_the_sea.5": "떠났고, 다시는 돌아오지 않았어요...",
   "starcatcher.message.heart_of_the_sea.6": "",
@@ -2143,7 +2143,7 @@
   "starcatcher.message.heart_of_the_sea.13": "전 항해하기엔 너무 늙었어요. 찾으면",
   "starcatcher.message.heart_of_the_sea.14": "가져 주세요. 그러면 마침내 누군가",
   "starcatcher.message.heart_of_the_sea.15": "아빠가 옳았다고 말할 수 있겠죠.",
-  "starcatcher.message.heart_of_the_sea.sender": "지미",
+  "starcatcher.message.heart_of_the_sea.sender": "이바르",
 
   "starcatcher.message.king_of_the_frost.0": "",
   "starcatcher.message.king_of_the_frost.1": "이번 주에만 그물 세 개를 잃었다.",
@@ -2179,7 +2179,7 @@
   "starcatcher.message.trial_key.13": "낚싯대와 인내심을 챙겨 시련의 회당에",
   "starcatcher.message.trial_key.14": "간다면, 열쇠는 거기 있을 거다.",
   "starcatcher.message.trial_key.15": "",
-  "starcatcher.message.trial_key.sender": "세렌",
+  "starcatcher.message.trial_key.sender": "시그리드",
 
   "starcatcher.message.trident.0": "",
   "starcatcher.message.trident.1": "폭풍은 난데없이 몰려왔다.",
@@ -2197,7 +2197,7 @@
   "starcatcher.message.trident.13": "다음 뇌우 때 낚싯대를 들고",
   "starcatcher.message.trident.14": "기다릴 거다. 먼저 가면 네 거다.",
   "starcatcher.message.trident.15": "",
-  "starcatcher.message.trident.sender": "펠 영감",
+  "starcatcher.message.trident.sender": "퀸트 영감",
 
   "starcatcher.message.void_proof.0": "",
   "starcatcher.message.void_proof.1": "좋아, 알았어. 방열 마법부여도",
@@ -2238,7 +2238,7 @@
   "starcatcher.message.pen_pal_1.0": "",
   "starcatcher.message.pen_pal_1.1": "이 병을 발견한 분께,",
   "starcatcher.message.pen_pal_1.2": "",
-  "starcatcher.message.pen_pal_1.3": "제 이름은 마리솔이에요. 물이 너무",
+  "starcatcher.message.pen_pal_1.3": "제 이름은 마우이예요. 물이 너무",
   "starcatcher.message.pen_pal_1.4": "따뜻해서 둥둥 떠 있다가 잠들 수",
   "starcatcher.message.pen_pal_1.5": "있는 작은 섬에 살아요. 이곳 산호는",
   "starcatcher.message.pen_pal_1.6": "상상할 수 있는 모든 색으로",
@@ -2251,10 +2251,10 @@
   "starcatcher.message.pen_pal_1.13": "원한다면 당신의 친구가,",
   "starcatcher.message.pen_pal_1.14": "",
   "starcatcher.message.pen_pal_1.15": "",
-  "starcatcher.message.pen_pal_1.sender": "마리솔",
+  "starcatcher.message.pen_pal_1.sender": "마우이",
 
   "starcatcher.message.pen_pal_2.0": "",
-  "starcatcher.message.pen_pal_2.1": "새 친구 마리솔에게,",
+  "starcatcher.message.pen_pal_2.1": "새 친구 마우이에게,",
   "starcatcher.message.pen_pal_2.2": "",
   "starcatcher.message.pen_pal_2.3": "당신의 병이 닿았어요! 난 헨리크예요.",
   "starcatcher.message.pen_pal_2.4": "내가 사는 물은 정반대랍니다.",
@@ -2287,10 +2287,10 @@
   "starcatcher.message.pen_pal_3.13": "그렇다면 안녕! 전달해 주세요.",
   "starcatcher.message.pen_pal_3.14": "",
   "starcatcher.message.pen_pal_3.15": "남쪽의 친구가,",
-  "starcatcher.message.pen_pal_3.sender": "마리솔",
+  "starcatcher.message.pen_pal_3.sender": "마우이",
 
   "starcatcher.message.pen_pal_4.0": "",
-  "starcatcher.message.pen_pal_4.1": "좋은 친구 마리솔에게,",
+  "starcatcher.message.pen_pal_4.1": "좋은 친구 마우이에게,",
   "starcatcher.message.pen_pal_4.2": "",
   "starcatcher.message.pen_pal_4.3": "결심했어요. 올봄에 얼음이 녹으면",
   "starcatcher.message.pen_pal_4.4": "남쪽으로 배를 띄워 빛나는 산호를",
@@ -2409,7 +2409,7 @@
   "starcatcher.message.rival_1.13": "다들 네가 바로 그 사람이라더군.",
   "starcatcher.message.rival_1.14": "난 잘 모르겠어. 기다려 보지.",
   "starcatcher.message.rival_1.15": "이제 우리가 하는 건 그뿐이니까.",
-  "starcatcher.message.rival_1.sender": "도린 퀵릴",
+  "starcatcher.message.rival_1.sender": "히미르 퀵릴",
 
   "starcatcher.message.rival_2.0": "",
   "starcatcher.message.rival_2.1": "<sclegendary>서리의 왕</sclegendary>을 낚았다더군.",
@@ -2425,7 +2425,7 @@
   "starcatcher.message.rival_2.11": "기다린대. 농담이었어.",
   "starcatcher.message.rival_2.12": "",
   "starcatcher.message.rival_2.13": "우린 언제까지고 기다릴 수 있으니까.",
-  "starcatcher.message.rival_2.sender": "도린 퀵릴",
+  "starcatcher.message.rival_2.sender": "히미르 퀵릴",
 
 
   "item.starcatcher.letter": "편지",

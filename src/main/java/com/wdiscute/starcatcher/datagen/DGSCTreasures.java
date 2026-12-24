@@ -11,11 +11,11 @@ public class DGSCTreasures
     public static void addTreasures(DataMapProvider.Builder<Treasure, FishProperties> treasures)
     {
         //add rod treasure to every fish
-        treasures.add(SCTags.COMMON_ENTRIES_FP, Treasure.VANILLA_FISHING_LOOT_TABLE, false);
-        treasures.add(SCTags.UNCOMMON_ENTRIES_FP, Treasure.VANILLA_FISHING_LOOT_TABLE, false);
-        treasures.add(SCTags.RARE_ENTRIES_FP, Treasure.VANILLA_FISHING_LOOT_TABLE, false);
-        treasures.add(SCTags.EPIC_ENTRIES_FP, Treasure.VANILLA_FISHING_LOOT_TABLE, false);
-        treasures.add(SCTags.LEGENDARY_ENTRIES_FP, Treasure.VANILLA_FISHING_LOOT_TABLE, false);
+        treasures.add(SCTags.COMMON_ENTRIES_FP, Treasure.BASE_TREASURE, false);
+        treasures.add(SCTags.UNCOMMON_ENTRIES_FP, Treasure.BASE_TREASURE, false);
+        treasures.add(SCTags.RARE_ENTRIES_FP, Treasure.BASE_TREASURE, false);
+        treasures.add(SCTags.EPIC_ENTRIES_FP, Treasure.BASE_TREASURE, false);
+        treasures.add(SCTags.LEGENDARY_ENTRIES_FP, Treasure.BASE_TREASURE, false);
 
 
         treasures.add(Starcatcher.rl("azure_crystalback_minnow"), Treasure.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE, false);

@@ -1363,7 +1363,7 @@
   "starcatcher.message.amethyst_hook.13" : "un pez épico, los <scuncommon>Viejos Pescadores</scuncommon>",
   "starcatcher.message.amethyst_hook.14" : "te darán su bendición y",
   "starcatcher.message.amethyst_hook.15" : "Mi anzuelo amatista mordrá tu anzuelo.",
-  "starcatcher.message.amethyst_hook.sender" : "Roguy",
+  "starcatcher.message.amethyst_hook.sender" : "Santiago",
 
   "starcatcher.message.lava_proof_1.0" : "",
   "starcatcher.message.lava_proof_1.1" : "'¡Compra mis botellas! ¡Compra mis botellas!'",
@@ -1417,7 +1417,7 @@
   "starcatcher.message.hopeful.13" : "",
   "starcatcher.message.hopeful.14" : "",
   "starcatcher.message.hopeful.15" : "",
-  "starcatcher.message.hopeful.sender" : "Gauward",
+  "starcatcher.message.hopeful.sender" : "Ahab",
 
   "starcatcher.message.hopeless.0" : "",
   "starcatcher.message.hopeless.1" : "",
@@ -1426,7 +1426,7 @@
   "starcatcher.message.hopeless.4" : "",
   "starcatcher.message.hopeless.5" : "Esto es inútil. No existe <scrare>el Corazón de la</scrare>",
   "starcatcher.message.hopeless.6" : "<scrare>Mar</scrare>. Esos CABRONES me han mentido. Yo lo estoy",
-  "starcatcher.message.hopeless.7" : "Nunca volvería a casa. El pequeño Jimmy lo hará para siempre",
+  "starcatcher.message.hopeless.7" : "Nunca volvería a casa. El pequeño Ivar lo hará para siempre",
   "starcatcher.message.hopeless.8" : "vivir con la idea de que su padre fue tras un",
   "starcatcher.message.hopeless.9" : "objeto imaginario todopoderoso.",
   "starcatcher.message.hopeless.10" : "",
@@ -1435,7 +1435,7 @@
   "starcatcher.message.hopeless.13" : "Te permite respirar bajo el agua. Increíble.",
   "starcatcher.message.hopeless.14" : "",
   "starcatcher.message.hopeless.15" : "",
-  "starcatcher.message.hopeless.sender" : "Gauward",
+  "starcatcher.message.hopeless.sender" : "Ahab",
 
   "starcatcher.message.true_blue.0"  : "Se inserta algo,",
   "starcatcher.message.true_blue.1"  : "o sacar, o examinar.",

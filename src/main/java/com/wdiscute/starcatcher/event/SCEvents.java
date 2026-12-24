@@ -516,6 +516,12 @@ public class SCEvents
                 CBFishingStartedPayload::handle
         );
 
+        registrar.playToClient(
+                CBEnableDebugPayload.TYPE,
+                CBEnableDebugPayload.STREAM_CODEC,
+                CBEnableDebugPayload::handle
+        );
+
         registrar.playToServer(
                 SBFishingCompletedPayload.TYPE,
                 SBFishingCompletedPayload.STREAM_CODEC,

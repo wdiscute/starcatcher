@@ -70,10 +70,31 @@
   "rarity": "common",
   "restrictions": [
     {
+      "type": "starcatcher:dimension",
+      "dimension_entry": "overworld",
+      "translation_override": "dimension.minecraft.overworld"
+    },
+    {
+      "type": "starcatcher:biome",
+      "biomes": [
+        "#starcatcher:is_river"
+      ],
+      "blacklist": [
+        "#starcatcher:is_cold_river"
+      ]
+    },
+    {
       "type": "starcatcher:elevation_restriction",
       "max_y": 2147483647,
       "min_y": 50,
       "translation_override": "gui.guide.elevation.surface"
+    },
+    {
+      "type": "starcatcher:fluid",
+      "fluids": [
+        "minecraft:water"
+      ],
+      "translation_override": "fluid.starcatcher.water"
     },
     {
       "type": "starcatcher:caught_limit",
@@ -83,9 +104,8 @@
       "type": "starcatcher:rarity_count",
       "rarities": [
         {
-          "count": 1,
-          "count_type": "total",
-          "rarity": "legendary"
+          "count": 240,
+          "count_type": "total"
         }
       ]
     },

@@ -70,10 +70,22 @@
   "rarity": "common",
   "restrictions": [
     {
+      "type": "starcatcher:dimension",
+      "dimension_entry": "overworld",
+      "translation_override": "dimension.minecraft.overworld"
+    },
+    {
       "type": "starcatcher:elevation_restriction",
-      "max_y": 2147483647,
-      "min_y": 50,
-      "translation_override": "gui.guide.elevation.surface"
+      "max_y": 50,
+      "min_y": -2147483648,
+      "translation_override": "gui.guide.elevation.underground"
+    },
+    {
+      "type": "starcatcher:fluid",
+      "fluids": [
+        "minecraft:water"
+      ],
+      "translation_override": "fluid.starcatcher.water"
     },
     {
       "type": "starcatcher:caught_limit",
@@ -83,9 +95,13 @@
       "type": "starcatcher:rarity_count",
       "rarities": [
         {
-          "count": 20,
+          "count": 15,
           "count_type": "total",
           "rarity": "rare"
+        },
+        {
+          "count": 100,
+          "count_type": "total"
         }
       ]
     }

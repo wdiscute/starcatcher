@@ -1,0 +1,212 @@
+{
+  "add": [
+    {
+      "goal": "yellow",
+      "tiles": [
+        "black black black",
+        "black yellow black",
+        "yellow yellow yellow"
+      ]
+    },
+    {
+      "goal": "yellow",
+      "tiles": [
+        "yellow orange orange",
+        "yellow orange yellow",
+        "orange orange yellow"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "black orange orange",
+        "black orange black",
+        "black orange orange"
+      ]
+    },
+    {
+      "goal": "green",
+      "tiles": [
+        "green orange orange",
+        "orange orange orange",
+        "green orange orange"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "pink purple purple",
+        "pink purple pink",
+        "purple purple pink"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "yellow pink yellow",
+        "yellow yellow yellow",
+        "pink pink pink"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "black black black",
+        "pink pink black",
+        "pink pink black"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "orange purple purple",
+        "orange orange orange",
+        "purple purple orange"
+      ]
+    },
+    {
+      "goal": "green",
+      "tiles": [
+        "pink yellow pink",
+        "green green green",
+        "green green green"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "pink pink pink",
+        "yellow black yellow",
+        "yellow pink yellow"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "orange orange pink",
+        "orange green orange",
+        "orange orange pink"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "purple green green",
+        "green pink purple",
+        "green purple purple"
+      ]
+    },
+    {
+      "goal": "yellow",
+      "tiles": [
+        "green yellow yellow",
+        "green black green",
+        "green yellow yellow"
+      ]
+    },
+    {
+      "goal": "green",
+      "tiles": [
+        "green gray green",
+        "green purple green",
+        "purple gray purple"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "orange gray orange",
+        "orange gray orange",
+        "pink orange pink"
+      ]
+    },
+    {
+      "goal": "yellow",
+      "tiles": [
+        "yellow pink yellow",
+        "gray yellow gray",
+        "pink yellow pink"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "pink pink pink",
+        "gray pink gray",
+        "purple gray purple"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "gray orange black",
+        "orange black orange",
+        "black orange gray"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "purple orange purple",
+        "orange gray orange",
+        "gray purple gray"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "gray pink pink",
+        "gray yellow gray",
+        "gray pink pink"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "black orange pink",
+        "orange orange orange",
+        "pink orange orange"
+      ]
+    },
+    {
+      "goal": "pink",
+      "tiles": [
+        "pink pink pink",
+        "pink gray pink",
+        "gray gray gray"
+      ]
+    },
+    {
+      "goal": "green",
+      "tiles": [
+        "green gray yellow",
+        "green yellow green",
+        "yellow gray green"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "gray purple gray",
+        "gray pink gray",
+        "purple purple purple"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "black black black",
+        "gray black gray",
+        "yellow gray yellow"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "black black black",
+        "green black gray",
+        "gray gray pink"
+      ]
+    }
+  ]
+}

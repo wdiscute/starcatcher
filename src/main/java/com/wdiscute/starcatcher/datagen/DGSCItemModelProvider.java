@@ -136,6 +136,9 @@ public class DGSCItemModelProvider extends ItemModelProvider
         //fish crate
         simpleBlockItem(FISH_CRATE.get());
 
+        //mora jai, with the tiles and gems
+        withExistingParent("mora_jai_box", modLoc("block/mora_jai_box_item"));
+
 
         //hats model, just parents to block
         simpleBlockItem(FISHERMAN_HAT_WHITE.get());

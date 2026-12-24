@@ -79,6 +79,9 @@ public interface SCFishRestrictions
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> CAUGHT_FISH =
             registerFishRestriction("caught_fish", () -> new CaughtFishRestriction(List.of(), ""));
 
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> ADVANCEMENT =
+            registerFishRestriction("advancement", () -> new AdvancementRestriction(Starcatcher.rl("root"), ""));
+
     static DeferredHolder<AbstractFishRestriction, AbstractFishRestriction>
     registerFishRestriction(String name, Supplier<AbstractFishRestriction> sup)
     {

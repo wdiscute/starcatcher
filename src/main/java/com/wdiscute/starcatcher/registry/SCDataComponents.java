@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.morajai.MoraJai;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
@@ -96,6 +97,15 @@ public interface SCDataComponents
             "fish_crate_fishes",
             builder -> builder.persistent(MaybeStack.CODEC.listOf())
                     .networkSynchronized(MaybeStack.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
+    //mora jai
+    DeferredHolder<DataComponentType<?>, DataComponentType<MoraJai>> MORA_JAI = register(
+            "mora_jai",
+            builder -> builder.persistent(MoraJai.CODEC));
+
+    DeferredHolder<DataComponentType<?>, DataComponentType<List<MaybeStack>>> MORA_JAI_TREASURE = register(
+            "mora_jai_treasure",
+            builder -> builder.persistent(MaybeStack.CODEC.listOf()));
 
     static <T> void set(ItemStack stack, Supplier<DataComponentType<T>> component, T data)
     {

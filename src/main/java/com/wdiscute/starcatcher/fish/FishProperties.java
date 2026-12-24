@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.fish;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.data.*;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.fishrestrictions.*;
 import com.wdiscute.utils.ExtraComposites;
 import com.wdiscute.utils.MaybeStack;
@@ -85,7 +86,7 @@ public record FishProperties(
         if (catchInfo.alwaysSpawnEntity())
             return catchInfo.entityToSpawn().value().getDescription();
         else
-            return catchInfo.fish().toStack().getHoverName();
+            return MoraJaiItem.getTreasure(catchInfo.fish().toStack()).getHoverName();
     }
 
     public CaughtFishInfo getCaughtFishInfo(float percentile, boolean golden)

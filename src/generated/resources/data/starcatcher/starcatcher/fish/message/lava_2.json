@@ -102,6 +102,16 @@
       "translation_override": "fluid.starcatcher.lava"
     },
     {
+      "type": "starcatcher:daytime_restriction",
+      "ranges": [
+        {
+          "max": 12700,
+          "min": 0
+        }
+      ],
+      "translation_override": "gui.guide.day"
+    },
+    {
       "type": "starcatcher:caught_limit",
       "limit": 1
     },

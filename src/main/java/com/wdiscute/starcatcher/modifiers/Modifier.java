@@ -227,6 +227,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("one_that_got_away"), OneThatGotAwayModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("extra_catch_on_perfect_streak"), ExtraCatchOnPerfectStreakModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("fishing_frenzy"), FishingFrenzyModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("mora_jai_treasure"), MoraJaiTreasureModifier.CODEC);
     }
 
     static void registerMinigame()

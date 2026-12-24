@@ -240,6 +240,10 @@ public class DGSCModifiers
                 new IgnoreWeatherRestrictionsModifier(1f, "")
         ), false);
 
+        modifiers.add(SCItems.BLUE_HERRING, List.of(
+                new MoraJaiTreasureModifier(1, "")
+        ), false);
+
         //hats
         modifiers.add(SCBlocks.FISHERMAN_HAT_CYAN.asItem().builtInRegistryHolder(),
                 List.of(

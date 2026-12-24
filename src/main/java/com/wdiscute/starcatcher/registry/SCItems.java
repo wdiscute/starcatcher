@@ -9,6 +9,7 @@ import com.wdiscute.starcatcher.messageinabottle.letter.BottledLetterItem;
 import com.wdiscute.starcatcher.messageinabottle.letter.LetterItem;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageInABottleItem;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageItem;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.items.*;
 import com.wdiscute.starcatcher.messageinabottle.*;
 import com.wdiscute.utils.item.BasicItem;
@@ -50,6 +51,7 @@ public interface SCItems
 
     DeferredItem<Item> SETTINGS = ITEMS.registerItem("settings", BasicItem::new);
     DeferredItem<Item> TREASURE = ITEMS.registerItem("treasure", BasicItem::new);
+    DeferredItem<Item> MORA_JAI_BOX = ITEMS.registerItem("mora_jai_box", MoraJaiItem::new);
 
     //tackle box boats
     DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.OAK_BOAT), Boat.Type.OAK));

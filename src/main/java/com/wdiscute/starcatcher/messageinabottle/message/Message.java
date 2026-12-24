@@ -88,12 +88,16 @@ public record Message(
         Message PEN_PAL_3 = create("pen_pal_3", Message.BACKGROUND_OVERWORLD, 16);
         Message PEN_PAL_4 = create("pen_pal_4", Message.BACKGROUND_OVERWORLD, 16);
         Message OLDER_ANGLERS_1 = create("older_anglers_1", Message.BACKGROUND_OVERWORLD, 16);
+        Message OLDER_ANGLERS_BOXES = create("older_anglers_boxes", Message.BACKGROUND_OVERWORLD, 16);
         Message OLDER_ANGLERS_2 = create("older_anglers_2", Message.BACKGROUND_OVERWORLD, 16);
         Message OLDER_ANGLERS_3 = create("older_anglers_3", Message.BACKGROUND_END, 16);
         Message OLDER_ANGLERS_TROPHY = create("older_anglers_trophy", Message.BACKGROUND_OVERWORLD, 16);
         Message FISH_COMPLAINT = create("fish_complaint", Message.BACKGROUND_OVERWORLD, 16);
         Message RIVAL_1 = create("rival_1", Message.BACKGROUND_OVERWORLD, 16);
         Message RIVAL_2 = create("rival_2", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_1 = create("locksmith_1", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_2 = create("locksmith_2", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_3 = create("locksmith_3", Message.BACKGROUND_OVERWORLD, 16);
 
         //creates a built-in message from a translation key
         static Message create(String translationKey, ResourceLocation background, int length)

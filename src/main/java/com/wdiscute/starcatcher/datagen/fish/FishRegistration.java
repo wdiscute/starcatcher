@@ -13,6 +13,7 @@ import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingSporesModifie
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FirefliesModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.MyceliumParticlesModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.TeleportModifier;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.fishrestrictions.*;
@@ -198,6 +199,11 @@ public final class FishRegistration
         //if starcatcher create compat fish, make key have create instead
         if(CreateCompat.CREATE_COMPAT_FISH.stream().anyMatch(o -> fp.catchInfo().fish().identifier().equals(o.getId())))
             return ResourceKey.create(Starcatcher.FISH_REGISTRY_KEY, Utils.rl("create", fp.catchInfo().fish().identifier().getPath()));
+
+        //mora jai boxes use the id of the item inside
+        List<MaybeStack> treasure = SCDataComponents.get(fp.catchInfo().fish().toStack(), SCDataComponents.MORA_JAI_TREASURE);
+        if (treasure != null)
+            return key(treasure.getFirst().identifier());
 
         return ResourceKey.create(Starcatcher.FISH_REGISTRY_KEY, fp.catchInfo().fish().identifier());
     }

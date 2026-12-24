@@ -51,6 +51,7 @@ public class DGSCBlocksTagsProvider extends BlockTagsProvider
                 .add(SCBlocks.STAND.value())
                 .add(SCBlocks.DISPLAY.value())
                 .add(SCBlocks.FISH_CRATE.value())
+                .add(SCBlocks.MORA_JAI_BOX.value())
                 .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR.value())
                 .add(SBBlocks.SELLING_BIN.value())
         ;

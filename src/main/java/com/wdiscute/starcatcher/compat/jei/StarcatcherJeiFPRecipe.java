@@ -7,17 +7,21 @@ import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.guide.IsolatedFPScreen;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.ScreenUtils;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.inputs.IJeiInputHandler;
 import mezz.jei.api.gui.inputs.IJeiUserInput;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -77,10 +81,18 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
                     })
                     ;
 
-        builder.addOutputSlot(44, 2)
-                .addItemStack(recipe.fp.catchInfo().fish().toStack())
-                .setStandardSlotBackground()
-        ;
+        ItemStack fish = recipe.fp.catchInfo().fish().toStack();
+        IRecipeSlotBuilder fishSlot = builder.addOutputSlot(44, 2)
+                .addItemStack(MoraJaiItem.getTreasure(fish))
+                .setStandardSlotBackground();
+
+        if (JemiFPInfo.isBoxed(fish))
+            fishSlot.addRichTooltipCallback((recipeSlotView, tooltip) ->
+                    tooltip.add(Component.translatable("emi.starcatcher.inside_mora_jai_box").withStyle(ChatFormatting.GRAY)));
+
+        //boxes the items come in
+        if (!recipe.boxes.isEmpty())
+            builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStacks(recipe.boxes);
     }
 
     @Override
@@ -151,7 +163,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         return FishApi.getKey(Minecraft.getInstance().level, recipe.fp);
     }
 
-    public record Recipe(FishProperties fp, List<Component> treasureTooltips, Ingredient treasure)
+    public record Recipe(FishProperties fp, List<Component> treasureTooltips, Ingredient treasure, List<ItemStack> boxes)
     {
         public static Recipe of(FishProperties fp)
         {
@@ -161,7 +173,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
             if (!info.treasureTooltip().isEmpty())
                 treasureIngredient = Ingredient.of(info.treasureStacks().stream());
 
-            return new Recipe(fp, info.treasureTooltip(), treasureIngredient);
+            return new Recipe(fp, info.treasureTooltip(), treasureIngredient, info.boxes());
         }
 
         public static final RecipeType<Recipe> TYPE = new RecipeType<>(Starcatcher.rl("fishing"), Recipe.class);

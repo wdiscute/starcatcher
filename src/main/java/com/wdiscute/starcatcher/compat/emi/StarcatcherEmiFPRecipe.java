@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.JemiFPInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
 import dev.emi.emi.api.recipe.EmiRecipe;
@@ -11,7 +12,9 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -43,7 +46,7 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
     public StarcatcherEmiFPRecipe(ResourceLocation id, FishProperties fp)
     {
         this.id = id;
-        this.is = fp.catchInfo().fish().toStack();
+        this.is = MoraJaiItem.getTreasure(fp.catchInfo().fish().toStack());
 
         JemiFPInfo info = JemiFPInfo.of(fp);
         this.treasureTooltip = info.treasureTooltip();
@@ -55,6 +58,9 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
         this.outputs.addAll(EmiIngredient.of(Ingredient.of(is)).getEmiStacks());
         if (!treasureIngredient.isEmpty())
             this.outputs.addAll(treasureIngredient.getEmiStacks());
+
+        //boxes the items come in
+        info.boxes().forEach(o -> this.outputs.add(EmiStack.of(o)));
     }
 
     @Override
@@ -119,7 +125,9 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
 
 
         //fish
-        widgets.addSlot(EmiIngredient.of(Ingredient.of(is)), 44, 2).recipeContext(this);
+        SlotWidget fishSlot = widgets.addSlot(EmiIngredient.of(Ingredient.of(is)), 44, 2).recipeContext(this);
+        if (JemiFPInfo.isBoxed(fp.catchInfo().fish().toStack()))
+            fishSlot.appendTooltip(Component.translatable("emi.starcatcher.inside_mora_jai_box").withStyle(ChatFormatting.GRAY));
 
 
         //render slot background

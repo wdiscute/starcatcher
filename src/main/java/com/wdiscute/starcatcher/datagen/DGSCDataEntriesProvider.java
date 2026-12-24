@@ -39,6 +39,15 @@ public class DGSCDataEntriesProvider
                 new DataEntryProvider.MultiEntry<>(output, SCDataEntries.BONEMEAL_INTERACTION_ENTRY, DGSCBonemealInteractions.entries()));
 
         gen.addProvider(includeServer,
+                new DataEntryProvider.MultiEntry<>(output, SCDataEntries.MORA_JAI_EASY, DGSCMoraJaiPuzzles.EASY));
+
+        gen.addProvider(includeServer,
+                new DataEntryProvider.MultiEntry<>(output, SCDataEntries.MORA_JAI_MEDIUM, DGSCMoraJaiPuzzles.MEDIUM));
+
+        gen.addProvider(includeServer,
+                new DataEntryProvider.MultiEntry<>(output, SCDataEntries.MORA_JAI_HARD, DGSCMoraJaiPuzzles.HARD));
+
+        gen.addProvider(includeServer,
                 new DataEntryProvider<>(output, SCDataEntries.DEFAULT_TACKLE_SKIN, Starcatcher.BASE));
     }
 }

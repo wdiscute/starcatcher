@@ -1,0 +1,68 @@
+{
+  "add": [
+    {
+      "goal": "pink",
+      "tiles": [
+        "orange orange pink",
+        "orange purple orange",
+        "pink orange orange"
+      ]
+    },
+    {
+      "goal": "yellow",
+      "tiles": [
+        "yellow pink yellow",
+        "orange orange orange",
+        "orange orange orange"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "green black green",
+        "black black black",
+        "green yellow green"
+      ]
+    },
+    {
+      "goal": "green",
+      "tiles": [
+        "green gray green",
+        "gray orange orange",
+        "gray black purple"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "orange black orange",
+        "orange orange orange",
+        "purple green purple"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "black purple black",
+        "gray gray gray",
+        "orange green orange"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "orange orange orange",
+        "black green black",
+        "purple green purple"
+      ]
+    },
+    {
+      "goal": "black",
+      "tiles": [
+        "black green yellow",
+        "black black black",
+        "gray gray gray"
+      ]
+    }
+  ]
+}

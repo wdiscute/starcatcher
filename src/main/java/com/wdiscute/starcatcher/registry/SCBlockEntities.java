@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockEntity;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlockEntity;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
+import com.wdiscute.starcatcher.morajai.MoraJaiBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,6 +42,11 @@ public interface SCBlockEntities
     Supplier<BlockEntityType<FishCrateBlockEntity>> FISH_CRATE = BLOCK_ENTITIES.register("fish_crate",
             () -> BlockEntityType.Builder.of(FishCrateBlockEntity::new,
                     SCBlocks.FISH_CRATE.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<MoraJaiBlockEntity>> MORA_JAI_BOX = BLOCK_ENTITIES.register("mora_jai_box",
+            () -> BlockEntityType.Builder.of(MoraJaiBlockEntity::new,
+                    SCBlocks.MORA_JAI_BOX.get()
             ).build(null));
 
     Supplier<BlockEntityType<TackleBoxBlockEntity>> TACKLE_BOX = BLOCK_ENTITIES.register("tackle_box",

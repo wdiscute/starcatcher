@@ -32,6 +32,8 @@ import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.locators.FishRadarLayer;
 import com.wdiscute.starcatcher.locators.FishTrackerLayer;
 import com.wdiscute.starcatcher.minigame.KonamiDetector;
+import com.wdiscute.starcatcher.morajai.MoraJai;
+import com.wdiscute.starcatcher.morajai.MoraJaiRenderer;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumRenderer;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockRenderer;
 import com.wdiscute.starcatcher.blocks.display.DisplayBookModel;
@@ -185,6 +187,7 @@ public class SCClientEvents
         event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_CRATE.get(), FishCrateRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.MORA_JAI_BOX.get(), MoraJaiRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_OF_THE_DAY_CALENDAR.get(), CalendarBlockRenderer::new);
     }
@@ -237,6 +240,18 @@ public class SCClientEvents
         event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingParticles.Provider::new);
         event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
         event.registerSpriteSet(SCParticles.SPARKLE.get(), SparkleParticle.Provider::new);
+    }
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event)
+    {
+        event.register(MoraJaiRenderer.LID);
+    }
+
+    @SubscribeEvent
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event)
+    {
+        event.register((stack, index) -> SCDataComponents.getOrDefault(stack, SCDataComponents.MORA_JAI, MoraJai.EXAMPLE).getTint(index), SCItems.MORA_JAI_BOX.get());
     }
 
     @SubscribeEvent

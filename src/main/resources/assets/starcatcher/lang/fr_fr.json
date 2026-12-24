@@ -1360,7 +1360,7 @@
   "starcatcher.message.amethyst_hook.13" : "un poisson épique, les <scuncommon>Pêcheurs d’antan</scuncommon>",
   "starcatcher.message.amethyst_hook.14" : "vous accorderont leur bénédiction et",
   "starcatcher.message.amethyst_hook.15" : "mon hameçon en améthyste mordra à votre hameçon.",
-  "starcatcher.message.amethyst_hook.sender" : "Roguy",
+  "starcatcher.message.amethyst_hook.sender" : "Santiago",
 
   "starcatcher.message.lava_proof_1.0" : "",
   "starcatcher.message.lava_proof_1.1" : "« Achetez mes bouteilles ! Achetez mes bouteilles ! »",
@@ -1414,7 +1414,7 @@
   "starcatcher.message.hopeful.13" : "",
   "starcatcher.message.hopeful.14" : "",
   "starcatcher.message.hopeful.15" : "",
-  "starcatcher.message.hopeful.sender" : "Gauward",
+  "starcatcher.message.hopeful.sender" : "Achab",
 
   "starcatcher.message.hopeless.0" : "",
   "starcatcher.message.hopeless.1" : "",
@@ -1423,7 +1423,7 @@
   "starcatcher.message.hopeless.4" : "",
   "starcatcher.message.hopeless.5" : "C’est sans espoir. Il n’existe pas de <scrare>Cœur de la</scrare>",
   "starcatcher.message.hopeless.6" : "<scrare>Mer</scrare>. Ces salauds m’ont menti. Je",
-  "starcatcher.message.hopeless.7" : "ne rentrerai jamais chez moi. Le petit Jimmy",
+  "starcatcher.message.hopeless.7" : "ne rentrerai jamais chez moi. Le petit Ivar",
   "starcatcher.message.hopeless.8" : "pensera toujours que son père est parti chercher",
   "starcatcher.message.hopeless.9" : "un objet tout-puissant imaginaire.",
   "starcatcher.message.hopeless.10" : "",
@@ -1432,7 +1432,7 @@
   "starcatcher.message.hopeless.13" : "permettre de respirer sous l’eau ? Incroyable.",
   "starcatcher.message.hopeless.14" : "",
   "starcatcher.message.hopeless.15" : "",
-  "starcatcher.message.hopeless.sender" : "Gauward",
+  "starcatcher.message.hopeless.sender" : "Achab",
 
   "starcatcher.message.true_blue.0"  : "   Quelque chose est inséré,",
   "starcatcher.message.true_blue.1"  : "   ou retiré, ou examiné.",

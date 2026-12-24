@@ -162,6 +162,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(METEOROLOGICAL_BAIT.get())
                 .add(TARGETED_BAIT.get())
                 .add(LILAC_MINNOW.get())
+                .add(BLUE_HERRING.get())
                 .add(Items.WITHER_SKELETON_SKULL)
                 .addTag(Tags.Items.BUCKETS_EMPTY)
 

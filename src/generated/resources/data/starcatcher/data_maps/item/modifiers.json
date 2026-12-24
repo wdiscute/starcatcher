@@ -83,6 +83,12 @@
         "type": "starcatcher:survives_lava"
       }
     ],
+    "starcatcher:blue_herring": [
+      {
+        "type": "starcatcher:mora_jai_treasure",
+        "chance": 1.0
+      }
+    ],
     "starcatcher:cherry_bait": [
       {
         "type": "starcatcher:adjust_lure_time",

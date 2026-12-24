@@ -3,7 +3,14 @@
   "catch_info": {
     "type": "extra",
     "item": {
-      "identifier": "starcatcher:humble_skin_smithing_template"
+      "data_components_patch": {
+        "starcatcher:mora_jai_treasure": [
+          {
+            "identifier": "starcatcher:humble_skin_smithing_template"
+          }
+        ]
+      },
+      "identifier": "starcatcher:mora_jai_box"
     }
   },
   "difficulty": {

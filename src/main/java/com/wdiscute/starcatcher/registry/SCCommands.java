@@ -27,12 +27,14 @@ import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.LeaderboardSavedData;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.data.network.CBEnableDebugPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.SkipMinigameModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.NeverLoseModifier;
+import com.wdiscute.starcatcher.morajai.MoraJai;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.sky.StarSky;
@@ -74,6 +76,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.server.command.EnumArgument;
 import org.jetbrains.annotations.Nullable;
@@ -217,7 +220,7 @@ public interface SCCommands
                 .then(fishOfTheDayCommand(context))
                 .then(leaderboardCommand())
                 .then(modifierCommand())
-                .then(minigameCommand())
+                .then(minigameCommand(context))
                 .then(tournamentCommand(context))
                 .then(configCommand())
                 .then(debugCommand(context))
@@ -290,6 +293,18 @@ public interface SCCommands
     {
         return Commands.literal("give")
                 .then(Commands.argument("players", EntityArgument.players())
+                        //starcatcher give @s mora_jai_box easy
+                        .then(Commands.literal("mora_jai_box")
+                                .then(Commands.literal("easy")
+                                        .executes(c -> giveMoraJai(c.getSource(), EntityArgument.getPlayers(c, "players"), SCDataEntries.MORA_JAI_EASY.get()))
+                                )
+                                .then(Commands.literal("medium")
+                                        .executes(c -> giveMoraJai(c.getSource(), EntityArgument.getPlayers(c, "players"), SCDataEntries.MORA_JAI_MEDIUM.get()))
+                                )
+                                .then(Commands.literal("hard")
+                                        .executes(c -> giveMoraJai(c.getSource(), EntityArgument.getPlayers(c, "players"), SCDataEntries.MORA_JAI_HARD.get()))
+                                )
+                        )
                         .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
                                 .executes(c -> giveFish(c.getSource(), EntityArgument.getPlayers(c, "players"), getFishArgument(c).value(), false))
                                 .then(Commands.argument("golden", BoolArgumentType.bool())
@@ -397,9 +412,16 @@ public interface SCCommands
     }
 
     //starcatcher minigame ..., turns the minigame on or off for some players
-    private static LiteralArgumentBuilder<CommandSourceStack> minigameCommand()
+    private static LiteralArgumentBuilder<CommandSourceStack> minigameCommand(CommandBuildContext context)
     {
         return Commands.literal("minigame")
+                //starcatcher minigame playtest starcatcher:aurora, random available fish if there's no fish
+                .then(Commands.literal("playtest")
+                        .executes(c -> startMinigame(c.getSource().getPlayerOrException(), false))
+                        .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
+                                .executes(c -> startMinigameFromFP(c.getSource().getPlayerOrException(), getFishArgument(c).value(), false))
+                        )
+                )
                 //starcatcher minigame disable Steve
                 .then(Commands.literal("disable")
                         .then(Commands.argument("players", EntityArgument.players())
@@ -608,9 +630,9 @@ public interface SCCommands
 
                 //starcatcher debug minigame starcatcher:aurora, random available fish if there's no fish
                 .then(Commands.literal("minigame")
-                        .executes(c -> startMinigame(c.getSource().getPlayerOrException()))
+                        .executes(c -> startMinigame(c.getSource().getPlayerOrException(), true))
                         .then(Commands.argument("fish", ResourceArgument.resource(context, Starcatcher.FISH_REGISTRY_KEY))
-                                .executes(c -> startMinigameFromFP(c.getSource().getPlayerOrException(), getFishArgument(c).value()))
+                                .executes(c -> startMinigameFromFP(c.getSource().getPlayerOrException(), getFishArgument(c).value(), true))
                         )
                 )
 
@@ -1229,6 +1251,19 @@ public interface SCCommands
         return players.size();
     }
 
+    private static int giveMoraJai(CommandSourceStack source, Collection<ServerPlayer> players, List<MoraJai> puzzles)
+    {
+        for (ServerPlayer player : players)
+        {
+            ItemStack stack = SCItems.MORA_JAI_BOX.toStack();
+            SCDataComponents.set(stack, SCDataComponents.MORA_JAI, MoraJai.random(puzzles, player.getRandom()));
+            ItemHandlerHelper.giveItemToPlayer(player, stack);
+        }
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.give.given", SCItems.MORA_JAI_BOX.toStack().getHoverName(), getPlayersText(players)), true);
+        return players.size();
+    }
+
     private static int removeFromLeaderboard(CommandSourceStack source, String name) throws CommandSyntaxException
     {
         if (!LeaderboardSavedData.get(source.getServer()).remove(name)) throw ERROR_LEADERBOARD_PLAYER.create(name);
@@ -1493,20 +1528,24 @@ public interface SCCommands
         return 1;
     }
 
-    private static int startMinigame(ServerPlayer player) throws CommandSyntaxException
+    private static int startMinigame(ServerPlayer player, boolean debug) throws CommandSyntaxException
     {
         if (!player.getMainHandItem().is(SCTags.RODS)) throw ERROR_ROD.create(null);
 
         List<FishProperties> available = FishApi.getAvailableFPs(player, player.getMainHandItem(), AbstractFishRestriction.Context.COMMAND);
         if (available.isEmpty()) throw NOTHING_THERE.create(null);
 
-        return startMinigameFromFP(player, available.get(Utils.r.nextInt(available.size())));
+        return startMinigameFromFP(player, available.get(Utils.r.nextInt(available.size())), debug);
     }
 
     //practice minigame, the result is ignored
-    private static int startMinigameFromFP(ServerPlayer player, FishProperties fp) throws CommandSyntaxException
+    private static int startMinigameFromFP(ServerPlayer player, FishProperties fp, boolean debug) throws CommandSyntaxException
     {
         if (!player.getMainHandItem().is(SCTags.RODS)) throw ERROR_ROD.create(null);
+
+        //turn on the debug config
+        if (debug)
+            PacketDistributor.sendToPlayer(player, CBEnableDebugPayload.INSTANCE);
 
         ItemStack treasure = FishApi.getTreasure(player, fp, List.of());
         FishApi.startMinigame(player, fp, treasure, List.of(), o ->

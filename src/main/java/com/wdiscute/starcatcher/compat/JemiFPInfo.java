@@ -5,11 +5,14 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Treasure;
 import com.wdiscute.starcatcher.fish.WeightedLootTable;
 import com.wdiscute.starcatcher.fish.WeightedStack;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -18,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasureStacks)
+public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasureStacks, List<ItemStack> boxes)
 {
     public static JemiFPInfo of(FishProperties fp)
     {
@@ -46,6 +49,11 @@ public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasu
         stks = stks.reversed();
 
         List<ItemStack> stacks = new ArrayList<>();
+        List<ItemStack> boxes = new ArrayList<>();
+
+        ItemStack fish = fp.catchInfo().fish().toStack();
+        if (isBoxed(fish))
+            boxes.add(fish);
 
         if (!stks.isEmpty())
         {
@@ -56,8 +64,16 @@ public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasu
                     .append(Component.translatable("emi.starcatcher.fp.weight").withStyle(Style.EMPTY.withBold(false)).withStyle(ChatFormatting.DARK_GRAY)));
             for (WeightedStack weightedStack : stks)
             {
-                treasureTooltip.add(Component.literal(weightedStack.weight() + " - ").append(weightedStack.stack().toStack().getHoverName()));
-                stacks.add(weightedStack.stack().toStack());
+                ItemStack stack = weightedStack.stack().toStack();
+                MutableComponent line = Component.literal(weightedStack.weight() + " - ").append(stack.getHoverName());
+                if (isBoxed(stack))
+                {
+                    line.append(" (").append(MoraJaiItem.getTreasure(stack).getHoverName()).append(")");
+                    boxes.add(stack);
+                }
+
+                treasureTooltip.add(line);
+                stacks.add(MoraJaiItem.getTreasure(stack));
             }
         }
 
@@ -81,7 +97,13 @@ public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasu
         if (stacks.isEmpty() && !treasureTooltip.isEmpty())
             stacks.add(SCItems.TREASURE.toStack());
 
-        return new JemiFPInfo(treasureTooltip, stacks);
+        return new JemiFPInfo(treasureTooltip, stacks, boxes);
+    }
+
+    //mora jai box with an item inside
+    public static boolean isBoxed(ItemStack stack)
+    {
+        return SCDataComponents.has(stack, SCDataComponents.MORA_JAI_TREASURE);
     }
 
     //fish name + each restriction, green or red for where the player is now
