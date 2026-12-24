@@ -172,7 +172,7 @@ public class FishingGuideScreen extends Screen
     private int fishesCaught;
     private int treasuresCaught;
     private int fishMissed;
-    private int baitUsed;
+    private int bestFrenzy;
     private int timeSpent;
 
     //server leaderboards, sent by the server when the guide opens
@@ -1241,7 +1241,7 @@ public class FishingGuideScreen extends Screen
                 renderStat(g, "gui.guide.stats.perfect_fishes_caught", perfectFishesCaught, uiY + 143);
                 renderStat(g, "gui.guide.stats.starcaught_fish_missed", fishMissed, uiY + 153);
                 renderStat(g, "gui.guide.stats.treasures_caught", treasuresCaught, uiY + 163);
-                renderStat(g, "gui.guide.stats.bait_used", baitUsed, uiY + 173);
+                renderStat(g, "gui.guide.stats.best_frenzy", bestFrenzy, uiY + 173);
 
                 //time spent
                 ScreenUtils.text(g, font, translatable("gui.guide.stats.time_spent"), uiX + 53, uiY + 183, SCColors.GUIDE_TEXT_SEMI_DARK, false);
@@ -2059,14 +2059,14 @@ public class FishingGuideScreen extends Screen
             timeSpent = signedGuide.stats().timeSpent();
             treasuresCaught = signedGuide.stats().treasuresCaught();
             fishMissed = signedGuide.stats().fishMissed();
-            baitUsed = signedGuide.stats().baitUsed();
+            bestFrenzy = signedGuide.stats().bestFrenzy();
         }
         else
         {
             timeSpent = player.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get()));
             treasuresCaught = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get()));
             fishMissed = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get()));
-            baitUsed = player.getStats().getValue(Stats.CUSTOM.get(SCStats.BAIT_USED.get()));
+            bestFrenzy = player.getStats().getValue(Stats.CUSTOM.get(SCStats.BEST_FISHING_FRENZY.get()));
         }
     }
 

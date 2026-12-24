@@ -30,6 +30,7 @@ public interface SCStats
 
     DeferredHolder<ResourceLocation, ResourceLocation> PERFECT_CATCHES = register("perfect_catches");
     DeferredHolder<ResourceLocation, ResourceLocation> GOLDEN_CATCHES = register("golden_catches");
+    DeferredHolder<ResourceLocation, ResourceLocation> BEST_FISHING_FRENZY = register("best_fishing_frenzy");
 
 
 

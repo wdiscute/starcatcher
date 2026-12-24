@@ -149,7 +149,7 @@ public class DGSCModifiers
         ), false);
 
         modifiers.add(SCItems.SPLIT_HOOK, List.of(
-                new ExtraBaseCatchModifier(1, true, "")
+                new SplitSweetSpotsModifier(0.5f, "")
         ), false);
 
         modifiers.add(SCItems.VANILLA_BOBBER, List.of(
@@ -243,7 +243,7 @@ public class DGSCModifiers
         //hats
         modifiers.add(SCBlocks.FISHERMAN_HAT_CYAN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new FasterLureOnPerfectStreakModifier(0.05f, 0.5f, "")
+                        new FishingFrenzyModifier(20, 0.1f, 0.002f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PURPLE.asItem().builtInRegistryHolder(),
@@ -274,10 +274,7 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_GRAY.asItem().builtInRegistryHolder(),
                 List.of(
-                        new ExtraBaseCatchModifier(3, true, ""),
-                        new CancelGoldenModifier(""),
-                        new HideCatchModifier(1, ""),
-                        new AdjustPenaltyModifier(5, "")
+                        new ExtraCatchOnPerfectStreakModifier(10, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIGHT_GRAY.asItem().builtInRegistryHolder(),

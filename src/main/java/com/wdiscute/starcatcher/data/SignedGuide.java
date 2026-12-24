@@ -64,7 +64,7 @@ public record SignedGuide(UUID owner, Map<ResourceLocation, FishCaughtCounter> f
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get())),
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get())),
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get())),
-                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BAIT_USED.get()))
+                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BEST_FISHING_FRENZY.get()))
         );
 
         SCDataComponents.set(guide, SCDataComponents.SIGNED_GUIDE,

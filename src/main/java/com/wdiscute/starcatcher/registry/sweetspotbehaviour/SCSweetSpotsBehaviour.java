@@ -24,6 +24,7 @@ public interface SCSweetSpotsBehaviour
     ResourceLocation GLOWING = registerSweetspot("glowing", () -> GlowingSweetSpotBehaviour::new);
     ResourceLocation SCULK = registerSweetspot("sculk", () -> SculkSweetSpotBehaviour::new);
     ResourceLocation MIRAGE = registerSweetspot("mirage", () -> MirageSweetspotBehaviour::new);
+    ResourceLocation SPLIT = registerSweetspot("split", () -> SplitSweetSpotBehaviour::new);
 
 
     static ResourceLocation registerSweetspot(String name, Supplier<Supplier<? extends AbstractSweetSpotBehaviour>> supplier)

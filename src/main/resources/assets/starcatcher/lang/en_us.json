@@ -165,6 +165,7 @@
 
   "stat.starcatcher.golden_catches": "Starcatcher - Golden Fishes Found",
   "stat.starcatcher.perfect_catches": "Starcatcher - Perfectly Fished",
+  "stat.starcatcher.best_fishing_frenzy": "Starcatcher - Best Fishing Frenzy",
 
   "emi.starcatcher.fp.loot_tables" : "Loot Tables:",
   "emi.starcatcher.fp.individual_items" : "Individual Items:",
@@ -768,6 +769,9 @@
   "tooltip.modifier.starcatcher.last_stand": "Hits reel in more while the fish is about to escape",
   "tooltip.modifier.starcatcher.last_stand.shift": "Below %s%% progress, hits reel in %sx as much",
 
+  "tooltip.modifier.starcatcher.split_sweetspots": "Green sweet-spots burst into two smaller ones when hit",
+  "tooltip.modifier.starcatcher.split_sweetspots.shift": "Green sweet-spots burst into two smaller ones when hit, each reeling in %s%% as much",
+
   "tooltip.modifier.starcatcher.flip_sweetspots_on_miss": "Missing may flip the direction of moving sweet-spots",
   "tooltip.modifier.starcatcher.move_sweetspots_on_miss": "Missing moves every sweet-spot somewhere else",
   "tooltip.modifier.starcatcher.spawn_sweetspots": "Extra sweet-spots will appear at random",
@@ -820,6 +824,12 @@
 
   "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak": "Perfect catches in a row make fish bite faster",
   "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak.shift": "Every perfect catch in a row decreases lure time by %s%%, up to %s%%",
+
+  "tooltip.modifier.starcatcher.fishing_frenzy.bite": "Perfect catches start a fishing frenzy, making fish bite right away",
+  "tooltip.modifier.starcatcher.fishing_frenzy.speed": "The handle gets faster the longer the frenzy lasts",
+  "tooltip.modifier.starcatcher.fishing_frenzy.speed.shift": "Every perfect catch in a frenzy speeds up the handle by %s%%",
+  "tooltip.modifier.starcatcher.fishing_frenzy.golden": "Golden fish get more likely the longer the frenzy lasts",
+  "tooltip.modifier.starcatcher.fishing_frenzy.golden.shift": "Every perfect catch in a frenzy adds %s%% golden chance",
 
   "tooltip.modifier.starcatcher.storm_chaser.rain": "Fish bite faster in the rain",
   "tooltip.modifier.starcatcher.storm_chaser.rain.shift": "Adjusts lure time by %s%% in the rain",
@@ -896,6 +906,9 @@
 
   "tooltip.modifier.starcatcher.extra_base_catch": "%s extra fish will come alongside your catch",
   "tooltip.modifier.starcatcher.extra_base_catch.perfect": "%s extra fish will come alongside perfect catches",
+
+  "tooltip.modifier.starcatcher.extra_catch_on_perfect_streak": "Every perfect catch in a row brings one more extra fish, until you slip up",
+  "tooltip.modifier.starcatcher.extra_catch_on_perfect_streak.shift": "Every perfect catch in a row brings one more extra fish, up to %s. Losing a fish or a non-perfect catch resets it",
 
   "tooltip.modifier.starcatcher.fish_messages": "You may fish up messages written by other players",
   "tooltip.modifier.starcatcher.ftb_teams_share": "Your catches are also unlocked for your online teammates",
@@ -1260,7 +1273,7 @@
   "gui.guide.stats.perfect_fishes_caught" : "Perfect Catches",
   "gui.guide.stats.treasures_caught" : "Treasures Caught",
   "gui.guide.stats.starcaught_fish_missed" : "Fish Missed",
-  "gui.guide.stats.bait_used" : "Bait Consumed",
+  "gui.guide.stats.best_frenzy" : "Best Frenzy",
   "gui.guide.stats.time_spent" : "Playtime",
 
 

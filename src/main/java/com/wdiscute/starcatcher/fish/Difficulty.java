@@ -596,6 +596,14 @@ public record Difficulty(
                 SCColors.GREEN
         );
 
+        public static SweetSpot SPLIT = new SweetSpot(
+                SCSweetSpotsBehaviour.SPLIT,
+                RL_THIN,
+                15,
+                10,
+                SCColors.GREEN
+        ).vanishing(0.0125f).moving(10);
+
         public static SweetSpot KING_OF_THE_FROST = new SweetSpot(
                 SCSweetSpotsBehaviour.NORMAL,
                 RL_KING_OF_THE_FROST_1,

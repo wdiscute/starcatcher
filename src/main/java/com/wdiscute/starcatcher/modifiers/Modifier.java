@@ -225,6 +225,8 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("storm_chaser"), StormChaserModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("familiar_fish"), FamiliarFishModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("one_that_got_away"), OneThatGotAwayModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("extra_catch_on_perfect_streak"), ExtraCatchOnPerfectStreakModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("fishing_frenzy"), FishingFrenzyModifier.CODEC);
     }
 
     static void registerMinigame()
@@ -273,5 +275,6 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("falling_snow"), FallingSnowModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("fireflies"), FirefliesModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("mycelium_particles"), MyceliumParticlesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("split_sweetspots"), SplitSweetSpotsModifier.CODEC);
     }
 }

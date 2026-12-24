@@ -207,27 +207,16 @@
     ],
     "starcatcher:fisherman_hat_cyan": [
       {
-        "type": "starcatcher:faster_lure_on_perfect_streak",
-        "decrease_per_catch": 0.05,
-        "max_decrease": 0.5
+        "type": "starcatcher:fishing_frenzy",
+        "bite_ticks": 20,
+        "golden_chance_per_catch": 0.002,
+        "speed_per_catch": 0.1
       }
     ],
     "starcatcher:fisherman_hat_gray": [
       {
-        "type": "starcatcher:extra_base_catch",
-        "count": 3,
-        "only_for_perfect_catch": true
-      },
-      {
-        "type": "starcatcher:cancel_golden"
-      },
-      {
-        "type": "starcatcher:hide_catch",
-        "weight": 1.0
-      },
-      {
-        "type": "starcatcher:adjust_penalty_rate",
-        "multiplier": 5.0
+        "type": "starcatcher:extra_catch_on_perfect_streak",
+        "max_extra": 10
       }
     ],
     "starcatcher:fisherman_hat_green": [
@@ -503,9 +492,8 @@
     ],
     "starcatcher:split_hook": [
       {
-        "type": "starcatcher:extra_base_catch",
-        "count": 1,
-        "only_for_perfect_catch": true
+        "type": "starcatcher:split_sweetspots",
+        "reward_multiplier": 0.5
       }
     ],
     "starcatcher:steady_bobber": [
