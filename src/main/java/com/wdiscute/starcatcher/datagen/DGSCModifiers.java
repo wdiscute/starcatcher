@@ -290,7 +290,7 @@ public class DGSCModifiers
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIME.asItem().builtInRegistryHolder(),
                 List.of(
                         new ForceSelectFishFromEntryModifier(
-                                1,
+                                0.3f,
                                 Utils.rl("creeper"),
                                 "tooltip.modifier.starcatcher.add_creeper"
                         ),

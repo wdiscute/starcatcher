@@ -245,6 +245,7 @@
     "starcatcher:fisherman_hat_lime": [
       {
         "type": "starcatcher:force_select_fish_from_entry",
+        "chance": 0.3,
         "entry": "minecraft:creeper",
         "translation_override": "tooltip.modifier.starcatcher.add_creeper"
       },
