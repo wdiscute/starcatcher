@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.registry;
 
-import com.wdiscute.sellingbin.registry.SBBlocks;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
@@ -37,6 +36,7 @@ public interface SCCreativeModeTabs
                         .setTextOutline(SCColors.BLACK)
                         .setTitle(Component.empty())
                         .setCollapsible(false)
+                        .setShowInIndex(false)
                         .add(SCItems.ROD)
                         //.add(() ->
                         //{
@@ -64,6 +64,7 @@ public interface SCCreativeModeTabs
                         .add(SCBlocks.FISH_CRATE)
                         .add(SCBlocks.OAK_FISH_PLAQUE)
                         .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR)
+                        .add(SCItems.MORA_JAI_BOX)
                         .add(SCItems.FISH_RADAR)
         );
 
@@ -170,7 +171,6 @@ public interface SCCreativeModeTabs
                         .add(SCItems.BOOT)
                         .add(SCItems.MOSSY_BOOT)
                         .add(SCItems.DRIED_SEAWEED)
-                        .add(SCItems.LAVA_CRAB_CLAW)
                         .add(SCItems.OCULI)
 
                         .add(SCItems.FISH_BONES)
