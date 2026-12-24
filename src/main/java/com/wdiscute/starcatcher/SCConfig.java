@@ -332,7 +332,7 @@ public interface SCConfig
     ModConfigSpec.IntValue BASE_MAX_TICKS_TO_FISH = BUILDER_SERVER
             .comment("How many ticks at the maximum should the bobber bob for (excluding modifiers)")
             .translation("starcatcher.configuration.base_max_ticks")
-            .defineInRange("base_max_ticks", 300, 0, 999999);
+            .defineInRange("base_max_ticks", 500, 0, 999999);
 
     ModConfigSpec.DoubleValue BASE_CHANCE_TO_FISH = BUILDER_SERVER
             .comment("The % chance to get a bite every second")
@@ -409,7 +409,7 @@ public interface SCConfig
             .define("enable_worms", true);
 
     ModConfigSpec.BooleanValue RESTRICT_TACKLE_BOX_TO_TAG = BUILDER_SERVER
-            .comment("Restricts items placeable inside the tackle box to #starcatcher:placeable_in_tacle_box")
+            .comment("Restricts items placeable inside the tackle box to #starcatcher:placeable_in_tackle_box")
             .translation("starcatcher.configuration.restrict_tackle_box_to_tag")
             .define("restrict_tackle_box_to_tag", true);
 
