@@ -22,6 +22,7 @@ public class IsolatedFPScreen extends Screen
     protected int uiY;
     private Screen screen;
     private boolean hideUntilFound;
+    private int restrictionsScroll = 0;
 
 
     public IsolatedFPScreen(FishProperties fishProperties, Screen screen, boolean hideUntilFound)
@@ -51,6 +52,13 @@ public class IsolatedFPScreen extends Screen
         }
 
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY)
+    {
+        restrictionsScroll = FishingGuideScreen.scrollRestrictions(fp, restrictionsScroll, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -89,7 +97,8 @@ public class IsolatedFPScreen extends Screen
                 uiX + 31,
                 uiY - 25,
                 mouseX,
-                mouseY
+                mouseY,
+                restrictionsScroll
         );
 
         ScreenUtils.Tooltip.render(g, font, mouseX, mouseY);

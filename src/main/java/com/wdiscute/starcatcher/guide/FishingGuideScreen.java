@@ -127,6 +127,7 @@ public class FishingGuideScreen extends Screen
     private static final ScreenUtils.Image ALWAYS_ENTITY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/always_entity.png"), 14, 14);
 
     public static final int MAX_HELP_PAGES = 14;
+    public static final int MAX_RESTRICTIONS_SHOWN = 6;
     public static final String WIKI_URL = "https://cloudywd.dev/mods/starcatcher/wiki/";
 
     private final List<ItemStack> tackleBoxes = new ArrayList<>();
@@ -198,6 +199,10 @@ public class FishingGuideScreen extends Screen
 
     int leftPageScroll = 0;
     int rightPageScroll = 0;
+
+    //first restriction shown on each entry
+    int leftRestrictionsScroll = 0;
+    int rightRestrictionsScroll = 0;
 
     //entry that was just jumped to
     FishProperties highlightedFP = null;
@@ -351,6 +356,7 @@ public class FishingGuideScreen extends Screen
 
         menu = MenuEntry.ENTRY;
         page = entries.indexOf(fp) / 2;
+        resetRestrictionsScroll();
         highlightedFP = fp;
         highlightMS = System.currentTimeMillis();
     }
@@ -412,8 +418,16 @@ public class FishingGuideScreen extends Screen
         return 1 + (entries.size() - 50) / 98;
     }
 
+    private void resetRestrictionsScroll()
+    {
+        leftRestrictionsScroll = 0;
+        rightRestrictionsScroll = 0;
+    }
+
     public void previousPage()
     {
+        resetRestrictionsScroll();
+
         switch (menu)
         {
             case COVER ->
@@ -477,6 +491,8 @@ public class FishingGuideScreen extends Screen
 
     public void nextPage()
     {
+        resetRestrictionsScroll();
+
         switch (menu)
         {
             case COVER ->
@@ -618,6 +634,28 @@ public class FishingGuideScreen extends Screen
 
         double x = mouseX - uiX;
         double y = mouseY - uiY;
+
+        //if hovering restrictions on left
+        if (menu.equals(MenuEntry.ENTRY) && x > 52 && x < 195 && y > 130 && y < 202 && page * 2 < entries.size())
+        {
+            FishProperties fp = entries.get(page * 2);
+            if (getShownRestrictions(fp).size() > MAX_RESTRICTIONS_SHOWN)
+            {
+                leftRestrictionsScroll = scrollRestrictions(fp, leftRestrictionsScroll, scrollY);
+                return true;
+            }
+        }
+
+        //if hovering restrictions on right
+        if (menu.equals(MenuEntry.ENTRY) && x > 212 && x < 355 && y > 130 && y < 202 && page * 2 + 1 < entries.size())
+        {
+            FishProperties fp = entries.get(page * 2 + 1);
+            if (getShownRestrictions(fp).size() > MAX_RESTRICTIONS_SHOWN)
+            {
+                rightRestrictionsScroll = scrollRestrictions(fp, rightRestrictionsScroll, scrollY);
+                return true;
+            }
+        }
 
         //if hovering scrollable on left
         if (x > 53 && x < 189 && y > 155 && y < 200 && menu.equals(MenuEntry.HELP) &&
@@ -879,6 +917,7 @@ public class FishingGuideScreen extends Screen
         }
 
         renderCompass(g, partialTick);
+        renderHighlightArrow(g);
 
         //previous arrow should not render on book cover
         if (!menu.equals(MenuEntry.COVER))
@@ -1749,7 +1788,11 @@ public class FishingGuideScreen extends Screen
         if (fcc != null && fcc.goldenCatches() > 0 && SCConfig.SHOW_GOLDEN_IN_GUIDE.get())
             SCDataComponents.set(is, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
 
-        renderFishEntryPage(guiGraphics, fp, is, fcc, uiX + xOffset, uiY, mouseX, mouseY);
+        int restrictionsScroll = leftRestrictionsScroll;
+        if (entry % 2 == 1)
+            restrictionsScroll = rightRestrictionsScroll;
+
+        renderFishEntryPage(guiGraphics, fp, is, fcc, uiX + xOffset, uiY, mouseX, mouseY, restrictionsScroll);
 
         int x = mouseX - uiX;
         int y = mouseY - uiY;
@@ -1778,7 +1821,7 @@ public class FishingGuideScreen extends Screen
             renderHighlight(guiGraphics, xOffset, entry % 2 == 0);
     }
 
-    //page flash, gold frame around the fish and a bouncing arrow next to its name
+    //page flash and gold frame around the fish
     private void renderHighlight(GuiGraphics g, int xOffset, boolean isLeftPage)
     {
         long msSince = System.currentTimeMillis() - highlightMS;
@@ -1794,20 +1837,38 @@ public class FishingGuideScreen extends Screen
                 HIGHLIGHT_RIGHT.render(g, uiX, uiY);
         }
 
-        //fade out on the last second
-        int alpha = 255;
-        if (msSince > 2000)
-            alpha = (int) ((3000 - msSince) * 255 / 1000);
-
         //gold frame, 2 pixels thick
-        int gold = FastColor.ARGB32.color(alpha, SCColors.GUIDE_GOLDEN);
+        int gold = FastColor.ARGB32.color(getHighlightAlpha(msSince), SCColors.GUIDE_GOLDEN);
         ScreenUtils.outline(g, uiX + xOffset + 1, uiY + 47, 67, 63, gold);
         ScreenUtils.outline(g, uiX + xOffset + 2, uiY + 48, 65, 61, gold);
+    }
 
-        //arrow
+    //bouncing arrow next to the fish name, over the compass
+    private void renderHighlightArrow(GuiGraphics g)
+    {
+        if (!menu.equals(MenuEntry.ENTRY)) return;
+        if (highlightedFP == null) return;
+
+        long msSince = System.currentTimeMillis() - highlightMS;
+        if (msSince > 3000) return;
+
+        int entry = entries.indexOf(highlightedFP);
+        if (entry / 2 != page) return;
+
+        int xOffset = 52;
+        if (entry % 2 == 1)
+            xOffset = 212;
+
         int bounce = (int) Math.round(Math.sin(msSince / 120d) * 2);
-        ScreenUtils.setColor(FastColor.ARGB32.color(alpha, SCColors.WHITE));
+        ScreenUtils.setColor(FastColor.ARGB32.color(getHighlightAlpha(msSince), SCColors.WHITE));
         ARROW_RIGHT_HIGHLIGHT.render(g, uiX + xOffset + 8 + bounce, uiY + 32);
+    }
+
+    //fade out on the last second
+    private int getHighlightAlpha(long msSince)
+    {
+        if (msSince > 2000) return (int) ((3000 - msSince) * 255 / 1000);
+        return 255;
     }
 
     private void renderItemWithHoverAndEmi(GuiGraphics guiGraphics, ItemStack stack, int x, int y, int mouseX,
@@ -2070,8 +2131,33 @@ public class FishingGuideScreen extends Screen
         }
     }
 
+    //restrictions with a line to show in the entry
+    private static List<AbstractFishRestriction> getShownRestrictions(FishProperties fp)
+    {
+        List<AbstractFishRestriction> restrictions = new ArrayList<>();
+        for (var restriction : fp.restrictions())
+        {
+            if (!restriction.isEnabled()) continue;
+
+            Component description = restriction.getDescription(Minecraft.getInstance().level, fp, Minecraft.getInstance().player, AbstractFishRestriction.Context.GUIDE_ENTRY);
+            if (description.equals(Component.empty())) continue;
+
+            restrictions.add(restriction);
+        }
+        return restrictions;
+    }
+
+    //moves the scroll by one, stays the same at the top and bottom
+    public static int scrollRestrictions(FishProperties fp, int scroll, double scrollY)
+    {
+        if (scrollY > 0 && scroll > 0) return scroll - 1;
+        if (scrollY < 0 && scroll < getShownRestrictions(fp).size() - MAX_RESTRICTIONS_SHOWN) return scroll + 1;
+        return scroll;
+    }
+
     public static void renderFishEntryPage(GuiGraphics g, FishProperties fp, ItemStack fishToDisplay,
-                                           FishCaughtCounter fcc, int x, int y, int absoluteMouseX, int absoluteMouseY)
+                                           FishCaughtCounter fcc, int x, int y, int absoluteMouseX, int absoluteMouseY,
+                                           int restrictionsScroll)
     {
         Level level = Minecraft.getInstance().level;
         Font font = Minecraft.getInstance().font;
@@ -2167,21 +2253,17 @@ public class FishingGuideScreen extends Screen
             NEW_FISH.render(g, x + 120, y + 95);
 
         int yOffset = y + 132;
-        int counter = 0;
+        List<AbstractFishRestriction> restrictions = getShownRestrictions(fp);
+        int lastShown = Math.min(restrictionsScroll + MAX_RESTRICTIONS_SHOWN, restrictions.size());
 
         //render restrictions
-        for (var restriction : fp.restrictions())
+        for (int i = restrictionsScroll; i < lastShown; i++)
         {
-            if (!restriction.isEnabled()) continue;
-            counter++;
-            if (counter > 6) break;
-            //todo make system to allow scrolling
+            AbstractFishRestriction restriction = restrictions.get(i);
             boolean hoveringMain = mouseX > 0 && mouseX < 126 && mouseY > yOffset - y - 2 && mouseY < yOffset - y - 2 + 12;
             boolean hoveringBlacklist = mouseX > 128 && mouseX < 139 && mouseY > yOffset - y - 2 && mouseY < yOffset - y - 2 + 12;
 
             Component description = restriction.getDescription(level, fp, Minecraft.getInstance().player, AbstractFishRestriction.Context.GUIDE_ENTRY);
-
-            if (description.equals(Component.empty())) continue;
 
             ScreenUtils.scrollingText(g, font, description, x, x + 128, yOffset, SCColors.GUIDE_TEXT_DARK, false);
 
@@ -2203,6 +2285,19 @@ public class FishingGuideScreen extends Screen
 
             yOffset += 12;
         }
+
+        //render restrictions scrollbar
+        if (restrictions.size() > MAX_RESTRICTIONS_SHOWN)
+        {
+            int barHeight = 71 * MAX_RESTRICTIONS_SHOWN / restrictions.size();
+            int barOffset = (71 - barHeight) * restrictionsScroll / (restrictions.size() - MAX_RESTRICTIONS_SHOWN);
+            ScreenUtils.fill(g, x + 141, y + 131, 2, 71, SCColors.GUIDE_SCROLLABLE_ITEM_BACKGROUND);
+            ScreenUtils.fill(g, x + 141, y + 131 + barOffset, 2, barHeight, SCColors.GUIDE_TEXT_DARK);
+        }
+
+        //+2 more
+        if (restrictions.size() > lastShown)
+            ScreenUtils.centeredText(g, font, Component.translatable("gui.guide.more_restrictions", restrictions.size() - lastShown), x + 101, y + 206, SCColors.GUIDE_TEXT_LIGHT, false);
 
         //render fish tooltip
         if (mouseX > 6 && mouseX < 61 && mouseY > 51 && mouseY < 105)

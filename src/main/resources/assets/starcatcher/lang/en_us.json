@@ -1109,6 +1109,7 @@
 
   "gui.guide.visitors" : "Spied on by:",
   "gui.guide.sign" : "Sign",
+  "gui.guide.more_restrictions" : "+%s more",
   "gui.guide.season" : "Season: ",
   "gui.guide.seasons" : "Seasons: ",
 
