@@ -9,6 +9,7 @@ import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.SyncedSavedDataEntity;
@@ -130,7 +131,7 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         noGravity = modifiers.stream().anyMatch(o -> o.noGravity(this));
         entityData.set(VOID, noGravity);
 
-        //bobber and hook for the base tackle skin
+        //rod's bobber and hook for rendering
         bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY);
         hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY);
 
@@ -229,8 +230,12 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         boolean shouldHideCatch = SCConfig.HIDE_CATCHES.get() || modifiers.stream().anyMatch(o -> o.shouldHideCatch(this));
         FishProperties fpToShow = shouldHideCatch ? fpToFish.withCatchInfo(fpToFish.catchInfo().withFish(new MaybeStack(SCItems.UNKNOWN_FISH))) : fpToFish;
 
+        //minigame modifiers added by catch modifiers
+        List<AbstractMinigameModifier> extraModifiers = new ArrayList<>();
+        modifiers.forEach(o -> extraModifiers.addAll(o.addToMinigame(this)));
+
         //start minigame, the result comes back to this bobber
-        FishApi.startMinigame(sp, fpToShow, rod, treasure, List.of(), o -> FishApi.finishFishing(this, sp, o));
+        FishApi.startMinigame(sp, fpToShow, rod, treasure, extraModifiers, o -> FishApi.finishFishing(this, sp, o));
         return true;
     }
 
@@ -279,6 +284,13 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         //players move on their own client, so the pull is applied there
         if (id == 31 && level().isClientSide && hookedIn instanceof Player p && p.isLocalPlayer()) pullEntity(hookedIn);
         super.handleEntityEvent(id);
+    }
+
+    //only takes the rotation from the server, position is simulated on the client
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps)
+    {
+        setRot(yRot, xRot);
     }
 
     private void setHookedEntity(@Nullable Entity entity)
