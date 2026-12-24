@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.blocks.tacklebox;
 
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,6 +31,11 @@ public class TackleBoxScreen extends AbstractContainerScreen<TackleBoxMenu>
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY)
     {
+        if (menu.full.get() == 0) return;
+
+        //fish storage full
+        ScreenUtils.outline(guiGraphics, 133, 54, 18, 18, SCColors.SCORE_DOWN);
+        ScreenUtils.centeredText(guiGraphics, font, Component.translatable("container.starcatcher.tackle_box.full"), 77, -12, SCColors.SCORE_DOWN, true);
     }
 
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)

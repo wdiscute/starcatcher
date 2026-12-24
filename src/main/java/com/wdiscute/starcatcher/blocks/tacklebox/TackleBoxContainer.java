@@ -144,6 +144,12 @@ public abstract class TackleBoxContainer implements WorldlyContainer
         setChanged();
     }
 
+    //fish slot taken and no storage left behind it
+    public boolean isFull()
+    {
+        return !getItem(FISH_SLOT).isEmpty() && fishes.size() >= SCConfig.MAX_TACKLE_BOX_FISH_STORAGE.get();
+    }
+
     //if the incoming item can't stack onto the fish slot item
     public boolean isBlocking(ItemStack incoming)
     {

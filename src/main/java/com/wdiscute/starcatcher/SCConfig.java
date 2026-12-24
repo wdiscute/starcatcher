@@ -375,12 +375,12 @@ public interface SCConfig
     ModConfigSpec.DoubleValue FISH_MAX_SCALE = BUILDER_SERVER
             .comment("Controls the maximum scale of the fish model based on the size and weight percentile")
             .translation("starcatcher.configuration.fish_percentile_size_max_scale")
-            .defineInRange("fish_percentile_size_max_scale", 1.5d, 0, 100);
+            .defineInRange("fish_percentile_size_max_scale", 1.5d, 0, 10);
 
     ModConfigSpec.DoubleValue FISH_MIN_SCALE = BUILDER_SERVER
             .comment("Controls the minimum scale of the fish model based on the size and weight percentile")
             .translation("starcatcher.configuration.fish_percentile_size_min_scale")
-            .defineInRange("fish_percentile_size_min_scale", 0.5d, 0, 100);
+            .defineInRange("fish_percentile_size_min_scale", 0.5d, 0, 10);
 
 
     //items & blocks
@@ -406,12 +406,12 @@ public interface SCConfig
     ModConfigSpec.IntValue MAX_TACKLE_BOX_FISH_STORAGE = BUILDER_SERVER
             .comment("Sets the maximum number of fishes the tackle box can store in its 'infinite slot'")
             .translation("starcatcher.configuration.max_tackle_box_fish_storage")
-            .defineInRange("max_tackle_box_fish_storage", 99999, 0, 99999);
+            .defineInRange("max_tackle_box_fish_storage", 1000, 0, 99999);
 
-    ModConfigSpec.IntValue MAX_FISH_CRATE_STORAGE = BUILDER_SERVER
-            .comment("Sets the maximum number of fish a fish crate can store")
+    ModConfigSpec.ConfigValue<Integer> MAX_FISH_CRATE_STORAGE = BUILDER_SERVER
+            .comment("Sets the maximum number of fish a fish crate can store, from 1 to 1000")
             .translation("starcatcher.configuration.max_fish_crate_storage")
-            .defineInRange("max_fish_crate_storage", 1000, 1, 1000);
+            .define("max_fish_crate_storage", 1000, o -> o instanceof Integer i && i >= 1 && i <= 1000);
 
     ModConfigSpec.IntValue AQUARIUM_FISH_MOVEMENT_COOLDOWN = BUILDER_SERVER
             .comment("Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top")

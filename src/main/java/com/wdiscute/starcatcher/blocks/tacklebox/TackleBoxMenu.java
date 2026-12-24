@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,9 @@ public class TackleBoxMenu extends AbstractContainerMenu
     private final TackleBoxContainer container;
     @Nullable
     public final DyeColor color;
+
+    //1 when the fish storage is full, synced to client
+    public final DataSlot full = DataSlot.standalone();
 
     public TackleBoxMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData)
     {
@@ -47,6 +51,7 @@ public class TackleBoxMenu extends AbstractContainerMenu
         this.container = container;
         this.color = color;
         container.startOpen(playerInventory.player);
+        addDataSlot(full);
 
 
         this.addSlot(new TackleBoxRodSlot(this, container, TackleBoxContainer.ROD_SLOT, 134, 37));
@@ -76,6 +81,13 @@ public class TackleBoxMenu extends AbstractContainerMenu
     public boolean stillValid(Player player)
     {
         return this.container.stillValid(player);
+    }
+
+    @Override
+    public void broadcastChanges()
+    {
+        full.set(container.isFull() ? 1 : 0);
+        super.broadcastChanges();
     }
 
     public ItemStack quickMoveStack(Player player, int index)
