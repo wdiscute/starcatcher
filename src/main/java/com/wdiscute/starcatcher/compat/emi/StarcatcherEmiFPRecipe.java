@@ -116,11 +116,12 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
         widgets.addTexture(ARROW, 25, 2).tooltip((mouseX, mouseY) ->
                 JemiFPInfo.getRestrictions(fp).stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList());
 
-        //render treasure itemstack if available
+        //render treasure if available, cycles through every stack
         if(!treasureTooltip.isEmpty())
         {
             widgets.addTexture(SLOT_BACKGROUND_FILLED, 64, 2).tooltipText(treasureTooltip);
-            widgets.add(new StarcatcherRenderItemEmiWidget(65, 3, treasureIngredient.getEmiStacks().getFirst().getItemStack()));
+            widgets.addDrawable(65, 3, 16, 16, (g, mouseX, mouseY, delta) ->
+                    treasureIngredient.render(g, 0, 0, delta, EmiIngredient.RENDER_ICON));
         }
 
 

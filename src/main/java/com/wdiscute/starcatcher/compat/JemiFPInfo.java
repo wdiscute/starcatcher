@@ -51,6 +51,10 @@ public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasu
         List<ItemStack> stacks = new ArrayList<>();
         List<ItemStack> boxes = new ArrayList<>();
 
+        //treasure item for loot tables
+        if (!lts.isEmpty())
+            stacks.add(SCItems.TREASURE.toStack());
+
         ItemStack fish = fp.catchInfo().fish().toStack();
         if (isBoxed(fish))
             boxes.add(fish);
@@ -93,7 +97,7 @@ public record JemiFPInfo(List<Component> treasureTooltip, List<ItemStack> treasu
             }
         }
 
-        //treasure item if there's only loot tables
+        //treasure item if there's only blacklisted items
         if (stacks.isEmpty() && !treasureTooltip.isEmpty())
             stacks.add(SCItems.TREASURE.toStack());
 
