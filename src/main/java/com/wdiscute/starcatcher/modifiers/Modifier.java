@@ -224,6 +224,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("treasure_on_distance"), TreasureOnDistanceModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("storm_chaser"), StormChaserModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("familiar_fish"), FamiliarFishModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("one_that_got_away"), OneThatGotAwayModifier.CODEC);
     }
 
     static void registerMinigame()
@@ -266,5 +267,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("combo"), ComboModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("hot_spot"), HotSpotModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("last_stand"), LastStandModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("extra_starting_progress"), ExtraStartingProgressModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("falling_cherry_leaves"), FallingCherryLeavesModifier.CODEC);
     }
 }

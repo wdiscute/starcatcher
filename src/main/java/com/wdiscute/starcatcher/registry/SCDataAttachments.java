@@ -60,6 +60,14 @@ public interface SCDataAttachments
                             .build()
     );
 
+    Supplier<AttachmentType<ResourceLocation>> ESCAPED_FISH = ATTACHMENT_TYPES.register(
+            "escaped_fish", () ->
+                    AttachmentType.builder(() -> Starcatcher.MISSINGNO)
+                            .serialize(ResourceLocation.CODEC)
+                            .copyOnDeath()
+                            .build()
+    );
+
     Supplier<AttachmentType<ResourceLocation>> TACKLE_SKIN = ATTACHMENT_TYPES.register(
             "tackle_skin", () ->
                     AttachmentType.builder(() -> Starcatcher.BASE)

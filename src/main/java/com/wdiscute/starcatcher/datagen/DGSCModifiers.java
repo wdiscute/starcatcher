@@ -282,9 +282,7 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIGHT_GRAY.asItem().builtInRegistryHolder(),
                 List.of(
-                        new ExtraBaseCatchModifier(1, false, ""),
-                        new CancelGoldenModifier(""),
-                        new HideCatchModifier(1, "")
+                        new OneThatGotAwayModifier(0.25f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_GREEN.asItem().builtInRegistryHolder(),

@@ -836,6 +836,11 @@
   "tooltip.modifier.starcatcher.familiar_fish": "The more you catch a fish, the easier it gets to reel in",
   "tooltip.modifier.starcatcher.familiar_fish.shift": "Each time you catch a fish, it swims away slower and its miss penalty drops by %s%%, up to %s%%",
 
+  "tooltip.modifier.starcatcher.one_that_got_away": "A fish that escapes will bite again once, already tired from the first fight",
+  "tooltip.modifier.starcatcher.one_that_got_away.shift": "A fish that escapes will bite again once with %s%% extra progress, as soon as it can be caught where you're fishing",
+
+  "tooltip.modifier.starcatcher.extra_starting_progress": "Start the minigame with %s%% extra progress",
+
   "tooltip.modifier.starcatcher.vanilla_fishing_loot": "Restores vanilla fishing loot",
   "tooltip.modifier.starcatcher.skip_minigame": "Skips the minigame",
   "tooltip.modifier.starcatcher.skip_minigame_if_trigger_found": "Skips the minigame when paired with the right tackle",
@@ -852,6 +857,7 @@
   "tooltip.modifier.starcatcher.mycelium": "Missing or hitting anything but a leg grows mycelium on your handle, slowing it down. Hitting legs removes it",
 
   "tooltip.modifier.starcatcher.deep_dark": "Hitting sweet-spots will consume you in darkness",
+  "tooltip.modifier.starcatcher.falling_cherry_leaves": "Cherry leaves fall around the minigame",
 
   "tooltip.modifier.starcatcher.ignore_daytime_restrictions": "Ignores fishing daytime restrictions",
   "tooltip.modifier.starcatcher.ignore_daytime_restrictions.maybe": "Fishing daytime restrictions will sometimes be bypassed",

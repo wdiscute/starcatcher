@@ -249,16 +249,8 @@
     ],
     "starcatcher:fisherman_hat_light_gray": [
       {
-        "type": "starcatcher:extra_base_catch",
-        "count": 1,
-        "only_for_perfect_catch": false
-      },
-      {
-        "type": "starcatcher:cancel_golden"
-      },
-      {
-        "type": "starcatcher:hide_catch",
-        "weight": 1.0
+        "type": "starcatcher:one_that_got_away",
+        "extra_progress": 0.25
       }
     ],
     "starcatcher:fisherman_hat_lime": [
