@@ -31,6 +31,8 @@ public class StarSkyHandler
 
         if (player == null || level == null) return;
 
+        StarTerrain.tick();
+
         //stars show while the player holds a has_star_sky item in either hand, the star info only while scoping
         boolean showStars = (!SCConfig.CONSTELLATIONS_REQUIRE_SPYGLASS.get()
                 || player.isScoping()

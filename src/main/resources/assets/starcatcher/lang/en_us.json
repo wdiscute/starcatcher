@@ -525,6 +525,8 @@
   "starcatcher.configuration.show_caught_fish_overlay.tooltip" : "Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish",
   "starcatcher.configuration.constellations_require_spyglass" : "Constellations Require Spyglass",
   "starcatcher.configuration.constellations_require_spyglass.tooltip" : "Constellations only show while holding a spyglass, turn off to always show them at night",
+  "starcatcher.configuration.star_terrain_check_delay" : "Star Terrain Check Delay",
+  "starcatcher.configuration.star_terrain_check_delay.tooltip" : "How many ticks between checks for terrain in front of each constellation star, lower hides them faster but costs more performance",
   "starcatcher.configuration.enable_fish_holding" : "Fish Holding Pose",
   "starcatcher.configuration.enable_fish_holding.tooltip" : "Players hold fish above their head, showing the fish model",
   "starcatcher.configuration.enable_rod_holding" : "Rod Holding Pose",

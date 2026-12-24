@@ -66,6 +66,11 @@ public interface SCConfig
             .translation("starcatcher.configuration.constellations_require_spyglass")
             .define("constellations_require_spyglass", true);
 
+    ModConfigSpec.IntValue STAR_TERRAIN_CHECK_DELAY = BUILDER_CLIENT
+            .comment("How many ticks between checks for terrain in front of each constellation star, lower hides them faster but costs more performance")
+            .translation("starcatcher.configuration.star_terrain_check_delay")
+            .defineInRange("star_terrain_check_delay", 10, 1, 100);
+
 
     //holding poses
     ModConfigSpec.BooleanValue ENABLE_FISH_HOLDING = BUILDER_CLIENT

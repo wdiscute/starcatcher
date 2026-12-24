@@ -155,6 +155,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             star.dir = StarSky.toWorld(data.angle(), data.height(), timeOfDay);
             star.pos = new Vector3f(star.dir).mul(distance);
             star.visibility = StarSky.horizonFade(star.dir) * skyAlpha;
+            if (star.visibility > 0)
+                star.visibility *= StarTerrain.getVisibility(fish, star.dir, distance, partialTick);
             star.fishOfTheDay = fish.equals(fishOfTheDay);
             star.radius = STAR_RADIUS * scale * data.size() * (star.fishOfTheDay ? FISH_OF_THE_DAY_SIZE : caught ? 1 : UNCAUGHT_SIZE);
             star.caught = caught;
@@ -187,7 +189,12 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             Star b = starsByFish.get(line.second());
             if (a == null || b == null) continue;
 
-            float alpha = Math.min(1, Math.min(a.visibility, b.visibility) * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
+            //hides with its stars or with the middle of the line
+            float visibility = Math.min(a.visibility, b.visibility);
+            if (visibility > 0)
+                visibility *= StarTerrain.getVisibility(line, new Vector3f(a.dir).add(b.dir).normalize(), distance, partialTick);
+
+            float alpha = Math.min(1, visibility * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
             if (alpha < 0.01f) continue;
 
             line(vc, pose, a, b, LINE_GAP * scale, LINE_HALF_WIDTH * scale, FastColor.ARGB32.color((int) (alpha * 255), 0xFFFFFF));
@@ -245,6 +252,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             {
                 Vector3f dir = entry.getValue().normalize();
                 float visibility = StarSky.horizonFade(dir) * skyAlpha;
+                if (visibility > 0)
+                    visibility *= StarTerrain.getVisibility(entry.getKey().withPrefix("constellation/"), dir, distance, partialTick);
                 Component name = Component.translatable(entry.getKey().toLanguageKey("constellation"));
                 text(ps, font, buffers, name, new Vector3f(dir).mul(distance), scale, visibility);
             }
