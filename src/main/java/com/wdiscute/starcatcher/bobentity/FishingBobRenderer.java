@@ -116,13 +116,10 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         //data attachment returns starcatcher:base if there's no attachment
         ResourceLocation tackleRl = SCDataAttachments.get(fishingBobEntity, SCDataAttachments.TACKLE_SKIN);
 
-        //base and survivor tackle skins, rod's bobber with its hook hanging under it
+        //base and survivor tackle skins, rod's bobber
         if (tackleRl.equals(Starcatcher.BASE) || tackleRl.equals(Starcatcher.rl("survivor")))
-        {
             renderTacklePart(BOBBER_MODELS, fishingBobEntity.bobber.toStack(), SCItems.BOBBER.getId(), "bobber", poseStack, buffer, packedLight);
-            renderTacklePart(HOOK_MODELS, fishingBobEntity.hook.toStack(), SCItems.HOOK.getId(), "hook", poseStack, buffer, packedLight);
-        }
-        //other tackle skins replace both
+        //other tackle skins replace the bobber
         else
         {
             EntityModel<FishEntity> model = BOB_MODELS.getOrDefault(tackleRl, BOB_MODELS.get(Starcatcher.BASE));
@@ -130,6 +127,9 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
                     "textures/entity/tackle/" + tackleRl.getPath() + ".png")));
             model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
         }
+
+        //rod's hook hanging under the bobber
+        renderTacklePart(HOOK_MODELS, fishingBobEntity.hook.toStack(), SCItems.HOOK.getId(), "hook", poseStack, buffer, packedLight);
         poseStack.popPose();
 
 
