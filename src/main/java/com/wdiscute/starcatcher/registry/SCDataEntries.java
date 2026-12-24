@@ -42,4 +42,9 @@ public interface SCDataEntries
     DataEntry.MultiEntry<FishRestrictionModifier> FISH_RESTRICTION_MODIFIERS = DataEntry.MultiEntry
             .register(Starcatcher.rl("fish_restriction_modifiers"), FishRestrictionModifier.CODEC)
             .sync(ByteBufCodecs.fromCodecWithRegistries(FishRestrictionModifier.CODEC));
+
+    //tackle skin used by rods without one
+    DataEntry<ResourceLocation> DEFAULT_TACKLE_SKIN = DataEntry
+            .register(Starcatcher.rl("default_tackle_skin"), ResourceLocation.CODEC, Starcatcher.BASE)
+            .sync(ResourceLocation.STREAM_CODEC.cast());
 }
