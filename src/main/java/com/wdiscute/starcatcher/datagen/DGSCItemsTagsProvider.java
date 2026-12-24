@@ -12,7 +12,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -52,9 +54,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
             tag(SCTags.DISPLAYABLE_FISHES).add(item.value());
 
         //starcatcher fishes to minecraft and common tags
-        tag(ItemTags.CAT_FOOD).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
-        tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
-        tag(Tags.Items.FOODS_RAW_FISH).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
+        tag(ItemTags.CAT_FOOD).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(STARCAUGHT_FISH.get());
+        tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(STARCAUGHT_FISH.get()).add(COOKED_STARCAUGHT_FISH.get());
+        tag(Tags.Items.FOODS_RAW_FISH).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(STARCAUGHT_FISH.get());
+        tag(Tags.Items.FOODS_COOKED_FISH).add(COOKED_STARCAUGHT_FISH.get());
 
         //add every starcatcher FP of STARCAUGHT_FISHABLES to STARCAUGHT_FISHABLES item tag
         for (FishProperties fp : FishRegistration.STARCATCHER_FISHABLE)
@@ -201,6 +204,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //hats
         HATS.getEntries().forEach(o -> tag(SCTags.HATS).add(((DeferredBlock<?>) o).asItem()));
 
+        //hats in common armors
+        tag(Tags.Items.ARMORS)
+                .addTag(SCTags.HATS);
+
         //equippable hats
         tag(ItemTags.EQUIPPABLE_ENCHANTABLE)
                 .addTag(SCTags.HATS);
@@ -247,6 +254,17 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(TACKLE_BOX_PURPLE.asItem())
                 .add(TACKLE_BOX_WHITE.asItem())
         ;
+
+        //dyed tackle boxes and hats
+        for (DyeColor color : DyeColor.values())
+            copy(BlockTags.create(rl("c", "dyed/" + color.getName())), color.getDyedTag());
+
+        //fish buckets
+        tag(Tags.Items.BUCKETS_ENTITY_WATER)
+                .add(STARCAUGHT_BUCKET.get());
+
+        tag(Tags.Items.BUCKETS)
+                .add(STARCAUGHT_LAVA_BUCKET.get());
 
         //tackle box boats
         for (var item : TACKLE_BOX_BOAT_REGISTRY.getEntries())

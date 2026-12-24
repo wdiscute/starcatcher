@@ -4,10 +4,14 @@ import com.wdiscute.sellingbin.registry.SBBlocks;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCBlocks;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -50,5 +54,16 @@ public class DGSCBlocksTagsProvider extends BlockTagsProvider
                 .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR.value())
                 .add(SBBlocks.SELLING_BIN.value())
         ;
+
+        //dyed tackle boxes and hats
+        for (DyeColor color : DyeColor.values())
+            tag(BlockTags.create(Utils.rl("c", "dyed/" + color.getName())))
+                    .add(BuiltInRegistries.BLOCK.get(Starcatcher.rl("tackle_box_" + color.getName())))
+                    .add(BuiltInRegistries.BLOCK.get(Starcatcher.rl("fisherman_hat_" + color.getName())));
+
+        //multiblocks
+        tag(Tags.Blocks.RELOCATION_NOT_SUPPORTED)
+                .add(SCBlocks.STAND.get())
+                .add(SCBlocks.TROPHY_OF_THE_OLDER_ANGLER.get());
     }
 }

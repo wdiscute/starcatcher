@@ -409,9 +409,9 @@ public interface SCItems
     static DeferredItem<Item> registerNonBucketFish(String name, boolean fireResistant)
     {
         if (fireResistant)
-            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, (p) -> new FishItem(p.food(SCFoodProperties.BASIC_RAW_FISH).fireResistant()));
+            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, (p) -> new FishItem(p.fireResistant()));
         else
-            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, (p) -> new FishItem(p.food(SCFoodProperties.BASIC_RAW_FISH)));
+            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, FishItem::new);
     }
 
     static void register(IEventBus modEventBus)
