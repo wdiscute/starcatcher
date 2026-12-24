@@ -32,6 +32,7 @@ import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.SkipMinigameModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.NeverLoseModifier;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.sky.StarSky;
@@ -409,6 +410,20 @@ public interface SCCommands
                 .then(Commands.literal("enable")
                         .then(Commands.argument("players", EntityArgument.players())
                                 .executes(c -> enableMinigame(c.getSource(), EntityArgument.getPlayers(c, "players")))
+                        )
+                )
+                .then(Commands.literal("never_lose")
+                        //starcatcher minigame never_lose add Steve
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(c -> addNeverLose(c.getSource(), EntityArgument.getPlayers(c, "players")))
+                                )
+                        )
+                        //starcatcher minigame never_lose remove Steve
+                        .then(Commands.literal("remove")
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(c -> removeModifier(c.getSource(), EntityArgument.getPlayers(c, "players"), Starcatcher.rl("never_lose")))
+                                )
                         )
                 );
     }
@@ -1282,6 +1297,16 @@ public interface SCCommands
             FishApi.removePlayerModifiers(player, Starcatcher.rl("skip_minigame"));
 
         source.sendSuccess(() -> Component.translatable("commands.starcatcher.minigame.enabled", getPlayersText(players)), true);
+        return players.size();
+    }
+
+    private static int addNeverLose(CommandSourceStack source, Collection<ServerPlayer> players)
+    {
+        for (ServerPlayer player : players)
+            if (!FishApi.hasPlayerModifier(player, Starcatcher.rl("never_lose")))
+                FishApi.addPlayerModifier(player, new NeverLoseModifier(""));
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.modifier.added", "starcatcher:never_lose", getPlayersText(players)), true);
         return players.size();
     }
 
