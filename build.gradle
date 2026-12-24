@@ -87,7 +87,6 @@ dependencies {
     //wdutils
     jarJar(implementation("com.wdiscute:wdUtils:3.9-NEOFORGE-1.21.1"))
 
-
     //selling bin
     jarJar(implementation("maven.modrinth:wds-selling-bin:2.2-NEOFORGE-1.21.1"))
 
