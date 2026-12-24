@@ -1739,6 +1739,9 @@
 
 
   "gui.guide.page.13.left.title" : "Stats",
+  "gui.guide.hall_of_fame" : "Hall of Fame",
+  "gui.guide.hall_of_fame.copy" : "Click to copy your code",
+  "gui.guide.hall_of_fame.copied" : "Copied!",
   "gui.guide.leaderboard.empty" : "No scores yet",
   "gui.guide.leaderboard.you" : "You",
   "gui.guide.leaderboard.change" : "Click to change",

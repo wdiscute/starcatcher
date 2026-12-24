@@ -1195,6 +1195,8 @@ public interface SCCommands
 
     private static int awardFish(CommandSourceStack source, Collection<ServerPlayer> players, List<FishProperties> fishes, float percentile, int ticks, boolean perfect, boolean golden)
     {
+        players.forEach(o -> FishingGuideAttachment.setCheated(o, true));
+
         for (ServerPlayer player : players)
         {
             //only a single fish shows the notification
@@ -1288,6 +1290,8 @@ public interface SCCommands
         DataResult<Modifier> result = Modifier.CODEC.parse(source.registryAccess().createSerializationContext(NbtOps.INSTANCE), tag);
         if (result.error().isPresent()) throw ERROR_MODIFIER.create(result.error().get().message());
 
+        players.forEach(o -> FishingGuideAttachment.setCheated(o, true));
+
         for (ServerPlayer player : players)
             FishApi.addPlayerModifier(player, result.result().get());
 
@@ -1318,6 +1322,8 @@ public interface SCCommands
 
     private static int disableMinigame(CommandSourceStack source, Collection<ServerPlayer> players)
     {
+        players.forEach(o -> FishingGuideAttachment.setCheated(o, true));
+
         for (ServerPlayer player : players)
             if (!FishApi.hasPlayerModifier(player, Starcatcher.rl("skip_minigame")))
                 FishApi.addPlayerModifier(player, new SkipMinigameModifier(""));
@@ -1337,6 +1343,8 @@ public interface SCCommands
 
     private static int addNeverLose(CommandSourceStack source, Collection<ServerPlayer> players)
     {
+        players.forEach(o -> FishingGuideAttachment.setCheated(o, true));
+
         for (ServerPlayer player : players)
             if (!FishApi.hasPlayerModifier(player, Starcatcher.rl("never_lose")))
                 FishApi.addPlayerModifier(player, new NeverLoseModifier(""));

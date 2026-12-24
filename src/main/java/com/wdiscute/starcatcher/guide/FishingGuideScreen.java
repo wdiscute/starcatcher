@@ -12,6 +12,7 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.fish.*;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.data.HallOfFameCode;
 import com.wdiscute.starcatcher.data.LeaderboardSavedData;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.SBGuideOpenedPayload;
@@ -207,6 +208,9 @@ public class FishingGuideScreen extends Screen
     //entry that was just jumped to
     FishProperties highlightedFP = null;
     long highlightMS = 0;
+
+    //last time the hall of fame code was copied
+    long codeCopiedMS = 0;
 
     //speed reader advancement
     long speedReaderStart = -1;
@@ -1287,6 +1291,11 @@ public class FishingGuideScreen extends Screen
                 String text = Utils.calculateRealLifeTimeFromTicks(timeSpent);
                 ScreenUtils.text(g, font, text.isEmpty() ? "---" : text, uiX + 130, uiY + 183, SCColors.GUIDE_TEXT_SEMI_DARK, false);
 
+                //hall of fame button, only on your own guide
+                boolean ownGuide = signedGuide == null || signedGuide.owner().equals(player.getUUID());
+                if (ownGuide && HallOfFameCode.hasCaught(player, "trophy_of_the_older_angler"))
+                    renderHallOfFameButton(g, mouseX, mouseY);
+
                 //leaderboard icon
                 renderItemWithHoverAndEmi(g, leaderboardIcon, uiX + 321, uiY + 39, mouseX, mouseY);
 
@@ -1407,6 +1416,39 @@ public class FishingGuideScreen extends Screen
                     }
                 }
             }
+        }
+    }
+
+    //copies the hall of fame code when clicked
+    private void renderHallOfFameButton(GuiGraphics g, int mouseX, int mouseY)
+    {
+        int x = uiX + 80;
+        int y = uiY + 200;
+        boolean hovering = mouseX > x - 1 && mouseX < x + 84 && mouseY > y - 1 && mouseY < y + 15;
+
+        if (hovering && pressedInGuide)
+            WIKI_BUTTON_PRESSED.render(g, x, y);
+        else
+            WIKI_BUTTON.render(g, x, y);
+
+        ScreenUtils.centeredText(g, font, translatable("gui.guide.hall_of_fame"), x + 42, y + 4, SCColors.GUIDE_TEXT_DARK, false);
+
+        if (hovering)
+        {
+            ScreenUtils.outline(g, x - 1, y - 1, 85, 17, SCColors.WHITE);
+
+            if (clicked)
+            {
+                clicked = false;
+                codeCopiedMS = System.currentTimeMillis();
+                player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
+                Minecraft.getInstance().keyboardHandler.setClipboard(HallOfFameCode.create(player));
+            }
+
+            if (System.currentTimeMillis() - codeCopiedMS < 2000)
+                ScreenUtils.Tooltip.add(translatable("gui.guide.hall_of_fame.copied"));
+            else
+                ScreenUtils.Tooltip.add(translatable("gui.guide.hall_of_fame.copy"));
         }
     }
 
