@@ -5,11 +5,11 @@ import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -35,6 +35,8 @@ public class FishItem extends Item
     @Override
     public InteractionResult useOn(UseOnContext context)
     {
+        if (context.getPlayer() == null) return InteractionResult.PASS;
+
         if (context.getPlayer().isCreative())
         {
             FishEntity fe = new FishEntity(SCEntities.FISH.get(), context.getLevel());
@@ -43,10 +45,7 @@ public class FishItem extends Item
 
             context.getLevel().addFreshEntity(fe);
 
-            ItemStack is = context.getPlayer().getItemInHand(context.getHand());
-            is.shrink(1);
-
-            context.getPlayer().setItemInHand(context.getHand(), is);
+            context.getPlayer().sendOverlayMessage(Component.translatable("item.starcatcher.fish.spawned_creative"));
             return InteractionResult.CONSUME;
         }
 

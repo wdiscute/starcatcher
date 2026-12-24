@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.data.network.tournament;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.guide.NotificationLayer;
+import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -39,6 +40,10 @@ public record CBTournamentAnnouncementPayload(String tournamentName, boolean end
 
     public void handle(IPayloadContext context)
     {
+        //every tournament starts with the overlay expanded
+        if (!ended)
+            TournamentLayer.expandedType = TournamentLayer.ExpandedType.BIG;
+
         NotificationLayer.showTournamentAnnouncement(tournamentName, ended, winner.orElse(null), score, timeMS, firstTo);
     }
 }

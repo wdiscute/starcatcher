@@ -27,7 +27,7 @@ public class MessageInABottleItem extends Item
         //give note
         ItemStack is = new ItemStack(SCItems.MESSAGE.get());
         SCDataComponents.set(is, SCDataComponents.MESSAGE, message);
-        player.addItem(is);
+        player.getInventory().placeItemBackInInventory(is);
 
         player.playSound(SCSounds.BOTTLE_OPEN.get());
 

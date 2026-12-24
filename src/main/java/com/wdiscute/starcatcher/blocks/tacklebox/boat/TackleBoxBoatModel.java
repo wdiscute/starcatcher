@@ -14,6 +14,7 @@ public class TackleBoxBoatModel extends Model<TackleBoxBoatModel.AnimatedState>
 {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl("tackle_box"), "main");
     private final ModelPart root;
+    public ModelPart handle;
 
     private final KeyframeAnimation openAnimation;
     private final KeyframeAnimation closeAnimation;
@@ -22,6 +23,7 @@ public class TackleBoxBoatModel extends Model<TackleBoxBoatModel.AnimatedState>
     {
         super(root, RenderTypes::entityCutoutCull);
         this.root = root.getChild("root");
+        this.handle = this.root.getChild("lid").getChild("handle");
 
         this.openAnimation = Animation.OPEN.bake(root);
         this.closeAnimation = Animation.CLOSE.bake(root);
@@ -34,6 +36,13 @@ public class TackleBoxBoatModel extends Model<TackleBoxBoatModel.AnimatedState>
 
         this.openAnimation.apply(state.openState(), state.animationTime());
         this.closeAnimation.apply(state.closeState(), state.animationTime());
+
+        //handle standing up
+        if (state.handleUp())
+        {
+            this.handle.xRot = (float) Math.toRadians(90);
+            this.handle.y -= 1.5f;
+        }
     }
 
     //shared between the boat entity and the tackle box block entity renderer
@@ -44,6 +53,11 @@ public class TackleBoxBoatModel extends Model<TackleBoxBoatModel.AnimatedState>
         AnimationState closeState();
 
         float animationTime();
+
+        default boolean handleUp()
+        {
+            return false;
+        }
     }
 
     public static LayerDefinition createBodyLayer()
@@ -84,9 +98,10 @@ public class TackleBoxBoatModel extends Model<TackleBoxBoatModel.AnimatedState>
                 .texOffs(0, 17).addBox(-8.0F, -4.0F, -11.0F, 15.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(35, 16).addBox(-8.0F, -4.0F, -10.0F, 1.0F, 4.0F, 9.0F, new CubeDeformation(0.0F))
                 .texOffs(32, 34).addBox(-8.0F, -4.0F, -1.0F, 15.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(41, 29).addBox(-5.0F, -4.3F, -6.0F, 9.0F, 0.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 22).addBox(-7.0F, -4.0F, -10.0F, 13.0F, 1.0F, 9.0F, new CubeDeformation(0.0F))
                 .texOffs(35, 16).addBox(6.0F, -4.0F, -10.0F, 1.0F, 4.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, -6.0F, 5.5F));
+
+        PartDefinition handle = lid.addOrReplaceChild("handle", CubeListBuilder.create().texOffs(41, 29).addBox(-5.0F, 0.0F, -1.5F, 9.0F, 0.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -4.3F, -4.5F));
 
         PartDefinition box = root.addOrReplaceChild("box", CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, -2.0F, 1.0F, 3.0F, 3.0F, 0.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 10).addBox(-8.0F, -2.0F, 1.2F, 15.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))

@@ -7,7 +7,13 @@ import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.BurnOnMissModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingCherryLeavesModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingSnowModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingSporesModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FirefliesModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.MyceliumParticlesModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.TeleportModifier;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.fishrestrictions.*;
@@ -23,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 public final class FishRegistration
@@ -99,6 +106,22 @@ public final class FishRegistration
 
         if (fp.restrictions().stream().anyMatch(o -> o.equals(DimensionRestriction.END)))
             return fp.withDifficulty(fp.dif().addModifier(new TeleportModifier("")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.CHERRY_GROVES)))
+            return fp.withDifficulty(fp.dif().addModifier(new FallingCherryLeavesModifier(0.1f, "")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.LUSH_CAVES)))
+            return fp.withDifficulty(fp.dif().addModifier(new FallingSporesModifier(0.03f, "")));
+
+        List<BiomeRestriction> coldBiomes = List.of(BiomeRestriction.COLD_LAKES, BiomeRestriction.COLD_RIVERS, BiomeRestriction.ICE_SPIKES, BiomeRestriction.FROZEN_OCEAN);
+        if (fp.restrictions().stream().anyMatch(coldBiomes::contains))
+            return fp.withDifficulty(fp.dif().addModifier(new FallingSnowModifier(0.2f, "")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.SWAMPS)))
+            return fp.withDifficulty(fp.dif().addModifier(new FirefliesModifier(0.06f, "")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.MUSHROOM_FIELDS)))
+            return fp.withDifficulty(fp.dif().addModifier(new MyceliumParticlesModifier(0.02f, "")));
 
         return fp;
     }
@@ -178,6 +201,11 @@ public final class FishRegistration
         //if starcatcher create compat fish, make key have create instead
         if(CreateCompat.CREATE_COMPAT_FISH.stream().anyMatch(o -> fp.catchInfo().fish().identifier().equals(o.getId())))
             return ResourceKey.create(Starcatcher.FISH_REGISTRY_KEY, Utils.rl("create", fp.catchInfo().fish().identifier().getPath()));
+
+        //mora jai boxes use the id of the item inside
+        Optional<List<MaybeStack>> treasure = fp.catchInfo().fish().patch().getPatch(SCDataComponents.MORA_JAI_TREASURE.get());
+        if (treasure != null && treasure.isPresent())
+            return key(treasure.get().getFirst().identifier());
 
         return ResourceKey.create(Starcatcher.FISH_REGISTRY_KEY, fp.catchInfo().fish().identifier());
     }

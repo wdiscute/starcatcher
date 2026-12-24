@@ -1,9 +1,8 @@
 package com.wdiscute.starcatcher.blocks.tacklebox.boat;
 
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
-import com.wdiscute.utils.MaybeStack;
-import com.wdiscute.utils.Utils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -11,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.DyeColor;
@@ -66,17 +66,8 @@ public class TackleBoxBoatItem extends Item
                 DyeColor color = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_COLOR, DyeColor.CYAN);
                 boat.getEntityData().set(TackleBoxBoatEntity.BOX_COLOR, color.getId());
 
-                //set fishes
-                var items = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of());
-                for (Utils.Duo<Integer, MaybeStack> duo : items)
-                    boat.container.items.put(duo.first(), duo.second().toStack());
-
-                //set fishes
-                var fishes = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.of());
-                boat.container.fishes.clear();
-                for (MaybeStack fish : fishes)
-                    boat.container.fishes.add(fish.toStack());
-
+                //set fishes and items
+                boat.container.loadFromStack(stack);
 
                 boat.setYRot(player.getYRot());
                 if (!level.noCollision(boat, boat.getBoundingBox()))
@@ -108,6 +99,13 @@ public class TackleBoxBoatItem extends Item
         Vec3 vec3 = hitResult.getLocation();
         TackleBoxBoatEntity boat = new TackleBoxBoatEntity(level, vec3.x, vec3.y, vec3.z, type);
         return boat;
+    }
+
+    @Override
+    public void onDestroyed(ItemEntity itemEntity)
+    {
+        super.onDestroyed(itemEntity);
+        TackleBoxContainer.dropContents(itemEntity);
     }
 
     @Override

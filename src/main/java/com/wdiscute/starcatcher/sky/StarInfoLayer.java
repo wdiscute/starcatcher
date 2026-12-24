@@ -7,7 +7,6 @@ import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
-import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCKeymappings;
@@ -64,7 +63,6 @@ public class StarInfoLayer implements GuiLayer
         if (fp == null) return;
         if (fishId == null) return;
         if (Minecraft.getInstance().player == null) return;
-        if (Minecraft.getInstance().options.hideGui) return;
 
         //hide 250ms after the star is no longer looked at
         if (System.currentTimeMillis() > lastSeenMS + 250) return;
@@ -89,7 +87,7 @@ public class StarInfoLayer implements GuiLayer
 
         //golden fish show the golden item and name
         Rarity rarity = fp.rarity();
-        if (counter != null && counter.caughtGolden())
+        if (counter != null && counter.goldenCatches() > 0)
             rarity = Rarity.GOLDEN;
 
         //same anchor as NotificationLayer, moves up when the health/armor/air bars are taller
@@ -139,10 +137,9 @@ public class StarInfoLayer implements GuiLayer
         ScreenUtils.centeredText(g, font, name, x, y - 26, ARGB.color(alpha, SCColors.WHITE), true);
 
         //best size and weight
-        SizeAndWeight.Units units = SCConfig.UNIT.get();
         float percentile = counter.percentile();
-        String size = units.getSizeAsString(fp.sizeWeight().getSizeForPercentile(percentile));
-        String weight = units.getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
+        String size = SCConfig.SIZE_UNIT.get().getSizeAsString(fp.sizeWeight().getSizeForPercentile(percentile));
+        String weight = SCConfig.WEIGHT_UNIT.get().getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
         Component sizeAndWeight = Component.literal(size + " / " + weight + " (" + (int) percentile + "%)");
         ScreenUtils.centeredText(g, font, sizeAndWeight, x, y - 15, ARGB.color(alpha, SCColors.TOOLTIP_GRAY), true);
     }

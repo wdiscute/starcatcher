@@ -4,10 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCColors;
-import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -50,6 +49,15 @@ public class BaitRestriction extends AbstractFishRestriction
     @Override
     public List<Component> getIndexHover(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
+        //tracker checks the bait on the held rod
+        if (context.equals(Context.TRACKER))
+        {
+            if (adjustChance(0, level, fp, player, FishApi.getHeldRod(player), context) > 0)
+                return List.of(Component.translatable("gui.guide.hover.bait.correct").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GREEN)));
+            else
+                return List.of(Component.translatable("gui.guide.hover.bait.incorrect").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)));
+        }
+
         if (baits.size() == 1)
             return List.of(Component.literal("? ").withStyle(Style.EMPTY.withBold(true).withColor(SCColors.GUIDE_YELLOW)).append(Component.translatable("gui.guide.hover.bait").withStyle(Style.EMPTY.withBold(false).withColor(SCColors.GUIDE_YELLOW))));
 
@@ -77,7 +85,7 @@ public class BaitRestriction extends AbstractFishRestriction
         if (context.equals(Context.RADAR) && forceAdd)
             return 1;
 
-        Item bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack().getItem();
+        Item bait = FishApi.getBait(rod).getItem();
 
         return baits.getOrDefault(BuiltInRegistries.ITEM.getKey(bait), 0);
     }

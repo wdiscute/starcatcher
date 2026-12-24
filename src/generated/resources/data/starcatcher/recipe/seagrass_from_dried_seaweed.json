@@ -1,9 +1,17 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "starcatcher:water_bottle",
   "category": "misc",
   "ingredients": [
     "starcatcher:dried_seaweed",
-    "minecraft:potion"
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:water"
+        }
+      },
+      "items": "minecraft:potion"
+    }
   ],
   "result": {
     "id": "minecraft:seagrass"

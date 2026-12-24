@@ -9,6 +9,9 @@ import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import com.wdiscute.utils.ValueHelper;
+import net.minecraft.util.Util;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,12 +30,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import java.util.UUID;
+
 public class BottledLetterEntity extends ThrowableItemProjectile
 {
+    //player that threw it, nil when thrown by a dispenser
+    UUID sender = Util.NIL_UUID;
+
     public BottledLetterEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level)
     {
         super(entityType, level);
@@ -41,6 +51,7 @@ public class BottledLetterEntity extends ThrowableItemProjectile
     public BottledLetterEntity(Level level, LivingEntity shooter)
     {
         super(SCEntities.BOTTLED_LETTER.get(), shooter, level, SCItems.BOTTLED_LETTER.toStack());
+        sender = shooter.getUUID();
     }
 
     public BottledLetterEntity(Level level, double x, double y, double z)
@@ -58,34 +69,56 @@ public class BottledLetterEntity extends ThrowableItemProjectile
             level().addFreshEntity(itemEntity);
         }
         else
-        {
-            //add to messages pool if hit fluid
-            if (getOwner() != null)
-            {
-                if (getOwner() instanceof ServerPlayer sp)
-                {
-                    EditableMessage editableMessage = SCDataComponents.get(getItem(), SCDataComponents.EDITABLE_MESSAGE);
-
-                    if (editableMessage != null)
-                    {
-                        sp.sendOverlayMessage(Component.translatable("item.starcatcher.bottled_letter.thrown"));
-
-                        Identifier data = level().dimensionTypeRegistration().getData(SCDataMaps.MESSAGE_BACKGROUND);
-
-                        if (data == null)
-                            data = Message.BACKGROUND_OVERWORLD;
-
-                        Message message = new Message(sp.getUUID(), editableMessage.sender(), editableMessage.text(), level().dimension().identifier(), data);
-                        MessagesSavedData.get(((ServerLevel) level())).addMessage(message);
-                    }
-                    else
-                    {
-                        sp.sendOverlayMessage(Component.translatable("item.starcatcher.bottled_letter.thrown.fail"));
-                    }
-                }
-            }
-        }
+            sendLetter();
         super.onHitBlock(result);
+    }
+
+    //thrown into the void
+    @Override
+    protected void onBelowWorld()
+    {
+        sendLetter();
+        super.onBelowWorld();
+    }
+
+    //add to messages pool
+    private void sendLetter()
+    {
+        if (!(level() instanceof ServerLevel sl)) return;
+
+        EditableMessage editableMessage = SCDataComponents.get(getItem(), SCDataComponents.EDITABLE_MESSAGE);
+
+        if (editableMessage == null)
+        {
+            if (getOwner() instanceof ServerPlayer sp)
+                sp.sendSystemMessage(Component.translatable("item.starcatcher.bottled_letter.thrown.fail"));
+            return;
+        }
+
+        if (getOwner() instanceof ServerPlayer sp)
+            sp.sendOverlayMessage(Component.translatable("item.starcatcher.bottled_letter.thrown"));
+
+        Identifier data = sl.dimensionTypeRegistration().getData(SCDataMaps.MESSAGE_BACKGROUND);
+
+        if (data == null)
+            data = Message.BACKGROUND_OVERWORLD;
+
+        Message message = new Message(sender, editableMessage.sender(), editableMessage.text(), sl.dimension().identifier(), data);
+        MessagesSavedData.get(sl).addMessage(message);
+    }
+
+    @Override
+    public void addAdditionalSaveData(ValueOutput output)
+    {
+        super.addAdditionalSaveData(output);
+        ValueHelper.store("sender", UUIDUtil.CODEC, sender, output);
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput input)
+    {
+        super.readAdditionalSaveData(input);
+        sender = ValueHelper.read("sender", UUIDUtil.CODEC, input).orElse(Util.NIL_UUID);
     }
 
     @Override
@@ -122,16 +155,6 @@ public class BottledLetterEntity extends ThrowableItemProjectile
         level().addFreshEntity(itemEntity);
 
         Entity entity = result.getEntity();
-        level().playSound(
-                null,
-                getX(),
-                getY(),
-                getZ(),
-                SCSounds.BOTTLE_SHATTER.get(),
-                SoundSource.NEUTRAL,
-                0.5F,
-                ((float) (1 + level().getRandom().nextFloat() * 0.3 + 0.15))
-        );
         entity.hurt(this.damageSources().thrown(this, this.getOwner()), (float) 4);
     }
 

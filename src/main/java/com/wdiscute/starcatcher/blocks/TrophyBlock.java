@@ -1,10 +1,15 @@
 package com.wdiscute.starcatcher.blocks;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.registry.SCParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,10 +27,11 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements SimpleWat
     {
         super(p
                 .noOcclusion()
-                .destroyTime(2)
+                .strength(2)
                 .lightLevel((state) -> 5)
                 .sound(SoundType.AMETHYST)
         );
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
@@ -52,6 +58,27 @@ public class TrophyBlock extends HorizontalDirectionalBlock implements SimpleWat
                     Block.box(1.0F, 6.0F, 6.0F, 15.0F, 14.0F, 10.0F)
             );
         }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+
+        //sparkle around the trophy
+        double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
+        double y = pos.getY() + 0.4 + random.nextDouble() * 0.5;
+        double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override

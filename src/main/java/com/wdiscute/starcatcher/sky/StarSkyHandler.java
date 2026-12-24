@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.sky;
 
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCEntities;
@@ -30,8 +31,11 @@ public class StarSkyHandler
 
         if (player == null || level == null) return;
 
+        StarTerrain.tick();
+
         //stars show while the player holds a has_star_sky item in either hand, the star info only while scoping
-        boolean showStars = (player.isScoping()
+        boolean showStars = (!SCConfig.CONSTELLATIONS_REQUIRE_SPYGLASS.get()
+                || player.isScoping()
                 || player.getMainHandItem().is(SCTags.HAS_STAR_SKY)
                 || player.getOffhandItem().is(SCTags.HAS_STAR_SKY))
                 && StarSky.hasConstellations(level);

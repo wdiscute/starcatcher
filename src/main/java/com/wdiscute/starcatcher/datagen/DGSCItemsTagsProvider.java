@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
@@ -45,15 +46,17 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
         //fishes with a model that can go on displays, plaques and be held above head
         tag(SCTags.DISPLAYABLE_FISHES)
                 .addTag(SCTags.BUCKETABLE_FISHES)
+                .add(rk(Items.COD), rk(Items.SALMON), rk(Items.PUFFERFISH), rk(Items.TROPICAL_FISH))
                 .addOptional(rk(BuiltInRegistries.ITEM.getKey(CreateCompat.EEL_DYNAMO.value())));
 
         for (var item : NON_FISH_FISH_REGISTRY.getEntries())
             tag(SCTags.DISPLAYABLE_FISHES).add(rk(item.value()));
 
         //starcatcher fishes to minecraft and common tags
-        tag(ItemTags.CAT_FOOD).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
-        tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
-        tag(Tags.Items.FOODS_RAW_FISH).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
+        tag(ItemTags.CAT_FOOD).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(rk(STARCAUGHT_FISH.get()));
+        tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(rk(STARCAUGHT_FISH.get())).add(rk(COOKED_STARCAUGHT_FISH.get()));
+        tag(Tags.Items.FOODS_RAW_FISH).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(rk(STARCAUGHT_FISH.get()));
+        tag(Tags.Items.FOODS_COOKED_FISH).add(rk(COOKED_STARCAUGHT_FISH.get()));
 
         //add every starcatcher FP of STARCAUGHT_FISHABLES to STARCAUGHT_FISHABLES item tag
         for (FishProperties fp : FishRegistration.STARCATCHER_FISHABLE)
@@ -68,6 +71,11 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
                 .remove(SCTags.CRABS)
                 .remove(SCTags.EELS)
                 .remove(SCTags.SHRIMPS)
+                .remove(rk(CINDER_SQUID.get()))
+                .remove(rk(NEBULA_SQUID.get()))
+                .remove(rk(FROSTBIT_JELLY.get()))
+                .remove(rk(SPACEJELLY.get()))
+                .remove(rk(KING_OF_THE_FROST.get()))
         ;
 
         //fish that can be crafted into targeted bait
@@ -75,6 +83,9 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
                 .addTag(SCTags.STARCAUGHT_FISHABLE)
                 .add(rk(Items.COD), rk(Items.SALMON), rk(Items.PUFFERFISH), rk(Items.TROPICAL_FISH))
         ;
+
+        //modded fishes for tackle box
+        tag(SCTags.STORABLE_FISHES).addTag(Tags.Items.FOODS_RAW_FISH);
 
         //cycle every FP
         for (FishProperties fp : FishRegistration.ALL_FISHABLE)
@@ -85,7 +96,7 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
             if (fp.hasGuideEntry() && fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH) && !fp.catchInfo().alwaysSpawnEntity())
             {
                 //fishable for tackle box
-                tag(SCTags.FISHABLE).addOptional(rk(key));
+                tag(SCTags.STORABLE_FISHES).addOptional(rk(key));
 
                 switch (fp.rarity())
                 {
@@ -150,6 +161,7 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
                 .add(rk(METEOROLOGICAL_BAIT.get()))
                 .add(rk(TARGETED_BAIT.get()))
                 .add(rk(LILAC_MINNOW.get()))
+                .add(rk(BLUE_HERRING.get()))
                 .add(rk(Items.WITHER_SKELETON_SKULL))
                 .addTag(Tags.Items.BUCKETS_EMPTY)
 
@@ -177,14 +189,10 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
                 .add(rk(COLORFUL_SMITHING_TEMPLATE.get()))
                 .add(rk(CLEAR_SMITHING_TEMPLATE.get()))
                 .add(rk(FROG_SMITHING_TEMPLATE.get()))
-                .add(rk(PEARL_SMITHING_TEMPLATE.get()))
+                .add(rk(KIMBE_SMITHING_TEMPLATE.get()))
+                .add(rk(VALLEY_SMITHING_TEMPLATE.get()))
+                .add(rk(SURVIVOR_SMITHING_TEMPLATE.get()))
         ;
-
-        //Equipment tag
-        RODS_REGISTRY.getEntries().forEach(o -> tag(SCTags.EQUIPMENTS).add(rk(o.get())));
-
-        //gadgets
-        tag(SCTags.GADGETS).add(rk(FISH_RADAR.get()));
 
         //hooks tag
         HOOKS_REGISTRY.getEntries().forEach(o -> tag(SCTags.HOOKS).add(rk(o.get())));
@@ -201,24 +209,30 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
         //hats
         HATS.getEntries().forEach(o -> tag(SCTags.HATS).add(rk(((DeferredBlock<?>) o).asItem())));
 
+        //hats in common armors
+        tag(Tags.Items.ARMORS)
+                .addTag(SCTags.HATS);
+
         //equippable hats
         tag(ItemTags.EQUIPPABLE_ENCHANTABLE)
+                .addTag(SCTags.HATS);
+
+        //helmet enchantments on hats
+        tag(ItemTags.HEAD_ARMOR_ENCHANTABLE)
+                .addTag(SCTags.HATS);
+
+        tag(ItemTags.VANISHING_ENCHANTABLE)
                 .addTag(SCTags.HATS);
 
         //enchantable rods
         tag(ItemTags.FISHING_ENCHANTABLE)
                 .addTag(SCTags.RODS);
 
-        tag(SCTags.PLACEABLE_IN_DISPLAY)
-                .addTag(SCTags.DISPLAYABLE_FISHES)
-                .add(rk(GUIDE.get()))
-        ;
-
         tag(SCTags.PLACEABLE_IN_TACKLE_BOX)
                 .addTag(SCTags.BAITS)
                 .addTag(SCTags.HOOKS)
                 .addTag(SCTags.BOBBERS)
-                .addTag(SCTags.FISHABLE)
+                .addTag(SCTags.STORABLE_FISHES)
                 .addTag(SCTags.HATS)
                 .addTag(ItemTags.FISHES)
                 .add(rk(GUIDE.get()))
@@ -245,6 +259,19 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
                 .add(rk(TACKLE_BOX_PURPLE.asItem()))
                 .add(rk(TACKLE_BOX_WHITE.asItem()))
         ;
+
+        //dyed tackle boxes and hats
+        for (DyeColor color : DyeColor.values())
+            tag(color.getDyedTag())
+                    .add(rk(Starcatcher.rl("tackle_box_" + color.getName())))
+                    .add(rk(Starcatcher.rl("fisherman_hat_" + color.getName())));
+
+        //fish buckets
+        tag(Tags.Items.BUCKETS_ENTITY_WATER)
+                .add(rk(STARCAUGHT_BUCKET.get()));
+
+        tag(Tags.Items.BUCKETS)
+                .add(rk(STARCAUGHT_LAVA_BUCKET.get()));
 
         //tackle box boats
         for (var item : TACKLE_BOX_BOAT_REGISTRY.getEntries())

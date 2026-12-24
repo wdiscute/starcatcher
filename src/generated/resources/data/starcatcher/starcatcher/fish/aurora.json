@@ -14,6 +14,10 @@
     "missPenalty": 75,
     "modifiers": [
       {
+        "type": "starcatcher:falling_snow",
+        "chance_per_tick": 0.2
+      },
+      {
         "type": "starcatcher:freeze_on_miss",
         "length": 40,
         "rampTime": 10
@@ -74,7 +78,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:ice_spikes"
+        "#starcatcher:is_ice_spikes"
       ],
       "blacklist": []
     },
@@ -112,8 +116,7 @@
     "average_size_cm": 10.0,
     "average_weight_grams": 120.0,
     "deviation_size_cm": 8.0,
-    "deviation_weight_grams": 30.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 30.0
   },
   "skips_minigame": false,
   "textures": {

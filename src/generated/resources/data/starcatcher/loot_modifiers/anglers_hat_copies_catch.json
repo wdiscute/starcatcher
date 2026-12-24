@@ -1,0 +1,11 @@
+{
+  "type": "starcatcher:copy_catch",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:gameplay/fishing"
+    }
+  ],
+  "priority": 1,
+  "tool": "artifacts:anglers_hat"
+}

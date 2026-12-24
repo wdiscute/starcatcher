@@ -2,7 +2,12 @@
   "remove": [
     "#starcatcher:crabs",
     "#starcatcher:eels",
-    "#starcatcher:shrimps"
+    "#starcatcher:shrimps",
+    "starcatcher:cinder_squid",
+    "starcatcher:nebula_squid",
+    "starcatcher:frostbit_jelly",
+    "starcatcher:spacejelly",
+    "starcatcher:king_of_the_frost"
   ],
   "values": [
     "#starcatcher:starcaught_fishable"

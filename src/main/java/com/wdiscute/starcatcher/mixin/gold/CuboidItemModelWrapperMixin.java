@@ -30,6 +30,11 @@ public class CuboidItemModelWrapperMixin {
         output.appendModelIdentityElement("isGolden");
         List<BakedQuad> list = new ArrayList<>();
         for (BakedQuad quad : collection) {
+            if (!GoldRenderer.INSTANCE.hasTexture(quad.materialInfo().sprite().contents().name())) {
+                list.add(quad);
+                continue;
+            }
+
             GoldRenderer.GoldTextureInstance gold = GoldRenderer.INSTANCE.getOrCreateItem(quad);
             list.add(BakedModelRemapper.remapQuad(quad, quad.materialInfo().sprite(),
                     info -> new BakedQuad.MaterialInfo(info.sprite(), info.layer(), gold.renderType, info.tintIndex(), info.shade(), info.lightEmission(), info.ambientOcclusion())

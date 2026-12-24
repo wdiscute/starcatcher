@@ -105,9 +105,9 @@ public class BottledLetterRecipe extends NormalCraftingRecipe
         ItemStack itemStack = this.result.create();
         for (int i = 0; i < input.size(); i++)
         {
-            if(SCDataComponents.has(input.getItem(i), SCDataComponents.MESSAGE))
+            if(SCDataComponents.has(input.getItem(i), SCDataComponents.EDITABLE_MESSAGE))
             {
-                SCDataComponents.set(itemStack, SCDataComponents.MESSAGE, SCDataComponents.get(input.getItem(i), SCDataComponents.MESSAGE));
+                SCDataComponents.set(itemStack, SCDataComponents.EDITABLE_MESSAGE, SCDataComponents.get(input.getItem(i), SCDataComponents.EDITABLE_MESSAGE));
                 break;
             }
         }

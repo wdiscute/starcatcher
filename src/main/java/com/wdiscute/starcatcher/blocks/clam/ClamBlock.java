@@ -1,8 +1,13 @@
 package com.wdiscute.starcatcher.blocks.clam;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.data.CaughtFishInfo;
+import com.wdiscute.starcatcher.fish.Rarity;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.starcatcher.registry.SCParticles;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,7 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -27,10 +35,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
-public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock
+public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, EntityBlock
 {
     public static final BooleanProperty HAS_PEARL = BooleanProperty.create("has_pearl");
+    public static final BooleanProperty GOLDEN = BooleanProperty.create("golden");
 
     public ClamBlock(Properties p)
     {
@@ -42,6 +52,34 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
                 .sound(SoundType.BONE_BLOCK)
                 .randomTicks()
         );
+        registerDefaultState(defaultBlockState()
+                .setValue(GOLDEN, false)
+                .setValue(HAS_PEARL, false)
+                .setValue(BlockStateProperties.WATERLOGGED, false));
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
+        return new ClamBlockEntity(pos, state);
+    }
+
+    public static void popPearl(Level level, BlockPos pos, Vec3 vec3, boolean golden)
+    {
+        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
+        level.playSound(null, pos, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 0.6f, 0.6f);
+        ItemStack stack = level.getRandom().nextFloat() > 0.01f ? SCItems.PEARL.value().getDefaultInstance() : SCItems.PEARL_SMITHING_TEMPLATE.value().getDefaultInstance();
+
+        //golden clams always drop a golden pearl
+        if (golden)
+        {
+            stack = SCItems.PEARL.value().getDefaultInstance();
+            SCDataComponents.set(stack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
+        }
+
+        ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
+        itementity.setDefaultPickUpDelay();
+        level.addFreshEntity(itementity);
     }
 
     @Override
@@ -61,28 +99,41 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
     }
 
     @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!state.getValue(HAS_PEARL)) return;
+
+        //sparkle around the open clam
+        double x = pos.getX() + 0.3 + random.nextDouble() * 0.4;
+        double y = pos.getY() + 0.15 + random.nextDouble() * 0.25;
+        double z = pos.getZ() + 0.3 + random.nextDouble() * 0.4;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
     {
         if (state.getValue(HAS_PEARL))
         {
-            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
-            level.playSound(null, pos, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 0.6f, 0.6f);
             level.setBlockAndUpdate(pos, state.setValue(HAS_PEARL, false));
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5F, 0.4, 0.5F).offsetRandom(level.getRandom(), 0.7F);
-            ItemStack stack = level.getRandom().nextFloat() > 0.01f ? SCItems.PEARL.value().getDefaultInstance() : SCItems.PEARL_SMITHING_TEMPLATE.value().getDefaultInstance();
-            ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
-            itementity.setDefaultPickUpDelay();
-            level.addFreshEntity(itementity);
+            popPearl(level, pos, Vec3.atLowerCornerWithOffset(pos, 0.5F, 0.4, 0.5F).offsetRandom(level.getRandom(), 0.7F), state.getValue(GOLDEN));
             return InteractionResult.SUCCESS;
         }
 
         if (!level.isClientSide())
             level.destroyBlock(pos, true, player);
 
-        if (state.getValue(BlockStateProperties.WATERLOGGED))
-            level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
-
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -104,6 +155,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
         builder.add(FACING);
         builder.add(BlockStateProperties.WATERLOGGED);
         builder.add(HAS_PEARL);
+        builder.add(GOLDEN);
     }
 
     @Override
@@ -111,6 +163,7 @@ public class ClamBlock extends HorizontalDirectionalBlock implements SimpleWater
     {
         BlockState bs = defaultBlockState();
         bs = bs.setValue(HAS_PEARL, false);
+        bs = bs.setValue(GOLDEN, Rarity.isGolden(context.getItemInHand()));
         bs = bs.setValue(FACING, context.getHorizontalDirection().getOpposite());
         bs = bs.setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
         return bs;

@@ -2,12 +2,13 @@ package com.wdiscute.starcatcher.blocks.tacklebox;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.registry.SCBlocks;
-import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -28,20 +29,16 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 import javax.annotation.Nullable;
-import java.util.List;
 
 public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    public static final Identifier CONTENTS = Utils.rl("minecraft", "contents");
     @javax.annotation.Nullable
     private final DyeColor color;
 
@@ -108,11 +105,11 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
                     else
                         player.addItem(stack);
 
-                    level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    level.removeBlock(pos, false);
                 }
                 else
                 {
-                    player.openMenu(tbbe, pos);
+                    player.openMenu(tbbe, o -> o.writeNullable(tbbe.getColor(), FriendlyByteBuf::writeEnum));
                 }
             }
         }
@@ -156,22 +153,9 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
     }
 
     @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params)
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
     {
-        BlockEntity blockentity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-        if (blockentity instanceof TackleBoxBlockEntity tbbe)
-        {
-            params = params.withDynamicDrop(CONTENTS, (consumer) ->
-            {
-                for (int i = 0; i < tbbe.getContainerSize(); ++i)
-                {
-                    consumer.accept(tbbe.container.getItem(i));
-                }
-
-            });
-        }
-
-        return super.getDrops(state, params);
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override

@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "starcatcher:worm",
   "category": "misc",
   "ingredients": [
     "starcatcher:worm",

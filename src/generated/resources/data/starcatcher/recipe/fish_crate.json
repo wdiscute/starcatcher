@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "#starcatcher:starcaught_fishable",
+    "N": "minecraft:iron_nugget",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "N N",
+    "PFP",
+    "PPP"
+  ],
+  "result": {
+    "id": "starcatcher:fish_crate"
+  }
+}

@@ -12,8 +12,9 @@ modId="starcatcher"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://cloudywd.dev/mods/starcatcher/"
-logoFile = "icon.png"
-mod_authors="${mod_authors}" #optional
+iconFile="icon.png"
+bannerFile="banner.png"
+authors="${mod_authors}" #optional
 description='''A fishing mod with lots of fishes to collect!
 
 Credits:

@@ -9,11 +9,14 @@ import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipeBuilder;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.recipe.TackleBoxDyeRecipeBuilder;
+import com.wdiscute.starcatcher.recipe.WaterBottleRecipeBuilder;
+import com.wdiscute.starcatcher.recipe.WormRecipeBuilder;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.tags.ItemTags;
@@ -23,9 +26,12 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -747,6 +753,17 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_glass", has(Items.GLASS))
                 .save(output);
 
+        //fish crate
+        ShapedRecipeBuilder.shaped(itemReg, RecipeCategory.MISC, SCBlocks.FISH_CRATE)
+                .define('N', Items.IRON_NUGGET)
+                .define('P', ItemTags.PLANKS)
+                .define('F', SCTags.STARCAUGHT_FISHABLE)
+                .pattern("N N")
+                .pattern("PFP")
+                .pattern("PPP")
+                .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+                .save(output);
+
         //bonemeal from clam
         ShapelessRecipeBuilder.shapeless(itemReg, RecipeCategory.MISC, Items.BONE_MEAL, 4)
                 .requires(SCBlocks.CLAM)
@@ -993,7 +1010,7 @@ public class DGSCRecipeProvider extends RecipeProvider
         ShapedRecipeBuilder.shaped(itemReg, RecipeCategory.MISC, SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE, 2)
                 .define('T', SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE)
                 .define('D', Items.DIAMOND)
-                .define('C', Items.PACKED_ICE)
+                .define('C', SCItems.AURORA)
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
@@ -1285,7 +1302,7 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .save(output);
 
         //worm > almighty
-        ShapelessRecipeBuilder.shapeless(itemReg, RecipeCategory.MISC, SCItems.ALMIGHTY_WORM, 1)
+        WormRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.WORM)
                 .requires(SCItems.WORM)
                 .requires(SCItems.WORM)
@@ -1294,12 +1311,12 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .save(output);
 
         //almighty > seeking
-        ShapelessRecipeBuilder.shapeless(itemReg, RecipeCategory.MISC, SCItems.SEEKING_WORM, 1)
+        WormRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.SEEKING_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
-                .unlockedBy("has_almighty_worm", has(SCItems.WORM))
+                .unlockedBy("has_almighty_worm", has(SCItems.ALMIGHTY_WORM))
                 .save(output);
 
         //fish recipes
@@ -1323,9 +1340,9 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_oculi", has(SCItems.OCULI))
                 .save(output, Starcatcher.rl("glass_panes_from_oculi").toString());
 
-        ShapelessRecipeBuilder.shapeless(itemReg, RecipeCategory.MISC, Items.SEAGRASS, 1)
+        WaterBottleRecipeBuilder.shapeless(RecipeCategory.MISC, Items.SEAGRASS)
                 .requires(SCItems.DRIED_SEAWEED)
-                .requires(Items.POTION)
+                .requires(DataComponentIngredient.of(false, DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER), Items.POTION))
                 .unlockedBy("has_dried_seaweed", has(SCItems.DRIED_SEAWEED))
                 .save(output, Starcatcher.rl("seagrass_from_dried_seaweed").toString());
 

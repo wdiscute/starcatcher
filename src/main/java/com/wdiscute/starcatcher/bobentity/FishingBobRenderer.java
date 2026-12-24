@@ -6,8 +6,12 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
+import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
+import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -18,11 +22,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -39,18 +45,56 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
     }
 
     public static final Map<Identifier, EntityModel<FishingBobRenderState>> BOB_MODELS = new HashMap<>();
+    public static final Map<Identifier, EntityModel<FishingBobRenderState>> BOBBER_MODELS = new HashMap<>();
+    public static final Map<Identifier, EntityModel<FishingBobRenderState>> HOOK_MODELS = new HashMap<>();
 
     public static void createMap(EntityModelSet modelSet)
     {
         if (!BOB_MODELS.isEmpty()) return;
 
-        BOB_MODELS.put(Starcatcher.rl("base"), new BaseModel(modelSet.bakeLayer(BaseModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("clear"), new ClearModel(modelSet.bakeLayer(ClearModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("colorful"), new ColorfulModel(modelSet.bakeLayer(ColorfulModel.LAYER_LOCATION)));
+        //tackle skins, retextures of the base model
+        EntityModel<FishingBobRenderState> base = new BaseModel(modelSet.bakeLayer(BaseModel.LAYER_LOCATION));
+        BOB_MODELS.put(Starcatcher.BASE, base);
+        BOB_MODELS.put(Starcatcher.rl("clear"), base);
+        BOB_MODELS.put(Starcatcher.rl("colorful"), base);
+        BOB_MODELS.put(Starcatcher.rl("pearl"), base);
+        BOB_MODELS.put(Starcatcher.rl("valley"), base);
         BOB_MODELS.put(Starcatcher.rl("frog"), new FrogModel(modelSet.bakeLayer(FrogModel.LAYER_LOCATION)));
         BOB_MODELS.put(Starcatcher.rl("kimbe"), new KimbeModel(modelSet.bakeLayer(KimbeModel.LAYER_LOCATION)));
         BOB_MODELS.put(Starcatcher.rl("king"), new KingModel(modelSet.bakeLayer(KingModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("pearl"), new PearlModel(modelSet.bakeLayer(PearlModel.LAYER_LOCATION)));
+
+        //bobbers, retextures of the base bobber
+        EntityModel<FishingBobRenderState> bobber = new BobberModel(modelSet.bakeLayer(BobberModel.LAYER_LOCATION));
+        BOBBER_MODELS.put(SCItems.BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.STEADY_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.CLEAR_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.DRIPSTONE_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.VANILLA_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.SLIMEY_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.GLOWING_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.GOLDEN_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.CLOUD_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.LEAF_BOBBER.getId(), new LeafBobberModel(modelSet.bakeLayer(LeafBobberModel.LAYER_LOCATION)));
+
+        //hooks, retextures of the base hook
+        EntityModel<FishingBobRenderState> hook = new HookModel(modelSet.bakeLayer(HookModel.LAYER_LOCATION));
+        HOOK_MODELS.put(SCItems.HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.AMETHYST_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.SHINY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.GOLD_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.MOSSY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.STONE_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.SPLIT_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.HEAVY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.VANILLA_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.EXPOSED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.WEATHERED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.OXIDISED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.ECHOING_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.FROZEN_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.RUSTY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.WOOD_HOOK.getId(), hook);
     }
 
     public boolean shouldRender(FishingBobEntity entity, Frustum culler, double camX, double camY, double camZ)
@@ -86,14 +130,15 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.mulPose(Axis.YP.rotationDegrees(-state.entityYaw));
 
-        //starcatcher:base
-        node.submitModel(
-                state.skin, state, poseStack,
-                RenderTypes.entityCutout(state.skinRL.withPrefix("textures/entity/tackle/").withSuffix(".png")),
-                state.lightCoords,
-                OverlayTexture.NO_OVERLAY, 0xffffffff, null, state.outlineColor, null
-        );
+        //base and survivor tackle skins, rod's bobber
+        if (state.skinRL.equals(Starcatcher.BASE) || state.skinRL.equals(Starcatcher.rl("survivor")))
+            submitTackle(BOBBER_MODELS.get(state.bobberRL), state.bobberRL.withPrefix("textures/entity/tackle/bobber/").withSuffix(".png"), state, poseStack, node);
+        //other tackle skins replace the bobber
+        else
+            submitTackle(state.skin, state.skinRL.withPrefix("textures/entity/tackle/").withSuffix(".png"), state, poseStack, node);
 
+        //rod's hook hanging under the bobber
+        submitTackle(HOOK_MODELS.get(state.hookRL), state.hookRL.withPrefix("textures/entity/tackle/hook/").withSuffix(".png"), state, poseStack, node);
         poseStack.popPose();
 
         super.submit(state, poseStack, node, camera);
@@ -131,6 +176,10 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
         }
         else
         {
+            //rod tip from the two handed rod pose
+            Vec3 tip = SCArmPoses.ROD_TIPS.get(owner.getUUID());
+            if (tip != null) return owner.getPosition(partialTicks).add(tip);
+
             float ownerYRot = Mth.lerp(partialTicks, owner.yBodyRotO, owner.yBodyRot) * (float) (Math.PI / 180.0);
             double sin = Mth.sin(ownerYRot);
             double cos = Mth.cos(ownerYRot);
@@ -141,6 +190,25 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
             return owner.getEyePosition(partialTicks)
                     .add(-cos * rightOffset - sin * forwardOffset, yOffset - 0.45 * playerScale, -sin * rightOffset + cos * forwardOffset);
         }
+    }
+
+    //id of the bobber or hook to render, items without a model use the default one
+    private static Identifier getTacklePart(Map<Identifier, EntityModel<FishingBobRenderState>> models, ItemStack stack, Identifier defaultRl)
+    {
+        Identifier rl = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!models.containsKey(rl))
+            return defaultRl;
+        return rl;
+    }
+
+    private static void submitTackle(EntityModel<FishingBobRenderState> model, Identifier texture, FishingBobRenderState state, PoseStack poseStack, SubmitNodeCollector node)
+    {
+        node.submitModel(
+                model, state, poseStack,
+                RenderTypes.entityCutout(texture),
+                state.lightCoords,
+                OverlayTexture.NO_OVERLAY, 0xffffffff, null, state.outlineColor, null
+        );
     }
 
     private static float fraction(int i, int steps)
@@ -185,7 +253,11 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity, Fishing
 
         state.entityYaw = entity.yRotO;
 
-        state.skin = BOB_MODELS.get(SCDataAttachments.get(entity, SCDataAttachments.TACKLE_SKIN));
         state.skinRL = SCDataAttachments.get(entity, SCDataAttachments.TACKLE_SKIN);
+        state.skin = BOB_MODELS.getOrDefault(state.skinRL, BOB_MODELS.get(Starcatcher.BASE));
+
+        //rod's bobber and hook
+        state.bobberRL = getTacklePart(BOBBER_MODELS, entity.bobber.toStack(), SCItems.BOBBER.getId());
+        state.hookRL = getTacklePart(HOOK_MODELS, entity.hook.toStack(), SCItems.HOOK.getId());
     }
 }

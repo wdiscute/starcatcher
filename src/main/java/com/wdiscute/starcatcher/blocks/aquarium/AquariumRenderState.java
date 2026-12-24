@@ -5,7 +5,6 @@ import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.item.DyeColor;
@@ -18,7 +17,6 @@ import org.jspecify.annotations.Nullable;
 public class AquariumRenderState extends BlockEntityRenderState implements TackleBoxBoatModel.AnimatedState
 {
     ItemStack fish = ItemStack.EMPTY;
-    public BlockPos fishTargetBP = BlockPos.ZERO;
     public Vec3 fishTarget = Vec3.ZERO;
     double partialHelper = 0;
     public double fishRotation = 0;
@@ -40,6 +38,8 @@ public class AquariumRenderState extends BlockEntityRenderState implements Tackl
     public boolean decorationSunk = false;
     public DyeColor boxColor = DyeColor.CYAN;
     public float time = 0;
+    public float swimTime = 0;
+    public int fishLight = 0;
 
     //boats in the aquarium dont move, so the state just needs to exist
     public final BoatRenderState boatState = new BoatRenderState();

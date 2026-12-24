@@ -2,9 +2,13 @@ package com.wdiscute.starcatcher.blocks.calendar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -12,6 +16,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -41,6 +46,12 @@ public class CalendarBlockRenderer implements BlockEntityRenderer<CalendarBlockE
 
         FishProperties fp = FishOfTheDay.getFP(be.getLevel());
         ItemStack fish = fp == null ? ItemStack.EMPTY : fp.catchInfo().fish().toStack();
+
+        //unknown fish until found, same as the guide entries
+        Player player = Minecraft.getInstance().player;
+        if (fp != null && player != null && FishCaughtCounter.isHidden(FishApi.getCaughtCounter(player, fp)))
+            fish = new ItemStack(SCItems.UNKNOWN_FISH.get());
+
         itemModelResolver.updateForTopItem(state.fish, fish, ItemDisplayContext.FIXED, be.getLevel(), null, (int) be.getBlockPos().asLong());
     }
 

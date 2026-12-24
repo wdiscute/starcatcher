@@ -99,11 +99,15 @@ public class FishOfTheDay
         {
             FishProperties fp = registry.getValue(entry.getKey());
             if (fp == null) continue;
-            if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) continue;
+            if (!FishApi.isFish(fp)) continue;
             if (fp.baseChance() <= 0) continue;
             if (!entry.getValue().showsOnMoonPhase(moonPhase)) continue;
             fishes.add(fp);
         }
+
+        //not the same fish twice in a row
+        if (fishes.size() > 1)
+            fishes.remove(FishApi.getFP(overworld, old));
 
         Identifier rolled = Starcatcher.MISSINGNO;
 

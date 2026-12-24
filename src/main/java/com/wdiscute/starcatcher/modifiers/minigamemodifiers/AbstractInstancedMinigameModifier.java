@@ -11,6 +11,8 @@ import net.minecraft.resources.Identifier;
  */
 public abstract class AbstractInstancedMinigameModifier extends AbstractMinigameModifier
 {
+    public boolean removed = false;
+
     protected AbstractInstancedMinigameModifier()
     {
         super("");

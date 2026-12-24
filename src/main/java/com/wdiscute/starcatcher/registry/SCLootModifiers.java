@@ -15,8 +15,8 @@ public interface SCLootModifiers
     DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Starcatcher.MOD_ID);
 
-    Supplier<MapCodec<? extends IGlobalLootModifier>> ADD_ITEM =
-            LOOT_MODIFIER_SERIALIZERS.register("add_item", () -> DGSCLootModifiers.AddItemModifier.CODEC);
+    Supplier<MapCodec<? extends IGlobalLootModifier>> COPY_CATCH =
+            LOOT_MODIFIER_SERIALIZERS.register("copy_catch", () -> DGSCLootModifiers.CopyCatchModifier.CODEC);
 
     static void register(IEventBus eventBus)
     {

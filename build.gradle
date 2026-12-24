@@ -26,6 +26,18 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+tasks.named('processResources') {
+    exclude '**/*.ase', '**/*.aseprite', '.cache/**'
+}
+
+// Wipe the datagen cache before every runData so every file is always rewritten.
+tasks.matching { it.name == 'runData' }.configureEach {
+    def datagenCache = file('src/generated/resources/.cache')
+    doFirst {
+        datagenCache.deleteDir()
+    }
+}
+
 repositories {
     mavenLocal()
 
@@ -45,11 +57,6 @@ repositories {
         url = 'https://nikdo53.github.io'
     }
 
-    //github
-    maven {
-        url = "https://wdiscute.github.io/"
-    }
-
     //jei
     maven {
         url = "https://modmaven.dev"
@@ -60,20 +67,28 @@ repositories {
         name = "Kaupenjoe"
         url = "https://maven.kaupenjoe.net/releases"
     }
+
+    //ftb
+    maven {
+        url = "https://maven.ftb.dev/releases"
+        content {
+            includeGroup "dev.ftb.mods"
+        }
+    }
 }
 
 dependencies {
     //wdUtils
-    jarJar(implementation("com.wdiscute:wdUtils:3.0-NEOFORGE-26.1.2"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.9-NEOFORGE-26.1.2"))
 
     //FTS
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.1.2"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.1.2"))
 
     //libtooltips
     jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-26.1.2"))
 
     //selling bin
-    jarJar(implementation("maven.modrinth:wds-selling-bin:2.0-NEOFORGE-26.1.2"))
+    jarJar(implementation("maven.modrinth:wds-selling-bin:2.2-NEOFORGE-26.1.2"))
 
     //tiny multiblock lib
     jarJar(implementation("maven.modrinth:tiny-multiblock-lib:neo-26.1-4.0.0"))
@@ -87,10 +102,11 @@ dependencies {
     runtimeOnly "maven.modrinth:punchy-fpa:vvfErUEM"
 
     //EclipticSeasons
-    compileOnly files(".compatmods/EclipticSeasons-26.1.2-neoforge-0.15.0-rc.jar")
+    compileOnly "maven.modrinth:ecliptic-seasons:Jaac4JoM"
 
     //Serene Seasons
-    compileOnly files(".compatmods/SereneSeasons-neoforge-26.1.2-26.1.2.0.4.jar")
+    compileOnly "maven.modrinth:serene-seasons:OKhFVuHv"
+    compileOnly "maven.modrinth:glitchcore:mYUbCfgT"
 
     //little joys
     compileOnly "maven.modrinth:little-joys:26.1.2.5+neoforge-26.1.2"
@@ -100,7 +116,7 @@ dependencies {
     runtimeOnly "maven.modrinth:balm:26.1.2.15+neoforge-26.1.2"
 
     //ftb teams
-    compileOnly files(".compatmods/ftb-teams-neoforge-26.1.2.4.jar")
+    compileOnly("dev.ftb.mods:ftb-teams-neoforge:26.1.2.4") { transitive = false }
 
     //iris
     compileOnly "maven.modrinth:YL57xq9U:BO8hxvMR"
@@ -129,7 +145,7 @@ java {
 
 neoForge {
     // Specify the version of NeoForge to use.
-    version = project.neo_version_range
+    version = project.neo_version
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
@@ -209,6 +225,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
             neo_version_range      : neo_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,

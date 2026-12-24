@@ -48,6 +48,7 @@ import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -175,8 +176,17 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         long now = System.nanoTime();
         if (be.partialHelper == 0) be.partialHelper = now;
         double partial = (now - be.partialHelper) / 1000000000;
-        partial = Math.clamp(partial, 0, 0.2);
         be.partialHelper = now;
+
+        //wasnt rendered for a while, already got there
+        if (partial > 1)
+        {
+            be.x = be.fishTarget.x;
+            be.y = be.fishTarget.y;
+            be.z = be.fishTarget.z;
+        }
+
+        partial = Math.clamp(partial, 0, 0.2);
 
         //move fish vertically, the speed eases in and out like the turning so it doesnt jerk up or down
         double maxVerticalSpeed = 0.25;
@@ -243,7 +253,29 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
     public AABB getRenderBoundingBox(AquariumBlockEntity blockEntity)
     {
         BlockPos pos = blockEntity.getBlockPos();
-        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0F, pos.getY() + 1.5F, pos.getZ() + 1.0F);
+        AABB box = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0F, pos.getY() + 1.5F, pos.getZ() + 1.0F);
+        if (blockEntity.getFish().isEmpty()) return box;
+
+        //fits the fish and where its going
+        AABB fishBox = new AABB(pos).inflate(1);
+        box = box.minmax(fishBox.move(blockEntity.x, blockEntity.y, blockEntity.z));
+        return box.minmax(fishBox.move(blockEntity.fishTarget));
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean shouldRender(AquariumBlockEntity be, Vec3 cameraPos)
+    {
+        if (BlockEntityRenderer.super.shouldRender(be, cameraPos)) return true;
+        if (be.getFish().isEmpty()) return false;
+
+        //fish can be far from its aquarium
+        return be.getBlockPos().getCenter().add(be.fishTarget).closerThan(cameraPos, getViewDistance());
     }
 
     @Override
@@ -401,6 +433,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         }
 
         //render fish
+        if (!fish.isEmpty())
         {
             poseStack.pushPose();
 
@@ -425,12 +458,10 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
             poseStack.rotateAround(Axis.YP.rotation((float) ((float) state.fishRotation + Math.PI / 2)), 0, 0, 0);
 
             //render fish model
-            if (!fish.isEmpty())
-            {
-                FishEntityRenderState ir = new FishEntityRenderState();
-                ir.lightCoords = state.lightCoords;
-                FishRenderer.renderFishFromItem(ir, fish, submitNodeCollector, poseStack);
-            }
+            FishEntityRenderState ir = new FishEntityRenderState();
+            ir.lightCoords = state.fishLight;
+            ir.swimTime = state.swimTime;
+            FishRenderer.renderFishFromItem(ir, fish, submitNodeCollector, poseStack);
 
             poseStack.popPose();
         }
@@ -443,7 +474,6 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
         if (!be.fish.isEmpty()) moveFish(be);
 
-        state.fishTargetBP = be.fishTargetBP;
         state.fishRotation = be.fishRotation;
 
         state.x = be.x;
@@ -451,6 +481,16 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
         state.z = be.z;
 
         state.fish = be.fish;
+
+        //light of the block the fish is in
+        state.fishLight = state.lightCoords;
+        if (be.getLevel() != null)
+            state.fishLight = LevelRenderer.getLightCoords(be.getLevel(), BlockPos.containing(be.getBlockPos().getCenter().add(be.x, be.y, be.z)));
+
+        //swim time at 20% speed
+        state.swimTime = 0;
+        if (be.getLevel() != null)
+            state.swimTime = (be.getLevel().getGameTime() + partialTicks) * 0.2f;
 
         state.ground = be.ground;
         state.groundTint = getGroundTint(be);

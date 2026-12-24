@@ -24,6 +24,8 @@ public class KonamiDetector
 
     public static void keyPressed(int key)
     {
+        if (Minecraft.getInstance().player == null) return;
+
         if (key == CODE[progress])
         {
             progress++;

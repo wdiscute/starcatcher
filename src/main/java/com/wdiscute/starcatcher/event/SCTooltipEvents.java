@@ -5,10 +5,10 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
+import com.wdiscute.starcatcher.messageinabottle.message.MessageScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
@@ -38,11 +38,6 @@ import java.util.List;
 @EventBusSubscriber(modid = Starcatcher.MOD_ID, value = Dist.CLIENT)
 public class SCTooltipEvents
 {
-    static int cachedTimer = 0;
-    static ItemStack cachedItem = ItemStack.EMPTY;
-    static List<Component> cachedComps = List.of();
-    static boolean cachedShift = false;
-
     @SubscribeEvent
     public static void tooltipEvent(ItemTooltipEvent event)
     {
@@ -50,30 +45,9 @@ public class SCTooltipEvents
         ItemStack stack = event.getItemStack();
         boolean hasShiftDown = event.getFlags().hasShiftDown();
 
-        //cache check
-        if (stack == cachedItem && cachedTimer > 0 && hasShiftDown == cachedShift)
-        {
-            cachedTimer--;
-            if (!event.getToolTip().isEmpty())
-                event.getToolTip().addAll(1, cachedComps);
-            else
-                event.getToolTip().addAll(cachedComps);
-            return;
-        }
-
-        cachedTimer = 100;
-        cachedShift = hasShiftDown;
-        cachedItem = stack;
-
         //Netherite Upgrade
-        if (SCDataComponents.has(stack, SCDataComponents.NETHERITE_UPGRADE))
-        {
-            if (SCDataComponents.getOrDefault(stack, SCDataComponents.NETHERITE_UPGRADE, false))
-            {
-                comp.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.rod.netherite"));
-                cachedTimer = 0;
-            }
-        }
+        if (SCDataComponents.getOrDefault(stack, SCDataComponents.NETHERITE_UPGRADE, false))
+            comp.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.rod.netherite"));
 
         //bucketed fish
         if ((stack.is(SCItems.STARCAUGHT_BUCKET) || stack.is(SCItems.STARCAUGHT_LAVA_BUCKET)) && !SCDataComponents.has(stack, SCDataComponents.BUCKETED_FISH))
@@ -81,12 +55,6 @@ public class SCTooltipEvents
             comp.add(Component.translatable("tooltip.starcatcher.starcaught_bucket.creative.0").withColor(SCColors.TOOLTIP_GRAY));
             comp.add(Component.translatable("tooltip.starcatcher.starcaught_bucket.creative.1").withColor(SCColors.TOOLTIP_GRAY));
         }
-
-        //tackle box boat color
-        //if (SCDataComponents.has(stack, SCDataComponents.TACKLE_BOX_COLOR))
-        //{
-        //    comp.add(Component.translatable("color.minecraft." + SCDataComponents.get(stack, SCDataComponents.TACKLE_BOX_COLOR).getName()).withStyle(ChatFormatting.GRAY));
-        //}
 
         //signed guide
         if (SCDataComponents.has(stack, SCDataComponents.SIGNED_GUIDE))
@@ -130,12 +98,10 @@ public class SCTooltipEvents
         //caught fish info
         if (SCDataComponents.has(stack, SCDataComponents.CAUGHT_FISH_INFO))
         {
-            SizeAndWeight.Units units = SCConfig.UNIT.get();
             CaughtFishInfo caughtFishInfo = SCDataComponents.get(stack, SCDataComponents.CAUGHT_FISH_INFO);
 
             if (caughtFishInfo.golden())
             {
-                cachedTimer = -1;
                 MutableComponent element = Component.empty().append(Tooltips.resolveTagsToComponentFromTranslationKey("gui.guide.rarity.golden")).withStyle(Style.EMPTY.withColor(0x888888));
                 if (hasShiftDown)
                     element.append(Component.literal(" (top 0%)").withStyle(Style.EMPTY.withColor(0x707070)));
@@ -143,8 +109,8 @@ public class SCTooltipEvents
             }
             else
             {
-                String size = units.getSizeAsString(caughtFishInfo.size());
-                String weight = units.getWeightAsString(caughtFishInfo.weight());
+                String size = SCConfig.SIZE_UNIT.get().getSizeAsString(caughtFishInfo.size());
+                String weight = SCConfig.WEIGHT_UNIT.get().getWeightAsString(caughtFishInfo.weight());
                 String percentile = " (top " + (int) caughtFishInfo.percentile() + "%)";
 
                 MutableComponent element = Component.literal(size + " - " + weight).withStyle(Style.EMPTY.withColor(0x888888));
@@ -163,7 +129,7 @@ public class SCTooltipEvents
                 if (hasShiftDown)
                     comp.add(Component.translatable("tooltip.starcatcher.letter", message.sender().toString()).withStyle(ChatFormatting.GRAY));
                 else
-                    comp.add(Component.translatable("tooltip.starcatcher.letter", Component.translatable(message.senderDisplayName())).withStyle(ChatFormatting.GRAY));
+                    comp.add(Component.translatable("tooltip.starcatcher.letter", MessageScreen.resolveText(message.senderDisplayName())).withStyle(ChatFormatting.GRAY));
             }
         }
 
@@ -173,7 +139,7 @@ public class SCTooltipEvents
             EditableMessage message = SCDataComponents.get(stack, SCDataComponents.EDITABLE_MESSAGE);
             if (!message.sender().isEmpty())
             {
-                comp.add(Component.translatable("tooltip.starcatcher.letter", message.sender()).withStyle(ChatFormatting.GRAY));
+                comp.add(Component.translatable("tooltip.starcatcher.letter", MessageScreen.resolveText(message.sender())).withStyle(ChatFormatting.GRAY));
             }
         }
 
@@ -207,10 +173,7 @@ public class SCTooltipEvents
                 if (!modComp.isEmpty())
                     //if it's the active rod, add active modifiers, otherwise fishing modifiers
                     if (player != null && stack.is(SCTags.RODS) && (stack == player.getItemInHand(InteractionHand.MAIN_HAND) || stack == player.getItemInHand(InteractionHand.OFF_HAND)))
-                    {
-                        cachedTimer = -1;
                         comp.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
-                    }
                     else
                         comp.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers").withStyle(ChatFormatting.GRAY));
 
@@ -218,7 +181,6 @@ public class SCTooltipEvents
             }
         }
 
-        cachedComps = comp;
         if (!event.getToolTip().isEmpty())
             event.getToolTip().addAll(1, comp);
         else

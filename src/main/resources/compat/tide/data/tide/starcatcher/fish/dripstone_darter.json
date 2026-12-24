@@ -55,7 +55,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:dripstone_caves"
+        "#starcatcher:is_dripstone_caves"
       ],
       "blacklist": []
     },

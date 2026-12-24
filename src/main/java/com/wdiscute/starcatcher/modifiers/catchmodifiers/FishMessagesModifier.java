@@ -17,7 +17,9 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,12 +41,6 @@ public class FishMessagesModifier extends AbstractCatchModifier
     }
 
     @Override
-    public void onAdd(FishingBobEntity fishingBobEntity)
-    {
-        super.onAdd(fishingBobEntity);
-    }
-
-    @Override
     public Pair<FishProperties, Identifier> forceSelectFishIfNoNonFishAvailable(FishingBobEntity fbe)
     {
         //if passes the chance
@@ -62,17 +58,9 @@ public class FishMessagesModifier extends AbstractCatchModifier
             //get random message
             Message message = list.get(fbe.getRandom().nextInt(list.size()));
 
-            //remove message from server saved data
-            MessagesSavedData.get(((ServerLevel) fbe.level())).removeMessage(message);
-
             //save message to the stack
             ItemStack is = new ItemStack(SCItems.MESSAGE_IN_A_BOTTLE.get());
             SCDataComponents.set(is, SCDataComponents.MESSAGE, message);
-
-            //add message caught to data attachment to display on guide
-            List<Message> messagesCaught = new ArrayList<>(SCDataAttachments.get(fbe.player, SCDataAttachments.MESSAGES_CAUGHT));
-            messagesCaught.add(message);
-            SCDataAttachments.set(fbe.player, SCDataAttachments.MESSAGES_CAUGHT, messagesCaught);
 
             //return custom FP for the message-in-a-bottle
             return Pair.of(FishProperties.empty().withFish(new MaybeStack(is))
@@ -80,6 +68,25 @@ public class FishMessagesModifier extends AbstractCatchModifier
         }
 
         return null;
+    }
+
+    @Override
+    public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable Identifier rl,
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
+    {
+        //only player-written messages
+        if (!Starcatcher.MISSINGNO.equals(rl)) return;
+
+        Message message = SCDataComponents.get(fp.catchInfo().fish().toStack(), SCDataComponents.MESSAGE);
+        if (message == null) return;
+
+        //remove message from server saved data
+        MessagesSavedData.get(((ServerLevel) fbe.level())).removeMessage(message);
+
+        //add message caught to data attachment to display on guide
+        List<Message> messagesCaught = new ArrayList<>(SCDataAttachments.get(player, SCDataAttachments.MESSAGES_CAUGHT));
+        messagesCaught.add(message);
+        SCDataAttachments.set(player, SCDataAttachments.MESSAGES_CAUGHT, messagesCaught);
     }
 
     @Override

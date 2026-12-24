@@ -43,6 +43,16 @@ public class VanillaFishingLootModifier extends AbstractCatchModifier
     }
 
     @Override
+    public ItemStack modifyTreasure(FishingBobEntity fbe, ItemStack originalTreasure, FishProperties fp)
+    {
+        if (fbe.level().getRandom().nextFloat() > chance) return originalTreasure;
+
+        if (fbe.player instanceof ServerPlayer sp)
+            return Treasure.VANILLA_FISHING_LOOT_TABLE.unpack(sp, fbe.modifiers);
+        return super.modifyTreasure(fbe, originalTreasure, fp);
+    }
+
+    @Override
     public Pair<FishProperties, Identifier> forceSelectFishIfNoNonFishAvailable(FishingBobEntity fbe)
     {
         if(fbe.level().getRandom().nextFloat() > chance) return null;
@@ -72,16 +82,6 @@ public class VanillaFishingLootModifier extends AbstractCatchModifier
 
         return Pair.of(fp, Starcatcher.MISSINGNO);
     }
-
-
-    @Override
-    public ItemStack modifyTreasure(FishingBobEntity fbe, ItemStack originalTreasure, FishProperties fp)
-    {
-        if (fbe.player instanceof ServerPlayer sp)
-            return Treasure.VANILLA_FISHING_LOOT_TABLE.unpack(sp, fbe.modifiers);
-        return super.modifyTreasure(fbe, originalTreasure, fp);
-    }
-
 
     @Override
     public Identifier getIdentifier()

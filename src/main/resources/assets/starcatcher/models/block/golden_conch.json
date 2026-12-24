@@ -1,0 +1,7 @@
+{
+  "parent": "starcatcher:block/conch",
+  "textures": {
+    "0": "starcatcher:block/golden_conch",
+    "particle": "starcatcher:block/golden_conch"
+  }
+}

@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.fishentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.SCTags;
@@ -39,6 +40,8 @@ public class HeldFishLayer extends RenderLayer<AvatarRenderState, PlayerModel>
     public void submit(PoseStack ps, SubmitNodeCollector collector, int lightCoords,
                        AvatarRenderState state, float yRot, float xRot)
     {
+        if (!SCConfig.ENABLE_FISH_HOLDING.get()) return;
+
         for (InteractionHand hand : InteractionHand.values())
         {
             ItemStack stack;

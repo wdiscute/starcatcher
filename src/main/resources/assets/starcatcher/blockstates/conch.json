@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,golden=false": {
       "model": "starcatcher:block/conch"
     },
-    "facing=east": {
+    "facing=east,golden=false": {
       "model": "starcatcher:block/conch",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,golden=false": {
       "model": "starcatcher:block/conch",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,golden=false": {
       "model": "starcatcher:block/conch",
+      "y": 270
+    },
+    "facing=north,golden=true": {
+      "model": "starcatcher:block/golden_conch"
+    },
+    "facing=east,golden=true": {
+      "model": "starcatcher:block/golden_conch",
+      "y": 90
+    },
+    "facing=south,golden=true": {
+      "model": "starcatcher:block/golden_conch",
+      "y": 180
+    },
+    "facing=west,golden=true": {
+      "model": "starcatcher:block/golden_conch",
       "y": 270
     }
   }

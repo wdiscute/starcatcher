@@ -18,9 +18,6 @@ public class BounceBackModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, BounceBackModifier::new));
 
-    private int bouncedTicks = 0;
-    private boolean bounced = false;
-
     public BounceBackModifier(String translationOverride)
     {
         super(translationOverride);
@@ -30,45 +27,61 @@ public class BounceBackModifier extends AbstractMinigameModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
-        bounced = false;
-        bouncedTicks = 0;
+        //one more bounce
+        instance.modifierData.put(getIdentifier(), getBounces(instance) + 1);
     }
 
     @Override
     public String toString()
     {
-        return "[BounceBackModifier@" + Integer.toHexString(hashCode()) + "] (bounced: " + bounced + " / bouncedTicks: " + bouncedTicks + ")";
+        return "[BounceBackModifier@" + Integer.toHexString(hashCode()) + "]";
+    }
+
+    private int getBounces(FishingMinigameScreen instance)
+    {
+        return (int) instance.modifierData.getOrDefault(getIdentifier(), 0);
+    }
+
+    private int getBounceTicks(FishingMinigameScreen instance)
+    {
+        return (int) instance.modifierData.getOrDefault(getIdentifier().withSuffix("_ticks"), 0);
+    }
+
+    private void setBounceTicks(FishingMinigameScreen instance, int ticks)
+    {
+        instance.modifierData.put(getIdentifier().withSuffix("_ticks"), ticks);
     }
 
     @Override
     public void tick(FishingMinigameScreen instance)
     {
         super.tick(instance);
-        if(bouncedTicks > 0)
+        int ticks = getBounceTicks(instance);
+        if (ticks > 0)
         {
             instance.progress += instance.hp / 50f;
-            bouncedTicks--;
+            setBounceTicks(instance, ticks - 1);
         }
     }
 
     @Override
     public boolean preventLosingMinigame(FishingMinigameScreen instance)
     {
-        //if hasn't triggered
-        if (!bounced)
-        {
-            //bounce ticks for smooth animation
-            bouncedTicks = 10;
+        //still bouncing
+        if (getBounceTicks(instance) > 0) return true;
 
-            //set progress to 10 to not lose instantly again
-            instance.progress = 10;
-            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_BOUNCE_BACK.get());
-            removed = true;
-            return true;
-        }
+        //no bounces left
+        int bounces = getBounces(instance);
+        if (bounces <= 0) return false;
+        instance.modifierData.put(getIdentifier(), bounces - 1);
 
-        //return true to prevent if bounced ticks is not 0
-        return bouncedTicks > 0;
+        //bounce ticks for smooth animation
+        setBounceTicks(instance, 10);
+
+        //set progress to 10 to not lose instantly again
+        instance.progress = 10;
+        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_BOUNCE_BACK.get());
+        return true;
     }
 
     @Override

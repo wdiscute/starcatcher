@@ -1,6 +1,10 @@
 {
   "values": [
     "#starcatcher:bucketable_fishes",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish",
     {
       "id": "starcatcher:eel_dynamo",
       "required": false
@@ -14,7 +18,10 @@
     "starcatcher:obsidian_crab",
     "starcatcher:scorched_bloodsucker",
     "starcatcher:molten_deepslate_crab",
+    "starcatcher:cinder_squid",
     "starcatcher:lava_crab",
-    "starcatcher:chorus_crab"
+    "starcatcher:chorus_crab",
+    "starcatcher:spacejelly",
+    "starcatcher:nebula_squid"
   ]
 }
