@@ -15,7 +15,7 @@ tasks.named('wrapper', Wrapper).configure {
 }
 
 tasks.named('processResources') {
-    exclude '**/*.ase', '**/*.aseprite'
+    exclude '**/*.ase', '**/*.aseprite', '.cache/**'
 }
 
 version = mod_version
