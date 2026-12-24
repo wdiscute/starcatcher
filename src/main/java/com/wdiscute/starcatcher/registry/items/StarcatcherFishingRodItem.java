@@ -119,6 +119,12 @@ public class StarcatcherFishingRodItem extends Item
         return itemStack.copy();
     }
 
+    //same as vanilla fishing rod
+    @Override
+    public int getEnchantmentValue()
+    {
+        return 1;
+    }
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack)

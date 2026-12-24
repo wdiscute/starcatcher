@@ -961,7 +961,7 @@ public class DGSCRecipeProvider extends RecipeProvider
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE, 2)
                 .define('T', SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE)
                 .define('D', Items.DIAMOND)
-                .define('C', Items.PACKED_ICE)
+                .define('C', SCItems.AURORA)
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")

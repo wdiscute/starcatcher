@@ -200,16 +200,6 @@ public class DGTrophies
 
         FishRegistration.register(
                 context,
-                PresetRestrictions.iceSpikes(context)
-                        .withFish(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE)
-                        .withDifficulty(Difficulty.TRASH)
-                        .withHasGuideEntry(false)
-                        .withPercentageChance(0.01f)
-                        .extra()
-        );
-
-        FishRegistration.register(
-                context,
                 PresetRestrictions.river(context)
                         .withFish(SCItems.HUMBLE_SKIN_SMITHING_TEMPLATE)
                         .withDifficulty(Difficulty.TRASH)
