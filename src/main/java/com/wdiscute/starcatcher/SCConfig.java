@@ -61,6 +61,11 @@ public interface SCConfig
             .translation("starcatcher.configuration.show_caught_fish_overlay")
             .define("show_caught_fish_overlay", true);
 
+    ModConfigSpec.BooleanValue CONSTELLATIONS_REQUIRE_SPYGLASS = BUILDER_CLIENT
+            .comment("Constellations only show while holding a spyglass, turn off to always show them at night")
+            .translation("starcatcher.configuration.constellations_require_spyglass")
+            .define("constellations_require_spyglass", true);
+
 
     //holding poses
     ModConfigSpec.BooleanValue ENABLE_FISH_HOLDING = BUILDER_CLIENT

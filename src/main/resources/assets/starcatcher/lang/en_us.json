@@ -523,6 +523,8 @@
   "starcatcher.configuration.enable_miss_sound.tooltip" : "Should missing a sweet-spot play the miss sound",
   "starcatcher.configuration.show_caught_fish_overlay" : "Show Caught Fish Overlay",
   "starcatcher.configuration.show_caught_fish_overlay.tooltip" : "Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish",
+  "starcatcher.configuration.constellations_require_spyglass" : "Constellations Require Spyglass",
+  "starcatcher.configuration.constellations_require_spyglass.tooltip" : "Constellations only show while holding a spyglass, turn off to always show them at night",
   "starcatcher.configuration.enable_fish_holding" : "Fish Holding Pose",
   "starcatcher.configuration.enable_fish_holding.tooltip" : "Players hold fish above their head, showing the fish model",
   "starcatcher.configuration.enable_rod_holding" : "Rod Holding Pose",
