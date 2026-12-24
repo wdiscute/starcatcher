@@ -31,6 +31,7 @@ import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.modifiers.catchmodifiers.SkipMinigameModifier;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.sky.StarSky;
@@ -50,6 +51,7 @@ import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -61,6 +63,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -213,6 +216,7 @@ public interface SCCommands
                 .then(fishOfTheDayCommand(context))
                 .then(leaderboardCommand())
                 .then(modifierCommand())
+                .then(minigameCommand())
                 .then(tournamentCommand(context))
                 .then(configCommand())
                 .then(debugCommand(context))
@@ -387,6 +391,24 @@ public interface SCCommands
                 .then(Commands.literal("clear")
                         .then(Commands.argument("players", EntityArgument.players())
                                 .executes(c -> clearModifiers(c.getSource(), EntityArgument.getPlayers(c, "players")))
+                        )
+                );
+    }
+
+    //starcatcher minigame ..., turns the minigame on or off for some players
+    private static LiteralArgumentBuilder<CommandSourceStack> minigameCommand()
+    {
+        return Commands.literal("minigame")
+                //starcatcher minigame disable Steve
+                .then(Commands.literal("disable")
+                        .then(Commands.argument("players", EntityArgument.players())
+                                .executes(c -> disableMinigame(c.getSource(), EntityArgument.getPlayers(c, "players")))
+                        )
+                )
+                //starcatcher minigame enable Steve
+                .then(Commands.literal("enable")
+                        .then(Commands.argument("players", EntityArgument.players())
+                                .executes(c -> enableMinigame(c.getSource(), EntityArgument.getPlayers(c, "players")))
                         )
                 );
     }
@@ -614,6 +636,21 @@ public interface SCCommands
                 //starcatcher debug give_messages
                 .then(Commands.literal("give_messages")
                         .executes(c -> giveAllMessages(c.getSource()))
+                )
+
+                //starcatcher debug give_hats
+                .then(Commands.literal("give_hats")
+                        .executes(c -> giveAllItems(c.getSource(), SCTags.HATS))
+                )
+
+                //starcatcher debug give_bobbers
+                .then(Commands.literal("give_bobbers")
+                        .executes(c -> giveAllItems(c.getSource(), SCTags.BOBBERS))
+                )
+
+                //starcatcher debug give_hooks
+                .then(Commands.literal("give_hooks")
+                        .executes(c -> giveAllItems(c.getSource(), SCTags.HOOKS))
                 )
 
                 //starcatcher debug star_position
@@ -1103,6 +1140,22 @@ public interface SCCommands
         return list.size();
     }
 
+    //gives one of every item in the tag
+    private static int giveAllItems(CommandSourceStack source, TagKey<Item> tag) throws CommandSyntaxException
+    {
+        ServerPlayer player = source.getPlayerOrException();
+        List<ItemStack> list = new ArrayList<>();
+
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag))
+            list.add(new ItemStack(holder));
+
+        for (ItemStack stack : list)
+            ItemHandlerHelper.giveItemToPlayer(player, stack);
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.debug.gave_items", list.size()), true);
+        return list.size();
+    }
+
     private static int awardFish(CommandSourceStack source, Collection<ServerPlayer> players, List<FishProperties> fishes, float percentile, int ticks, boolean perfect, boolean golden)
     {
         for (ServerPlayer player : players)
@@ -1210,6 +1263,25 @@ public interface SCCommands
             FishApi.clearPlayerModifiers(player);
 
         source.sendSuccess(() -> Component.translatable("commands.starcatcher.modifier.cleared", getPlayersText(players)), true);
+        return players.size();
+    }
+
+    private static int disableMinigame(CommandSourceStack source, Collection<ServerPlayer> players)
+    {
+        for (ServerPlayer player : players)
+            if (!FishApi.hasPlayerModifier(player, Starcatcher.rl("skip_minigame")))
+                FishApi.addPlayerModifier(player, new SkipMinigameModifier(""));
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.minigame.disabled", getPlayersText(players)), true);
+        return players.size();
+    }
+
+    private static int enableMinigame(CommandSourceStack source, Collection<ServerPlayer> players)
+    {
+        for (ServerPlayer player : players)
+            FishApi.removePlayerModifiers(player, Starcatcher.rl("skip_minigame"));
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.minigame.enabled", getPlayersText(players)), true);
         return players.size();
     }
 
