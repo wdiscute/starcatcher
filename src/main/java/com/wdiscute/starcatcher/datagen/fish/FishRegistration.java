@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.BurnOnMissModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.FallingCherryLeavesModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.TeleportModifier;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -98,6 +99,9 @@ public final class FishRegistration
 
         if (fp.restrictions().stream().anyMatch(o -> o.equals(DimensionRestriction.END)))
             return fp.withDifficulty(fp.dif().addModifier(new TeleportModifier("")));
+
+        if (fp.restrictions().stream().anyMatch(o -> o.equals(BiomeRestriction.CHERRY_GROVES)))
+            return fp.withDifficulty(fp.dif().addModifier(new FallingCherryLeavesModifier(0.1f, "")));
 
         return fp;
     }

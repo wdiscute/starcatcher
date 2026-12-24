@@ -1,5 +1,6 @@
 {
   "values": [
+    "#c:foods/raw_fish",
     {
       "id": "minecraft:cod",
       "required": false

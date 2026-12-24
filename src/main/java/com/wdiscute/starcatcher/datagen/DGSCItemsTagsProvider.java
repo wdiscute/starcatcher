@@ -77,6 +77,9 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
         ;
 
+        //modded fishes for tackle box
+        tag(SCTags.FISHABLE).addTag(Tags.Items.FOODS_RAW_FISH);
+
         //cycle every FP
         for (FishProperties fp : FishRegistration.ALL_FISHABLE)
         {
