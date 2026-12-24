@@ -78,7 +78,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         ;
 
         //modded fishes for tackle box
-        tag(SCTags.FISHABLE).addTag(Tags.Items.FOODS_RAW_FISH);
+        tag(SCTags.STORABLE_FISHES).addTag(Tags.Items.FOODS_RAW_FISH);
 
         //cycle every FP
         for (FishProperties fp : FishRegistration.ALL_FISHABLE)
@@ -89,7 +89,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
             if (fp.hasGuideEntry() && fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH) && !fp.catchInfo().alwaysSpawnEntity())
             {
                 //fishable for tackle box
-                tag(SCTags.FISHABLE).addOptional(key);
+                tag(SCTags.STORABLE_FISHES).addOptional(key);
 
                 switch (fp.rarity())
                 {
@@ -186,12 +186,6 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(SURVIVOR_SMITHING_TEMPLATE.get())
         ;
 
-        //Equipment tag
-        RODS_REGISTRY.getEntries().forEach(o -> tag(SCTags.EQUIPMENTS).add(o.get()));
-
-        //gadgets
-        tag(SCTags.GADGETS).add(FISH_RADAR.get());
-
         //hooks tag
         HOOKS_REGISTRY.getEntries().forEach(o -> tag(SCTags.HOOKS).add(o.get()));
         tag(SCTags.HOOKS).addOptional(rl("tide", "void_fishing_hook"));
@@ -222,16 +216,11 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         tag(ItemTags.FISHING_ENCHANTABLE)
                 .addTag(SCTags.RODS);
 
-        tag(SCTags.PLACEABLE_IN_DISPLAY)
-                .addTag(SCTags.DISPLAYABLE_FISHES)
-                .add(GUIDE.get())
-        ;
-
         tag(SCTags.PLACEABLE_IN_TACKLE_BOX)
                 .addTag(SCTags.BAITS)
                 .addTag(SCTags.HOOKS)
                 .addTag(SCTags.BOBBERS)
-                .addTag(SCTags.FISHABLE)
+                .addTag(SCTags.STORABLE_FISHES)
                 .addTag(SCTags.HATS)
                 .addTag(ItemTags.FISHES)
                 .add(GUIDE.get())

@@ -198,7 +198,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         }
 
         //place book
-        if (stack.is(SCTags.PLACEABLE_IN_DISPLAY) && !state.getValue(HAS_ITEM) && level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)
+        if ((stack.is(SCItems.GUIDE) || stack.is(SCTags.DISPLAYABLE_FISHES)) && !state.getValue(HAS_ITEM) && level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)
         {
             if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
             dbe.setItem(stack.copyWithCount(1));

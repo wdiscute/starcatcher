@@ -137,12 +137,10 @@
   "tag.starcatcher.baits" : "Рыболовные наживки",
   "tag.starcatcher.hooks" : "Рыболовные крючки",
   "tag.starcatcher.bobbers" : "Поплавки",
-  "tag.starcatcher.equipments" : "Рыболовное снаряжение",
-  "tag.starcatcher.gadgets" : "Рыболовные гаджеты",
   "tag.starcatcher.rods" : "Удочки Звездолова",
   "tag.starcatcher.templates" : "Шаблоны удочек",
   "tag.starcatcher.bucketable_fishes" : "Рыбы Звездолова для вёдер",
-  "tag.starcatcher.fishable" : "Вылавливаемое",
+  "tag.starcatcher.storable_fishes" : "Рыбы для хранения",
   "tag.starcatcher.starcaught_fishable" : "Вылавливаемое Ловцом Звёзд",
   "tag.starcatcher.starcaught_fishable_fish" : "Рыба, вылавливаемая Ловцом Звёзд",
   "tag.starcatcher.hats" : "Шляпы",
@@ -160,7 +158,6 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Легендарные рыбы",
 
 
-  "tag.starcatcher.placeable_in_display" : "Размещаемое в блоке дисплея",
   "tag.starcatcher.placeable_in_tackle_box" : "Размещаемое в ящике для снастей",
   "tag.starcatcher.tackle_boxes" : "Ящики для снастей",
   "tag.starcatcher.tackle_skins" : "образы снастей",

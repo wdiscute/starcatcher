@@ -137,12 +137,10 @@
   "tag.starcatcher.baits" : "Appâts de pêche",
   "tag.starcatcher.hooks" : "Hameçons de pêche",
   "tag.starcatcher.bobbers" : "Flotteurs de pêche",
-  "tag.starcatcher.equipments" : "Équipement de pêche",
-  "tag.starcatcher.gadgets" : "Gadgets de pêche",
   "tag.starcatcher.rods" : "Cannes à pêche Starcatcher",
   "tag.starcatcher.templates" : "Modèles de cannes à pêche",
   "tag.starcatcher.bucketable_fishes" : "Poissons Starcatcher pouvant être mis en seau",
-  "tag.starcatcher.fishable" : "Pêchable",
+  "tag.starcatcher.storable_fishes" : "Poissons stockables",
   "tag.starcatcher.starcaught_fishable" : "Poissons pouvant être pêchés à la ligne",
   "tag.starcatcher.starcaught_fishable_fish" : "Poissons pêchables",
   "tag.starcatcher.hats" : "Chapeaux",
@@ -160,7 +158,6 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Poissons légendaires",
 
 
-  "tag.starcatcher.placeable_in_display" : "Peut être placé dans le bloc d’exposition",
   "tag.starcatcher.placeable_in_tackle_box" : "Peut être placé dans une boîte à pêche",
   "tag.starcatcher.tackle_boxes" : "Boîtes à pêche",
   "tag.starcatcher.tackle_skins" : "Apparences des boîtes à pêche",

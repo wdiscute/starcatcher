@@ -82,7 +82,7 @@ public class FishCrateMenu extends AbstractContainerMenu
 
         Slot slot = slots.get(index);
         ItemStack stack = slot.getItem();
-        if (stack.is(SCTags.FISHABLE))
+        if (stack.is(SCTags.STORABLE_FISHES))
         {
             stack.shrink(be.addFish(stack));
             slot.setChanged();
@@ -97,7 +97,7 @@ public class FishCrateMenu extends AbstractContainerMenu
         ItemStack carried = getCarried();
 
         //carried fish into the crate
-        if (carried.is(SCTags.FISHABLE))
+        if (carried.is(SCTags.STORABLE_FISHES))
         {
             if (action == Action.STORE)
                 carried.shrink(be.addFish(carried));

@@ -84,7 +84,7 @@ public class FishCrateBlock extends BaseEntityBlock
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
-        if (!stack.is(SCTags.FISHABLE)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!stack.is(SCTags.STORABLE_FISHES)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
 
         if (level.getBlockEntity(pos) instanceof FishCrateBlockEntity fcbe)

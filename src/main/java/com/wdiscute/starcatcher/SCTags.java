@@ -42,12 +42,9 @@ public class SCTags
     public static final TagKey<Item> BAITS = ItemTags.create(Starcatcher.rl("baits"));
     public static final TagKey<Item> TACKLE_SKINS = ItemTags.create(Starcatcher.rl("tackle_skins"));
     public static final TagKey<Item> TEMPLATES = ItemTags.create(Starcatcher.rl("templates"));
-    public static final TagKey<Item> EQUIPMENTS = ItemTags.create(Starcatcher.rl("equipments"));
-    public static final TagKey<Item> GADGETS = ItemTags.create(Starcatcher.rl("gadgets"));
     public static final TagKey<Item> HATS = ItemTags.create(Starcatcher.rl("hats"));
 
 
-    public static final TagKey<Item> PLACEABLE_IN_DISPLAY = ItemTags.create(Starcatcher.rl("placeable_in_display"));
     public static final TagKey<Item> PLACEABLE_IN_TACKLE_BOX = ItemTags.create(Starcatcher.rl("placeable_in_tackle_box"));
     public static final TagKey<Item> WORMS = ItemTags.create(Starcatcher.rl("worms"));
 
@@ -59,7 +56,7 @@ public class SCTags
     public static final TagKey<Item> DISPLAYABLE_FISHES = ItemTags.create(Starcatcher.rl("displayable_fishes"));
     public static final TagKey<Item> STARCAUGHT_FISHABLE = ItemTags.create(Starcatcher.rl("starcaught_fishable"));
     public static final TagKey<Item> STARCAUGHT_FISHABLE_FISH = ItemTags.create(Starcatcher.rl("starcaught_fishable_fish"));
-    public static final TagKey<Item> FISHABLE = ItemTags.create(Starcatcher.rl("fishable"));
+    public static final TagKey<Item> STORABLE_FISHES = ItemTags.create(Starcatcher.rl("storable_fishes"));
 
     public static final TagKey<Item> CRABS = ItemTags.create(Starcatcher.rl("crabs"));
     public static final TagKey<Item> EELS = ItemTags.create(Starcatcher.rl("eels"));

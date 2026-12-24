@@ -266,12 +266,10 @@
   "tag.starcatcher.baits": "낚시 미끼",
   "tag.starcatcher.hooks": "낚시바늘",
   "tag.starcatcher.bobbers": "낚시찌",
-  "tag.starcatcher.equipments": "낚시장비",
-  "tag.starcatcher.gadgets": "낚시 가젯",
   "tag.starcatcher.rods": "스타캐쳐 낚싯대",
   "tag.starcatcher.templates": "낚싯대 형판",
   "tag.starcatcher.bucketable_fishes": "스타캐쳐 물고기가 담긴 양동이",
-  "tag.starcatcher.fishable": "낚시 가능",
+  "tag.starcatcher.storable_fishes": "보관 가능한 물고기",
   "tag.starcatcher.starcaught_fishable": "스타캐쳐 낚시 가능",
   "tag.starcatcher.starcaught_fishable_fish": "스타캐쳐 낚시 가능 물고기",
   "tag.starcatcher.hats": "모자",
@@ -289,7 +287,6 @@
   "tag.starcatcher.legendary_starcaught_fishes": "전설 물고기",
 
 
-  "tag.starcatcher.placeable_in_display": "디스플레이 블록에 배치 가능",
   "tag.starcatcher.placeable_in_tackle_box": "낚시 도구 상자에 넣을 수 있음",
   "tag.starcatcher.tackle_boxes": "낚시 도구 상자",
   "tag.starcatcher.tackle_skins": "낚시 스킨",

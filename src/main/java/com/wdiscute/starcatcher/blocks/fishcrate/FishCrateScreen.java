@@ -231,7 +231,7 @@ public class FishCrateScreen extends AbstractContainerScreen<FishCrateMenu>
         //store carried fish
         if (!menu.getCarried().isEmpty())
         {
-            if (menu.getCarried().is(SCTags.FISHABLE))
+            if (menu.getCarried().is(SCTags.STORABLE_FISHES))
                 sendClick(ItemStack.EMPTY, button == 0 ? FishCrateMenu.Action.STORE : FishCrateMenu.Action.STORE_ONE);
             return;
         }

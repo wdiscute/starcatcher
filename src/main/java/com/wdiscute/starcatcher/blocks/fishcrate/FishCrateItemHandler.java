@@ -68,6 +68,6 @@ public class FishCrateItemHandler implements IItemHandler
     @Override
     public boolean isItemValid(int slot, ItemStack stack)
     {
-        return slot == 0 && stack.is(SCTags.FISHABLE);
+        return slot == 0 && stack.is(SCTags.STORABLE_FISHES);
     }
 }

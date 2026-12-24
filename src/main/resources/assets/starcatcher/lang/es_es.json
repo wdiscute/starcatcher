@@ -137,12 +137,10 @@
   "tag.starcatcher.baits" : "Cebos de pesca",
   "tag.starcatcher.hooks" : "Anzuelos de pesca",
   "tag.starcatcher.bobbers" : "Flotadores de pesca",
-  "tag.starcatcher.equipments" : "Equipo de pesca",
-  "tag.starcatcher.gadgets" : "Gadgets de pesca",
   "tag.starcatcher.rods" : "Cañas de Starcatcher",
   "tag.starcatcher.templates" : "Plantillas de caña de pescar",
   "tag.starcatcher.bucketable_fishes" : "Peces de cazador de estrellas que se pueden hacer en cubos",
-  "tag.starcatcher.fishable" : "Pescable",
+  "tag.starcatcher.storable_fishes" : "Peces almacenables",
   "tag.starcatcher.starcaught_fishable" : "Pescado con estrellas",
   "tag.starcatcher.starcaught_fishable_fish" : "Pez Pescador Capturado en Estrellas",
   "tag.starcatcher.hats" : "Sombreros",
@@ -160,7 +158,6 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Peces legendarios",
 
 
-  "tag.starcatcher.placeable_in_display" : "Colocable en el bloque de exposición",
   "tag.starcatcher.placeable_in_tackle_box" : "Se puede guardar en el equipo de pesca",
   "tag.starcatcher.tackle_boxes" : "Equipos de pesca",
   "tag.starcatcher.tackle_skins" : "Aspectos del equipo de pesca",

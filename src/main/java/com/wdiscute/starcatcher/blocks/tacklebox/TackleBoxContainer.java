@@ -58,7 +58,7 @@ public abstract class TackleBoxContainer implements WorldlyContainer
         //rod and attachment slots
         if (index < FISH_SLOT) return false;
 
-        if (index == FISH_SLOT) return itemStack.is(SCTags.FISHABLE);
+        if (index == FISH_SLOT) return itemStack.is(SCTags.STORABLE_FISHES);
 
         return canStore(itemStack);
     }
@@ -113,7 +113,7 @@ public abstract class TackleBoxContainer implements WorldlyContainer
         //cycle through the items in tackle box, if a fish is found, put it in the fish slot
         for (int i = 5; i < 19; i++)
         {
-            if (getItem(i).is(SCTags.FISHABLE) && fishes.size() < SCConfig.MAX_TACKLE_BOX_FISH_STORAGE.get())
+            if (getItem(i).is(SCTags.STORABLE_FISHES) && fishes.size() < SCConfig.MAX_TACKLE_BOX_FISH_STORAGE.get())
             {
                 ItemStack fish = getItem(i);
 

@@ -29,7 +29,7 @@ public class TackleBoxItemHandler extends SidedInvWrapper
     {
         //move the fish in the fish slot to the infinite storage to fit the new one
         if (getSlot(container, slot, side) == TackleBoxContainer.FISH_SLOT
-            && stack.is(SCTags.FISHABLE)
+            && stack.is(SCTags.STORABLE_FISHES)
             && container.isBlocking(stack)
             && container.fishes.size() < SCConfig.MAX_TACKLE_BOX_FISH_STORAGE.get())
         {

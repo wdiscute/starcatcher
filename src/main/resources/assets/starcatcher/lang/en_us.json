@@ -266,13 +266,11 @@
   "tag.starcatcher.baits" : "Fishing Baits",
   "tag.starcatcher.hooks" : "Fishing Hooks",
   "tag.starcatcher.bobbers" : "Fishing Bobbers",
-  "tag.starcatcher.equipments" : "Fishing Equipment",
-  "tag.starcatcher.gadgets" : "Fishing Gadgets",
   "tag.starcatcher.rods" : "Starcatcher Rods",
   "tag.starcatcher.templates" : "Fishing Rod Templates",
   "tag.starcatcher.bucketable_fishes" : "Starcatcher Bucketable Fishes",
   "tag.starcatcher.displayable_fishes" : "Displayable Fishes",
-  "tag.starcatcher.fishable" : "Fishable",
+  "tag.starcatcher.storable_fishes" : "Storable Fishes",
   "tag.starcatcher.starcaught_fishable" : "Starcaught Fishable",
   "tag.starcatcher.starcaught_fishable_fish" : "Starcaught Fishable Fish",
   "tag.starcatcher.hats" : "Hats",
@@ -291,7 +289,6 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Legendary Fishes",
 
 
-  "tag.starcatcher.placeable_in_display" : "Placeable In The Display Block",
   "tag.starcatcher.placeable_in_tackle_box" : "Placeable In Tackle Box",
   "tag.starcatcher.tackle_boxes" : "Tackle Boxes",
   "tag.starcatcher.tackle_box_boats" : "Tackle Box Boats",
