@@ -165,6 +165,7 @@
 
   "stat.starcatcher.golden_catches": "스타캐쳐 - 발견한 황금 물고기",
   "stat.starcatcher.perfect_catches": "스타캐쳐 - 완벽한 낚시",
+  "stat.starcatcher.best_fishing_frenzy": "스타캐쳐 - 최고 낚시 광란",
 
   "emi.starcatcher.fp.loot_tables": "루트 테이블:",
   "emi.starcatcher.fp.individual_items": "개별 아이템:",
@@ -286,10 +287,12 @@
   "tag.starcatcher.rods": "스타캐쳐 낚싯대",
   "tag.starcatcher.templates": "낚싯대 형판",
   "tag.starcatcher.bucketable_fishes": "스타캐쳐 물고기가 담긴 양동이",
+  "tag.starcatcher.displayable_fishes": "전시 가능한 물고기",
   "tag.starcatcher.storable_fishes": "보관 가능한 물고기",
   "tag.starcatcher.starcaught_fishable": "스타캐쳐 낚시 가능",
   "tag.starcatcher.starcaught_fishable_fish": "스타캐쳐 낚시 가능 물고기",
   "tag.starcatcher.hats": "모자",
+  "tag.starcatcher.fish_plaques": "물고기 명판",
 
   "tag.starcatcher.common_fishes": "일반 물고기",
   "tag.starcatcher.uncommon_fishes": "고급 물고기",
@@ -306,6 +309,7 @@
 
   "tag.starcatcher.placeable_in_tackle_box": "낚시 도구 상자에 넣을 수 있음",
   "tag.starcatcher.tackle_boxes": "낚시 도구 상자",
+  "tag.starcatcher.tackle_box_boats": "낚시 도구 상자가 실린 보트",
   "tag.starcatcher.tackle_skins": "낚시 스킨",
   "tag.starcatcher.worms": "지렁이",
 
@@ -315,7 +319,9 @@
 
   "tag.starcatcher.has_radar_layer": "어군 탐지기 레이어 소유",
   "tag.starcatcher.has_tracker_layer": "어류 추적기 레이어 소유",
+  "tag.starcatcher.has_star_sky": "별자리 표시",
   "tag.starcatcher.has_farmland_interaction": "경작지 상호작용 가능",
+  "tag.starcatcher.has_targeted_bait": "표적 미끼 있음",
 
 
 
@@ -339,6 +345,7 @@
   "sounds.starcatcher.minigame_leaf_appear": "나뭇잎 스위트스팟 나타남",
   "sounds.starcatcher.minigame_mushroom_hit": "버섯 스위트스팟 타격",
   "sounds.starcatcher.minigame_bounce_back": "물고기가 튕겨 나감",
+  "sounds.starcatcher.minigame_miss_forgiven": "실수 용서됨",
   "sounds.starcatcher.minigame_handle_burn": "손잡이가 불탐",
   "sounds.starcatcher.minigame_handle_freeze": "손잡이가 얼어붙음",
   "sounds.starcatcher.minigame_darkness": "어둠이 스며듦",
@@ -390,6 +397,8 @@
   "commands.starcatcher.modifier.cleared": "%s의 특성을 모두 제거했습니다",
   "commands.starcatcher.modifier.invalid": "잘못된 특성: %s",
   "commands.starcatcher.modifier.not_found": "특성 %s을(를) 가진 대상이 없습니다",
+  "commands.starcatcher.minigame.disabled": "%s의 낚시 미니게임을 비활성화했습니다",
+  "commands.starcatcher.minigame.enabled": "%s의 낚시 미니게임을 활성화했습니다",
   "commands.starcatcher.debug.why.title": "%s (기본 확률 %s)",
   "commands.starcatcher.debug.why.available": "여기서 가중치 %s(으)로 잡을 수 있습니다",
   "commands.starcatcher.debug.why.unavailable": "여기서는 잡을 수 없습니다",
@@ -401,6 +410,7 @@
   "commands.starcatcher.debug.item.catch_data": "%s의 낚시 데이터를 변경했습니다",
   "commands.starcatcher.debug.item.tackle_skin": "낚시 스킨 %s을(를) %s에 추가했습니다",
   "commands.starcatcher.debug.gave_messages": "편지 %s개를 지급했습니다",
+  "commands.starcatcher.debug.gave_items": "아이템 %s개를 지급했습니다",
   "commands.starcatcher.debug.showcase.placed": "물고기 %s마리를 배치했습니다",
   "commands.starcatcher.debug.showcase.summoned": "물고기 %s마리를 소환했습니다",
   "commands.starcatcher.debug.showcase.no_space": "공간이 부족합니다. %s에 블록이 있습니다",
@@ -502,8 +512,10 @@
 
   "starcatcher.configuration.hit_delay": "미니게임 입력 주기",
   "starcatcher.configuration.hit_delay.tooltip": "입력 또는 화면 지연을 보정하기 위해 미니게임 타격이 인식되는 시점을 조정합니다",
-  "starcatcher.configuration.units": "측정 단위",
-  "starcatcher.configuration.units.tooltip": "물고기의 크기와 무게를 표시하는 데 사용할 단위",
+  "starcatcher.configuration.size_unit": "크기 단위",
+  "starcatcher.configuration.size_unit.tooltip": "물고기 크기를 표시하는 데 사용할 단위",
+  "starcatcher.configuration.weight_unit": "무게 단위",
+  "starcatcher.configuration.weight_unit.tooltip": "물고기 무게를 표시하는 데 사용할 단위",
   "starcatcher.configuration.sort": "가이드 정렬 순서",
   "starcatcher.configuration.sort.tooltip": "가이드에서 물고기 항목의 정렬 순서",
   "starcatcher.configuration.show_golden_in_guide": "가이드에 황금 물고기 표시",
@@ -518,6 +530,10 @@
   "starcatcher.configuration.enable_miss_sound.tooltip": "스위트스팟을 놓쳤을 때 실패음을 재생할지 설정합니다",
   "starcatcher.configuration.show_caught_fish_overlay": "잡은 물고기 오버레이 표시",
   "starcatcher.configuration.show_caught_fish_overlay.tooltip": "물고기를 잡은 후 핫바 위에 잡은 물고기와 그 크기, 무게, 백분위수를 표시합니다",
+  "starcatcher.configuration.constellations_require_spyglass": "별자리 관측에 망원경 필요",
+  "starcatcher.configuration.constellations_require_spyglass.tooltip": "별자리는 망원경을 들고 있을 때만 나타납니다. 끄면 밤에 항상 표시됩니다",
+  "starcatcher.configuration.star_terrain_check_delay": "별 지형 검사 간격",
+  "starcatcher.configuration.star_terrain_check_delay.tooltip": "각 별자리의 별 앞에 지형이 있는지 검사하는 간격(틱)입니다. 낮을수록 더 빨리 숨겨지지만 성능 부담이 커집니다",
   "starcatcher.configuration.enable_fish_holding": "물고기 들기 자세",
   "starcatcher.configuration.enable_fish_holding.tooltip": "플레이어가 물고기를 머리 위로 들어 올려 물고기 모델을 보여줍니다",
   "starcatcher.configuration.enable_rod_holding": "낚싯대 들기 자세",
@@ -559,12 +575,13 @@
   "starcatcher.configuration.save_data_to_items.tooltip": "활성화하면 크기, 무게, 백분위수, 희귀도, 황금 여부가 표시를 위해 아이템에 저장됩니다",
   "starcatcher.configuration.single_golden_catch": "황금 물고기 한 번만 잡기",
   "starcatcher.configuration.single_golden_catch.tooltip": "활성화하면 각 황금 물고기는 플레이어당 한 번만 잡을 수 있습니다. 비활성화하면 황금 물고기를 다시 잡을 수 있습니다.",
+  "starcatcher.configuration.bobber.display": "입질까지 %s~%s, 평균 %s",
   "starcatcher.configuration.base_min_ticks": "낚시 최소 틱",
   "starcatcher.configuration.base_min_ticks.tooltip": "물고기를 낚을 수 있게 되기 전까지 낚시찌가 흔들리는 최소 틱 수 (특성 제외)",
   "starcatcher.configuration.base_max_ticks": "낚시 최대 틱",
   "starcatcher.configuration.base_max_ticks.tooltip": "낚시찌가 흔들리는 최대 틱 수 (특성 제외)",
-  "starcatcher.configuration.base_chance": "틱 당 기본 낚시 확률",
-  "starcatcher.configuration.base_chance.tooltip": "틱마다 물고기를 낚을 낚싯대의 기본 가중치 (1 기준)",
+  "starcatcher.configuration.base_chance_per_second": "초당 기본 입질 확률(%%)",
+  "starcatcher.configuration.base_chance_per_second.tooltip": "최소 틱과 최대 틱 사이에서 매초 입질이 올 확률",
   "starcatcher.configuration.restrict_tackle_box_to_tag": "낚시 도구 상자를 태그로 제한",
   "starcatcher.configuration.restrict_tackle_box_to_tag.tooltip": "낚시 도구 상자에 넣을 수 있는 아이템을 #starcatcher:placeable_in_tacle_box 태그로 제한합니다",
   "starcatcher.configuration.fish_percentile_size_max_scale": "물고기 모델 최대 비율",
@@ -574,7 +591,7 @@
   "starcatcher.configuration.max_tackle_box_fish_storage": "낚시 도구 상자 최대 물고기 수",
   "starcatcher.configuration.max_tackle_box_fish_storage.tooltip": "낚시 도구 상자의 '무한 칸'에 저장할 수 있는 최대 물고기 수를 설정합니다",
   "starcatcher.configuration.max_fish_crate_storage": "물고기 상자 최대 물고기 수",
-  "starcatcher.configuration.max_fish_crate_storage.tooltip": "물고기 상자에 저장할 수 있는 최대 물고기 수를 설정합니다",
+  "starcatcher.configuration.max_fish_crate_storage.tooltip": "물고기 상자에 저장할 수 있는 최대 물고기 수를 1~1000 사이에서 설정합니다",
   "starcatcher.configuration.aquarium_fish_movement_cooldown": "수족관 물고기 이동 쿨다운",
   "starcatcher.configuration.aquarium_fish_movement_cooldown.tooltip": "수족관에서 물고기가 움직이는 사이의 기본 대기 시간(틱)이며, 여기에 0~99틱이 무작위로 더해집니다",
   "starcatcher.configuration.enable_natural_spawning": "자연 생성 활성화",
@@ -615,6 +632,9 @@
   "entity.starcatcher.tackle_box_boat": "낚시 도구 상자가 실린 보트",
   "entity.starcatcher.thrown_bait": "표적 미끼",
   "entity.starcatcher.bait": "미끼",
+  "entity.starcatcher.fishing_bob": "낚시찌",
+  "entity.starcatcher.broken_bottle": "부서진 병",
+  "entity.starcatcher.bottled_letter": "병 속에 담긴 편지",
 
   "gui.starcatcher.bait_out": "미끼가 다 떨어졌다...",
   "gui.starcatcher.bait_running_low": "미끼가 거의 다 떨어졌다...",
@@ -672,6 +692,10 @@
 
   "tooltip.modifier.starcatcher.bounce_back": "물고기를 튕겨 올려 한 번만 헤엄쳐 도망가지 못하게 막는다",
 
+  "tooltip.modifier.starcatcher.rebound": "놓친 직후 스위트스팟을 맞추면 잃은 진행도를 되찾는다",
+
+  "tooltip.modifier.starcatcher.forgive_first_miss": "첫 실수는 용서되어 완벽한 낚시가 깨지지 않는다",
+
   "tooltip.modifier.starcatcher.boost_throw_speed": "낚시찌가 정말로 멀리 날아간다",
 
   "tooltip.modifier.starcatcher.survives_lava": "용암에서의 낚시가 가능해진다",
@@ -710,14 +734,23 @@
   "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.always": "완벽한 낚시가 보물을 준다",
   "tooltip.modifier.starcatcher.award_treasure_on_perfect_catch.shift": "완벽한 낚시가 %s%%확률로 보물을 준다",
 
+  "tooltip.modifier.starcatcher.treasure_on_distance": "물고기를 멀리서 잡을수록 보물이 딸려올 확률이 높아진다",
+  "tooltip.modifier.starcatcher.treasure_on_distance.shift": "낚시찌와의 거리 1블록마다 보물 확률 %s%%, 최대 %s%%",
+
   "tooltip.modifier.starcatcher.spawn_treasure_on_hit_x": "%s번 연속 타격 후 보물이 나타난다",
 
   "tooltip.modifier.starcatcher.roll_percentile": "물고기가 크고 무거워진다",
   "tooltip.modifier.starcatcher.roll_percentile.shift": "백분위수를 추가로 %s번 굴려 가장 낮은 값을 선택한다",
 
+  "tooltip.modifier.starcatcher.bigger_fish_on_hits": "스위트스팟을 연속으로 많이 맞출수록 물고기가 커진다",
+  "tooltip.modifier.starcatcher.bigger_fish_on_hits.shift": "연속 %s회 맞출 때마다 크기를 한 번 더 굴려(최대 %s회) 가장 큰 값을 적용한다",
+
   "tooltip.modifier.starcatcher.hide_catch": "이제 낚시하는 동안 낚은 물고기를 볼 수 없다.",
 
   "tooltip.modifier.starcatcher.freeze_on_miss": "스위트스팟을 놓치면 손잡이가 잠시 얼어버릴 수 있다.",
+
+  "tooltip.modifier.starcatcher.freeze_fish_on_miss": "스위트스팟을 놓치면 물고기가 얼어 잠시 도망치지 못한다",
+  "tooltip.modifier.starcatcher.freeze_fish_on_miss.shift": "스위트스팟을 놓치면 %s초 동안 물고기가 도망치지 못한다",
 
   "tooltip.modifier.starcatcher.stop_decay_on_hit": "스위트스팟을 맞춘 후 잠시 동안 물고기가 도망가지 못하게 한다",
 
@@ -726,6 +759,29 @@
   "tooltip.modifier.starcatcher.add_leaves_spots": "나뭇잎 스위트스팟이 무작위로 나타난다",
 
   "tooltip.modifier.starcatcher.flip_every_hit": "스위트스팟을 타격할 때마다 방향을 뒤집습니다",
+
+  "tooltip.modifier.starcatcher.combo": "연속으로 맞출 때마다 손잡이가 빨라지고 더 많이 감긴다. 놓치면 초기화된다",
+  "tooltip.modifier.starcatcher.combo.shift": "연속으로 맞출 때마다 손잡이 속도 %s%%, 감는 양 %s%% 증가 (최대 %s회)",
+
+  "tooltip.modifier.starcatcher.hot_spot": "불타는 스위트스팟은 훨씬 많이 감지만 손잡이에 불을 붙인다",
+  "tooltip.modifier.starcatcher.hot_spot.shift": "불타는 스위트스팟은 %sx만큼 감고 손잡이에 불을 붙인다. 맞추면 불이 옮겨 간다",
+
+  "tooltip.modifier.starcatcher.last_stand": "물고기가 달아나기 직전에는 맞출 때 더 많이 감긴다",
+  "tooltip.modifier.starcatcher.last_stand.shift": "진행도가 %s%% 미만이면 맞출 때 %sx만큼 감긴다",
+
+  "tooltip.modifier.starcatcher.split_sweetspots": "초록 스위트스팟을 맞추면 작은 두 개로 갈라진다",
+  "tooltip.modifier.starcatcher.split_sweetspots.shift": "초록 스위트스팟을 맞추면 작은 두 개로 갈라지며, 각각 %s%%만큼 감는다",
+
+  "tooltip.modifier.starcatcher.flip_sweetspots_on_miss": "놓치면 움직이는 스위트스팟의 방향이 뒤집힐 수 있다",
+  "tooltip.modifier.starcatcher.move_sweetspots_on_miss": "놓치면 모든 스위트스팟이 다른 곳으로 옮겨진다",
+  "tooltip.modifier.starcatcher.spawn_sweetspots": "추가 스위트스팟이 무작위로 나타난다",
+  "tooltip.modifier.starcatcher.spawn_treasure": "스위트스팟을 맞추면 보물이 나타날 수 있다",
+  "tooltip.modifier.starcatcher.teleport": "맞추면 손잡이가 표시된 지점으로, 놓치면 무작위 위치로 순간이동한다",
+  "tooltip.modifier.starcatcher.multi_layer": "스위트스팟이 여러 겹에 나뉘어 배치된다",
+  "tooltip.modifier.starcatcher.pull_down": "낚싯대와 진행 막대가 거꾸로 뒤집힌다",
+  "tooltip.modifier.starcatcher.kimbe_marker": "마지막으로 맞추거나 놓친 위치를 표시한다",
+  "tooltip.modifier.starcatcher.disable_hit_sounds": "맞춰도 소리가 나지 않는다",
+  "tooltip.modifier.starcatcher.disable_miss_sounds": "놓쳐도 소리가 나지 않는다",
 
   "tooltip.modifier.number.1": "일",
   "tooltip.modifier.number.2": "이",
@@ -766,6 +822,20 @@
   "tooltip.modifier.starcatcher.adjust_lure_time.shift.max_ticks": "입질까지의 최대 대기 시간(틱)을 %s%%만큼 조정한다",
   "tooltip.modifier.starcatcher.adjust_lure_time.shift.random": "틱 당 입질할 확률을 %s%%만큼 조정한다",
 
+  "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak": "완벽한 낚시를 연속으로 하면 물고기가 더 빨리 입질한다",
+  "tooltip.modifier.starcatcher.faster_lure_on_perfect_streak.shift": "완벽한 낚시를 연속할 때마다 입질 대기 시간이 %s%% 감소 (최대 %s%%)",
+
+  "tooltip.modifier.starcatcher.fishing_frenzy.bite": "완벽한 낚시는 낚시 광란을 일으켜 물고기가 바로 입질한다",
+  "tooltip.modifier.starcatcher.fishing_frenzy.speed": "광란이 길어질수록 손잡이가 빨라진다",
+  "tooltip.modifier.starcatcher.fishing_frenzy.speed.shift": "광란 중 완벽한 낚시를 할 때마다 손잡이 속도가 %s%% 증가한다",
+  "tooltip.modifier.starcatcher.fishing_frenzy.golden": "광란이 길어질수록 황금 물고기 확률이 높아진다",
+  "tooltip.modifier.starcatcher.fishing_frenzy.golden.shift": "광란 중 완벽한 낚시를 할 때마다 황금 확률이 %s%% 추가된다",
+
+  "tooltip.modifier.starcatcher.storm_chaser.rain": "비가 오면 물고기가 더 빨리 입질한다",
+  "tooltip.modifier.starcatcher.storm_chaser.rain.shift": "비가 올 때 입질 대기 시간을 %s%% 조정한다",
+  "tooltip.modifier.starcatcher.storm_chaser.thunder": "뇌우 중 완벽한 낚시는 보물을 가져온다",
+  "tooltip.modifier.starcatcher.storm_chaser.thunder.shift": "뇌우 중 완벽한 낚시는 %s%% 확률로 보물을 가져온다",
+
   "tooltip.modifier.starcatcher.increase_chance": "%s를 잡을 확률이 늘어난다",
   "tooltip.modifier.starcatcher.increase_chance.shift": "%s를 잡을 확률이 %s만큼 늘어난다",
   "tooltip.modifier.starcatcher.fish_of_the_day": "오늘의 물고기가 미끼를 더 잘 물고 황금일 확률이 더 높다",
@@ -787,6 +857,14 @@
   "tooltip.modifier.starcatcher.adjust_hp.decrease": "물고기를 감아올리는게 쉬워진다",
   "tooltip.modifier.starcatcher.adjust_hp.shift": "물고기의 체력을 %s%%만큼 조정합니다.",
 
+  "tooltip.modifier.starcatcher.familiar_fish": "같은 물고기를 많이 잡을수록 감기 쉬워진다",
+  "tooltip.modifier.starcatcher.familiar_fish.shift": "물고기를 잡을 때마다 도망치는 속도가 느려지고 실패 패널티가 %s%% 감소 (최대 %s%%)",
+
+  "tooltip.modifier.starcatcher.one_that_got_away": "놓친 물고기는 첫 싸움에 지친 채로 한 번 더 입질한다",
+  "tooltip.modifier.starcatcher.one_that_got_away.shift": "놓친 물고기는 지금 낚시하는 곳에서 잡을 수 있게 되는 즉시, 진행도 %s%%를 얹어 한 번 더 입질한다",
+
+  "tooltip.modifier.starcatcher.extra_starting_progress": "추가 진행도 %s%%를 가지고 미니게임을 시작한다",
+
   "tooltip.modifier.starcatcher.vanilla_fishing_loot": "바닐라 낚시 보상으로 복원한다",
   "tooltip.modifier.starcatcher.skip_minigame": "미니게임을 건너뜁니다",
   "tooltip.modifier.starcatcher.skip_minigame_if_trigger_found": "알맞은 낚시 도구와 함께 쓰면 미니게임을 건너뜁니다",
@@ -799,10 +877,15 @@
 
   "tooltip.modifier.starcatcher.luck_attribute": "운이 좋을수록 황금 물고기가 더 잘 문다",
 
-  "tooltip.modifier.starcatcher.burn_on_miss": "놓치면 손잡이에 불이 붙는다",
+  "tooltip.modifier.starcatcher.burn_on_miss": "놓치면 손잡이와 스위트스팟 하나에 불이 붙는다",
   "tooltip.modifier.starcatcher.mycelium": "집게발 스위트스팟을 타격하면 손잡이에 균사체가 자라나 느려진다. 다리 스위트스팟을 타격하면 균사체가 제거된다",
 
   "tooltip.modifier.starcatcher.deep_dark": "스위트스팟을 타격하면 암흑에 휩싸인다.",
+  "tooltip.modifier.starcatcher.falling_cherry_leaves": "미니게임 주위로 벚꽃 잎이 떨어진다",
+  "tooltip.modifier.starcatcher.falling_spores": "미니게임 주위로 포자 꽃 입자가 떨어진다",
+  "tooltip.modifier.starcatcher.falling_snow": "눈이 오는 동안 미니게임 주위에 눈이 내린다",
+  "tooltip.modifier.starcatcher.fireflies": "밤에는 미니게임 주위에 반딧불이가 날아다닌다",
+  "tooltip.modifier.starcatcher.mycelium_particles": "미니게임 주위에 가끔 균사체 입자가 떠다닌다",
 
   "tooltip.modifier.starcatcher.ignore_daytime_restrictions": "낮 시간 낚시 제한을 무시함",
   "tooltip.modifier.starcatcher.ignore_daytime_restrictions.maybe": "낚시 시간 제한을 때때로 무시한다",
@@ -823,6 +906,15 @@
 
   "tooltip.modifier.starcatcher.extra_base_catch": "%s마리의 추가 물고기가 함께 잡힌다.",
   "tooltip.modifier.starcatcher.extra_base_catch.perfect": "완벽한 낚시에는 물고기 %s마리가 추가로 딸려옵니다",
+
+  "tooltip.modifier.starcatcher.extra_catch_on_perfect_streak": "완벽한 낚시를 연속할 때마다 실수하기 전까지 물고기가 한 마리씩 더 딸려온다",
+  "tooltip.modifier.starcatcher.extra_catch_on_perfect_streak.shift": "완벽한 낚시를 연속할 때마다 물고기가 한 마리씩 더 딸려온다 (최대 %s마리). 물고기를 놓치거나 완벽하지 않으면 초기화된다",
+
+  "tooltip.modifier.starcatcher.fish_messages": "다른 플레이어가 쓴 편지를 낚을 수 있다",
+  "tooltip.modifier.starcatcher.ftb_teams_share": "잡은 물고기가 접속 중인 팀원에게도 해금된다",
+  "tooltip.modifier.starcatcher.little_joys": "Little Joys 낚시 지점에서는 물고기가 바로 입질하며 추가 전리품이 나온다",
+  "tooltip.modifier.starcatcher.quality_food": "잡은 물고기에 품질이 붙을 수 있다",
+  "tooltip.modifier.starcatcher.empty": "아무 효과가 없다",
 
   "tooltip.tackle.starcatcher.kimbe": "킴베",
   "tooltip.tackle.starcatcher.clear": "깨끗한",
@@ -922,6 +1014,8 @@
 
 
 
+  "container.starcatcher.tackle_box.full": "이 낚시 도구 상자에는 물고기를 더 담을 수 없습니다!",
+
   "block.starcatcher.tackle_box": "낚시 도구 상자",
   "block.starcatcher.tackle_box_white": "하얀색 낚시 도구 상자",
   "block.starcatcher.tackle_box_lime": "연두색 낚시 도구 상자",
@@ -1015,6 +1109,7 @@
 
   "gui.guide.visitors": "감시 당함:",
   "gui.guide.sign": "서명",
+  "gui.guide.more_restrictions": "+%s개 더",
   "gui.guide.season": "계절:",
   "gui.guide.seasons": "계절:",
 
@@ -1101,17 +1196,22 @@
   "gui.guide.units.metric": "미터법 (cm & kg)",
   "gui.guide.units.imperial": "임페리얼  (in & lb)",
 
-  "gui.guide.units.cheeseburger.size": "치즈버거 키",
   "gui.guide.units.cheeseburger.weight": "치즈버거 무게",
 
   "gui.guide.units.developer.size": "wd의 크기",
-  "gui.guide.units.developer.weight": "wd의 무게",
 
   "gui.guide.units.banana.size": "바나나의 크기",
-  "gui.guide.units.banana.weight": "바나나의 무게",
 
-  "gui.guide.units.duck.size": "오리의 크기",
   "gui.guide.units.duck.weight": "오리의 무게",
+
+  "gui.guide.units.fisherman.size": "엄청 컸어, 한 %s cm쯤",
+  "gui.guide.units.worm.size": "지렁이의 크기",
+  "gui.guide.units.baguette.size": "바게트의 크기",
+  "gui.guide.units.battery.size": "AA 건전지의 크기",
+  "gui.guide.units.einstein.weight": "TNT 메가톤",
+  "gui.guide.units.hamster.weight": "햄스터의 무게",
+  "gui.guide.units.chicken_nugget.weight": "너겟의 무게",
+  "gui.guide.units.floppy_disk.weight": "플로피 디스크의 무게",
 
   "gui.guide.units.space_whale": "우주 고래",
   "gui.guide.units.scientific": "과학적",
@@ -1174,7 +1274,7 @@
   "gui.guide.stats.perfect_fishes_caught": "완벽한 낚시",
   "gui.guide.stats.treasures_caught": "잡은 보물",
   "gui.guide.stats.starcaught_fish_missed": "놓친 물고기",
-  "gui.guide.stats.bait_used": "소모한 미끼",
+  "gui.guide.stats.best_frenzy": "최고 광란",
   "gui.guide.stats.time_spent": "플레이타임",
 
 
