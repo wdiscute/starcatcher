@@ -72,7 +72,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:deep_dark"
+        "#starcatcher:is_deep_dark"
       ],
       "blacklist": []
     },

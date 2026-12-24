@@ -46,7 +46,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "#minecraft:is_forest"
+        "#starcatcher:is_forest"
       ],
       "blacklist": []
     },

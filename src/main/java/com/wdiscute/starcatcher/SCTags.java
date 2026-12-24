@@ -8,31 +8,54 @@ import net.minecraft.world.item.Item;
 
 public class SCTags
 {
-    public static final ResourceLocation IS_COLD_LAKE = Starcatcher.rl("is_cold_lake");
-    public static final ResourceLocation IS_COLD_RIVER = Starcatcher.rl("is_cold_river");
-    public static final ResourceLocation IS_FROZEN_OCEAN = Starcatcher.rl("is_frozen_ocean");
+    public static class Biomes
+    {
+        public static final ResourceLocation IS_COLD_LAKE = Starcatcher.rl("is_cold_lake");
+        public static final ResourceLocation IS_COLD_RIVER = Starcatcher.rl("is_cold_river");
+        public static final ResourceLocation IS_FROZEN_OCEAN = Starcatcher.rl("is_frozen_ocean");
+        public static final ResourceLocation IS_COLD_OCEAN = Starcatcher.rl("is_cold_ocean");
+        public static final ResourceLocation IS_ICE_SPIKES = Starcatcher.rl("is_ice_spikes");
 
-    public static final ResourceLocation IS_WARM_LAKE = Starcatcher.rl("is_warm_lake");
-    public static final ResourceLocation IS_WARM_RIVER = Starcatcher.rl("is_warm_river");
-    public static final ResourceLocation IS_WARM_OCEAN = Starcatcher.rl("is_warm_ocean");
+        public static final ResourceLocation IS_WARM_LAKE = Starcatcher.rl("is_warm_lake");
+        public static final ResourceLocation IS_WARM_RIVER = Starcatcher.rl("is_warm_river");
+        public static final ResourceLocation IS_WARM_OCEAN = Starcatcher.rl("is_warm_ocean");
 
-    public static final ResourceLocation IS_OCEAN = Starcatcher.rl("is_ocean");
-    public static final ResourceLocation IS_NORMAL_OCEAN = Starcatcher.rl("is_normal_ocean");
-    public static final ResourceLocation IS_LUKEWARM_OCEAN = Starcatcher.rl("is_lukewarm_ocean");
-    public static final ResourceLocation IS_DEEP_OCEAN = Starcatcher.rl("is_deep_ocean");
-    public static final ResourceLocation IS_RIVER = Starcatcher.rl("is_river");
+        public static final ResourceLocation IS_OCEAN = Starcatcher.rl("is_ocean");
+        public static final ResourceLocation IS_NORMAL_OCEAN = Starcatcher.rl("is_normal_ocean");
+        public static final ResourceLocation IS_LUKEWARM_OCEAN = Starcatcher.rl("is_lukewarm_ocean");
+        public static final ResourceLocation IS_DEEP_OCEAN = Starcatcher.rl("is_deep_ocean");
+        public static final ResourceLocation IS_RIVER = Starcatcher.rl("is_river");
 
-    public static final ResourceLocation IS_BEACH = Starcatcher.rl("is_beach");
-    public static final ResourceLocation IS_SWAMP = Starcatcher.rl("is_swamp");
-    public static final ResourceLocation IS_CHERRY_GROVE = Starcatcher.rl("is_cherry_grove");
-    public static final ResourceLocation IS_MUSHROOM_FIELDS = Starcatcher.rl("is_mushroom_fields");
-    public static final ResourceLocation IS_DARK_FOREST = Starcatcher.rl("is_dark_forest");
-    public static final ResourceLocation IS_BIRCH_FOREST = Starcatcher.rl("is_birch_forest");
+        public static final ResourceLocation IS_BEACH = Starcatcher.rl("is_beach");
+        public static final ResourceLocation IS_SWAMP = Starcatcher.rl("is_swamp");
+        public static final ResourceLocation IS_NORMAL_SWAMP = Starcatcher.rl("is_normal_swamp");
+        public static final ResourceLocation IS_MANGROVE_SWAMP = Starcatcher.rl("is_mangrove_swamp");
+        public static final ResourceLocation IS_CHERRY_GROVE = Starcatcher.rl("is_cherry_grove");
+        public static final ResourceLocation IS_MUSHROOM_FIELDS = Starcatcher.rl("is_mushroom_fields");
+        public static final ResourceLocation IS_SUNFLOWER_PLAINS = Starcatcher.rl("is_sunflower_plains");
+        public static final ResourceLocation IS_SAVANNA = Starcatcher.rl("is_savanna");
+        public static final ResourceLocation IS_TAIGA = Starcatcher.rl("is_taiga");
 
-    public static final ResourceLocation IS_CRIMSON_FOREST = Starcatcher.rl("is_crimson_forest");
-    public static final ResourceLocation IS_WARPED_FOREST = Starcatcher.rl("is_warped_forest");
-    public static final ResourceLocation IS_SOUL_SAND_VALLEY = Starcatcher.rl("is_soul_sand_valley");
-    public static final ResourceLocation IS_BASALT_DELTAS = Starcatcher.rl("is_basalt_deltas");
+        public static final ResourceLocation IS_FOREST = Starcatcher.rl("is_forest");
+        public static final ResourceLocation IS_FLOWER_FOREST = Starcatcher.rl("is_flower_forest");
+        public static final ResourceLocation IS_BIRCH_FOREST = Starcatcher.rl("is_birch_forest");
+        public static final ResourceLocation IS_DARK_FOREST = Starcatcher.rl("is_dark_forest");
+        public static final ResourceLocation IS_PALE_GARDEN = Starcatcher.rl("is_pale_garden");
+        public static final ResourceLocation IS_JUNGLE = Starcatcher.rl("is_jungle");
+        public static final ResourceLocation IS_BAMBOO_JUNGLE = Starcatcher.rl("is_bamboo_jungle");
+
+        public static final ResourceLocation IS_LUSH_CAVES = Starcatcher.rl("is_lush_caves");
+        public static final ResourceLocation IS_DRIPSTONE_CAVES = Starcatcher.rl("is_dripstone_caves");
+        public static final ResourceLocation IS_DEEP_DARK = Starcatcher.rl("is_deep_dark");
+
+        public static final ResourceLocation IS_CRIMSON_FOREST = Starcatcher.rl("is_crimson_forest");
+        public static final ResourceLocation IS_WARPED_FOREST = Starcatcher.rl("is_warped_forest");
+        public static final ResourceLocation IS_SOUL_SAND_VALLEY = Starcatcher.rl("is_soul_sand_valley");
+        public static final ResourceLocation IS_BASALT_DELTAS = Starcatcher.rl("is_basalt_deltas");
+
+        public static final ResourceLocation IS_END = Starcatcher.rl("is_end");
+        public static final ResourceLocation IS_END_MAIN_ISLAND = Starcatcher.rl("is_end_main_island");
+    }
 
     public static final TagKey<Item> FISH_PLAQUES = ItemTags.create(Starcatcher.rl("fish_plaques"));
     public static final TagKey<Item> TACKLE_BOXES = ItemTags.create(Starcatcher.rl("tackle_boxes"));

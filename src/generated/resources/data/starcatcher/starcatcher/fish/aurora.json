@@ -78,7 +78,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:ice_spikes"
+        "#starcatcher:is_ice_spikes"
       ],
       "blacklist": []
     },

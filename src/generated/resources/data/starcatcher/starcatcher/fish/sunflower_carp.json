@@ -48,7 +48,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:sunflower_plains"
+        "#starcatcher:is_sunflower_plains"
       ],
       "blacklist": []
     },

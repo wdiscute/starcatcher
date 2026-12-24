@@ -48,7 +48,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:flower_forest"
+        "#starcatcher:is_flower_forest"
       ],
       "blacklist": []
     },

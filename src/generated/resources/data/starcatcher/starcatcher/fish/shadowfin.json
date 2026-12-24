@@ -53,7 +53,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:lush_caves"
+        "#starcatcher:is_lush_caves"
       ],
       "blacklist": []
     },

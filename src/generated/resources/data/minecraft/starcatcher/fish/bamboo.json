@@ -45,7 +45,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:bamboo_jungle"
+        "#starcatcher:is_bamboo_jungle"
       ],
       "blacklist": []
     },

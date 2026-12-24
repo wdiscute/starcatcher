@@ -52,10 +52,10 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "#minecraft:is_end"
+        "#starcatcher:is_end"
       ],
       "blacklist": [
-        "minecraft:the_end"
+        "#starcatcher:is_end_main_island"
       ],
       "translation_override": "gui.guide.outer_end_islands"
     },
