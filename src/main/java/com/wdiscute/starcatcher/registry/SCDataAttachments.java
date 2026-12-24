@@ -73,6 +73,7 @@ public interface SCDataAttachments
                     AttachmentType.builder(() -> List.<Modifier>of())
                             .serialize(Modifier.LENIENT_LIST_CODEC)
                             .sync(ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()))
+                            .copyOnDeath()
                             .build()
     );
 

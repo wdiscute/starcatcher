@@ -961,7 +961,7 @@ public class FishApi
     /**
      * Adds a modifier to the player. It applies from the next cast onwards, like modifiers on the rod do,
      * and is saved with the player and synced to the client.
-     * Player modifiers are not kept on death.
+     * Player modifiers are kept on death.
      * Should only be called on the server.
      */
     public static void addPlayerModifier(Player player, Modifier modifier)
