@@ -72,6 +72,11 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .remove(SCTags.CRABS)
                 .remove(SCTags.EELS)
                 .remove(SCTags.SHRIMPS)
+                .remove(CINDER_SQUID.get())
+                .remove(NEBULA_SQUID.get())
+                .remove(FROSTBIT_JELLY.get())
+                .remove(SPACEJELLY.get())
+                .remove(KING_OF_THE_FROST.get())
         ;
 
         //fish that can be crafted into targeted bait
