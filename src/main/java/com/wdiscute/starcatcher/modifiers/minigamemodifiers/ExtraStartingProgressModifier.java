@@ -21,8 +21,6 @@ public class ExtraStartingProgressModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, ExtraStartingProgressModifier::new));
 
-    private boolean added = false;
-
     public ExtraStartingProgressModifier(float extraProgress, String translationOverride)
     {
         super(translationOverride);
@@ -37,21 +35,13 @@ public class ExtraStartingProgressModifier extends AbstractMinigameModifier
     }
 
     @Override
-    public void onAdd(FishingMinigameScreen instance)
-    {
-        super.onAdd(instance);
-        added = false;
-    }
-
-    @Override
     public void tick(FishingMinigameScreen instance)
     {
         super.tick(instance);
-        if (added) return;
-        added = true;
 
         //first tick, after every modifier changed the hp
-        instance.progress += instance.hp * extraProgress;
+        if (instance.tickCount == 1)
+            instance.progress += instance.hp * extraProgress;
     }
 
     @Override

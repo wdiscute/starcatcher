@@ -11,6 +11,8 @@ import net.minecraft.resources.ResourceLocation;
  */
 public abstract class AbstractInstancedMinigameModifier extends AbstractMinigameModifier
 {
+    public boolean removed = false;
+
     protected AbstractInstancedMinigameModifier()
     {
         super("");

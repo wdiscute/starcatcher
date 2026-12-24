@@ -26,8 +26,6 @@ public class ComboModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, ComboModifier::new));
 
-    private int combo = 0;
-
     public ComboModifier(float speedPerHit, float rewardPerHit, int maxHits, String translationOverride)
     {
         super(translationOverride);
@@ -52,13 +50,18 @@ public class ComboModifier extends AbstractMinigameModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
-        combo = 0;
+        changeSpeed(instance, 0, getCombo(instance.consecutiveHits));
+    }
+
+    private int getCombo(int hits)
+    {
+        return Math.min(hits, maxHits);
     }
 
     @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
-        setCombo(instance, Math.min(combo + 1, maxHits));
+        changeSpeed(instance, getCombo(instance.consecutiveHits), getCombo(instance.consecutiveHits + 1));
         return super.onHit(instance, ass);
     }
 
@@ -66,14 +69,13 @@ public class ComboModifier extends AbstractMinigameModifier
     public void onMiss(FishingMinigameScreen instance)
     {
         super.onMiss(instance);
-        setCombo(instance, 0);
+        changeSpeed(instance, getCombo(instance.consecutiveHits), 0);
     }
 
-    private void setCombo(FishingMinigameScreen instance, int newCombo)
+    private void changeSpeed(FishingMinigameScreen instance, int oldCombo, int newCombo)
     {
         //swap the old speed bonus for the new one
-        float speed = instance.handleBaseSpeed / (1 + combo * speedPerHit) * (1 + newCombo * speedPerHit);
-        combo = newCombo;
+        float speed = instance.handleBaseSpeed / (1 + oldCombo * speedPerHit) * (1 + newCombo * speedPerHit);
 
         //frozen or burning handles go back to the base speed when they end
         if (instance.handleSpeed == instance.handleBaseSpeed) instance.handleSpeed = speed;
@@ -83,7 +85,7 @@ public class ComboModifier extends AbstractMinigameModifier
     @Override
     public float modifyReward(FishingMinigameScreen instance, ActiveSweetSpot ass, float reward)
     {
-        return reward * (1 + combo * rewardPerHit);
+        return reward * (1 + getCombo(instance.consecutiveHits) * rewardPerHit);
     }
 
     @Override
@@ -101,6 +103,6 @@ public class ComboModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[ComboModifier@" + Integer.toHexString(hashCode()) + "] (speedPerHit: " + speedPerHit + " / rewardPerHit: " + rewardPerHit + " / maxHits: " + maxHits + " / combo: " + combo + ")";
+        return "[ComboModifier@" + Integer.toHexString(hashCode()) + "] (speedPerHit: " + speedPerHit + " / rewardPerHit: " + rewardPerHit + " / maxHits: " + maxHits + ")";
     }
 }

@@ -26,8 +26,6 @@ public class FreezeFishOnMissModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, FreezeFishOnMissModifier::new));
 
-    private int frozenTicks = 0;
-
     public FreezeFishOnMissModifier(int length, String translationOverride)
     {
         super(translationOverride);
@@ -44,18 +42,19 @@ public class FreezeFishOnMissModifier extends AbstractMinigameModifier
             return List.of(Component.translatable("tooltip.modifier.starcatcher.freeze_fish_on_miss"));
     }
 
-    @Override
-    public void onAdd(FishingMinigameScreen instance)
+    //stores the tick the ice is gone
+    private int getFrozenTicks(FishingMinigameScreen instance)
     {
-        super.onAdd(instance);
-        frozenTicks = 0;
+        return (int) instance.modifierData.getOrDefault(getIdentifier(), 0) - instance.tickCount;
     }
 
     @Override
     public void onMiss(FishingMinigameScreen instance)
     {
         super.onMiss(instance);
-        frozenTicks = length;
+        if (getFrozenTicks(instance) >= length) return;
+
+        instance.modifierData.put(getIdentifier(), instance.tickCount + length);
         Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_FREEZE.get(), 0.4f, 1f);
     }
 
@@ -63,18 +62,16 @@ public class FreezeFishOnMissModifier extends AbstractMinigameModifier
     public void tick(FishingMinigameScreen instance)
     {
         super.tick(instance);
-        if (frozenTicks > 0)
-        {
-            //no decay this tick
+        //no decay this tick
+        if (getFrozenTicks(instance) > 0)
             instance.gracePeriod = Math.max(instance.gracePeriod, 1);
-            frozenTicks--;
-        }
     }
 
     @Override
     public void renderForeground(FishingMinigameScreen instance, GuiGraphics guiGraphics, float partialTick, int width, int height)
     {
         super.renderForeground(instance, guiGraphics, partialTick, width, height);
+        int frozenTicks = getFrozenTicks(instance);
         if (frozenTicks <= 0) return;
 
         //height of the fish on the line
@@ -108,6 +105,6 @@ public class FreezeFishOnMissModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[FreezeFishOnMissModifier@" + Integer.toHexString(hashCode()) + "] (length: " + length + " / frozenTicks: " + frozenTicks + ")";
+        return "[FreezeFishOnMissModifier@" + Integer.toHexString(hashCode()) + "] (length: " + length + ")";
     }
 }

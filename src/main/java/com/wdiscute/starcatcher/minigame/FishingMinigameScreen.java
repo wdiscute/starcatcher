@@ -13,6 +13,7 @@ import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.Nikdo53Modifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.data.network.SBFishingCompletedPayload;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractInstancedMinigameModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.fish.FishProperties;
@@ -95,6 +96,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     public final Map<ResourceLocation, Object> modifierData = new HashMap<>();
 
     List<HitFakeParticle> hitParticles = new ArrayList<>();
+    List<AmbientFakeParticle> ambientParticles = new ArrayList<>();
 
 
     // Nikdo53 fields, these are mine don't steal them
@@ -112,6 +114,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     protected final List<AbstractCatchModifier> catchModifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiersToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
+    protected final List<AbstractMinigameModifier> modifiersToRemove = new ArrayList<>();
 
     public FishingMinigameScreen(FishProperties fp, ItemStack treasureStack, List<AbstractMinigameModifier> extraModifiers, AbstractTackleSkin tackleSkin)
     {
@@ -194,13 +197,10 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         this.modifiersToAdd.add(mod);
     }
 
-    public void addUniqueModifier(AbstractMinigameModifier mod)
+    //removed on the next tick
+    public void removeModifier(AbstractMinigameModifier mod)
     {
-        //only adds if there's not a modifier of the same class already present
-        if (modifiers.stream().noneMatch(m -> m.getClass() == mod.getClass()))
-        {
-            this.modifiersToAdd.add(mod);
-        }
+        this.modifiersToRemove.add(mod);
     }
 
     public void addSweetSpot(ActiveSweetSpot ass)
@@ -343,6 +343,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         //render sweet spots foreground
         activeSweetSpots.forEach(ass -> ass.behaviour.renderForeground(g, partialTick, width, height, this, ass));
+
+        //render ambient particles
+        ambientParticles.forEach(o -> o.render(g, partialTick, width, height));
 
         //render modifiers foreground
         modifiers.forEach(modifier -> modifier.renderForeground(this, g, partialTick, width, height));
@@ -732,16 +735,26 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         });
 
         //remove modifiers marked for removal
-        modifiers.removeIf(m ->
-        {
-            if (m.removed) m.onRemove(this);
-            return m.removed;
-        });
+        for (AbstractMinigameModifier mod : modifiers)
+            if (mod instanceof AbstractInstancedMinigameModifier aimm && aimm.removed) removeModifier(mod);
 
-        //add queued modifiers
-        modifiers.addAll(modifiersToAdd);
-        modifiersToAdd.forEach(o -> o.onAdd(this));
+        for (AbstractMinigameModifier mod : modifiersToRemove)
+            if (modifiers.remove(mod)) mod.onRemove(this);
+        modifiersToRemove.clear();
+
+        //add queued modifiers, unless an active one takes it in
+        List<AbstractMinigameModifier> queued = new ArrayList<>(modifiersToAdd);
+        List<AbstractMinigameModifier> added = new ArrayList<>();
         modifiersToAdd.clear();
+        for (AbstractMinigameModifier mod : queued)
+        {
+            if (modifiers.stream().noneMatch(o -> o.onModifierAdded(this, mod)))
+            {
+                modifiers.add(mod);
+                added.add(mod);
+            }
+        }
+        added.forEach(o -> o.onAdd(this));
 
         //add queued sweetspots
         activeSweetSpots.addAll(spotsToAdd);
@@ -790,6 +803,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         }
 
         hitParticles.removeIf(HitFakeParticle::tick);
+        ambientParticles.removeIf(AmbientFakeParticle::tick);
     }
 
     @Override
@@ -836,6 +850,11 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                             color
                     ));
         }
+    }
+
+    public void addAmbientParticle(AmbientFakeParticle particle)
+    {
+        ambientParticles.add(particle);
     }
 
     public boolean isHoldingInput()

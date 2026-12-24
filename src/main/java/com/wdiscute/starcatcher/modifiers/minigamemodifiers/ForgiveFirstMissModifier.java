@@ -18,8 +18,6 @@ public class ForgiveFirstMissModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, ForgiveFirstMissModifier::new));
 
-    private boolean forgiven = false;
-
     public ForgiveFirstMissModifier(String translationOverride)
     {
         super(translationOverride);
@@ -29,14 +27,21 @@ public class ForgiveFirstMissModifier extends AbstractMinigameModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
-        forgiven = false;
+        //one more miss to forgive
+        instance.modifierData.put(getIdentifier(), getMissesLeft(instance) + 1);
+    }
+
+    private int getMissesLeft(FishingMinigameScreen instance)
+    {
+        return (int) instance.modifierData.getOrDefault(getIdentifier(), 0);
     }
 
     @Override
     public boolean forgiveMiss(FishingMinigameScreen instance)
     {
-        if (forgiven) return false;
-        forgiven = true;
+        int misses = getMissesLeft(instance);
+        if (misses <= 0) return false;
+        instance.modifierData.put(getIdentifier(), misses - 1);
 
         //show vanished sweet spots again
         for (ActiveSweetSpot ass : instance.getActiveSweetSpots())
@@ -62,6 +67,6 @@ public class ForgiveFirstMissModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[ForgiveFirstMissModifier@" + Integer.toHexString(hashCode()) + "] (forgiven: " + forgiven + ")";
+        return "[ForgiveFirstMissModifier@" + Integer.toHexString(hashCode()) + "]";
     }
 }

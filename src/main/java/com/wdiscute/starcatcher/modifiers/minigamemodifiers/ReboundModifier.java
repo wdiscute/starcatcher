@@ -18,30 +18,23 @@ public class ReboundModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, ReboundModifier::new));
 
-    private boolean missed = false;
-
     public ReboundModifier(String translationOverride)
     {
         super(translationOverride);
     }
 
     @Override
-    public void onAdd(FishingMinigameScreen instance)
-    {
-        super.onAdd(instance);
-        missed = false;
-    }
-
-    @Override
     public void onMiss(FishingMinigameScreen instance)
     {
         super.onMiss(instance);
-        missed = true;
+        instance.modifierData.put(getIdentifier(), true);
     }
 
     @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
+        boolean missed = instance.modifierData.remove(getIdentifier()) != null;
+
         //give back the penalty of the last miss
         if (missed && instance.penalty > 0)
         {
@@ -50,7 +43,6 @@ public class ReboundModifier extends AbstractMinigameModifier
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_BOUNCE_BACK.get(), 0.6f, 1.3f);
         }
 
-        missed = false;
         return super.onHit(instance, ass);
     }
 
@@ -69,6 +61,6 @@ public class ReboundModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[ReboundModifier@" + Integer.toHexString(hashCode()) + "] (missed: " + missed + ")";
+        return "[ReboundModifier@" + Integer.toHexString(hashCode()) + "]";
     }
 }

@@ -22,8 +22,6 @@ public class HotSpotModifier extends AbstractMinigameModifier
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
             ).apply(instance, HotSpotModifier::new));
 
-    private BurningSpotModifier fire = null;
-
     public HotSpotModifier(float multiplier, String translationOverride)
     {
         super(translationOverride);
@@ -41,16 +39,11 @@ public class HotSpotModifier extends AbstractMinigameModifier
     }
 
     @Override
-    public void onAdd(FishingMinigameScreen instance)
-    {
-        super.onAdd(instance);
-        fire = null;
-    }
-
-    @Override
     public void tick(FishingMinigameScreen instance)
     {
         super.tick(instance);
+
+        BurningSpotModifier fire = (BurningSpotModifier) instance.modifierData.get(getIdentifier());
 
         //stays until it's hit or the spot is gone
         if (fire != null && !fire.isOut()) return;
@@ -65,6 +58,8 @@ public class HotSpotModifier extends AbstractMinigameModifier
         //same spot if there's no other
         if (fire == null)
             fire = BurningSpotModifier.light(instance, null, multiplier);
+
+        instance.modifierData.put(getIdentifier(), fire);
     }
 
     @Override

@@ -41,11 +41,19 @@ public abstract class AbstractMinigameModifier implements Modifier
         this.translationOverride = translationOverride;
     }
 
-    public boolean removed = false;
-
     public void onAdd(FishingMinigameScreen instance)
     {
-        removed = false;
+    }
+
+    /**
+     * Runs on every active modifier when another one is about to be added.
+     * Use it to refresh or merge with the new modifier
+     *
+     * @return whether the new modifier was taken in, it doesn't get added
+     */
+    public boolean onModifierAdded(FishingMinigameScreen instance, AbstractMinigameModifier mod)
+    {
+        return false;
     }
 
     /**

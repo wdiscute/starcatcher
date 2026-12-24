@@ -35,23 +35,16 @@ public class SpawnTreasureOnHitX extends AbstractMinigameModifier
     }
 
     @Override
-    public void onMiss(FishingMinigameScreen instance)
-    {
-        super.onMiss(instance);
-        instance.modifierData.put(getIdentifier(), 0);
-    }
-
-    @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
-        int hits = (int) instance.modifierData.computeIfAbsent(getIdentifier(), o -> 0) + 1;
-        instance.modifierData.put(getIdentifier(), hits);
+        //already spawned
+        if (instance.modifierData.containsKey(getIdentifier())) return super.onHit(instance, ass);
 
-        if (hits == hitsToSpawn && !instance.treasureActive && instance.treasureProgress == 0)
+        if (instance.consecutiveHits + 1 == hitsToSpawn && !instance.treasureActive && instance.treasureProgress == 0)
         {
             instance.addSweetSpot(new ActiveSweetSpot(instance, Difficulty.SweetSpot.TREASURE));
             instance.addSweetSpot(new ActiveSweetSpot(instance, Difficulty.SweetSpot.TREASURE));
-            removed = true;
+            instance.modifierData.put(getIdentifier(), true);
         }
 
         return super.onHit(instance, ass);

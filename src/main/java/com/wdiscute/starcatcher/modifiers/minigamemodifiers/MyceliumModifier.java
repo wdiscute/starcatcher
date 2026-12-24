@@ -21,9 +21,6 @@ public class MyceliumModifier extends AbstractMinigameModifier
     private final int maxMycelium;
     private final int removedPerLeg;
 
-    public int mycelium = 0;
-    public float shownMycelium = 0;
-
     public static final MapCodec<MyceliumModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Codec.INT.fieldOf("max_mycelium").forGetter(o -> o.maxMycelium),
@@ -38,30 +35,34 @@ public class MyceliumModifier extends AbstractMinigameModifier
         this.removedPerLeg = removedPerLeg;
     }
 
-    @Override
-    public void onAdd(FishingMinigameScreen instance)
+    private int getMycelium(FishingMinigameScreen instance)
     {
-        super.onAdd(instance);
-        mycelium = 0;
-        shownMycelium = 0;
+        return (int) instance.modifierData.getOrDefault(getIdentifier(), 0);
+    }
+
+    private float getShownMycelium(FishingMinigameScreen instance)
+    {
+        return (float) instance.modifierData.getOrDefault(getIdentifier().withSuffix("_shown"), 0f);
     }
 
     @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
+        int mycelium = getMycelium(instance);
+
         //legs remove mycelium, claw grows it
         if (ass.baseSS.equals(Difficulty.SweetSpot.PURE_STRAIN_LEG))
-            mycelium = Math.max(0, mycelium - removedPerLeg);
+            instance.modifierData.put(getIdentifier(), Math.max(0, mycelium - removedPerLeg));
         else if (ass.baseSS.equals(Difficulty.SweetSpot.PURE_STRAIN_CLAW))
-            mycelium = Math.min(maxMycelium, mycelium + 1);
+            instance.modifierData.put(getIdentifier(), Math.min(maxMycelium, mycelium + 1));
 
         return super.onHit(instance, ass);
     }
 
     //fully grown leaves the handle at 5% speed
-    private float getSpeedMultiplier()
+    private float getSpeedMultiplier(FishingMinigameScreen instance)
     {
-        return 1 - 0.95f * shownMycelium / maxMycelium;
+        return 1 - 0.95f * getShownMycelium(instance) / maxMycelium;
     }
 
     //changes the base speed, and the current speed if the handle isn't frozen or burning
@@ -77,17 +78,19 @@ public class MyceliumModifier extends AbstractMinigameModifier
         super.tick(instance);
 
         //base speed without mycelium
-        float speed = instance.handleBaseSpeed / getSpeedMultiplier();
+        float speed = instance.handleBaseSpeed / getSpeedMultiplier(instance);
 
         //ease the texture and the handle speed towards the current mycelium
-        shownMycelium += (mycelium - shownMycelium) * 0.08f;
-        setBaseSpeed(instance, speed * getSpeedMultiplier());
+        float shownMycelium = getShownMycelium(instance);
+        shownMycelium += (getMycelium(instance) - shownMycelium) * 0.08f;
+        instance.modifierData.put(getIdentifier().withSuffix("_shown"), shownMycelium);
+        setBaseSpeed(instance, speed * getSpeedMultiplier(instance));
     }
 
     @Override
     public void renderOnHandle(FishingMinigameScreen instance, GuiGraphics guiGraphics, PoseStack poseStack, float partialTick)
     {
-        int visible = (int) (64 * shownMycelium / maxMycelium);
+        int visible = (int) (64 * getShownMycelium(instance) / maxMycelium);
         if (visible <= 0) return;
 
         //rotate 180 around the handle center to match the handle texture
@@ -104,8 +107,8 @@ public class MyceliumModifier extends AbstractMinigameModifier
     public void onRemove(FishingMinigameScreen instance)
     {
         super.onRemove(instance);
-        setBaseSpeed(instance, instance.handleBaseSpeed / getSpeedMultiplier());
-        shownMycelium = 0;
+        setBaseSpeed(instance, instance.handleBaseSpeed / getSpeedMultiplier(instance));
+        instance.modifierData.remove(getIdentifier().withSuffix("_shown"));
     }
 
     @Override
@@ -123,6 +126,6 @@ public class MyceliumModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[MyceliumModifier@" + Integer.toHexString(hashCode()) + "] (maxMycelium: " + maxMycelium + " / removedPerLeg: " + removedPerLeg + " / mycelium: " + mycelium + ")";
+        return "[MyceliumModifier@" + Integer.toHexString(hashCode()) + "] (maxMycelium: " + maxMycelium + " / removedPerLeg: " + removedPerLeg + ")";
     }
 }

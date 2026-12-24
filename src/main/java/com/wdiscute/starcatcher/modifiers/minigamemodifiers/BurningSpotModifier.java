@@ -80,27 +80,12 @@ public class BurningSpotModifier extends AbstractInstancedMinigameModifier
         if (removed) return reward;
 
         instance.addParticles(ass.pos, 30, 0xffff8400);
-        burnHandle(instance);
+        //2 seconds
+        instance.addModifier(new BurnHandleWhileActiveModifier(40, 10, 7.5f));
 
         //goes out when hit
         removed = true;
         return reward * multiplier;
-    }
-
-    private void burnHandle(FishingMinigameScreen instance)
-    {
-        //already burning, start over
-        for (AbstractMinigameModifier mod : instance.getModifiers())
-        {
-            if (mod instanceof BurnHandleWhileActiveModifier burn)
-            {
-                burn.restart();
-                return;
-            }
-        }
-
-        //2 seconds
-        instance.addModifier(new BurnHandleWhileActiveModifier(40, 10, 7.5f, false));
     }
 
     @Override

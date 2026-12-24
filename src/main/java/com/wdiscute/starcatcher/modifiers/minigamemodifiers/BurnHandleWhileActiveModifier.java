@@ -13,17 +13,15 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
             Starcatcher.rl("textures/gui/minigame/modifiers/burn_fire.png"), 16, 512
     );
 
-    private final int rampTime;
-    private final float extraSpeed;
-    private final boolean restartOnMiss;
+    private int rampTime;
+    private float extraSpeed;
 
-    public BurnHandleWhileActiveModifier(int length, int rampTime, float extraSpeed, boolean restartOnMiss)
+    public BurnHandleWhileActiveModifier(int length, int rampTime, float extraSpeed)
     {
         super(length);
         this.length = length;
         this.rampTime = rampTime;
         this.extraSpeed = extraSpeed;
-        this.restartOnMiss = restartOnMiss;
     }
 
     @Override
@@ -79,10 +77,21 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
         }
     }
 
+    //start over when burned again, keeps the strongest burn
     @Override
-    public void onMiss(FishingMinigameScreen instance)
+    public boolean onModifierAdded(FishingMinigameScreen instance, AbstractMinigameModifier mod)
     {
-        if (restartOnMiss) restart();
+        if (!(mod instanceof BurnHandleWhileActiveModifier burn)) return false;
+
+        if (Math.abs(burn.extraSpeed) > Math.abs(extraSpeed))
+        {
+            length = burn.length;
+            rampTime = burn.rampTime;
+            extraSpeed = burn.extraSpeed;
+        }
+
+        restart();
+        return true;
     }
 
     public void restart()
