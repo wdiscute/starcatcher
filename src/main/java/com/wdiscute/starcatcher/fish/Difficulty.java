@@ -403,7 +403,7 @@ public record Difficulty(
     );
 
     public static Difficulty CLOUDFIN = new Difficulty(
-            5000, 10, -10, 1,
+            2500, 10, -10, 1,
             List.of(
                     new PullDownModifier(""),
                     new DisableHitSoundsModifier(""),

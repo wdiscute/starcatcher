@@ -10,7 +10,7 @@
   },
   "difficulty": {
     "decay": 1.0,
-    "hp": 5000,
+    "hp": 2500,
     "missPenalty": -10,
     "modifiers": [
       {
