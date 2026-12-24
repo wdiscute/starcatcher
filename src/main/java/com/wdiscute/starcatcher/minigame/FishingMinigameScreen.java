@@ -352,6 +352,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         poseStack.popPose();
 
+        //render modifiers screen overlay
+        modifiers.forEach(modifier -> modifier.renderScreenOverlay(this, g, partialTick, width, height));
+
         if (SCConfig.DEBUG_MINIGAME.get())
         {
             int yOffsetMod = 10;

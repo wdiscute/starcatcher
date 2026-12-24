@@ -132,6 +132,13 @@ public abstract class AbstractMinigameModifier implements Modifier
     }
 
     /**
+     * Ignores the minigame scale and offset configs, so it lines up with the edges of the screen
+     */
+    public void renderScreenOverlay(FishingMinigameScreen instance, GuiGraphics guiGraphics, float partialTick, int width, int height)
+    {
+    }
+
+    /**
      * Disables rendering the included handle
      */
     public boolean disableHandleRendering(FishingMinigameScreen instance)
