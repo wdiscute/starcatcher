@@ -509,6 +509,10 @@ public interface SCCommands
         return Commands.literal("config")
                 //starcatcher config
                 .executes(c -> listConfigs(c.getSource()))
+                //starcatcher config list
+                .then(Commands.literal("list")
+                        .executes(c -> listConfigs(c.getSource()))
+                )
                 //starcatcher config give_guide
                 .then(Commands.argument("key", StringArgumentType.word())
                         .suggests(CONFIG_KEYS)

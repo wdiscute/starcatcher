@@ -2219,9 +2219,8 @@ public class FishingGuideScreen extends Screen
             List<Component> components = new ArrayList<>();
             float averageTicks = (int) ((fcc.averageTicks() / 20) * 100) / 100.0f;
 
-            SizeAndWeight.Units unit = SCConfig.UNIT.get();
-            String size = unit.getSizeAsString(fp.sizeWeight().getSizeForPercentile(fcc.percentile()));
-            String weight = unit.getWeightAsString(fp.sizeWeight().getWeightForPercentile(fcc.percentile()));
+            String size = SCConfig.SIZE_UNIT.get().getSizeAsString(fp.sizeWeight().getSizeForPercentile(fcc.percentile()));
+            String weight = SCConfig.WEIGHT_UNIT.get().getWeightAsString(fp.sizeWeight().getWeightForPercentile(fcc.percentile()));
 
             //format first catch
             Instant instant = Instant.ofEpochSecond(fcc.firstCatch());

@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.event;
 
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
@@ -46,6 +47,10 @@ import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
+import com.wdiscute.starcatcher.configdisplay.BobberDisplay;
+import com.wdiscute.starcatcher.configdisplay.CaughtFishDisplay;
+import com.wdiscute.starcatcher.configdisplay.DifficultyDisplay;
+import com.wdiscute.starcatcher.configdisplay.GuideDisplay;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
 import com.wdiscute.starcatcher.shaders.BakedModelRemapper;
 import com.wdiscute.starcatcher.shaders.GoldRenderer;
@@ -53,6 +58,7 @@ import com.wdiscute.starcatcher.sky.StarInfoLayer;
 import com.wdiscute.starcatcher.sky.StarSkyRenderer;
 import com.wdiscute.starcatcher.tournament.StandScreen;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
+import com.wdiscute.utils.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -60,7 +66,9 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.InteractionHand;
@@ -103,6 +111,42 @@ public class SCClientEvents
         //open the guide on the star being looked at through the spyglass
         if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
             FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
+    }
+
+    @SubscribeEvent
+    public static void registerClientCommands(RegisterClientCommandsEvent event)
+    {
+        event.getDispatcher().register(Commands.literal("starcatcher")
+                .then(Commands.literal("config")
+                        //starcatcher config
+                        .executes(c -> openConfigScreen())
+                        //starcatcher config open
+                        .then(Commands.literal("open")
+                                .executes(c -> openConfigScreen())
+                        )
+                )
+        );
+    }
+
+    private static int openConfigScreen()
+    {
+        //opens after the chat closes
+        Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(new ConfigScreen(null, Starcatcher.MOD_ID, SCColors.CONFIG_ACCENT)));
+        return 1;
+    }
+
+    @SubscribeEvent
+    public static void onConfigScreenInit(ScreenEvent.Init.Pre event)
+    {
+        if (!(event.getScreen() instanceof ConfigScreen cs)) return;
+        if (!cs.modId.equals(Starcatcher.MOD_ID)) return;
+        if (!cs.groups.isEmpty()) return;
+
+        //ui moving & scale starts collapsed
+        cs.build();
+        for (ConfigScreen.Group group : cs.groups)
+            if (group.name.equals(Component.translatable("starcatcher.configuration.ui_settings")))
+                group.collapsed = true;
     }
 
     @SubscribeEvent
@@ -164,6 +208,15 @@ public class SCClientEvents
 
         if (PunchyCompat.isLoaded())
             event.enqueueWork(PunchyCompat::register);
+
+        //config screen previews
+        event.enqueueWork(() ->
+        {
+            new GuideDisplay();
+            new CaughtFishDisplay();
+            new BobberDisplay();
+            new DifficultyDisplay();
+        });
     }
 
     @SubscribeEvent

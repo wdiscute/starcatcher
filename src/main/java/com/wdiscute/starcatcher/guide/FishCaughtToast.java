@@ -7,7 +7,6 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
-import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
@@ -81,10 +80,8 @@ public class FishCaughtToast implements Toast
         if(golden)
             Minecraft.getInstance().player.playSound(SCSounds.GOLDEN_FISH_CAUGHT.get(), 0.4f, 0.3f);
 
-        SizeAndWeight.Units units = SCConfig.UNIT.get();
-
-        String size = units.getSizeAsString(fp.sizeWeight().getSizeForPercentile(percentile));
-        String weight = units.getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
+        String size = SCConfig.SIZE_UNIT.get().getSizeAsString(fp.sizeWeight().getSizeForPercentile(percentile));
+        String weight = SCConfig.WEIGHT_UNIT.get().getWeightAsString(fp.sizeWeight().getWeightForPercentile(percentile));
 
         //item, name colored by rarity, size / weight above the hotbar
         NotificationLayer.show(fp.catchInfo().fish().toStack(), golden ? Rarity.GOLDEN : fp.rarity(), size, weight, percentile, perfectCatch, newRecord);

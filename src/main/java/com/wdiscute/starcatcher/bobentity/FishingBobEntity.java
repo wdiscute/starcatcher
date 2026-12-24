@@ -139,7 +139,8 @@ public class FishingBobEntity extends Projectile implements SyncedSavedDataEntit
         //modify rod chances
         minTicksToFish = SCConfig.BASE_MIN_TICKS_TO_FISH.getAsInt();
         maxTicksToFish = SCConfig.BASE_MAX_TICKS_TO_FISH.getAsInt();
-        chanceToFishEachTick = (float) SCConfig.BASE_CHANCE_TO_FISH.getAsDouble();
+        //% per second to chance per tick
+        chanceToFishEachTick = (float) (1 - Math.pow(1 - SCConfig.BASE_CHANCE_TO_FISH.getAsDouble() / 100, 0.05));
 
         for (AbstractCatchModifier acm : modifiers)
         {

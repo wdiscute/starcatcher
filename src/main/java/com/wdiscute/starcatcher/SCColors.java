@@ -46,4 +46,6 @@ public interface SCColors
     int SETTINGS_TEXT = 0xffe6e8ee;
     int SETTINGS_TEXT_DIM = 0xff8a8f9c;
     int SETTINGS_ACCENT = 0xffc58c44;
+
+    int CONFIG_ACCENT = 0xff639bff;
 }

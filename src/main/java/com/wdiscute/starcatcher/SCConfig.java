@@ -45,6 +45,74 @@ public interface SCConfig
             .translation("starcatcher.configuration.enable_miss_sound")
             .define("enable_miss_sound", true);
 
+
+    //overlays
+    ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = BUILDER_CLIENT
+            .pop()
+            .comment("Overlays shown outside the minigame")
+            .translation("starcatcher.configuration.overlays")
+            .push("overlays")
+            .comment("How many MS to wait before refreshing starcatcher's ui overlays (not in minigame)")
+            .translation("starcatcher.configuration.overlay_update_frequency")
+            .defineInRange("overlay_update_frequency", 1000, 100, Integer.MAX_VALUE);
+
+    ModConfigSpec.BooleanValue SHOW_CAUGHT_FISH_OVERLAY = BUILDER_CLIENT
+            .comment("Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish")
+            .translation("starcatcher.configuration.show_caught_fish_overlay")
+            .define("show_caught_fish_overlay", true);
+
+
+    //holding poses
+    ModConfigSpec.BooleanValue ENABLE_FISH_HOLDING = BUILDER_CLIENT
+            .pop()
+            .comment("Third person poses for holding fish and rods")
+            .translation("starcatcher.configuration.holding_poses")
+            .push("holding_poses")
+            .comment("Players hold fish above their head, showing the fish model")
+            .translation("starcatcher.configuration.enable_fish_holding")
+            .define("enable_fish_holding", true);
+
+    ModConfigSpec.BooleanValue ENABLE_ROD_HOLDING = BUILDER_CLIENT
+            .comment("Players hold a cast rod with both hands when the other hand is empty")
+            .translation("starcatcher.configuration.enable_rod_holding")
+            .define("enable_rod_holding", true);
+
+
+    //guide
+    ConfigColor GUIDE_SILHOUETTE = ConfigColor.define(BUILDER_CLIENT
+            .pop()
+            .comment("Fishing guide settings")
+            .translation("starcatcher.configuration.guide")
+            .push("guide")
+            .comment("Color of the silhouette of fish that haven't been caught yet")
+            .translation("starcatcher.configuration.guide_silhouette"), "guide_silhouette", 0x81303030, true);
+
+    ModConfigSpec.BooleanValue SHOW_GOLDEN_IN_GUIDE = BUILDER_CLIENT
+            .comment("Shows fish in the guide index and entries as golden once a golden one has been caught")
+            .translation("starcatcher.configuration.show_golden_in_guide")
+            .define("show_golden_in_guide", true);
+
+    ModConfigSpec.EnumValue<SizeAndWeight.SizeUnit> SIZE_UNIT = BUILDER_CLIENT
+            .comment("Unit used to show fish size")
+            .translation("starcatcher.configuration.size_unit")
+            .defineEnum("size_unit", SizeAndWeight.SizeUnit.METRIC);
+
+    ModConfigSpec.EnumValue<SizeAndWeight.WeightUnit> WEIGHT_UNIT = BUILDER_CLIENT
+            .comment("Unit used to show fish weight")
+            .translation("starcatcher.configuration.weight_unit")
+            .defineEnum("weight_unit", SizeAndWeight.WeightUnit.METRIC);
+
+    ModConfigSpec.EnumValue<Sort> SORT = BUILDER_CLIENT
+            .comment("Order of the fish entries in the guide")
+            .translation("starcatcher.configuration.sort")
+            .defineEnum("sort", Sort.ALPHABETICAL_DOWN);
+
+    ModConfigSpec.BooleanValue REMOVE_NOTIFICATION_ON_HOVER = BUILDER_CLIENT
+            .comment("If enabled the new fish notifications will be removed when hovering on the index, instead of only when visiting the specific fish entry")
+            .translation("starcatcher.configuration.remove_notif_on_hover")
+            .define("remove_notif_on_hover", true);
+
+
     //ui moving & scale
     ModConfigSpec.IntValue MINIGAME_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -157,69 +225,8 @@ public interface SCConfig
             .translation("starcatcher.configuration.announcement_scale")
             .defineInRange("announcement_scale", 1d, 0.1, 6);
 
-    //overlays
-    ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = BUILDER_CLIENT
-            .pop(2)
-            .comment("Overlays shown outside the minigame")
-            .translation("starcatcher.configuration.overlays")
-            .push("overlays")
-            .comment("How many MS to wait before refreshing starcatcher's ui overlays (not in minigame)")
-            .translation("starcatcher.configuration.overlay_update_frequency")
-            .defineInRange("overlay_update_frequency", 1000, 100, Integer.MAX_VALUE);
 
-    ModConfigSpec.BooleanValue SHOW_CAUGHT_FISH_OVERLAY = BUILDER_CLIENT
-            .comment("Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish")
-            .translation("starcatcher.configuration.show_caught_fish_overlay")
-            .define("show_caught_fish_overlay", true);
-
-
-    //holding poses
-    ModConfigSpec.BooleanValue ENABLE_FISH_HOLDING = BUILDER_CLIENT
-            .pop()
-            .comment("Third person poses for holding fish and rods")
-            .translation("starcatcher.configuration.holding_poses")
-            .push("holding_poses")
-            .comment("Players hold fish above their head, showing the fish model")
-            .translation("starcatcher.configuration.enable_fish_holding")
-            .define("enable_fish_holding", true);
-
-    ModConfigSpec.BooleanValue ENABLE_ROD_HOLDING = BUILDER_CLIENT
-            .comment("Players hold a cast rod with both hands when the other hand is empty")
-            .translation("starcatcher.configuration.enable_rod_holding")
-            .define("enable_rod_holding", true);
-
-
-    //guide
-    ModConfigSpec.BooleanValue REMOVE_NOTIFICATION_ON_HOVER = BUILDER_CLIENT
-            .pop()
-            .comment("Fishing guide settings")
-            .translation("starcatcher.configuration.guide")
-            .push("guide")
-            .comment("If enabled the new fish notifications will be removed when hovering on the index, instead of only when visiting the specific fish entry")
-            .translation("starcatcher.configuration.remove_notif_on_hover")
-            .define("remove_notif_on_hover", true);
-
-    ModConfigSpec.EnumValue<SizeAndWeight.Units> UNIT = BUILDER_CLIENT
-            .comment("Units used to show fish size and weight")
-            .translation("starcatcher.configuration.units")
-            .defineEnum("units", SizeAndWeight.Units.METRIC);
-
-    ModConfigSpec.EnumValue<Sort> SORT = BUILDER_CLIENT
-            .comment("Order of the fish entries in the guide")
-            .translation("starcatcher.configuration.sort")
-            .defineEnum("sort", Sort.ALPHABETICAL_DOWN);
-
-    ModConfigSpec.BooleanValue SHOW_GOLDEN_IN_GUIDE = BUILDER_CLIENT
-            .comment("Shows fish in the guide index and entries as golden once a golden one has been caught")
-            .translation("starcatcher.configuration.show_golden_in_guide")
-            .define("show_golden_in_guide", true);
-
-    ConfigColor GUIDE_SILHOUETTE = ConfigColor.define(BUILDER_CLIENT
-            .comment("Color of the silhouette of fish that haven't been caught yet")
-            .translation("starcatcher.configuration.guide_silhouette"), "guide_silhouette", 0x81303030, true);
-
-
-    ModConfigSpec SPEC = BUILDER_CLIENT.pop().build();
+    ModConfigSpec SPEC = BUILDER_CLIENT.pop(2).build();
 
 
     ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
@@ -318,9 +325,9 @@ public interface SCConfig
             .defineInRange("base_max_ticks", 300, 0, 999999);
 
     ModConfigSpec.DoubleValue BASE_CHANCE_TO_FISH = BUILDER_SERVER
-            .comment("The rod weight to fish every tick (out of 1)")
-            .translation("starcatcher.configuration.base_chance")
-            .defineInRange("base_chance", 0.005d, 0, 1);
+            .comment("The % chance to get a bite every second")
+            .translation("starcatcher.configuration.base_chance_per_second")
+            .defineInRange("base_chance_per_second", 9.5d, 0, 100);
 
 
     //guide

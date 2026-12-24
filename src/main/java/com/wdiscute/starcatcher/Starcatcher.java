@@ -125,7 +125,7 @@ public class Starcatcher
         modContainer.registerConfig(ModConfig.Type.CLIENT, SCConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SCConfig.SPEC_SERVER);
         modContainer.registerConfig(ModConfig.Type.COMMON, SCConfig.SPEC_COMMON);
-        Utils.registerConfigScreen(0xff639bff);
+        Utils.registerConfigScreen(SCColors.CONFIG_ACCENT);
 
         //register mod-specific fishes
         SCItems.registerExtraItems();

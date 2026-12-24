@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher.fish;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
@@ -26,73 +26,52 @@ public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weight
         return (int) Math.round(weightAverage + weightDeviation * (1.0 - (percentile / 50.0)));
     }
 
-
-    public enum Units
+    //the number replaces the %s, or goes before the text when there isn't one
+    private static String addUnit(String translationKey, float value)
     {
-        METRIC("gui.guide.units.metric", 1f, 1f),
-        IMPERIAL("gui.guide.units.imperial", 0.3937f, 0.0352739619495804f),
-        CHEESEBURGER("gui.guide.units.cheeseburger", 0.09f, 0.0087f),
-        DEVELOPER("gui.guide.units.developer", 0.00592f, 0.0000140845f),
-        BANANA("gui.guide.units.banana", 0.05f, 0.00833f),
-        DUCK("gui.guide.units.duck", 0.02f, 0.0006667f),
-        SPACE_WHALE("gui.guide.units.space_whale", 1f, 1f),
-        SCIENTIFIC("gui.guide.units.scientific", 1f, 1f),
+        String number = String.valueOf(((float) (int) (value * 100)) / 100);
+        String text = Language.getInstance().getOrDefault(translationKey);
+
+        if (text.contains("%s")) return text.replace("%s", number);
+        return number + " " + text;
+    }
+
+    public enum SizeUnit
+    {
+        METRIC("gui.guide.units.metric", 1f),
+        IMPERIAL("gui.guide.units.imperial", 0.3937f),
+        BANANA("gui.guide.units.banana.size", 0.05f),
+        DEVELOPER("gui.guide.units.developer.size", 0.00592f),
+        FISHERMAN("gui.guide.units.fisherman.size", 3f),
+        WORM("gui.guide.units.worm.size", 0.1f),
+        BAGUETTE("gui.guide.units.baguette.size", 0.0154f),
+        BATTERY("gui.guide.units.battery.size", 0.198f),
+        SCIENTIFIC("gui.guide.units.scientific", 1f),
         ;
 
-        private static final Units[] vals = values();
         private final String translationKey;
-        private final float multiplierSize;
-        private final float multiplierWeight;
+        private final float multiplier;
 
-        Units(String translationKey, float multiplierSize, float multiplierWeight)
+        SizeUnit(String translationKey, float multiplier)
         {
             this.translationKey = translationKey;
-            this.multiplierSize = multiplierSize;
-            this.multiplierWeight = multiplierWeight;
-        }
-
-        public String getTranslationKey()
-        {
-            return this.translationKey;
-        }
-
-        public float getMultiplierSize()
-        {
-            return this.multiplierSize;
-        }
-
-        public float getMultiplierWeight()
-        {
-            return this.multiplierWeight;
-        }
-
-        public Units next()
-        {
-            return vals[(this.ordinal() + 1) % vals.length];
-        }
-
-        public Units previous()
-        {
-            if (this.ordinal() == 0) return vals[vals.length - 1];
-            return vals[this.ordinal() - 1];
+            this.multiplier = multiplier;
         }
 
         public String getSizeAsString(float sizeInCm)
         {
-            //space whale is always infinite
-            if (this.equals(Units.SPACE_WHALE)) return "∞ space whales";
-            if (this.equals(Units.SCIENTIFIC)) return "0 AU";
+            if (this.equals(SCIENTIFIC)) return "0 AU";
 
-            float size = sizeInCm * this.getMultiplierSize();
-            String sizeString = ((float) (int) (size * 100)) / 100 + " " + I18n.get(this.getTranslationKey() + ".size");
+            float size = sizeInCm * multiplier;
+            String sizeString = addUnit(translationKey, size);
 
-            if (this.equals(Units.METRIC))
+            if (this.equals(METRIC))
             {
                 sizeString = ((int) size) + "cm";
                 if (size > 100) sizeString = (float) ((int) (size / 100 * 100)) / 100 + "m";
             }
 
-            if (this.equals(Units.IMPERIAL))
+            if (this.equals(IMPERIAL))
             {
                 sizeString = ((int) size) + "''";
                 if (size > 12) sizeString = ((int) (size / 12)) + "'" + ((int) (size % 12)) + "''";
@@ -100,23 +79,45 @@ public record SizeAndWeight(float sizeAverage, float sizeDeviation, float weight
 
             return sizeString;
         }
+    }
+
+    public enum WeightUnit
+    {
+        METRIC("gui.guide.units.metric", 1f),
+        IMPERIAL("gui.guide.units.imperial", 0.0352739619495804f),
+        CHEESEBURGER("gui.guide.units.cheeseburger.weight", 0.0087f),
+        DUCK("gui.guide.units.duck.weight", 0.0006667f),
+        EINSTEIN("gui.guide.units.einstein.weight", 0.02148f),
+        HAMSTER("gui.guide.units.hamster.weight", 0.0077f),
+        CHICKEN_NUGGET("gui.guide.units.chicken_nugget.weight", 0.0588f),
+        FLOPPY_DISK("gui.guide.units.floppy_disk.weight", 0.0556f),
+        SPACE_WHALE("gui.guide.units.space_whale", 1f),
+        ;
+
+        private final String translationKey;
+        private final float multiplier;
+
+        WeightUnit(String translationKey, float multiplier)
+        {
+            this.translationKey = translationKey;
+            this.multiplier = multiplier;
+        }
 
         public String getWeightAsString(float weightInGrams)
         {
             //space whale is always infinite
-            if (this.equals(Units.SPACE_WHALE)) return "∞ space whales";
-            if (this.equals(Units.SCIENTIFIC)) return "0 R136a1's";
+            if (this.equals(SPACE_WHALE)) return "∞ space whales";
 
-            float weight = weightInGrams * this.getMultiplierWeight();
-            String weightString = ((float) (int) (weight * 100)) / 100 + " " + I18n.get(this.getTranslationKey() + ".weight");
+            float weight = weightInGrams * multiplier;
+            String weightString = addUnit(translationKey, weight);
 
-            if (this.equals(Units.METRIC))
+            if (this.equals(METRIC))
             {
                 if (weight <= 1000) weightString = ((int) weight) + "g";
                 if (weight > 1000) weightString = (float) ((int) (weight / 1000 * 100)) / 100 + "kg";
             }
 
-            if (this.equals(Units.IMPERIAL))
+            if (this.equals(IMPERIAL))
             {
                 weightString = ((int) weight) + "oz";
                 if (weight >= 16) weightString = ((int) (weight / 16)) + " lb " + ((int) (weight % 16)) + " oz";

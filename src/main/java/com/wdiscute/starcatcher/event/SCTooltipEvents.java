@@ -6,7 +6,6 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.EmiCompat;
-import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
@@ -100,7 +99,6 @@ public class SCTooltipEvents
         //caught fish info
         if (SCDataComponents.has(stack, SCDataComponents.CAUGHT_FISH_INFO))
         {
-            SizeAndWeight.Units units = SCConfig.UNIT.get();
             CaughtFishInfo caughtFishInfo = SCDataComponents.get(stack, SCDataComponents.CAUGHT_FISH_INFO);
 
             if (caughtFishInfo.golden())
@@ -112,8 +110,8 @@ public class SCTooltipEvents
             }
             else
             {
-                String size = units.getSizeAsString(caughtFishInfo.size());
-                String weight = units.getWeightAsString(caughtFishInfo.weight());
+                String size = SCConfig.SIZE_UNIT.get().getSizeAsString(caughtFishInfo.size());
+                String weight = SCConfig.WEIGHT_UNIT.get().getWeightAsString(caughtFishInfo.weight());
                 String percentile = " (top " + (int) caughtFishInfo.percentile() + "%)";
 
                 MutableComponent element = Component.literal(size + " - " + weight).withStyle(Style.EMPTY.withColor(0x888888));

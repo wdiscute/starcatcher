@@ -503,7 +503,7 @@ public class SettingsScreen extends FishingMinigameScreen
         if (isHoveringGear(mouseX, mouseY))
         {
             playClick();
-            minecraft.setScreen(new ConfigScreen(this, Starcatcher.MOD_ID, SCColors.SETTINGS_ACCENT));
+            minecraft.setScreen(new ConfigScreen(this, Starcatcher.MOD_ID, SCColors.CONFIG_ACCENT));
             return true;
         }
 
