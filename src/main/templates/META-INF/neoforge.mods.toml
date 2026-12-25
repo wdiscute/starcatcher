@@ -20,7 +20,7 @@ description='''A fishing mod with lots of fishes to collect!
 Credits:
 wdiscute - Main Developer
 Kapitencraft, DuckXYZ, Nikdo53 - Miscellaneous code contribuitions
-Nikdo53 - Fishing minigame art & miscellaneous texture tweeks
+Nikdo53 - Fishing minigame art & miscellaneous texture tweeks. Technical shader render stuff
 ScribbleDemon - Guide book, Fish radar and "Fish Caught!" notification art
 DayTheMagpie - Trophy Models, Tournament UI & models, Secret Notes art, Fisherman's Hats, Selling Bin UI, Bobbers Models, & various other Items and UI art
 Spring - 3D Fish models and some item sprite tweaks
@@ -70,7 +70,7 @@ referralUrl="https://modrinth.com/mod/libtooltips"
 [[dependencies.starcatcher]]
 modId="selling_bin"
 type="required"
-versionRange="[2.0,)"
+versionRange="[2.2,)"
 ordering="AFTER"
 side="BOTH"
 referralUrl="https://modrinth.com/mod/wds-selling-bin"
@@ -78,7 +78,7 @@ referralUrl="https://modrinth.com/mod/wds-selling-bin"
 [[dependencies.starcatcher]]
 modId="fancytabsections"
 type="required"
-versionRange="[6.2,)"
+versionRange="[7.0,)"
 ordering="AFTER"
 side="BOTH"
 referralUrl="https://modrinth.com/mod/fancytabsections"
