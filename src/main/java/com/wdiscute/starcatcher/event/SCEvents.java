@@ -27,6 +27,7 @@ import com.wdiscute.starcatcher.data.network.tournament.SBRequestFinishedTournam
 import com.wdiscute.starcatcher.data.network.tournament.SBStandRemovePlayerPayload;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.morajai.MoraJaiLoot;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
@@ -79,6 +80,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -327,6 +329,14 @@ public class SCEvents
                 (boat, side) -> new TackleBoxItemHandler(boat.container, side));
 
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SCBlockEntities.FISH_CRATE.get(), (be, side) -> new FishCrateItemHandler(be));
+    }
+
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event)
+    {
+        //mora jai box loot for jei and emi
+        CBMoraJaiLootPayload payload = new CBMoraJaiLootPayload(MoraJaiLoot.getAll(event.getPlayerList().getServer()));
+        event.getRelevantPlayers().forEach(o -> PacketDistributor.sendToPlayer(o, payload));
     }
 
     @SubscribeEvent
@@ -594,6 +604,12 @@ public class SCEvents
                 CBFishingStartedPayload.TYPE,
                 CBFishingStartedPayload.STREAM_CODEC,
                 CBFishingStartedPayload::handle
+        );
+
+        registrar.playToClient(
+                CBMoraJaiLootPayload.TYPE,
+                CBMoraJaiLootPayload.STREAM_CODEC,
+                CBMoraJaiLootPayload::handle
         );
 
         registrar.playToClient(

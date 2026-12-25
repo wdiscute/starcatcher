@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.compat.AquariumCompat;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.morajai.MoraJaiLoot;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipe;
@@ -40,6 +41,10 @@ public class StarcatcherEmiPlugin implements EmiPlugin
             = new EmiRecipeCategory(
             Starcatcher.rl("fishing"),
             MY_WORKSTATION);
+    public static final EmiRecipeCategory MORA_JAI_CATEGORY
+            = new EmiRecipeCategory(
+            Starcatcher.rl("mora_jai_box"),
+            EmiStack.of(SCBlocks.MORA_JAI_BOX.get()));
 
     @Override
     public void register(EmiRegistry registry)
@@ -51,6 +56,11 @@ public class StarcatcherEmiPlugin implements EmiPlugin
         registry.addCategory(AQUARIUM_CATEGORY);
         registry.addWorkstation(AQUARIUM_CATEGORY, EmiStack.of(SCBlocks.AQUARIUM.get()));
         AquariumCompat.getPlaceables().forEach((type, items) -> registry.addRecipe(new StarcatcherEmiAquariumRecipe(type, items)));
+
+        //mora jai box loot
+        registry.addCategory(MORA_JAI_CATEGORY);
+        registry.addWorkstation(MORA_JAI_CATEGORY, EmiStack.of(SCBlocks.MORA_JAI_BOX.get()));
+        MoraJaiLoot.clientLoot.forEach(o -> registry.addRecipe(new StarcatcherEmiMoraJaiRecipe(o)));
 
         //bonemealing block
         List<EmiIngredient> list = new ArrayList<>(BonemealInteractionEntry.getUniqueStacks(Minecraft.getInstance().level.registryAccess()).stream().map(o -> (EmiIngredient) EmiStack.of(o)).toList());

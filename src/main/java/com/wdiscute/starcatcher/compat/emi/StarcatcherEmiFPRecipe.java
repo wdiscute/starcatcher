@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.compat.emi;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.JemiFPInfo;
+import com.wdiscute.starcatcher.compat.TreasureTooltipRenderer;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -41,7 +42,7 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
     private final EmiIngredient treasureIngredient;
     private final FishProperties fp;
 
-    List<Component> treasureTooltip;
+    TreasureTooltipRenderer.TreasureTooltip treasureTooltip;
 
     public StarcatcherEmiFPRecipe(ResourceLocation id, FishProperties fp)
     {
@@ -117,9 +118,11 @@ public class StarcatcherEmiFPRecipe implements EmiRecipe
                 JemiFPInfo.getRestrictions(fp).stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList());
 
         //render treasure if available, cycles through every stack
-        if(!treasureTooltip.isEmpty())
+        if (!treasureTooltip.entries().isEmpty())
         {
-            widgets.addTexture(SLOT_BACKGROUND_FILLED, 64, 2).tooltipText(treasureTooltip);
+            widgets.addTexture(SLOT_BACKGROUND_FILLED, 64, 2).tooltip((mouseX, mouseY) -> List.of(
+                    ClientTooltipComponent.create(SCItems.TREASURE.toStack().getHoverName().copy().withStyle(ChatFormatting.GOLD).getVisualOrderText()),
+                    new TreasureTooltipRenderer(treasureTooltip)));
             widgets.addDrawable(65, 3, 16, 16, (g, mouseX, mouseY, delta) ->
                     treasureIngredient.render(g, 0, 0, delta, EmiIngredient.RENDER_ICON));
         }
