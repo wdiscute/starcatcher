@@ -12,6 +12,7 @@ modId="starcatcher"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://cloudywd.dev/mods/starcatcher/"
+updateJSONURL="https://cloudywd.dev/mods/starcatcher/updates.json"
 iconFile="icon.png"
 bannerFile="banner.png"
 authors="${mod_authors}" #optional
