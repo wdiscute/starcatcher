@@ -1,8 +1,10 @@
 package com.wdiscute.starcatcher.compat.jei;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.JemiFPInfo;
+import com.wdiscute.starcatcher.compat.TreasureTooltipRenderer;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
@@ -71,7 +73,7 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
                 .setStandardSlotBackground()
         ;
 
-        if (!recipe.treasure.isEmpty())
+        if (!recipe.treasureTooltip.entries().isEmpty())
             builder.addOutputSlot(64, 2)
                     .add(recipe.treasure)
                     .setStandardSlotBackground()
@@ -79,7 +81,8 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
                     {
                         //the slot's tooltip takes priority over the category's, so the loot info goes here
                         tooltip.clear();
-                        tooltip.addAll(recipe.treasureTooltips);
+                        tooltip.add(SCItems.TREASURE.toStack().getHoverName().copy().withStyle(ChatFormatting.GOLD));
+                        tooltip.add(recipe.treasureTooltip);
                     })
                     ;
 
@@ -116,6 +119,8 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         @Override
         public boolean handleInput(double mouseX, double mouseY, IJeiUserInput input)
         {
+            //left click only
+            if (!input.getKey().equals(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_LEFT))) return false;
             if (input.isSimulate()) return true;
 
             //open in the guide if possible, otherwise the isolated page
@@ -177,14 +182,14 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         return FishApi.getKey(Minecraft.getInstance().level, recipe.fp);
     }
 
-    public record Recipe(FishProperties fp, List<Component> treasureTooltips, Ingredient treasure, List<ItemStack> boxes)
+    public record Recipe(FishProperties fp, TreasureTooltipRenderer.TreasureTooltip treasureTooltip, Ingredient treasure, List<ItemStack> boxes)
     {
         public static Recipe of(FishProperties fp)
         {
             JemiFPInfo info = JemiFPInfo.of(fp);
 
             Ingredient treasureIngredient = Ingredient.of(SCItems.TREASURE);
-            if (!info.treasureTooltip().isEmpty())
+            if (!info.treasureStacks().isEmpty())
                 treasureIngredient = Ingredient.of(info.treasureStacks().stream().map(ItemStack::getItem));
 
             return new Recipe(fp, info.treasureTooltip(), treasureIngredient, info.boxes());

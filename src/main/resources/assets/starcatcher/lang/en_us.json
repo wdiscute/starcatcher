@@ -184,14 +184,21 @@
   "stat.starcatcher.best_fishing_frenzy": "Starcatcher - Best Fishing Frenzy",
   "stat.starcatcher.mora_jai_boxes_opened": "Starcatcher - Mora Jai Boxes Opened",
 
-  "emi.starcatcher.fp.loot_tables" : "Loot Tables:",
-  "emi.starcatcher.fp.individual_items" : "Individual Items:",
-  "emi.starcatcher.fp.blacklisted_items" : "Blacklisted Items:",
-  "emi.starcatcher.fp.weight" : " weight - item",
+  "emi.starcatcher.fp.never_contains" : "Never contains",
+  "loot_table.minecraft.gameplay.fishing.treasure" : "Fishing Treasure",
 
   "emi.starcatcher.open_as_guide_entry" : "Open as guide entry",
   "emi.starcatcher.entity_entry" : "This entry will always spawn a %s",
   "emi.starcatcher.inside_mora_jai_box" : "Found inside a Mora Jai Box",
+
+  "emi.starcatcher.mora_jai.easy" : "Easy Box",
+  "emi.starcatcher.mora_jai.medium" : "Medium Box",
+  "emi.starcatcher.mora_jai.hard" : "Hard Box",
+  "emi.starcatcher.mora_jai.solve" : "Solve the puzzle to open it",
+  "emi.starcatcher.mora_jai.rolls" : "%s of these",
+  "emi.starcatcher.mora_jai.chance" : "%s%% chance",
+  "emi.starcatcher.mora_jai.amount" : "Amount: %s",
+  "emi.starcatcher.mora_jai.enchanted" : "Randomly enchanted",
 
   "emi.category.starcatcher.fishing" : "Starcatcher's Fishing",
   "emi.category.starcatcher.aquarium" : "Starcatcher's Aquarium",
