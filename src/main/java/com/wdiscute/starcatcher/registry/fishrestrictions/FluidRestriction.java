@@ -97,9 +97,15 @@ public class FluidRestriction extends AbstractFishRestriction
     }
 
     @Override
+    public boolean isSkipped(Level level, @NotNull Entity entity, Context context)
+    {
+        return context.isGuide() || context.equals(Context.RADAR) || context.equals(Context.JEMI);
+    }
+
+    @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        if (context.isGuide() || context.equals(Context.RADAR))
+        if (isSkipped(level, entity, context))
         {
             return 0;
         }

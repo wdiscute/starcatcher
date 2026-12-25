@@ -50,15 +50,15 @@ public class DaytimeRestriction extends AbstractFishRestriction
     }
 
     @Override
-    public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    public boolean isSkipped(Level level, @NotNull Entity entity, Context context)
     {
-        if (context.equals(Context.RADAR)) return 0;
-        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
+        if (context.equals(Context.RADAR)) return true;
+        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return true;
 
         //tracker counts the fish if any modifier can skip this
         if (context.equals(Context.TRACKER) && entity instanceof Player player)
             if (Modifier.getModifiers(player).stream().anyMatch(o -> o instanceof SkipsDaytimeRestriction))
-                return 0;
+                return true;
 
         //skip if any modifiers have SkipsDaytimeRestriction interface
         if (context.equals(Context.FISHING))
@@ -67,16 +67,27 @@ public class DaytimeRestriction extends AbstractFishRestriction
             {
                 if (bob.modifiers.stream().anyMatch(
                         o -> o instanceof SkipsDaytimeRestriction sp && sp.shouldSkipDaytime(level)))
-                    return 0;
+                    return true;
             }
         }
 
+        return false;
+    }
+
+    @Override
+    public boolean isCorrect(Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    {
         long daytime = level.getOverworldClockTime() % 24000;
 
-        if (ranges.stream().anyMatch(range -> daytime > range.first() && daytime < range.second()))
-            return 0;
+        return ranges.stream().anyMatch(range -> daytime > range.first() && daytime < range.second());
+    }
 
-        return -9999;
+    @Override
+    public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    {
+        if (isSkipped(level, entity, context)) return 0;
+
+        return isCorrect(level, fp, entity, rod, context) ? 0 : -9999;
     }
 
     @Override

@@ -31,6 +31,7 @@ import com.wdiscute.starcatcher.registry.items.*;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
+import com.wdiscute.starcatcher.compat.TreasureTooltipRenderer;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
 import com.wdiscute.starcatcher.configdisplay.BobberDisplay;
 import com.wdiscute.starcatcher.configdisplay.CaughtFishDisplay;
@@ -478,6 +479,7 @@ public class SCClientEvents
         event.register(StarcaughtBucket.BucketTooltip.class, BucketTooltipRenderer::new);
         event.register(StarcatcherFishingRodItem.RodSlotTooltip.class, RodSlotTooltipRenderer::new);
         event.register(TackleBoxBlockItem.TackleBoxTooltip.class, TackleBoxTooltipRenderer::new);
+        event.register(TreasureTooltipRenderer.TreasureTooltip.class, TreasureTooltipRenderer::new);
     }
 
 }

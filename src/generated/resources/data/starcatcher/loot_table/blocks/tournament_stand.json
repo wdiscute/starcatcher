@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "starcatcher:tournament_stand",
+            "state": {
+              "stand_part": "bottom_left"
+            }
+          },
+          "name": "starcatcher:tournament_stand"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "starcatcher:blocks/tournament_stand"
+}

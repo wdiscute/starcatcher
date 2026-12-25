@@ -63,6 +63,18 @@ public abstract class AbstractFishRestriction implements Comparable<AbstractFish
 
     public abstract int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context);
 
+    //the check used by none_of, after isSkipped
+    public boolean isCorrect(Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    {
+        return adjustChance(1, level, fp, entity, rod, context) != -9999;
+    }
+
+    //true when the condition isn't checked, none_of ignores it
+    public boolean isSkipped(Level level, @NotNull Entity entity, Context context)
+    {
+        return !isEnabled();
+    }
+
 
     public MutableComponent getDescriptionPrefix()
     {

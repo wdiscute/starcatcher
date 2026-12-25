@@ -33,9 +33,6 @@ public final class DGSCFishProperties
         //starcatcher compat
         DGCreateFishes.bootstrap(context);
 
-        //compat
-        DGTideFishes.bootstrap(context);
-
         FishRegistration.ALL_FISHABLE_MAP = FishRegistration.ALL_FISHABLE_MAP.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByKey(
