@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
+import com.wdiscute.starcatcher.blocks.stand.StandBlock;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
@@ -104,6 +105,13 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
                         ))));
 
         dropSelf(FISH_OF_THE_DAY_CALENDAR.get());
+
+        //one drop per multiblock, explosions never delete it
+        add(STAND.get(), LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+                .add(LootItem.lootTableItem(STAND.get())
+                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(STAND.get())
+                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StandBlock.PART, StandBlock.StandPart.BOTTOM_LEFT)))
+                )));
     }
 
     //explosions never delete the drop
@@ -148,6 +156,7 @@ public class DGSCBlockLootTableProvider extends BlockLootSubProvider
         list.add(PEARL_BLOCK.get());
 
         list.add(FISH_OF_THE_DAY_CALENDAR.get());
+        list.add(STAND.get());
         return list::iterator;
     }
 }
