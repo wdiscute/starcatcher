@@ -125,6 +125,14 @@ dependencies {
     //ftb teams not on 26.3 yet
     //compileOnly("dev.ftb.mods:ftb-teams-neoforge:26.1.2.4") { transitive = false }
 
+    //aquaculture, crashes datagen
+    if (!gradle.startParameter.taskNames.contains("runData"))
+        runtimeOnly "maven.modrinth:aquaculture:h4jCizmw"
+
+    //fish of thieves (needs yacl)
+    runtimeOnly "maven.modrinth:fish-of-thieves:eWA6BZdh"
+    runtimeOnly "maven.modrinth:yacl:hdsUg9iF"
+
     //iris
     compileOnly "maven.modrinth:YL57xq9U:FXnlSFOS"
     //runtimeOnly "maven.modrinth:YL57xq9U:FXnlSFOS"

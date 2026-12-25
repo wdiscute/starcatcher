@@ -80,9 +80,6 @@ public class PunchyCompat
         {
             //up and a bit forward
             pose.moveView(0, 0.25f, -0.15f);
-
-            //tilted up from the shoulder
-            //pose.pivot("shoulder").turnView(15, 0, 0);
         }
     }
 

@@ -34,7 +34,8 @@ public final class DGSCFishProperties
         DGCreateFishes.bootstrap(context);
 
         //compat
-        DGTideFishes.bootstrap(context);
+        DGAquacultureFishes.bootstrap(context);
+        DGFishOfThievesFishes.bootstrap(context);
 
         FishRegistration.ALL_FISHABLE_MAP = FishRegistration.ALL_FISHABLE_MAP.entrySet()
                 .stream()

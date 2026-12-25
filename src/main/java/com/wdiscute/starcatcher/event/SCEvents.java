@@ -118,11 +118,21 @@ public class SCEvents
                 Pack.Position.BOTTOM
         );
 
-        //tide
+        //aquaculture
         event.addPackFinders(
-                Starcatcher.rl("compat/tide"),
+                Starcatcher.rl("compat/aquaculture"),
                 PackType.SERVER_DATA,
-                Component.literal("Starcatcher - Tide Compat"),
+                Component.literal("Starcatcher - Aquaculture Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //fish of thieves
+        event.addPackFinders(
+                Starcatcher.rl("compat/fishofthieves"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Fish of Thieves Compat"),
                 packSource,
                 false,
                 Pack.Position.BOTTOM

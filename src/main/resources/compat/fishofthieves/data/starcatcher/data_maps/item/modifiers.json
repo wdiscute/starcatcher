@@ -1,0 +1,52 @@
+{
+  "values": {
+    "fishofthieves:earthworms": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "fishofthieves"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "type": "starcatcher:adjust_lure_time",
+          "chance_every_tick_multiplier": 1.3,
+          "max_ticks_multiplier": 0.8,
+          "min_ticks_multiplier": 0.7
+        }
+      ]
+    },
+    "fishofthieves:grubs": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "fishofthieves"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "type": "starcatcher:adjust_lure_time",
+          "chance_every_tick_multiplier": 1.3,
+          "max_ticks_multiplier": 0.8,
+          "min_ticks_multiplier": 0.7
+        }
+      ]
+    },
+    "fishofthieves:leeches": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "fishofthieves"
+        }
+      ],
+      "neoforge:value": [
+        {
+          "type": "starcatcher:adjust_lure_time",
+          "chance_every_tick_multiplier": 1.3,
+          "max_ticks_multiplier": 0.8,
+          "min_ticks_multiplier": 0.7
+        }
+      ]
+    }
+  }
+}

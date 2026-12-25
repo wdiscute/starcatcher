@@ -16,7 +16,6 @@ import com.wdiscute.starcatcher.registry.fishrestrictions.*;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
@@ -814,6 +813,23 @@ public class DGTrophies
                             .withHasGuideEntry(false)
                             .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 125, RarityCountRestriction.RarityCount.CountType.TOTAL))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_2")))
+                            .message()
+            );
+        }
+
+        //67
+        {
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/67"),
+                    PresetRestrictions.empty(context)
+                            .addRestriction(new PositionRestriction(67, 67, 67, 67, ""))
+                            //anywhere inside block 67
+                            .addRestriction(new ElevationRestriction(67, 68, ""))
+                            .withFish(new MaybeStack(SCItems.MESSAGE_IN_A_BOTTLE.getId(), 1,
+                                    DataComponentPatch.builder().set(SCDataComponents.MESSAGE.get(), Message.BuiltIn.SIXTY_SEVEN).build()))
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
                             .message()
             );
         }
