@@ -5,6 +5,7 @@ import com.mojang.authlib.GameProfile;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.tournament.StandMenu;
 import com.wdiscute.starcatcher.tournament.Tournament;
+import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -42,11 +43,16 @@ public record SBStandTournamentNameChangePayload(UUID uuid, String name) impleme
                //only the owner can rename, only the tournament the stand is running, same limit as the editbox
                if (!tournament.owner.equals(context.player().getUUID())) return;
                if (!tournament.tournamentUUID.equals(uuid)) return;
-               if (tournament.status == Tournament.Status.FINISHED) return;
+               if (tournament.status.isDone()) return;
                if (name.length() > 20) return;
+               if (name.isBlank()) return;
 
                tournament.name = name;
                sm.sbe.sync();
+
+               //name on the overlay
+               if (tournament.status == Tournament.Status.ACTIVE)
+                   TournamentHandler.sendUpdateToPlayers(context.player().level().getServer(), tournament);
            }
        });
     }

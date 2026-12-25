@@ -214,6 +214,31 @@ public class DGSCAdvancementProvider
                     .addCriterion("message_in_a_bottle", InventoryChangeTrigger.TriggerInstance.hasItems(SCItems.MESSAGE_IN_A_BOTTLE.get()))
                     .save(output, Starcatcher.rl("obtain_message_in_a_bottle").toString());
 
+            //obtain mora jai box
+            AdvancementHolder obtainMoraJaiBox = Advancement.Builder.advancement()
+                    .parent(root)
+                    .display(SCItems.MORA_JAI_BOX.get(), title("obtain_mora_jai_box"), description("obtain_mora_jai_box"),
+                            AdvancementType.TASK, true, true, false)
+                    .addCriterion("mora_jai_box", InventoryChangeTrigger.TriggerInstance.hasItems(SCItems.MORA_JAI_BOX.get()))
+                    .save(output, Starcatcher.rl("obtain_mora_jai_box").toString());
+
+            //open mora jai box
+            //impossible criterion, awarded from MoraJaiBlock#awardOpened to every player within 32 blocks
+            AdvancementHolder openMoraJaiBox = Advancement.Builder.advancement()
+                    .parent(obtainMoraJaiBox)
+                    .display(SCItems.MORA_JAI_BOX.get(), title("open_mora_jai_box"), description("open_mora_jai_box"),
+                            AdvancementType.GOAL, true, true, false)
+                    .addCriterion("open_mora_jai_box", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                    .save(output, Starcatcher.rl("open_mora_jai_box").toString());
+
+            //open hard mora jai box
+            Advancement.Builder.advancement()
+                    .parent(openMoraJaiBox)
+                    .display(SCItems.MORA_JAI_BOX.get(), title("open_hard_mora_jai_box"), description("open_hard_mora_jai_box"),
+                            AdvancementType.CHALLENGE, true, true, false)
+                    .addCriterion("open_hard_mora_jai_box", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
+                    .save(output, Starcatcher.rl("open_hard_mora_jai_box").toString());
+
             //catch living fish
             AdvancementHolder catchLivingFish = Advancement.Builder.advancement()
                     .parent(root)

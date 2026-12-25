@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "starcatcher:caught_fish_info": {
+                "rarity": "golden"
+              }
+            },
+            "condition": {
+              "type": "minecraft:match_block",
+              "blocks": "starcatcher:pearl",
+              "state": {
+                "golden": "true"
+              }
+            }
+          },
+          "name": "starcatcher:pearl"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "starcatcher:blocks/pearl"
+}

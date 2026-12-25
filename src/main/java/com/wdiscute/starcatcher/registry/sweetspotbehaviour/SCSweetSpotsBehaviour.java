@@ -24,6 +24,7 @@ public interface SCSweetSpotsBehaviour
     Identifier GLOWING = registerSweetspot("glowing", () -> GlowingSweetSpotBehaviour::new);
     Identifier SCULK = registerSweetspot("sculk", () -> SculkSweetSpotBehaviour::new);
     Identifier MIRAGE = registerSweetspot("mirage", () -> MirageSweetspotBehaviour::new);
+    Identifier SPLIT = registerSweetspot("split", () -> SplitSweetSpotBehaviour::new);
 
 
     static Identifier registerSweetspot(String name, Supplier<Supplier<? extends AbstractSweetSpotBehaviour>> supplier)

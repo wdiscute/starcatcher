@@ -2,12 +2,14 @@ package com.wdiscute.starcatcher.fish;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.*;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.fishrestrictions.*;
+import com.wdiscute.utils.ExtraComposites;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -24,7 +26,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 //      <><|    <- fish
 public record FishProperties(
@@ -45,7 +46,7 @@ public record FishProperties(
                     Codec.INT.fieldOf("base_chance").forGetter(FishProperties::baseChance),
                     SizeAndWeight.CODEC.fieldOf("size_and_weight").forGetter(FishProperties::sizeWeight),
                     Rarity.CODEC.fieldOf("rarity").forGetter(FishProperties::rarity),
-                    AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf().fieldOf("restrictions").forGetter(FishProperties::restrictions),
+                    AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf().fieldOf("restrictions").forGetter(o -> o.restrictions),
                     Difficulty.CODEC.fieldOf("difficulty").forGetter(FishProperties::dif),
                     Codec.BOOL.fieldOf("skips_minigame").forGetter(FishProperties::skipMinigame),
                     Codec.BOOL.fieldOf("has_guide_entry").forGetter(FishProperties::hasGuideEntry),
@@ -59,13 +60,20 @@ public record FishProperties(
             ByteBufCodecs.VAR_INT, FishProperties::baseChance,
             SizeAndWeight.STREAM_CODEC, FishProperties::sizeWeight,
             Rarity.STREAM_CODEC, FishProperties::rarity,
-            ByteBufCodecs.fromCodec(AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf()), FishProperties::restrictions,
+            ByteBufCodecs.fromCodec(AbstractFishRestriction.ABSTRACT_PROCESSOR_CODEC.listOf()), o -> o.restrictions,
             Difficulty.STREAM_CODEC, FishProperties::dif,
             ByteBufCodecs.BOOL, FishProperties::skipMinigame,
             ByteBufCodecs.BOOL, FishProperties::hasGuideEntry,
             Textures.STREAM_CODEC, FishProperties::textures,
             FishProperties::new
     );
+
+    //restrictions from the json with the fish restriction modifiers applied
+    @Override
+    public List<AbstractFishRestriction> restrictions()
+    {
+        return FishRestrictionModifier.apply(this, restrictions);
+    }
 
     @Override
     public @NotNull String toString()
@@ -76,14 +84,14 @@ public record FishProperties(
     public Component getDisplayName()
     {
         if (catchInfo.alwaysSpawnEntity())
-            return Component.translatable("entity." + catchInfo.entityToSpawn().getRegisteredName().replace(":", "."));
+            return catchInfo.entityToSpawn().value().getDescription();
         else
-            return Component.translatable(catchInfo.fish().toItem().getDescriptionId());
+            return MoraJaiItem.getTreasure(catchInfo.fish().toStack()).getHoverName();
     }
 
-    public Identifier toLoc(Level level)
+    public CaughtFishInfo getCaughtFishInfo(float percentile, boolean golden)
     {
-        return level.registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(this);
+        return new CaughtFishInfo(sizeWeight.getSizeForPercentile(percentile), sizeWeight.getWeightForPercentile(percentile), percentile, golden ? Rarity.GOLDEN : rarity);
     }
 
     public static FishProperties empty()
@@ -166,12 +174,16 @@ public record FishProperties(
 
     public FishProperties addRestriction(AbstractFishRestriction restriction)
     {
-        return withRestrictions(new ArrayList<>(restrictions){{add(restriction);}});
+        List<AbstractFishRestriction> list = new ArrayList<>(restrictions);
+        list.add(restriction);
+        return withRestrictions(list);
     }
 
     public FishProperties addRestrictions(AbstractFishRestriction... restriction)
     {
-        return withRestrictions(new ArrayList<>(restrictions){{addAll(List.of(restriction));}});
+        List<AbstractFishRestriction> list = new ArrayList<>(restrictions);
+        list.addAll(List.of(restriction));
+        return withRestrictions(list);
     }
 
     public FishProperties withEntityToSpawn(Holder<EntityType<?>> entityTypeHolder)
@@ -184,10 +196,14 @@ public record FishProperties(
         return withCatchInfo(catchInfo.withEntityToSpawn(Utils.holderEntity(namespace, path)));
     }
 
+    public FishProperties withEntityNbt(CompoundTag entityNbt)
+    {
+        return withCatchInfo(catchInfo.withEntityNbt(entityNbt));
+    }
+
     public FishProperties withPercentageChance(float chance)
     {
-        restrictions.add(new ChancePercentageRestriction(chance));
-        return this;
+        return addRestriction(new ChancePercentageRestriction(chance));
     }
 
     public FishProperties withItemToOverrideWith(MaybeStack override)
@@ -197,8 +213,7 @@ public record FishProperties(
 
     public FishProperties withMaxLimit(int max)
     {
-        restrictions.add(new CaughtLimitRestriction(max, ""));
-        return this;
+        return addRestriction(new CaughtLimitRestriction(max, ""));
     }
 
     public FishProperties trophy()
@@ -258,8 +273,7 @@ public record FishProperties(
 
     public FishProperties addRarityRestriction(RarityCountRestriction.RarityCount... rarityCount)
     {
-        restrictions.add(new RarityCountRestriction(rarityCount));
-        return this;
+        return addRestriction(new RarityCountRestriction(rarityCount));
     }
 
     public FishProperties withAlwaysSpawnEntity()
@@ -270,41 +284,40 @@ public record FishProperties(
     public FishProperties addBait(BaitRestriction bait)
     {
         Map<Identifier, Integer> map = new HashMap<>();
-        AtomicReference<String> override = new AtomicReference<>();
-        override.set("");
+        boolean forceAdd = bait.forceAdd;
+        String override = bait.translationOverride;
 
-        //put baits already in the fp
-        this.restrictions.forEach(o ->
+        //merge baits already in the fp
+        for (AbstractFishRestriction fr : restrictions)
         {
-            if (o instanceof BaitRestriction be)
+            if (fr instanceof BaitRestriction br)
             {
-                map.putAll(be.baits);
-                override.set(be.translationOverride);
+                map.putAll(br.baits);
+                if (br.forceAdd)
+                    forceAdd = true;
+                if (override.isEmpty())
+                    override = br.translationOverride;
             }
-        });
+        }
 
         //put baits from method param
         map.putAll(bait.baits);
-        override.set(bait.translationOverride);
 
-        List<AbstractFishRestriction> list = new ArrayList<>(this.restrictions);
-
+        List<AbstractFishRestriction> list = new ArrayList<>(restrictions);
         list.removeIf(o -> o instanceof BaitRestriction);
-        list.add(new BaitRestriction(map, bait.forceAdd, override.get()));
+        list.add(new BaitRestriction(map, forceAdd, override));
 
         return withRestrictions(list);
     }
 
     public FishProperties withWeather(WeatherRestriction rain)
     {
-        this.restrictions.add(rain);
-        return this;
+        return addRestriction(rain);
     }
 
     public FishProperties withDaytimeRestriction(DaytimeRestriction midnight)
     {
-        this.restrictions.add(midnight);
-        return this;
+        return addRestriction(midnight);
     }
 
     public int calculateChance(Entity entity, Level level, ItemStack rod, AbstractFishRestriction.Context context)

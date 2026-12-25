@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "C": "minecraft:packed_ice",
+    "C": "starcatcher:aurora",
     "D": "minecraft:diamond",
     "T": "starcatcher:iceborn_skin_smithing_template"
   },

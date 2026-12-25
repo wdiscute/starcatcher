@@ -150,7 +150,7 @@
             "type": "criteria",
             "content": "starcatcher:fish_caught",
             "conditions": {
-                "rl": "starcatcher:sea_bass"
+                "fish": "starcatcher:sea_bass"
             },
             "amount": {
                 "min": 1,
@@ -166,7 +166,7 @@
             "type": "criteria",
             "content": "starcatcher:fish_caught",
             "conditions": {
-                "rl": "starcatcher:salmon"
+                "fish": "minecraft:salmon"
             },
             "amount": {
                 "min": 1,
@@ -183,7 +183,7 @@
             "type": "criteria",
             "content": "starcatcher:fish_caught",
             "conditions": {
-                "rl": "starcatcher:obidontiee"
+                "fish": "starcatcher:obidontiee"
             },
             "amount": {
                 "min": 1,

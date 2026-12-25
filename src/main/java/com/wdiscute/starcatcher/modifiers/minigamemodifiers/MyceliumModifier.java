@@ -20,10 +20,6 @@ public class MyceliumModifier extends AbstractMinigameModifier
     private final int maxMycelium;
     private final int removedPerLeg;
 
-    public int mycelium = 0;
-    public float targetSpeed;
-    public float shownMycelium = 0;
-
     public static final MapCodec<MyceliumModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Codec.INT.fieldOf("max_mycelium").forGetter(o -> o.maxMycelium),
@@ -38,33 +34,41 @@ public class MyceliumModifier extends AbstractMinigameModifier
         this.removedPerLeg = removedPerLeg;
     }
 
-    @Override
-    public void onAdd(FishingMinigameScreen instance)
+    private int getMycelium(FishingMinigameScreen instance)
     {
-        super.onAdd(instance);
-        mycelium = 0;
-        shownMycelium = 0;
-        targetSpeed = instance.handleBaseSpeed;
+        return (int) instance.modifierData.getOrDefault(getIdentifier(), 0);
+    }
+
+    private float getShownMycelium(FishingMinigameScreen instance)
+    {
+        return (float) instance.modifierData.getOrDefault(getIdentifier().withSuffix("_shown"), 0f);
     }
 
     @Override
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
+        int mycelium = getMycelium(instance);
+
         //legs remove mycelium, claw grows it
         if (ass.baseSS.equals(Difficulty.SweetSpot.PURE_STRAIN_LEG))
-            mycelium = Math.max(0, mycelium - removedPerLeg);
+            instance.modifierData.put(getIdentifier(), Math.max(0, mycelium - removedPerLeg));
         else if (ass.baseSS.equals(Difficulty.SweetSpot.PURE_STRAIN_CLAW))
-            mycelium = Math.min(maxMycelium, mycelium + 1);
+            instance.modifierData.put(getIdentifier(), Math.min(maxMycelium, mycelium + 1));
 
-        updateSpeed(instance);
         return super.onHit(instance, ass);
     }
 
-    private void updateSpeed(FishingMinigameScreen instance)
+    //fully grown leaves the handle at 5% speed
+    private float getSpeedMultiplier(FishingMinigameScreen instance)
     {
-        //fully grown leaves the handle at 5% speed
-        float slowdown = 0.95f * mycelium / maxMycelium;
-        targetSpeed = instance.handleBaseSpeed * (1 - slowdown);
+        return 1 - 0.95f * getShownMycelium(instance) / maxMycelium;
+    }
+
+    //changes the base speed, and the current speed if the handle isn't frozen or burning
+    private void setBaseSpeed(FishingMinigameScreen instance, float speed)
+    {
+        if (instance.handleSpeed == instance.handleBaseSpeed) instance.handleSpeed = speed;
+        instance.handleBaseSpeed = speed;
     }
 
     @Override
@@ -72,17 +76,20 @@ public class MyceliumModifier extends AbstractMinigameModifier
     {
         super.tick(instance);
 
-        //ease the handle towards the target speed instead of snapping
-        instance.handleSpeed += (targetSpeed - instance.handleSpeed) * 0.08f;
+        //base speed without mycelium
+        float speed = instance.handleBaseSpeed / getSpeedMultiplier(instance);
 
-        //ease the texture towards the current mycelium too
-        shownMycelium += (mycelium - shownMycelium) * 0.08f;
+        //ease the texture and the handle speed towards the current mycelium
+        float shownMycelium = getShownMycelium(instance);
+        shownMycelium += (getMycelium(instance) - shownMycelium) * 0.08f;
+        instance.modifierData.put(getIdentifier().withSuffix("_shown"), shownMycelium);
+        setBaseSpeed(instance, speed * getSpeedMultiplier(instance));
     }
 
     @Override
     public void renderOnHandle(FishingMinigameScreen instance, GuiGraphicsExtractor guiGraphics, Matrix3x2fStack poseStack, float partialTick)
     {
-        int visible = (int) (64 * shownMycelium / maxMycelium);
+        int visible = (int) (64 * getShownMycelium(instance) / maxMycelium);
         if (visible <= 0) return;
 
         //rotate 180 around the handle center to match the handle texture
@@ -99,7 +106,8 @@ public class MyceliumModifier extends AbstractMinigameModifier
     public void onRemove(FishingMinigameScreen instance)
     {
         super.onRemove(instance);
-        instance.handleSpeed = instance.handleBaseSpeed;
+        setBaseSpeed(instance, instance.handleBaseSpeed / getSpeedMultiplier(instance));
+        instance.modifierData.remove(getIdentifier().withSuffix("_shown"));
     }
 
     @Override
@@ -117,6 +125,6 @@ public class MyceliumModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[MyceliumModifier@" + Integer.toHexString(hashCode()) + "] (maxMycelium: " + maxMycelium + " / removedPerLeg: " + removedPerLeg + " / mycelium: " + mycelium + " / targetSpeed: " + targetSpeed + ")";
+        return "[MyceliumModifier@" + Integer.toHexString(hashCode()) + "] (maxMycelium: " + maxMycelium + " / removedPerLeg: " + removedPerLeg + ")";
     }
 }

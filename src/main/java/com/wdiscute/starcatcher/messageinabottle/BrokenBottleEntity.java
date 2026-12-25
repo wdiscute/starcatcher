@@ -75,16 +75,6 @@ public class BrokenBottleEntity extends ThrowableItemProjectile
         level().addFreshEntity(itemEntity);
 
         Entity entity = result.getEntity();
-        level().playSound(
-                null,
-                getX(),
-                getY(),
-                getZ(),
-                SCSounds.BOTTLE_SHATTER.get(),
-                SoundSource.NEUTRAL,
-                0.5F,
-                ((float) (1 + level().getRandom().nextFloat() * 0.3 + 0.15))
-        );
         entity.hurt(this.damageSources().thrown(this, this.getOwner()), (float) 5);
     }
 

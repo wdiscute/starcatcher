@@ -5,8 +5,8 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
@@ -24,8 +24,9 @@ import net.neoforged.neoforge.client.gui.GuiLayer;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
-//everything that shows on screen and doesn't belong to another layer, caught fish, fish of the day and tournament announcements
 public class NotificationLayer implements GuiLayer
 {
     public static ItemStack fish = ItemStack.EMPTY;
@@ -34,6 +35,8 @@ public class NotificationLayer implements GuiLayer
     public static long caughtMS = 0;
     public static String tournamentScore = "";
     public static boolean perfectCatch = false;
+    public static boolean newRecord = false;
+    public static boolean silhouette = false;
 
     //line above the fish, used by the fish of the day calendar (empty for normal catches)
     public static Component header = Component.empty();
@@ -53,7 +56,7 @@ public class NotificationLayer implements GuiLayer
 
     Font font;
 
-    public static void show(ItemStack stack, Rarity rarity, String size, String weight, float percentile, boolean perfect)
+    public static void show(ItemStack stack, Rarity rarity, String size, String weight, float percentile, boolean perfect, boolean record)
     {
         fish = stack.copy();
 
@@ -68,25 +71,46 @@ public class NotificationLayer implements GuiLayer
         sizeAndWeight = Component.literal(size + " / " + weight + " (" + (int) percentile + "%)");
         tournamentScore = "";
         perfectCatch = perfect;
+        newRecord = record;
+        silhouette = false;
         header = Component.empty();
         durationMS = 9000;
         caughtMS = System.currentTimeMillis();
     }
 
-    //clicking a fish of the day calendar
-    public static void showFishOfTheDay(FishProperties fp)
+    //clicking a fish of the day calendar, fp is null when there's none
+    public static void showFishOfTheDay(@Nullable FishProperties fp)
     {
         Player player = Minecraft.getInstance().player;
         if (player == null) return;
 
-        FishCaughtCounter fcc = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught.get(fp.toLoc(player.level()));
-        int caught = fcc == null ? 0 : fcc.count();
+        if (fp == null)
+        {
+            //unlit star
+            fish = new ItemStack(Items.NETHER_STAR);
+            silhouette = true;
+            name = Component.translatable("gui.guide.fish_of_the_day.none");
+            sizeAndWeight = Component.empty();
+        }
+        else
+        {
+            FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
+            int caught = fcc == null ? 0 : fcc.count();
 
-        fish = fp.catchInfo().fish().toStack();
-        name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
-        sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
+            fish = fp.catchInfo().fish().toStack();
+            name = Tooltips.resolveTagsToComponent(fp.rarity().wrapWithRarityMarkdownAsString(fp.getDisplayName().getString()));
+
+            //silhouette and ??? until found, same as the guide entries
+            silhouette = FishCaughtCounter.isHidden(fcc);
+            if (silhouette)
+                name = Component.translatable("gui.guide.not_caught_fish_name");
+
+            sizeAndWeight = Component.translatable("gui.starcatcher.fish_of_the_day.caught", caught);
+        }
+
         tournamentScore = "";
         perfectCatch = false;
+        newRecord = false;
         header = Component.translatable("gui.starcatcher.fish_of_the_day.header");
         durationMS = 10000;
         caughtMS = System.currentTimeMillis();
@@ -150,6 +174,13 @@ public class NotificationLayer implements GuiLayer
         int x = g.guiWidth() / 2;
         int y = g.guiHeight() / 4;
 
+        //offset and scale from the config
+        float scale = SCConfig.ANNOUNCEMENT_SCALE.get().floatValue();
+        g.pose().pushMatrix();
+        g.pose().translate(x + SCConfig.ANNOUNCEMENT_X_OFFSET.get(), y + SCConfig.ANNOUNCEMENT_Y_OFFSET.get());
+        g.pose().scale(scale, scale);
+        g.pose().translate(-x, -y);
+
         //tournament name, triple size
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -165,9 +196,20 @@ public class NotificationLayer implements GuiLayer
         ScreenUtils.centeredText(g, font, Component.translatable(status), 0, 0, ARGB.color(alpha, SCColors.TOOLTIP_GRAY), true);
         g.pose().popMatrix();
 
-        if (!announcementEnded) return;
+        //bounds for the settings screen outline
+        int w = Math.max(font.width(announcementName) * 3, font.width(Component.translatable(status)) * 2);
+        int h = 47;
+        if (announcementEnded)
+            h = 60;
+        SettingsScreen.ANNOUNCEMENT.setBounds(g, x - w / 2f - 2, y - 2, w + 4, h + 2);
 
-        //winner in golden
+        //winner in golden, only when it ended
+        if (!announcementEnded)
+        {
+            g.pose().popMatrix();
+            return;
+        }
+
         if (announcementWinner == null)
         {
             ScreenUtils.centeredText(g, font, Component.translatable("gui.starcatcher.tournament.announcement.no_winner"), x, y + 51, ARGB.color(alpha, SCColors.TOOLTIP_GRAY), true);
@@ -182,6 +224,8 @@ public class NotificationLayer implements GuiLayer
 
             ScreenUtils.centeredText(g, font, line, x, y + 51, ARGB.color(alpha, SCColors.WHITE), true);
         }
+
+        g.pose().popMatrix();
     }
 
     //1h 2m 3s, leaves out the hours and minutes when they're 0
@@ -226,17 +270,46 @@ public class NotificationLayer implements GuiLayer
         if (hud.overlayMessageTime > 0)
             y -= 12;
 
+        //offset and scale from the config
+        float configScale = SCConfig.NOTIFICATION_SCALE.get().floatValue();
+        g.pose().pushMatrix();
+        g.pose().translate(x + SCConfig.NOTIFICATION_X_OFFSET.get(), y + SCConfig.NOTIFICATION_Y_OFFSET.get());
+        g.pose().scale(configScale, configScale);
+        g.pose().translate(-x, -y);
+
         //fish
         float scale = alpha / 255f;
         g.pose().pushMatrix();
         g.pose().translate(x, y - 26);
         g.pose().scale(scale, scale);
-        ScreenUtils.item(g, fish, -8, -8);
+        if (silhouette)
+            ScreenUtils.itemSilhouette(g, fish, -8, -8, 1, SCConfig.GUIDE_SILHOUETTE.get());
+        else
+            ScreenUtils.item(g, fish, -8, -8);
         g.pose().popMatrix();
 
-        //perfect catch, wavy gold text above the fish
+        //new record, wavy gray text above the fish
+        if (newRecord)
+            renderMotionText(g, Component.translatable("gui.starcatcher.new_record").getString(), x, y - 47, ARGB.color(alpha, SCColors.TOOLTIP_GRAY));
+
+        //perfect catch, wavy gold text above the fish (or above the new record)
+        int perfectY = y - 47;
+        if (newRecord)
+            perfectY = y - 58;
+
         if (perfectCatch)
-            renderMotionText(g, Component.translatable("gui.starcatcher.perfect_catch").getString(), x, y - 47, ARGB.color(alpha, SCColors.PERFECT_CATCH));
+            renderMotionText(g, Component.translatable("gui.starcatcher.perfect_catch").getString(), x, perfectY, ARGB.color(alpha, SCColors.PERFECT_CATCH));
+
+        //bounds for the settings screen outline
+        int top = y - 34;
+        if (newRecord)
+            top = y - 47;
+        if (fishOfTheDay)
+            top = y - 47;
+        if (perfectCatch)
+            top = perfectY;
+        int w = Math.max(font.width(name), font.width(sizeAndWeight) + 6 + font.width(tournamentScore));
+        SettingsScreen.NOTIFICATION.setBounds(g, x - w / 2f - 2, top - 2, w + 4, y + 7 - top);
 
         //fish of the day, same spot as the perfect catch text
         if (fishOfTheDay)
@@ -258,6 +331,8 @@ public class NotificationLayer implements GuiLayer
             ScreenUtils.text(g, font, sizeAndWeight, x - totalWidth / 2, y - 4, ARGB.color(alpha, SCColors.TOOLTIP_GRAY), true);
             ScreenUtils.text(g, font, tournamentScore, x - totalWidth / 2 + sizeWidth + 6, y - 4, ARGB.color(alpha, SCColors.SCORE_UP), true);
         }
+
+        g.pose().popMatrix();
     }
 
     //<ltbob>a=2;w=1.5;text</ltbob>, same format as libtooltips 3.0's bob motion

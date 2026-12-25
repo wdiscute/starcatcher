@@ -55,10 +55,10 @@
       "size": 1.7
     },
     "starcatcher:bigeye_tuna": {
-      "angle": 151.13,
+      "angle": 150.3,
       "color": "#FFB56C",
       "constellation": "starcatcher:cetus",
-      "height": -10.52,
+      "height": -10.93,
       "moon_phases": [
         0,
         1
@@ -98,10 +98,10 @@
       ]
     },
     "starcatcher:blue_herring": {
-      "angle": 143.03,
+      "angle": 142.27,
       "color": "#FFD2A1",
       "constellation": "starcatcher:cetus",
-      "height": -14.53,
+      "height": -14.91,
       "moon_phases": [
         0,
         1
@@ -225,6 +225,17 @@
         7
       ]
     },
+    "starcatcher:clam": {
+      "angle": 147.16,
+      "color": "#FFB56C",
+      "constellation": "starcatcher:cetus",
+      "height": -12.96,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
+    },
     "starcatcher:cloudfin": {
       "angle": 215.67,
       "color": "#CAD7FF",
@@ -235,6 +246,17 @@
         5
       ],
       "size": 1.7
+    },
+    "starcatcher:conch": {
+      "angle": 148.59,
+      "color": "#AABFFF",
+      "constellation": "starcatcher:cetus",
+      "height": -12.04,
+      "moon_phases": [
+        0,
+        1
+      ],
+      "size": 0.6
     },
     "starcatcher:cryospine": {
       "angle": 153.47,
@@ -302,10 +324,10 @@
       "size": 1.3
     },
     "starcatcher:deepjaw_herring": {
-      "angle": 139.5,
+      "angle": 138.64,
       "color": "#FFD2A1",
       "constellation": "starcatcher:cetus",
-      "height": -14.23,
+      "height": -14.62,
       "moon_phases": [
         0,
         1
@@ -379,10 +401,10 @@
       "size": 0.6
     },
     "starcatcher:dusktail_snapper": {
-      "angle": 144.09,
+      "angle": 143.34,
       "color": "#FFD2A1",
       "constellation": "starcatcher:cetus",
-      "height": -13.98,
+      "height": -14.36,
       "moon_phases": [
         0,
         1
@@ -574,10 +596,10 @@
       "size": 0.8
     },
     "starcatcher:ironjaw_herring": {
-      "angle": 149.67,
+      "angle": 148.88,
       "color": "#CAD7FF",
       "constellation": "starcatcher:cetus",
-      "height": -10.82,
+      "height": -11.22,
       "moon_phases": [
         0,
         1
@@ -585,10 +607,10 @@
       "size": 0.8
     },
     "starcatcher:joel": {
-      "angle": 141.32,
+      "angle": 140.52,
       "color": "#FFD2A1",
       "constellation": "starcatcher:cetus",
-      "height": -16.72,
+      "height": -17.16,
       "moon_phases": [
         0,
         1
@@ -931,10 +953,10 @@
       "size": 0.6
     },
     "starcatcher:redscaled_tuna": {
-      "angle": 145.45,
+      "angle": 144.72,
       "color": "#FFF4EA",
       "constellation": "starcatcher:cetus",
-      "height": -16.07,
+      "height": -16.45,
       "moon_phases": [
         0,
         1
@@ -1040,10 +1062,10 @@
       "size": 1.3
     },
     "starcatcher:sea_bass": {
-      "angle": 145.95,
+      "angle": 145.23,
       "color": "#FFD2A1",
       "constellation": "starcatcher:cetus",
-      "height": -14.56,
+      "height": -14.93,
       "moon_phases": [
         0,
         1

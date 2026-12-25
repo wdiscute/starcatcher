@@ -3,27 +3,25 @@ package com.wdiscute.starcatcher.blocks.display;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
-import com.wdiscute.utils.Utils;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +29,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -50,12 +50,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-import java.time.Instant;
-import java.util.*;
-
 public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
-    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty HAS_ITEM = BooleanProperty.create("has_item");
     private static final VoxelShape SHAPE_BASE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     private static final VoxelShape SHAPE_POST = Block.box(4.0, 2.0, 4.0, 12.0, 14.0, 12.0);
@@ -65,15 +61,23 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     public DisplayBlock(Properties p)
     {
         super(p
-                .destroyTime(2)
+                .strength(2)
                 .sound(SoundType.WOOD)
         );
         this.registerDefaultState(
                 this.stateDefinition.any()
-                        .setValue(POWERED, false)
                         .setValue(HAS_ITEM, false)
                         .setValue(BlockStateProperties.WATERLOGGED, false)
         );
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random)
+    {
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -109,31 +113,13 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
     {
-        builder.add(POWERED, HAS_ITEM, BlockStateProperties.WATERLOGGED);
+        builder.add(HAS_ITEM, BlockStateProperties.WATERLOGGED);
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
     {
         return SCBlockEntities.DISPLAY.get().create(pos, state);
-    }
-
-    @Override
-    protected boolean isSignalSource(BlockState state)
-    {
-        return true;
-    }
-
-    @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side)
-    {
-        return blockState.getValue(POWERED) ? 15 : 0;
-    }
-
-    @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side)
-    {
-        return side == Direction.UP && blockState.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
@@ -184,50 +170,17 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                     if (!SCDataComponents.has(guide, SCDataComponents.SIGNED_GUIDE))
                         return InteractionResult.SUCCESS;
 
-                    SignedGuide signedGuide = SCDataComponents.get(guide, SCDataComponents.SIGNED_GUIDE);
-
-                    //if owner opening guide
-                    if (signedGuide.owner().equals(player.getUUID()))
+                    if (player instanceof ServerPlayer sp)
                     {
-                        Map<Identifier, FishCaughtCounter> map = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
-
-                        Map<Identifier, FishCaughtCounter> mapToSave = new HashMap<>();
-                        map.forEach((rl, fcc) -> mapToSave.put(rl, fcc.removeNotification()));
-
-                        if (player instanceof ServerPlayer sp)
-                        {
-                            FishingGuideScreen.StatsData statsData = new FishingGuideScreen.StatsData(
-                                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get())),
-                                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get())),
-                                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get())),
-                                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BAIT_USED.get()))
-                            );
-
-                            SCDataComponents.set(guide, SCDataComponents.SIGNED_GUIDE,
-                                    new SignedGuide(
-                                            player.getUUID(),
-                                            mapToSave,
-                                            signedGuide.signature(),
-                                            Date.from(Instant.now()).getTime(),
-                                            statsData,
-                                            signedGuide.visitors()
-                                    ));
-
-                            dbe.setItem(guide);
-                        }
-                    }
-                    //visitor opening guide
-                    else
-                    {
-                        HashSet<Utils.Duo<UUID, String>> visitors = new HashSet<>(signedGuide.visitors());
-                        visitors.add(new Utils.Duo<>(player.getUUID(), player.getScoreboardName()));
-                        SCDataComponents.set(guide, SCDataComponents.SIGNED_GUIDE, signedGuide.withVisitors(List.copyOf(visitors)));
+                        SignedGuide.onOpened(guide, sp);
                         dbe.setItem(guide);
                     }
-
                 }
-                else
+                else if (!level.isClientSide())
+                {
                     dbe.fishRotating = !dbe.fishRotating;
+                    dbe.sync();
+                }
             }
             return InteractionResult.SUCCESS;
         }
@@ -236,7 +189,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         if (state.getValue(HAS_ITEM) && player.isCrouching() && level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)
         {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
-            player.addItem(dbe.getImmutableItem().copy());
+            player.getInventory().placeItemBackInInventory(dbe.getImmutableItem().copy(), Prediction.SERVER_ONLY);
             dbe.clearContent();
             dbe.sync();
             level.setBlockAndUpdate(pos, state.setValue(HAS_ITEM, false));
@@ -244,7 +197,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         }
 
         //place book
-        if (stack.is(SCTags.PLACEABLE_IN_DISPLAY) && !state.getValue(HAS_ITEM) && level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)
+        if ((stack.is(SCItems.GUIDE) || stack.is(SCTags.DISPLAYABLE_FISHES)) && !state.getValue(HAS_ITEM) && level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)
         {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             dbe.setItem(stack.copyWithCount(1));
@@ -268,7 +221,7 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         FishProperties fp = FishApi.getFPWithEntityFromItem(level.registryAccess(), fish);
         if (fp == null) return;
 
-        Entity entity = fp.catchInfo().entityToSpawn().value().create(level, EntitySpawnReason.TRIGGERED);
+        Entity entity = FishApi.createEntity(fp, level);
         if (entity == null) return;
 
         //set fish item if it's a starcatcher fish entity
@@ -283,10 +236,8 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             le.setHealth(le.getMaxHealth());
         }
 
-        entity.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
-
         dbe.clearContent();
-        level.addFreshEntity(entity);
+        FishApi.spawnEntity(fp, entity, level, Vec3.atBottomCenterOf(pos.above()));
 
         //impossible criterion, awarded to every player within 32 blocks of the display
         AdvancementHolder advancement = level.getServer().getAdvancements().get(Starcatcher.rl("revive_fish"));
@@ -296,6 +247,21 @@ public class DisplayBlock extends BaseEntityBlock implements SimpleWaterloggedBl
             if (player.distanceToSqr(Vec3.atCenterOf(pos)) <= 32 * 32)
                 player.getAdvancements().award(advancement, "revive_fish");
         }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!state.getValue(HAS_ITEM)) return;
+        if (!(level.getBlockEntity(pos) instanceof DisplayBlockEntity dbe)) return;
+        if (!Rarity.isGolden(dbe.getImmutableItem())) return;
+
+        //sparkle around the golden fish on top
+        double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
+        double y = pos.getY() + 0.9 + random.nextDouble() * 0.6;
+        double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override

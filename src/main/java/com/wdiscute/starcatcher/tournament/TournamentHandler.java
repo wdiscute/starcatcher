@@ -1,17 +1,16 @@
 package com.wdiscute.starcatcher.tournament;
 
-import com.wdiscute.starcatcher.fish.CatchInfo;
+import com.wdiscute.starcatcher.data.TournamentSavedData;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
-import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCCriterionTriggers;
 import net.minecraft.util.Prediction;
 import net.minecraft.network.chat.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,8 +45,15 @@ public class TournamentHandler
 
         Inventory inventory = player.getInventory();
 
+        //main inventory first, then hotbar, offhand and armor
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 9; i < 36; i++) slots.add(i);
+        for (int i = 0; i < 9; i++) slots.add(i);
+        slots.add(40);
+        for (int i = 36; i < 40; i++) slots.add(i);
+
         int has = 0;
-        for (int i = 0; i < inventory.getContainerSize(); i++)
+        for (int i : slots)
             if (ItemStack.isSameItem(inventory.getItem(i), cost)) has += inventory.getItem(i).getCount();
 
         if (has < cost.getCount())
@@ -59,9 +65,10 @@ public class TournamentHandler
         //keeps the exact stacks taken so refunds and prizes keep their components (fish size, enchantments, names)
         List<ItemStack> taken = new ArrayList<>();
         int left = cost.getCount();
-        for (int i = 0; i < inventory.getContainerSize() && left > 0; i++)
+        for (int i : slots)
         {
             ItemStack stack = inventory.getItem(i);
+            if (left <= 0) continue;
             if (!ItemStack.isSameItem(stack, cost)) continue;
 
             int amount = Math.min(left, stack.getCount());
@@ -105,7 +112,7 @@ public class TournamentHandler
         }
     }
 
-    //gives count of the item split into full stacks, extras get dropped, offline players get them when they log in
+    //gives count of the item split into full stacks, extras get dropped, offline and dead players get them when they log in or respawn
     public static void giveItems(MinecraftServer server, UUID uuid, ItemStack item, int count)
     {
         if (item.isEmpty() || count <= 0) return;
@@ -118,20 +125,26 @@ public class TournamentHandler
             count -= amount;
             ItemStack stack = item.copyWithCount(amount);
 
-            if (player != null)
+            if (player != null && player.isAlive())
                 player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
             else
                 pendingItems.computeIfAbsent(uuid, o -> new ArrayList<>()).add(stack);
         }
+
+        save(server);
     }
 
     public static void givePendingItems(ServerPlayer player)
     {
+        if (!player.isAlive()) return;
+
         List<ItemStack> items = pendingItems.remove(player.getUUID());
         if (items == null) return;
 
         for (ItemStack stack : items)
             player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+
+        save(player.level().getServer());
     }
 
     public static Map<UUID, List<ItemStack>> getPendingItems()
@@ -144,6 +157,15 @@ public class TournamentHandler
         //copy into mutable collections, the codec gives back immutable ones
         pendingItems.clear();
         map.forEach((player, items) -> pendingItems.put(player, new ArrayList<>(items)));
+    }
+
+    //written to the world on the next autosave
+    public static void save(MinecraftServer server)
+    {
+        TournamentSavedData data = TournamentSavedData.get(server.overworld());
+        data.setTournaments(getAll());
+        data.setUnseenResults(unseenResults);
+        data.setPendingItems(pendingItems);
     }
 
     public static Tournament getActiveTournamentOrNull(UUID uuid)
@@ -162,13 +184,43 @@ public class TournamentHandler
     public static void sendActiveTournamentUpdateToClient(ServerPlayer sp, Tournament tournament)
     {
         if (sp == null || tournament == null) return;
-        PacketDistributor.sendToPlayer(sp, new CBActiveTournamentUpdatePayload(tournament));
+        PacketDistributor.sendToPlayer(sp, new CBActiveTournamentUpdatePayload(tournament, System.currentTimeMillis()));
     }
 
     public static void clearTournamentToClient(ServerPlayer sp)
     {
         if (sp == null) return;
-        PacketDistributor.sendToPlayer(sp, new CBClearTournamentPayload(":)"));
+        PacketDistributor.sendToPlayer(sp, CBClearTournamentPayload.INSTANCE);
+    }
+
+    public static void sendUpdateToPlayers(MinecraftServer server, Tournament t)
+    {
+        for (Tournament.PlayerScore playerScore : t.playerScores)
+            sendActiveTournamentUpdateToClient(server.getPlayerList().getPlayer(playerScore.uuid), t);
+    }
+
+    public static void syncOpenedStands(MinecraftServer server)
+    {
+        for (ServerPlayer sp : server.getPlayerList().getPlayers())
+            if (sp.containerMenu instanceof StandMenu sm && sm.sbe != null) sm.sbe.sync();
+    }
+
+    //tells the player which key toggles the overlay
+    public static void sendToggleOverlayMessage(ServerPlayer player)
+    {
+        player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab",
+                Component.keybind("key.starcatcher.expand_tournament")).withColor(CommonColors.LIGHT_GRAY));
+    }
+
+    //removed by the owner before it started
+    public static void removeSignedPlayer(MinecraftServer server, Tournament t, Tournament.PlayerScore playerScore)
+    {
+        refundEntry(server, t, playerScore);
+        t.removePlayer(playerScore.uuid);
+
+        ServerPlayer player = server.getPlayerList().getPlayer(playerScore.uuid);
+        if (player != null)
+            player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.removed_by_owner", t.name).withColor(CommonColors.LIGHT_GRAY));
     }
 
     public static void startTournament(Player playerWhoStartedTheTournament, Tournament tournament)
@@ -205,9 +257,11 @@ public class TournamentHandler
             if (player != null)
             {
                 PacketDistributor.sendToPlayer(player, CBTournamentAnnouncementPayload.started(tournament.name));
-                player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
+                sendToggleOverlayMessage(player);
             }
         }
+
+        save(level.getServer());
     }
 
     //player signed up after the tournament started
@@ -216,49 +270,61 @@ public class TournamentHandler
         if (!(player instanceof ServerPlayer joined)) return;
 
         PacketDistributor.sendToPlayer(joined, CBTournamentAnnouncementPayload.started(tournament.name));
-        joined.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.press_tab").withColor(CommonColors.LIGHT_GRAY));
+        sendToggleOverlayMessage(joined);
 
         //update every player in the tournament so the new player shows up in their list
-        for (Tournament.PlayerScore playerScore : tournament.playerScores)
-        {
-            ServerPlayer sp = joined.level().getServer().getPlayerList().getPlayer(playerScore.uuid);
-            sendActiveTournamentUpdateToClient(sp, tournament);
-        }
+        sendUpdateToPlayers(joined.level().getServer(), tournament);
+        save(joined.level().getServer());
     }
 
     public static void cancelTournament(Level level, Tournament tournament)
     {
-        if (tournament == null || tournament.status == Tournament.Status.FINISHED) return;
+        if (tournament == null) return;
+        if (tournament.status.isDone()) return;
 
-        for (var entry : tournament.playerScores)
+        MinecraftServer server = level.getServer();
+        boolean wasActive = tournament.status == Tournament.Status.ACTIVE;
+        tournament.status = Tournament.Status.CANCELED;
+
+        for (Tournament.PlayerScore playerScore : tournament.playerScores)
         {
             //canceled, everyone gets their entry back
-            refundEntry(level.getServer(), tournament, entry);
+            refundEntry(server, tournament, playerScore);
 
-            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.uuid);
-            sendActiveTournamentUpdateToClient(player, tournament);
-            clearTournamentToClient(player);
-        }
+            ServerPlayer player = server.getPlayerList().getPlayer(playerScore.uuid);
 
-        tournament.status = Tournament.Status.FINISHED;
-        activeTournaments.remove(tournament);
-        finishedTournaments.add(0, tournament);
-
-        //update finished tournaments to client
-        if (level instanceof ServerLevel serverLevel)
-        {
-            for (ServerPlayer player : serverLevel.getServer().getPlayerList().getPlayers())
+            //offline, store it to send when they log in
+            if (player == null)
             {
-                PacketDistributor.sendToPlayer(player, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
+                if (wasActive)
+                    unseenResults.computeIfAbsent(playerScore.uuid, o -> new ArrayList<>()).add(tournament.tournamentUUID);
+                continue;
             }
+
+            if (wasActive)
+                clearTournamentToClient(player);
+
+            //everyone gets a message, except the owner if it never started
+            if (wasActive || !playerScore.uuid.equals(tournament.owner))
+                sendEndedMessage(player, tournament);
         }
+
+        //only tournaments that started go to the previous tournaments
+        if (wasActive)
+        {
+            tournament.clearRecords();
+            activeTournaments.remove(tournament);
+            finishedTournaments.add(0, tournament);
+        }
+
+        save(server);
     }
 
     //uuid instead of player so the debug command can score players that aren't logged in
     public static void addScore(MinecraftServer server, UUID uuid, FishProperties fp, @Nullable Identifier rl, boolean perfectCatch, float percentile, int time)
     {
         //only score fishes
-        if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) return;
+        if (!FishApi.isFish(fp)) return;
 
         List<Tournament> reachedTarget = new ArrayList<>();
 
@@ -366,29 +432,17 @@ public class TournamentHandler
     //sorts, syncs stands and clients, returns true if a first to x score tournament reached its target and should be finished
     public static boolean scoresChanged(MinecraftServer server, Tournament t)
     {
-        List<Tournament.PlayerScore> mutableList = new ArrayList<>(){{
-            this.addAll(t.playerScores);
-        }};
-
+        List<Tournament.PlayerScore> mutableList = new ArrayList<>(t.playerScores);
         mutableList.sort((o, o2) -> Float.compare(o2.score, o.score));
 
         t.playerScores = mutableList;
 
-        //send blockstate update to every opened stand
-        for (ServerPlayer sp : server.getPlayerList().getPlayers())
-        {
-            if (sp.containerMenu instanceof StandMenu sm)
-            {
-                if (sm.sbe != null) sm.sbe.sync();
-            }
-        }
+        syncOpenedStands(server);
 
         //update to logged in players, from any dimension
-        for (Tournament.PlayerScore playerScore : t.playerScores)
-        {
-            ServerPlayer sp = server.getPlayerList().getPlayer(playerScore.uuid);
-            sendActiveTournamentUpdateToClient(sp, t);
-        }
+        sendUpdateToPlayers(server, t);
+
+        save(server);
 
         //first to x score, checked after syncing so the winning catch still shows its +x before the end announcement
         return t.endCondition == Tournament.EndCondition.SCORE && t.playerScores.getFirst().score >= t.targetScore;
@@ -447,25 +501,15 @@ public class TournamentHandler
                     unseenResults.computeIfAbsent(playerScore.uuid, o -> new ArrayList<>()).add(t.tournamentUUID);
                 }
             }
-        }
 
-        //send blockstate update to every opened stand
-        for (ServerPlayer player : server.getPlayerList().getPlayers())
-        {
-            if (player.containerMenu instanceof StandMenu sm)
-            {
-                if (sm.sbe != null) sm.sbe.sync();
-            }
+            t.clearRecords();
         }
 
         finishedTournaments.addAll(0, finished);
         activeTournaments.removeAll(finished);
 
-        //update finished tournaments to client
-        for (ServerPlayer player : server.getPlayerList().getPlayers())
-        {
-            PacketDistributor.sendToPlayer(player, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
-        }
+        syncOpenedStands(server);
+        save(server);
     }
 
     //highest score player, null if nobody scored (ties go to whoever is first in the list)
@@ -500,9 +544,15 @@ public class TournamentHandler
         PacketDistributor.sendToPlayer(player, new CBTournamentAnnouncementPayload(t.name, true, Optional.ofNullable(winner).map(o -> o.name), score, timeMS, firstTo));
     }
 
-    //offline results go to chat, there can be more than one
+    //offline results and canceled tournaments go to chat, there can be more than one
     public static void sendEndedMessage(ServerPlayer player, Tournament t)
     {
+        if (t.status == Tournament.Status.CANCELED)
+        {
+            player.sendSystemMessage(Component.translatable("gui.starcatcher.tournament.canceled", t.name));
+            return;
+        }
+
         Tournament.PlayerScore winner = getWinner(t);
 
         if (winner == null)
@@ -532,9 +582,12 @@ public class TournamentHandler
                 }
 
                 sendEndedMessage(player, t);
-                triggerPlacementCriterion(player, t);
+                if (t.status == Tournament.Status.FINISHED)
+                    triggerPlacementCriterion(player, t);
             }
         }
+
+        save(player.level().getServer());
     }
 
     //placement of a player in a tournament, 0 if they didn't score
@@ -586,7 +639,7 @@ public class TournamentHandler
         activeTournaments.addAll(tournaments.stream().filter(t -> t.status.equals(Tournament.Status.ACTIVE)).toList());
 
         finishedTournaments.clear();
-        finishedTournaments.addAll(tournaments.stream().filter(t -> t.status.equals(Tournament.Status.FINISHED)).toList());
+        finishedTournaments.addAll(tournaments.stream().filter(t -> t.status.isDone()).toList());
     }
 
     public static Tournament getTournamentForPlayer(Player player)

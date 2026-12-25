@@ -10,13 +10,14 @@ import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.resources.Identifier;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Random;
 
 public class SpawnSweetSpotsModifier extends AbstractMinigameModifier
 {
     private final Random r = new Random();
     public int cooldown;
-    public int tickCooldownToWaitUntilCanAddAnother = 0;
     public float chance;
     public Difficulty.SweetSpot sweetSpot;
     public boolean sudokuVanish;
@@ -39,16 +40,17 @@ public class SpawnSweetSpotsModifier extends AbstractMinigameModifier
         this.sudokuVanish = sudokuVanish;
     }
 
-    @Override
-    public void onAdd(FishingMinigameScreen instance)
+    //next tick each modifier can spawn
+    @SuppressWarnings("unchecked")
+    private Map<SpawnSweetSpotsModifier, Integer> getCooldowns(FishingMinigameScreen instance)
     {
-        super.onAdd(instance);
+        return (Map<SpawnSweetSpotsModifier, Integer>) instance.modifierData.computeIfAbsent(getIdentifier(), o -> new IdentityHashMap<>());
     }
 
     @Override
     public String toString()
     {
-        return "[SpawnSweetSpotsModifier@" + Integer.toHexString(hashCode()) + "] (cd: " + cooldown + " / %: " + chance + " / wait until " + tickCooldownToWaitUntilCanAddAnother + ")";
+        return "[SpawnSweetSpotsModifier@" + Integer.toHexString(hashCode()) + "] (cd: " + cooldown + " / %: " + chance + ")";
     }
 
     @Override
@@ -56,10 +58,13 @@ public class SpawnSweetSpotsModifier extends AbstractMinigameModifier
     {
         super.tick(instance);
 
-        if (instance.tickCount >= tickCooldownToWaitUntilCanAddAnother  && r.nextFloat() < chance)
+        Map<SpawnSweetSpotsModifier, Integer> cooldowns = getCooldowns(instance);
+
+        if (instance.tickCount >= cooldowns.getOrDefault(this, 0) && r.nextFloat() < chance)
         {
-            tickCooldownToWaitUntilCanAddAnother = instance.tickCount + cooldown;
+            cooldowns.put(this, instance.tickCount + cooldown);
             ActiveSweetSpot activeSweetSpot = new ActiveSweetSpot(instance, sweetSpot);
+            if (sudokuVanish) activeSweetSpot.shouldSudokuOnVanish = true;
             instance.addSweetSpot(activeSweetSpot);
         }
     }

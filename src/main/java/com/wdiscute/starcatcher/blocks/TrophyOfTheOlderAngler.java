@@ -1,7 +1,9 @@
 package com.wdiscute.starcatcher.blocks;
 
+import com.wdiscute.starcatcher.registry.SCParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -31,7 +33,7 @@ public class TrophyOfTheOlderAngler extends AbstractMultiBlock implements IPrevi
     public TrophyOfTheOlderAngler(Properties p)
     {
         super(p
-                .destroyTime(2)
+                .strength(2)
                 .sound(SoundType.AMETHYST)
                 .lightLevel((state) -> 15)
                 .noOcclusion()
@@ -79,6 +81,19 @@ public class TrophyOfTheOlderAngler extends AbstractMultiBlock implements IPrevi
             return BOTTOM;
         else
             return TOP;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!state.getOptionalValue(CENTER).orElse(false)) return;
+
+        //sparkle around both blocks of the trophy
+        double x = pos.getX() + 0.1 + random.nextDouble() * 0.8;
+        double y = pos.getY() + 0.2 + random.nextDouble() * 1.5;
+        double z = pos.getZ() + 0.1 + random.nextDouble() * 0.8;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override

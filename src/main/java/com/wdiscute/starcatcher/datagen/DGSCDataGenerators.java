@@ -63,12 +63,13 @@ public class DGSCDataGenerators
         //advancements
         event.add(Registries.ADVANCEMENT, DGSCAdvancementProvider.create());
 
-        //block loot table
+        //loot tables
         event.add(Registries.LOOT_TABLE,
                 new LootTableProvider(
                         Set.of(),
                         List.of(
-                                new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK)
+                                new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
+                                new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
                         )
                 ));
     }

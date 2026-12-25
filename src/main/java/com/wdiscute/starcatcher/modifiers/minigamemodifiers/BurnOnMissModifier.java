@@ -35,10 +35,26 @@ public class BurnOnMissModifier extends AbstractMinigameModifier
     }
 
     @Override
+    public void tick(FishingMinigameScreen instance)
+    {
+        super.tick(instance);
+
+        //only after a miss
+        if (instance.modifierData.remove(getIdentifier().withSuffix("_missed")) == null) return;
+
+        BurningSpotModifier fire = (BurningSpotModifier) instance.modifierData.get(getIdentifier());
+
+        //set a sweet-spot on fire, only one at a time
+        if (fire == null || fire.isOut())
+            instance.modifierData.put(getIdentifier(), BurningSpotModifier.light(instance, null, 1));
+    }
+
+    @Override
     public void onMiss(FishingMinigameScreen instance)
     {
         super.onMiss(instance);
-        instance.addUniqueModifier(new BurnHandleWhileActiveModifier(length, rampTime, extraSpeed));
+        instance.addModifier(new BurnHandleWhileActiveModifier(length, rampTime, extraSpeed));
+        instance.modifierData.put(getIdentifier().withSuffix("_missed"), true);
     }
 
     @Override

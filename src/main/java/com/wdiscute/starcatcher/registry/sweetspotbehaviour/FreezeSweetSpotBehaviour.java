@@ -16,6 +16,7 @@ public class FreezeSweetSpotBehaviour extends NormalSweetSpotBehaviour
             if(modifier instanceof FreezeHandleModifier fpwam)
             {
                 fpwam.tickCount = 0;
+                fpwam.length = 40;
                 return;
             }
         }

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,12 +26,6 @@ public class PullDownModifier extends AbstractMinigameModifier
     public boolean flipRodAndProgressDisplay(FishingMinigameScreen instance)
     {
         return true;
-    }
-
-    @Override
-    public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
-    {
-        return super.onHit(instance, ass);
     }
 
     @Override

@@ -12,7 +12,12 @@
     "decay": 1.0,
     "hp": 200,
     "missPenalty": 20,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:fireflies",
+        "chance_per_tick": 0.06
+      }
+    ],
     "speed": 11,
     "sweetspots": [
       {
@@ -76,8 +81,7 @@
     "average_size_cm": 60.0,
     "average_weight_grams": 7000.0,
     "deviation_size_cm": 20.0,
-    "deviation_weight_grams": 2000.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 2000.0
   },
   "skips_minigame": false,
   "textures": {

@@ -9,8 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.List;
 
@@ -40,6 +42,13 @@ public class MessageScreen extends Screen
         Minecraft.getInstance().setScreenAndShow(new MessageScreen(message));
     }
 
+    //translates translation keys, player written text is only checked for tags
+    public static MutableComponent resolveText(String text)
+    {
+        if (Language.getInstance().has(text)) return Tooltips.resolveTagsToComponentFromTranslationKey(text);
+        return Tooltips.resolveTagsToComponent(text);
+    }
+
     int uiX;
     int uiY;
 
@@ -62,14 +71,19 @@ public class MessageScreen extends Screen
 
         //render main text
         List<String> text = message.text();
+        boolean translated = !text.isEmpty() && Language.getInstance().has(text.getFirst());
         for (int i = 0; i < text.size(); i++)
-            ScreenUtils.text(g, this.font,
-                    Tooltips.resolveTagsToComponentFromTranslationKey(text.get(i)), uiX + 140, uiY + 55 + 9 * i,
-                    SCColors.GUIDE_TEXT_DARK, false);
+        {
+            //translated messages skip lines that don't exist
+            if (!translated || Language.getInstance().has(text.get(i)))
+                ScreenUtils.text(g, this.font,
+                        resolveText(text.get(i)), uiX + 140, uiY + 55 + 9 * i,
+                        SCColors.GUIDE_TEXT_DARK, false);
+        }
 
         //render name
         ScreenUtils.text(g, this.font,
-                Tooltips.resolveTagsToComponentFromTranslationKey(message.senderDisplayName()),
+                resolveText(message.senderDisplayName()),
                 uiX + 255, uiY + 208, SCColors.GUIDE_TEXT_DARK, false);
     }
 

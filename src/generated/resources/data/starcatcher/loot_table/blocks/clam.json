@@ -8,6 +8,13 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "starcatcher:caught_fish_info"
+            ],
+            "source": "block_entity"
+          },
           "name": "starcatcher:clam"
         }
       ],

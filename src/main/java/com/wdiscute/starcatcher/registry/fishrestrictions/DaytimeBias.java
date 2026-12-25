@@ -3,9 +3,11 @@ package com.wdiscute.starcatcher.registry.fishrestrictions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,15 +34,15 @@ public class DaytimeBias extends AbstractFishRestriction
     public DaytimeBias()
     {
         super("");
-        this.bestDaytime = 90;
-        this.range = 10;
+        this.bestDaytime = 6000;
+        this.range = 1000;
         this.extraChance = 0;
     }
 
-    public DaytimeBias(int bestY, int range, int extraChance, String translationOverride)
+    public DaytimeBias(int bestDaytime, int range, int extraChance, String translationOverride)
     {
         super(translationOverride);
-        this.bestDaytime = bestY;
+        this.bestDaytime = bestDaytime;
         this.range = range;
         this.extraChance = extraChance;
     }
@@ -60,35 +62,53 @@ public class DaytimeBias extends AbstractFishRestriction
     @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        //fishes in area for guidebook ignores this restriction
-        if (context.equals(Context.GUIDE_FISHES_HOVER)) return 0;
+        //radar and fishes in area ignore the time
+        if (context.equals(Context.RADAR)) return extraChance;
+        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return extraChance;
 
-        //returns the extra weight scaled linearly from 0 to extraChance, with extraChance at 100% at bestY
-        int distance = Math.abs(entity.blockPosition().getY() - bestDaytime);
+        //shortest distance to the best time, going around midnight if needed
+        int distance = Math.abs((int) (level.getOverworldClockTime() % 24000) - bestDaytime);
+        distance = Math.min(distance, 24000 - distance);
 
-        int scaledChance = extraChance * (1 - distance / range);
+        if (distance >= range) return 0;
 
-        return Math.max(scaledChance, 0);
+        //extra weight scaled linearly, from 0 at the edge of the range to extraChance at the best time
+        return Math.round(extraChance * (1 - (float) distance / range));
+    }
+
+    @Override
+    public int getColor(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return adjustChance(0, level, fp, player, ItemStack.EMPTY, context) > 0 ? SCColors.GUIDE_GREEN : SCColors.GUIDE_YELLOW;
+    }
+
+    @Override
+    public List<Component> getIndexHover(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        if (adjustChance(0, level, fp, player, ItemStack.EMPTY, context) > 0)
+            return List.of(Component.translatable("gui.guide.hover.daytime.correct").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GREEN)));
+        else
+            return List.of(Component.translatable("gui.guide.hover.daytime.incorrect").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_YELLOW)));
     }
 
     @Override
     public MutableComponent getDescriptionPrefix()
     {
-        return Component.translatable("gui.guide.elevation");
+        return Component.translatable("gui.guide.daytime");
     }
 
     @Override
     public MutableComponent getNonOverriddenDescription(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
-        return Component.translatable("gui.guide.hover");
+        return Component.translatable("gui.guide.daytime_bias", bestDaytime);
     }
 
     @Override
     public List<Component> getHover(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         return List.of(
-                Component.translatable("gui.guide.extra_chance", bestDaytime, extraChance),
-                Component.translatable("gui.guide.range", bestDaytime - range + " - " + bestDaytime + range)
+                Component.translatable("gui.guide.daytime_bias.hover", Math.floorMod(bestDaytime - range, 24000), Math.floorMod(bestDaytime + range, 24000), bestDaytime),
+                Component.translatable("gui.guide.extra_chance", extraChance)
         );
     }
 }

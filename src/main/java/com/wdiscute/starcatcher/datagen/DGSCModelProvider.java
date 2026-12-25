@@ -2,20 +2,27 @@ package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
+import com.wdiscute.starcatcher.morajai.MoraJaiTintSource;
+import com.wdiscute.starcatcher.registry.SCItems;
+import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -85,15 +92,15 @@ public class DGSCModelProvider extends ModelProvider
 
         //bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : BUCKETABLE_FISHES_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //non bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_BUCKETABLE_FISH_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //non fish fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_FISH_FISH_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //trash
         simpleItem(BOOT);
@@ -185,7 +192,6 @@ public class DGSCModelProvider extends ModelProvider
         simpleBlockItem(TROPHY_GOLD);
         simpleBlockItem(TROPHY_EMERALD);
         simpleBlockItem(TROPHY_DIAMOND);
-        simpleBlockItem(TROPHY_OF_THE_OLDER_ANGLER);
 
         //hats model, just parents to block
         simpleBlockItem(FISHERMAN_HAT_WHITE);
@@ -209,6 +215,12 @@ public class DGSCModelProvider extends ModelProvider
         for (DeferredHolder<Block, ? extends Block> block : TACKLE_BOXES.getEntries())
             tackleBox(block);
 
+        //mora jai, with the tiles and gems
+        ItemTintSource[] tints = new ItemTintSource[14];
+        for (int i = 0; i < 14; i++)
+            tints[i] = new MoraJaiTintSource(i);
+        itemModels.itemModelOutput.accept(SCItems.MORA_JAI_BOX.get(), ItemModelUtils.tintedModel(Starcatcher.rl("block/mora_jai_box_item"), tints));
+
         //plaque
         simpleBlockItem(OAK_FISH_PLAQUE);
         simpleBlockItem(DARK_OAK_FISH_PLAQUE);
@@ -229,11 +241,6 @@ public class DGSCModelProvider extends ModelProvider
         itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_ITEM);
     }
 
-    private void simpleFish(DeferredItem<? extends Item> item)
-    {
-        itemModels.generateFlatItem(item.get(), new ModelTemplate(Optional.of(Starcatcher.rl("item/fish")), Optional.empty(), TextureSlot.LAYER0));
-    }
-
     //blockstate only has the particle texture like vanilla chests, the item still uses the full json model
     private void tackleBox(Holder<? extends Block> block)
     {
@@ -242,6 +249,15 @@ public class DGSCModelProvider extends ModelProvider
 
         Identifier model = ModelTemplates.PARTICLE_ONLY.createWithSuffix(block.value(), "_particle", TextureMapping.particle(concrete), blockModels.modelOutput);
         blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block.value(), BlockModelGenerators.plainVariant(model)));
+
+        //held in third person with the handle standing up
+        String name = block.unwrapKey().get().identifier().getPath();
+        TextureSlot slot = TextureSlot.create("0");
+        Identifier held = new ModelTemplate(Optional.of(Starcatcher.rl("block/tackle_box_held")), Optional.of("_held"), slot)
+                .create(block.value().asItem(), TextureMapping.singleSlot(slot, new Material(Starcatcher.rl("block/tackle_box/" + name))), itemModels.modelOutput);
+        itemModels.itemModelOutput.accept(block.value().asItem(), ItemModelUtils.select(new DisplayContext(),
+                ItemModelUtils.plainModel(Starcatcher.rl("block/" + name)),
+                ItemModelUtils.when(List.of(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, ItemDisplayContext.THIRD_PERSON_LEFT_HAND), ItemModelUtils.plainModel(held))));
     }
 
     private void simpleBlockItem(Holder<Block> block)

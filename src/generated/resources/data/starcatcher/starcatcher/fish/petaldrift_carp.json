@@ -12,7 +12,12 @@
     "decay": 1.0,
     "hp": 100,
     "missPenalty": 20,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:falling_cherry_leaves",
+        "chance_per_tick": 0.1
+      }
+    ],
     "speed": 10,
     "sweetspots": [
       {
@@ -80,8 +85,7 @@
     "average_size_cm": 60.0,
     "average_weight_grams": 6000.0,
     "deviation_size_cm": 20.0,
-    "deviation_weight_grams": 4000.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 4000.0
   },
   "skips_minigame": false,
   "textures": {

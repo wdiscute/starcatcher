@@ -5,12 +5,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
-import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
-import com.wdiscute.utils.Utils;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -40,14 +37,22 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
     @Override
     public List<Component> getNonOverriddenDescription(boolean shift)
     {
-        return List.of(Component.translatable("tooltip.modifier.starcatcher.extra_base_catch", Utils.i18nExists("tooltip.modifier.number." + count) ? I18n.get("tooltip.modifier.number." + count) : count));
+        //number as a word if it has a translation
+        Component number = Component.translatableWithFallback("tooltip.modifier.number." + count, String.valueOf(count));
+
+        if (onlyForPerfectCatch)
+            return List.of(Component.translatable("tooltip.modifier.starcatcher.extra_base_catch.perfect", number));
+        else
+            return List.of(Component.translatable("tooltip.modifier.starcatcher.extra_base_catch", number));
     }
 
     @Override
     public List<ItemStack> addToFishedItems(FishingBobEntity fbe, FishProperties fp, int time, boolean perfectCatch, int hits, boolean completedTreasure)
     {
         //return if non-fish aka trophy/secret/extra
-        if (!fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH)) return List.of();
+        if (!FishApi.isFish(fp)) return List.of();
+
+        if (onlyForPerfectCatch && !perfectCatch) return List.of();
 
         List<ItemStack> list = new ArrayList<>();
 
