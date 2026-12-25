@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.registry.SCDataMaps;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.morajai.MoraJaiLoot;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodCraftingRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodRecipe;
 import com.wdiscute.starcatcher.recipe.StarcatcherRodShapelessRecipe;
@@ -64,6 +65,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
         //register categories
         registration.addRecipeCategories(new StarcatcherJeiFPRecipe(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new StarcatcherJeiAquariumRecipe(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new StarcatcherJeiMoraJaiRecipe(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -75,6 +77,9 @@ public class StarcatcherJeiPlugin implements IModPlugin
         //aquarium placeables, grouped by type
         registration.addRecipes(StarcatcherJeiAquariumRecipe.Recipe.TYPE,
                 AquariumCompat.getPlaceables().entrySet().stream().map(e -> new StarcatcherJeiAquariumRecipe.Recipe(e.getKey(), e.getValue())).toList());
+
+        //mora jai box loot
+        registration.addRecipes(StarcatcherJeiMoraJaiRecipe.TYPE, MoraJaiLoot.clientLoot);
 
         //worms info
         List<ItemStack> worms = new ArrayList<>();
@@ -157,6 +162,7 @@ public class StarcatcherJeiPlugin implements IModPlugin
         registration.addCraftingStation(StarcatcherJeiFPRecipe.Recipe.TYPE, SCItems.ROD.get());
         //registration.addCraftingStation(StarcatcherJeiSmithingRecipe.Recipe.TYPE, Blocks.SMITHING_TABLE);
         registration.addCraftingStation(StarcatcherJeiAquariumRecipe.Recipe.TYPE, SCBlocks.AQUARIUM.get());
+        registration.addCraftingStation(StarcatcherJeiMoraJaiRecipe.TYPE, SCBlocks.MORA_JAI_BOX.get());
     }
 
     @Override

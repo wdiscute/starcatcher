@@ -23,6 +23,7 @@ import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.data.network.tournament.SBRequestFinishedTournamentPayload;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandRemovePlayerPayload;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
+import com.wdiscute.starcatcher.morajai.MoraJaiLoot;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.advancements.AdvancementHolder;
@@ -81,6 +82,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -268,6 +270,10 @@ public class SCEvents
     {
         if (ModList.get().isLoaded("jei"))
             event.sendRecipes(RecipeType.SMITHING);
+
+        //mora jai box loot for jei
+        CBMoraJaiLootPayload payload = new CBMoraJaiLootPayload(MoraJaiLoot.getAll(event.getPlayerList().getServer()));
+        event.getRelevantPlayers().forEach(o -> PacketDistributor.sendToPlayer(o, payload));
     }
 
     @SubscribeEvent
@@ -536,6 +542,12 @@ public class SCEvents
                 CBFishingStartedPayload.TYPE,
                 CBFishingStartedPayload.STREAM_CODEC,
                 CBFishingStartedPayload::handle
+        );
+
+        registrar.playToClient(
+                CBMoraJaiLootPayload.TYPE,
+                CBMoraJaiLootPayload.STREAM_CODEC,
+                CBMoraJaiLootPayload::handle
         );
 
         registrar.playToClient(
