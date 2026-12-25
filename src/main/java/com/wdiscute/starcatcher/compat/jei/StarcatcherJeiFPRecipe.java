@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.compat.jei;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.JemiFPInfo;
@@ -118,6 +119,8 @@ public class StarcatcherJeiFPRecipe extends AbstractRecipeCategory<StarcatcherJe
         @Override
         public boolean handleInput(double mouseX, double mouseY, IJeiUserInput input)
         {
+            //left click only
+            if (!input.getKey().equals(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_LEFT))) return false;
             if (input.isSimulate()) return true;
 
             //open in the guide if possible, otherwise the isolated page
