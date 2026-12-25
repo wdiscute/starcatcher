@@ -47,7 +47,6 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
 
                         "create",
 
-                        "tide",
                         "aquaculture",
                         "fishofthieves"
                 )
@@ -83,7 +82,6 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
         DGCreateFishes.bootstrap(context);
 
         //compat
-        DGTideFishes.bootstrap(context);
         DGAquacultureFishes.bootstrap(context);
         DGFishOfThievesFishes.bootstrap(context);
 
