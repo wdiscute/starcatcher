@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "aquaculture:gold_hook",
+      "required": false
+    },
+    {
+      "id": "aquaculture:nether_star_hook",
+      "required": false
+    }
+  ]
+}

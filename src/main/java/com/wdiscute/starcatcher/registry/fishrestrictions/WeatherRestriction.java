@@ -88,26 +88,40 @@ public class WeatherRestriction extends AbstractFishRestriction
     }
 
     @Override
-    public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    public boolean isSkipped(Level level, @NotNull Entity entity, Context context)
     {
         //fishes in area for guidebook ignores this restriction
-        if (context.equals(Context.RADAR)) return 0;
-        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
+        if (context.equals(Context.RADAR)) return true;
+        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return true;
 
         //tracker counts the fish if any modifier can skip this
         if (context.equals(Context.TRACKER) && entity instanceof Player player)
             if (Modifier.getModifiers(player).stream().anyMatch(o -> o instanceof SkipsWeatherRestriction))
-                return 0;
+                return true;
 
         //skip if any modifiers have skipsWeatherRestriction interface
         if (context.equals(Context.FISHING) && entity instanceof FishingBobEntity bob)
         {
             if (bob.modifiers.stream().anyMatch(
                     o -> o instanceof SkipsWeatherRestriction sp && sp.shouldSkipWeather(level)))
-                return 0;
+                return true;
         }
 
-        return weather.isCorrect.test(level) ? 0 : -9999;
+        return false;
+    }
+
+    @Override
+    public boolean isCorrect(Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    {
+        return weather.isCorrect.test(level);
+    }
+
+    @Override
+    public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
+    {
+        if (isSkipped(level, entity, context)) return 0;
+
+        return isCorrect(level, fp, entity, rod, context) ? 0 : -9999;
     }
 
     @Override

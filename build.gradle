@@ -122,6 +122,13 @@ dependencies {
     //ftb teams not on 26.2 yet
     //compileOnly("dev.ftb.mods:ftb-teams-neoforge:26.1.2.4") { transitive = false }
 
+    //aquaculture
+    runtimeOnly "maven.modrinth:aquaculture:67SfZfwF"
+
+    //fish of thieves (needs yacl)
+    runtimeOnly "maven.modrinth:fish-of-thieves:LqGLoBYy"
+    runtimeOnly "maven.modrinth:yacl:qczUlZHQ"
+
     //iris
     compileOnly "maven.modrinth:YL57xq9U:k55HdONq"
     //runtimeOnly "maven.modrinth:YL57xq9U:k55HdONq"
