@@ -287,6 +287,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(rk(SPRUCE_FISH_PLAQUE.asItem()))
                 .add(rk(BIRCH_FISH_PLAQUE.asItem()))
                 .add(rk(CHERRY_FISH_PLAQUE.asItem()))
+                .add(rk(PALE_OAK_FISH_PLAQUE.asItem()))
         ;
 
 
