@@ -13,7 +13,6 @@
     "GetNameMixin",
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",
-    "ItemRendererMixin",
-    "RenderTypeHelperMixin"
+    "ItemRendererMixin"
   ]
 }

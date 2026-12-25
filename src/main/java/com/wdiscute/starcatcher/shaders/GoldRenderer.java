@@ -36,6 +36,12 @@ public class GoldRenderer implements AutoCloseable
         return textureExists.computeIfAbsent(loc, o -> Minecraft.getInstance().getResourceManager().getResource(getTextureLoc(o)).isPresent());
     }
 
+    public boolean canRecolor(BakedModel model)
+    {
+        if (model.getParticleIcon(ModelData.EMPTY) == null) return false;
+        return hasTexture(getSpriteLoc(model));
+    }
+
     public GoldTextureInstance getOrCreateItem(ResourceLocation loc, boolean cull)
     {
         return cache.computeIfAbsent(loc, l -> GoldTextureInstance.fromItemStack(l, cull));
