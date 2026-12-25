@@ -27,6 +27,13 @@
   "structure.minecraft.village_savanna": "사바나 마을",
   "structure.minecraft.village_taiga": "타이가 마을",
   "structure.minecraft.village_snowy": "눈 덮인 마을",
+  "structure.minecraft.fortress": "네더 요새",
+  "structure.minecraft.shipwreck": "난파선",
+  "structure.minecraft.ruined_portal_ocean": "바다의 폐허가 된 차원문",
+  "structure.minecraft.pillager_outpost": "약탈자 전초기지",
+  "structure.minecraft.ocean_ruin_cold": "차가운 바다 폐허",
+  "structure.minecraft.ocean_ruin_warm": "따뜻한 바다 폐허",
+  "structure.netherdepthsupgrade.nether_fortress_piece": "가라앉은 네더 요새",
 
 
   "advancements.starcatcher.root.title": "스타캐쳐",
@@ -177,14 +184,21 @@
   "stat.starcatcher.best_fishing_frenzy": "스타캐처 - 최고의 낚시 광란",
   "stat.starcatcher.mora_jai_boxes_opened": "스타캐처 - 모라 자이 상자 개봉",
 
-  "emi.starcatcher.fp.loot_tables": "루트 테이블:",
-  "emi.starcatcher.fp.individual_items": "개별 아이템:",
-  "emi.starcatcher.fp.blacklisted_items": "블랙리스트 아이템:",
-  "emi.starcatcher.fp.weight": " 무게 - 아이템",
+  "emi.starcatcher.fp.never_contains": "절대 들어 있지 않음",
+  "loot_table.minecraft.gameplay.fishing.treasure": "낚시 보물",
 
   "emi.starcatcher.open_as_guide_entry": "안내서 항목으로 열기",
   "emi.starcatcher.entity_entry": "이 항목은 항상 %s를 생성합니다.",
   "emi.starcatcher.inside_mora_jai_box": "모라 자이 박스 안에서 발견됨",
+
+  "emi.starcatcher.mora_jai.easy": "쉬운 상자",
+  "emi.starcatcher.mora_jai.medium": "보통 상자",
+  "emi.starcatcher.mora_jai.hard": "어려운 상자",
+  "emi.starcatcher.mora_jai.solve": "퍼즐을 풀어 여세요",
+  "emi.starcatcher.mora_jai.rolls": "이 중 %s개",
+  "emi.starcatcher.mora_jai.chance": "확률 %s%%",
+  "emi.starcatcher.mora_jai.amount": "수량: %s",
+  "emi.starcatcher.mora_jai.enchanted": "무작위 마법 부여",
 
   "emi.category.starcatcher.fishing": "스타캐쳐 낚시",
   "emi.category.starcatcher.aquarium": "스타캐쳐 수족관",
@@ -259,6 +273,18 @@
   "tag.starcatcher.is_warm_river": "따뜻한 강",
   "tag.starcatcher.is_basalt_deltas": "현무암 삼각주",
   "tag.starcatcher.is_soul_sand_valley": "영혼 모래 협곡",
+  "tag.netherdepthsupgrade.is_eyeball_fish_biome": "진홍빛 숲",
+  "tag.netherdepthsupgrade.is_fortress_grouper_biome": "네더 요새 바이옴",
+  "tag.netherdepthsupgrade.is_glowdine_biome": "글로우다인 바이옴",
+  "tag.netherdepthsupgrade.is_lava_pufferfish_biome": "네더 숲",
+  "tag.netherdepthsupgrade.is_magmacubefish_biome": "현무암 삼각주",
+  "tag.netherdepthsupgrade.is_obsidianfish_biome": "현무암 삼각주",
+  "tag.netherdepthsupgrade.is_soulsucker_biome": "영혼 모래 협곡",
+  "tag.netherdepthsupgrade.is_wither_bonefish_biome": "위더 뼈고기 바이옴",
+  "tag.c.is_cold": "추운 바이옴",
+  "tag.c.is_desert": "사막",
+  "tag.c.is_hot": "더운 바이옴",
+  "tag.c.is_snowy": "눈 덮인 바이옴",
   "tag.starcatcher.is_cold_ocean": "차가운 바다",
   "tag.starcatcher.is_ice_spikes": "역고드름",
   "tag.starcatcher.is_normal_swamp": "늪",
@@ -1115,15 +1141,16 @@
   "tooltip.starcatcher.treasure.0": "숙련된 낚시꾼이 낚아 올린 반짝이는 보물.",
   "tooltip.starcatcher.treasure.1": "그 안에 무엇이 숨겨져 있을까?",
 
+  "item.starcatcher.mora_jai_box": "모라 자이 상자",
+  "tooltip.starcatcher.mora_jai_box.0": "<scolderangler>고대 낚시꾼들</scolderangler>이 물에 남겨둔 것입니다.",
+  "tooltip.starcatcher.mora_jai_box.1": "오직 인내심 있는 이들에게만 열립니다.",
+
   "item.starcatcher.trophy_copper": "구리 트로피",
   "item.starcatcher.trophy_iron": "철 트로피",
   "item.starcatcher.trophy_gold": "금 트로피",
   "item.starcatcher.trophy_emerald": "에메랄드 트로피",
   "item.starcatcher.trophy_diamond": "다이아몬드 트로피",
   "item.starcatcher.trophy_of_the_older_angler": "<scshine><scolderangler>고대 낚시꾼</scolderangler></scshine>의 트로피",
-  "item.starcatcher.mora_jai_box": "모라 자이 상자",
-  "tooltip.starcatcher.mora_jai_box.0": "<scolderangler>고대 낚시꾼들</scolderangler>이 물에 남겨둔 것입니다.",
-  "tooltip.starcatcher.mora_jai_box.1": "오직 인내심 있는 이들에게만 열립니다.",
 
   "item.starcatcher.display": "스타캐쳐의 전시대",
   "item.starcatcher.fish_of_the_day_calendar": "오늘의 물고기 달력",
@@ -1866,6 +1893,7 @@
   "gui.guide.hover": "[hover]",
 
   "gui.guide.caves": "동굴",
+  "gui.guide.inland": "내륙",
 
   "gui.guide.outer_end_islands": "엔드 외곽 섬",
 
@@ -2532,6 +2560,7 @@
   "starcatcher.message.locksmith_3.14": "",
   "starcatcher.message.locksmith_3.15": "",
   "starcatcher.message.locksmith_3.sender": "이자크 ",
+
   "starcatcher.message.67.0": "67 67 67 67 67 67 67 67 67 67 67 67 67 67",
   "starcatcher.message.67.1": "67 67 67 67 67 67 67 67 67 67 67 67 67 67",
   "starcatcher.message.67.2": "67 67 67 67 67 67 67 67 67 67 67 67 67 67",
