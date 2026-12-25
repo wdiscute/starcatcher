@@ -4,7 +4,7 @@
     "#starcatcher:hooks",
     "#starcatcher:bobbers",
     {
-      "id": "#starcatcher:fishable",
+      "id": "#starcatcher:storable_fishes",
       "required": false
     },
     "#starcatcher:hats",

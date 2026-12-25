@@ -15,4 +15,10 @@ public class IrisCompat
     {
         return IrisApi.getInstance().isShaderPackInUse();
     }
+
+    //only call if isLoaded()
+    public static boolean isRenderingShadowPass()
+    {
+        return IrisApi.getInstance().isRenderingShadowPass();
+    }
 }

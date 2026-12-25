@@ -189,13 +189,17 @@ public class DGSCConstellations
             .star("iota", "deepjaw_herring", 4.86f, -8.82f, ORANGE)
             .star("theta", "dusktail_snapper", 21.01f, -8.18f, ORANGE)
             .star("baten_kaitos", "sea_bass", 27.87f, -10.34f, ORANGE)
+            .star("mira", "clam", 34.84f, -2.98f, RED)
+            .star("delta", "conch", 39.87f, 0.33f, BLUE_WHITE)
             .line("iota", "diphda")
             .line("diphda", "tau")
             .line("tau", "baten_kaitos")
             .line("baten_kaitos", "theta")
             .line("theta", "eta")
             .line("eta", "iota")
-            .line("baten_kaitos", "kaffaljidhma")
+            .line("baten_kaitos", "mira")
+            .line("mira", "delta")
+            .line("delta", "kaffaljidhma")
             .line("kaffaljidhma", "menkar");
 
     //frozen ocean

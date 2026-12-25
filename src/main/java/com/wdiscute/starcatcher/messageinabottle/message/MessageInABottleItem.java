@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.messageinabottle.message;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.SCSounds;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +28,7 @@ public class MessageInABottleItem extends Item
         //give note
         ItemStack is = new ItemStack(SCItems.MESSAGE.get());
         SCDataComponents.set(is, SCDataComponents.MESSAGE, message);
-        player.addItem(is);
+        player.getInventory().placeItemBackInInventory(is, Prediction.PREDICTED);
 
         player.playSound(SCSounds.BOTTLE_OPEN.get());
 

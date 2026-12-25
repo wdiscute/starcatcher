@@ -4,9 +4,11 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.clam.ClamFeature;
 import com.wdiscute.starcatcher.datagen.fish.DGSCFishProperties;
 import com.wdiscute.starcatcher.registry.SCFeatures;
+import com.wdiscute.starcatcher.registry.SCSounds;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -32,6 +34,14 @@ public class DGSCDataGenerators
 
         //biome modifiers
         event.add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, DGSCBiomeModifiers::bootstrap);
+
+        //block sounds
+        event.add(Registries.BLOCK_SOUND_SET, bootstrap -> {
+            bootstrap.register(
+                    SCSounds.PEARL,
+                    new BlockSoundSet(SCSounds.PEARL_BREAK, SCSounds.PEARL_STEP, SCSounds.PEARL_PLACE, SCSounds.PEARL_HIT, SCSounds.PEARL_FALL)
+            );
+        });
 
         //clams feature
         event.add(Registries.FEATURE, bootstrap -> {
@@ -61,12 +71,13 @@ public class DGSCDataGenerators
         //advancements
         event.add(Registries.ADVANCEMENT, DGSCAdvancementProvider.create());
 
-        //block loot table
+        //loot tables
         event.add(Registries.LOOT_TABLE,
                 new LootTableProvider(
                         Set.of(),
                         List.of(
-                                new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK)
+                                new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
+                                new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
                         )
                 ));
     }

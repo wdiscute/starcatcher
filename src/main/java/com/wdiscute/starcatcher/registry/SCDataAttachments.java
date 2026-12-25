@@ -32,7 +32,9 @@ public interface SCDataAttachments
 
     Supplier<AttachmentType<List<Message>>> MESSAGES_CAUGHT = ATTACHMENT_TYPES.register(
             "messages_caught", () -> AttachmentType.builder(() -> List.<Message>of())
+                    .serialize(Message.CODEC.listOf().fieldOf("data"))
                     .sync(Message.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                    .copyOnDeath()
                     .build()
     );
 
@@ -59,6 +61,14 @@ public interface SCDataAttachments
                             .build()
     );
 
+    Supplier<AttachmentType<Identifier>> ESCAPED_FISH = ATTACHMENT_TYPES.register(
+            "escaped_fish", () ->
+                    AttachmentType.builder(() -> Starcatcher.MISSINGNO)
+                            .serialize(Identifier.CODEC.fieldOf("data"))
+                            .copyOnDeath()
+                            .build()
+    );
+
     Supplier<AttachmentType<Identifier>> TACKLE_SKIN = ATTACHMENT_TYPES.register(
             "tackle_skin", () ->
                     AttachmentType.builder(() -> Starcatcher.BASE)
@@ -70,8 +80,9 @@ public interface SCDataAttachments
     Supplier<AttachmentType<List<Modifier>>> MODIFIERS = ATTACHMENT_TYPES.register(
             "modifiers", () ->
                     AttachmentType.builder(() -> List.<Modifier>of())
-                            .serialize(Modifier.CODEC.listOf().fieldOf("modifiers"))
+                            .serialize(Modifier.LENIENT_LIST_CODEC.fieldOf("modifiers"))
                             .sync(ByteBufCodecs.fromCodec(Modifier.CODEC, NbtAccounter::defaultQuota).apply(ByteBufCodecs.list()))
+                            .copyOnDeath()
                             .build()
     );
 

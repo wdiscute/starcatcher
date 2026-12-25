@@ -28,6 +28,9 @@ public interface SCParticles
     DeferredHolder<ParticleType<?>, SimpleParticleType> AQUARIUM_BUBBLE =
             PARTICLE_TYPES.register("aquarium_bubble", () -> new SimpleParticleType(false));
 
+    DeferredHolder<ParticleType<?>, SimpleParticleType> SPARKLE =
+            PARTICLE_TYPES.register("sparkle", () -> new SimpleParticleType(false));
+
     static void register(IEventBus eventBus)
     {
         PARTICLE_TYPES.register(eventBus);

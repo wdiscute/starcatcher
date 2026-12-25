@@ -1,0 +1,201 @@
+package com.wdiscute.starcatcher.morajai;
+
+import com.mojang.serialization.Codec;
+import com.wdiscute.starcatcher.registry.SCBlockEntities;
+import com.wdiscute.starcatcher.registry.SCDataComponents;
+import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.ValueHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import java.util.List;
+
+public class MoraJaiBlockEntity extends BlockEntity
+{
+    //null until a puzzle is picked
+    public MoraJai moraJai;
+
+    public List<MaybeStack> treasure = List.of();
+
+    //last click, synced to client
+    public int lastClick = 0;
+    public int clicks = 0;
+    public int resets = 0;
+
+    //game time when the reset ends, server only
+    public long resetEnd;
+
+    //client only
+    public long clickedMS;
+    public long[] cornersMS = new long[4];
+    public long resetMS;
+    public MoraJai beforeReset;
+    public long openedMS;
+
+    public MoraJaiBlockEntity(BlockPos pos, BlockState blockState)
+    {
+        super(SCBlockEntities.MORA_JAI_BOX.get(), pos, blockState);
+    }
+
+    @Override
+    public void onLoad()
+    {
+        super.onLoad();
+        if (level.isClientSide()) return;
+        if (moraJai == null)
+            setMoraJai(MoraJai.random(MoraJai.getAllPuzzles(), level.getRandom()));
+
+        //solved but picked up before it broke
+        if (isOpen())
+            level.scheduleTick(getBlockPos(), getBlockState().getBlock(), 10);
+    }
+
+    public void click(int tile)
+    {
+        lastClick = tile;
+        clicks++;
+        setMoraJai(moraJai.clickTile(tile));
+    }
+
+    public void reset()
+    {
+        resets++;
+        resetEnd = level.getGameTime() + 28;
+        setMoraJai(moraJai.reset());
+    }
+
+    public boolean isResetting()
+    {
+        return level.getGameTime() < resetEnd;
+    }
+
+    public boolean isOpen()
+    {
+        return moraJai != null && moraJai.isSolved();
+    }
+
+    public void popTreasure()
+    {
+        BlockPos bp = getBlockPos();
+        Direction front = getBlockState().getValue(MoraJaiBlock.FACING);
+        Direction right = front.getCounterClockWise();
+
+        //up and to the front, spread to the sides
+        for (int i = 0; i < treasure.size(); i++)
+        {
+            double side = (i - (treasure.size() - 1) / 2f) * 0.05;
+            ItemEntity item = new ItemEntity(level, bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5, treasure.get(i).toStack(),
+                    front.getStepX() * 0.08 + right.getStepX() * side, 0.3, front.getStepZ() * 0.08 + right.getStepZ() * side);
+            item.setDefaultPickUpDelay();
+            level.addFreshEntity(item);
+        }
+
+        treasure = List.of();
+        setChanged();
+    }
+
+    public void setMoraJai(MoraJai moraJai)
+    {
+        this.moraJai = moraJai;
+        setChanged();
+        level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter componentInput)
+    {
+        super.applyImplicitComponents(componentInput);
+        moraJai = componentInput.get(SCDataComponents.MORA_JAI);
+        treasure = componentInput.getOrDefault(SCDataComponents.MORA_JAI_TREASURE, List.of());
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components)
+    {
+        super.collectImplicitComponents(components);
+        components.set(SCDataComponents.MORA_JAI, moraJai);
+        if (!treasure.isEmpty())
+            components.set(SCDataComponents.MORA_JAI_TREASURE, treasure);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output)
+    {
+        super.saveAdditional(output);
+        output.storeNullable("mora_jai", MoraJai.CODEC, moraJai);
+        output.store("treasure", MaybeStack.CODEC.listOf(), treasure);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input)
+    {
+        super.loadAdditional(input);
+        input.read("mora_jai", MoraJai.CODEC).ifPresent(o -> moraJai = o);
+        input.read("treasure", MaybeStack.CODEC.listOf()).ifPresent(o -> treasure = o);
+
+        //synced to client
+        input.getInt("last_click").ifPresent(o -> lastClick = o);
+        input.getInt("clicks").ifPresent(o -> clicks = o);
+        input.getInt("resets").ifPresent(o -> resets = o);
+    }
+
+    //starts the animations
+    @Override
+    public void onDataPacket(Connection net, ValueInput input)
+    {
+        MoraJai oldMoraJai = moraJai;
+        int oldClicks = clicks;
+        int oldResets = resets;
+        super.onDataPacket(net, input);
+
+        if (clicks != oldClicks)
+            clickedMS = System.currentTimeMillis();
+
+        if (oldMoraJai == null) return;
+        if (moraJai == null) return;
+
+        if (resets != oldResets)
+        {
+            resetMS = System.currentTimeMillis();
+            beforeReset = oldMoraJai;
+            return;
+        }
+
+        if (moraJai.isSolved() && !oldMoraJai.isSolved())
+            openedMS = System.currentTimeMillis();
+
+        for (int i = 0; i < 4; i++)
+            if (moraJai.isCornerCorrect(i) != oldMoraJai.isCornerCorrect(i))
+                cornersMS[i] = System.currentTimeMillis();
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket()
+    {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries)
+    {
+        CompoundTag tag = saveCustomOnly(registries);
+        ValueHelper.store("last_click", Codec.INT, lastClick, tag);
+        ValueHelper.store("clicks", Codec.INT, clicks, tag);
+        ValueHelper.store("resets", Codec.INT, resets, tag);
+        return tag;
+    }
+}

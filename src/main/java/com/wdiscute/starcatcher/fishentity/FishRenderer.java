@@ -11,12 +11,21 @@ import com.wdiscute.starcatcher.fishentity.fishmodels.*;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.shaders.GoldRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.animal.fish.CodModel;
+import net.minecraft.client.model.animal.fish.PufferfishBigModel;
+import net.minecraft.client.model.animal.fish.SalmonModel;
+import net.minecraft.client.model.animal.fish.TropicalFishSmallModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.SalmonRenderState;
+import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -25,11 +34,14 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
+import net.minecraft.world.item.Items;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,6 +50,12 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
 {
     ItemModelResolver itemRenderer;
     public static Map<Item, EntityModel<FishEntityRenderState>> map = new HashMap<>();
+
+    public static CodModel cod;
+    public static SalmonModel salmon;
+    public static PufferfishBigModel pufferfish;
+    public static TropicalFishSmallModel tropicalFish;
+    public static TropicalFishSmallModel tropicalFishPattern;
 
     public FishRenderer(EntityRendererProvider.Context context)
     {
@@ -55,6 +73,13 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
     public static void createMap(EntityModelSet modelSet)
     {
         if (!map.isEmpty()) return;
+
+        //vanilla fish models
+        cod = new CodModel(modelSet.bakeLayer(ModelLayers.COD));
+        salmon = new SalmonModel(modelSet.bakeLayer(ModelLayers.SALMON));
+        pufferfish = new PufferfishBigModel(modelSet.bakeLayer(ModelLayers.PUFFERFISH_BIG));
+        tropicalFish = new TropicalFishSmallModel(modelSet.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL));
+        tropicalFishPattern = new TropicalFishSmallModel(modelSet.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));
 
         map.put(SCItems.AGAVE_BREAM.get(), new AgaveBream(modelSet.bakeLayer(AgaveBream.LAYER_LOCATION)));
         map.put(SCItems.BIGEYE_TUNA.get(), new BigeyeTuna(modelSet.bakeLayer(BigeyeTuna.LAYER_LOCATION)));
@@ -187,20 +212,17 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         map.put(SCItems.KING_OF_THE_FROST.get(), new KingOfTheFrost(modelSet.bakeLayer(KingOfTheFrost.LAYER_LOCATION)));
 
         //create compat
-        if (ModList.get().isLoaded("create"))
-        {
-            map.put(CreateCompat.COGGILL.get(), new Coggill(modelSet.bakeLayer(Coggill.LAYER_LOCATION)));
-            map.put(CreateCompat.MECHANICAL_BRASS_SNAIL.get(), new MechanicalBrassSnail(modelSet.bakeLayer(MechanicalBrassSnail.LAYER_LOCATION)));
-            map.put(CreateCompat.MECHANICAL_SNAIL.get(), new MechanicalSnail(modelSet.bakeLayer(MechanicalSnail.LAYER_LOCATION)));
-            map.put(CreateCompat.PHILLIPSFISH.get(), new Phillipsfish(modelSet.bakeLayer(Phillipsfish.LAYER_LOCATION)));
-            map.put(CreateCompat.VALVE.get(), new Valve(modelSet.bakeLayer(Valve.LAYER_LOCATION)));
-            map.put(CreateCompat.PIPEHEAD.get(), new Pipehead(modelSet.bakeLayer(Pipehead.LAYER_LOCATION)));
-            map.put(CreateCompat.COGTOPUS.get(), new Cogtopus(modelSet.bakeLayer(Cogtopus.LAYER_LOCATION)));
-            map.put(CreateCompat.EEL_DYNAMO.get(), new EelDynamo(modelSet.bakeLayer(EelDynamo.LAYER_LOCATION)));
-            map.put(CreateCompat.DRIVE_PIKE.get(), new DrivePike(modelSet.bakeLayer(DrivePike.LAYER_LOCATION)));
-            map.put(CreateCompat.BRASSGILL.get(), new Brassgill(modelSet.bakeLayer(Brassgill.LAYER_LOCATION)));
-            map.put(CreateCompat.MEKA_AGAVE_BREAM.get(), new MekaAgaveBream(modelSet.bakeLayer(MekaAgaveBream.LAYER_LOCATION)));
-        }
+        map.put(CreateCompat.COGGILL.get(), new Coggill(modelSet.bakeLayer(Coggill.LAYER_LOCATION)));
+        map.put(CreateCompat.MECHANICAL_BRASS_SNAIL.get(), new MechanicalBrassSnail(modelSet.bakeLayer(MechanicalBrassSnail.LAYER_LOCATION)));
+        map.put(CreateCompat.MECHANICAL_SNAIL.get(), new MechanicalSnail(modelSet.bakeLayer(MechanicalSnail.LAYER_LOCATION)));
+        map.put(CreateCompat.PHILLIPSFISH.get(), new Phillipsfish(modelSet.bakeLayer(Phillipsfish.LAYER_LOCATION)));
+        map.put(CreateCompat.VALVE.get(), new Valve(modelSet.bakeLayer(Valve.LAYER_LOCATION)));
+        map.put(CreateCompat.PIPEHEAD.get(), new Pipehead(modelSet.bakeLayer(Pipehead.LAYER_LOCATION)));
+        map.put(CreateCompat.COGTOPUS.get(), new Cogtopus(modelSet.bakeLayer(Cogtopus.LAYER_LOCATION)));
+        map.put(CreateCompat.EEL_DYNAMO.get(), new EelDynamo(modelSet.bakeLayer(EelDynamo.LAYER_LOCATION)));
+        map.put(CreateCompat.DRIVE_PIKE.get(), new DrivePike(modelSet.bakeLayer(DrivePike.LAYER_LOCATION)));
+        map.put(CreateCompat.BRASSGILL.get(), new Brassgill(modelSet.bakeLayer(Brassgill.LAYER_LOCATION)));
+        map.put(CreateCompat.MEKA_AGAVE_BREAM.get(), new MekaAgaveBream(modelSet.bakeLayer(MekaAgaveBream.LAYER_LOCATION)));
     }
 
     @Override
@@ -210,6 +232,10 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         state.fishStack = entity.getFish() == null ? ItemStack.EMPTY : entity.getFish();
         //body rotation like vanilla living entity renderers, not the head/movement yRot
         state.bodyRot = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
+        state.swimTime = Mth.lerp(partialTicks, entity.swimTimeO, entity.swimTime);
+        state.flopping = !entity.isInWater();
+        state.lyingOnSide = !entity.isInWater() && !entity.isNoAi();
+        state.isInvisibleToPlayer = state.isInvisible && entity.isInvisibleTo(Minecraft.getInstance().player);
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
     }
 
@@ -217,6 +243,9 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
     public void submit(FishEntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera)
     {
         super.submit(state, poseStack, submitNodeCollector, camera);
+
+        //invisible
+        if (state.isInvisibleToPlayer && !state.appearsGlowing()) return;
 
         ItemStack fish = state.fishStack;
 
@@ -241,6 +270,13 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         //the x flip above mirrors this rotation, ends up as vanilla's 180 - bodyRot
         poseStack.rotate(Axis.YP.rotationDegrees(state.bodyRot));
 
+        //lies on its side out of water
+        if (state.lyingOnSide && map.get(fish.getItem()) instanceof SwimmingFishModel)
+        {
+            poseStack.translate(1.1f, 0.9f + 0.25f / scale, 0);
+            poseStack.rotate(Axis.ZP.rotationDegrees(90));
+        }
+
         // Render model here
         if (!fish.isEmpty())
             FishRenderer.renderFishFromItem(state, fish, submitNodeCollector, poseStack);
@@ -248,8 +284,15 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
         poseStack.popPose();
     }
 
+    public static boolean canRender(ItemStack stack)
+    {
+        return map.containsKey(stack.getItem());
+    }
+
     public static void renderFishFromItem(FishEntityRenderState ir, ItemStack itemStack, SubmitNodeCollector node, PoseStack poseStack)
     {
+        int overlay = LivingEntityRenderer.getOverlayCoords(ir, 0);
+
         if (map.containsKey(itemStack.getItem()))
         {
             Item item = itemStack.getItem();
@@ -257,22 +300,87 @@ public class FishRenderer extends EntityRenderer<FishEntity, FishEntityRenderSta
 
             Identifier rl = Starcatcher.rl("entity/fishes/" + BuiltInRegistries.ITEM.getKey(item).getPath());
 
-            node.submitModel(
-                    model, ir, poseStack, getGoldRendertype(rl, model, itemStack), ir.lightCoords,
-                    LivingEntityRenderer.getOverlayCoords(ir, 0),
-                    -1, null, ir.outlineColor
-            );
+            submitFish(model, ir, ir, node, poseStack, getRenderType(ir, rl, model, itemStack), overlay, -1);
+        }
+        //cod
+        else if (itemStack.is(Items.COD))
+        {
+            Identifier texture = Identifier.withDefaultNamespace("entity/fish/cod");
+            poseStack.pushPose();
+            poseStack.translate(0, -0.375, -0.22);
+            submitFish(cod, ir, ir, node, poseStack, getRenderType(ir, texture, cod, itemStack), overlay, -1);
+            poseStack.popPose();
+        }
+        //salmon
+        else if (itemStack.is(Items.SALMON))
+        {
+            Identifier texture = Identifier.withDefaultNamespace("entity/fish/salmon");
+            poseStack.pushPose();
+            poseStack.translate(0, -0.25, -0.6);
+            submitFish(salmon, new SalmonRenderState(), ir, node, poseStack, getRenderType(ir, texture, salmon, itemStack), overlay, -1);
+            poseStack.popPose();
+        }
+        //pufferfish
+        else if (itemStack.is(Items.PUFFERFISH))
+        {
+            Identifier texture = Identifier.withDefaultNamespace("entity/fish/pufferfish");
+            poseStack.pushPose();
+            poseStack.translate(0, -0.125, 0);
+            submitFish(pufferfish, ir, ir, node, poseStack, getRenderType(ir, texture, pufferfish, itemStack), overlay, -1);
+            poseStack.popPose();
+        }
+        //tropical fish, orange with white kob pattern
+        else if (itemStack.is(Items.TROPICAL_FISH))
+        {
+            Identifier texture = Identifier.withDefaultNamespace("entity/fish/tropical_a");
+            Identifier patternTexture = Identifier.withDefaultNamespace("entity/fish/tropical_a_pattern_1");
+            int color = CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.ORANGE);
+            if (Rarity.isGolden(itemStack))
+                color = -1;
+            poseStack.pushPose();
+            poseStack.translate(0, -0.34, -0.19);
+            submitFish(tropicalFish, new TropicalFishRenderState(), ir, node, poseStack, getRenderType(ir, texture, tropicalFish, itemStack), overlay, color);
+            submitFish(tropicalFishPattern, new TropicalFishRenderState(), ir, node, poseStack, getRenderType(ir, patternTexture, tropicalFishPattern, itemStack), overlay, -1);
+            poseStack.popPose();
         }
     }
 
-    public static boolean canRender(ItemStack stack)
+    private static <S> void submitFish(Model<S> model, S modelState, FishEntityRenderState ir, SubmitNodeCollector node, PoseStack poseStack, RenderType renderType, int overlay, int color)
     {
-        return map.containsKey(stack.getItem());
+        //see through
+        if (ir.isInvisible && !ir.isInvisibleToPlayer)
+            color = ARGB.multiply(654311423, color);
+        int finalColor = color;
+
+        //glowing outline
+        if (ir.outlineColor != 0)
+        {
+            node.submitModel(model, modelState, poseStack, renderType, ir.lightCoords, overlay, color, null, ir.outlineColor);
+            return;
+        }
+
+        int light = ir.lightCoords;
+        node.submitCustomGeometry(poseStack, renderType, (pose, buffer) ->
+        {
+            PoseStack ps = new PoseStack();
+            ps.last().set(pose);
+            model.setupAnim(modelState);
+            model.renderToBuffer(ps, new FishVertexConsumer(buffer), light, overlay, finalColor);
+        });
     }
 
-    public static RenderType getGoldRendertype(Identifier texture, EntityModel<FishEntityRenderState> model, ItemStack fishItem)
+    private static RenderType getRenderType(FishEntityRenderState ir, Identifier texture, EntityModel<?> model, ItemStack fish)
     {
-        if (Rarity.isGolden(fishItem))
+        //invisible
+        if (ir.isInvisible && !ir.isInvisibleToPlayer) return RenderTypes.entityTranslucentCull(GoldRenderer.getTextureLoc(texture));
+        if (ir.isInvisible) return RenderTypes.outline(GoldRenderer.getTextureLoc(texture));
+
+        return getGoldRendertype(texture, model, fish);
+    }
+
+    public static RenderType getGoldRendertype(Identifier texture, EntityModel<?> model, ItemStack fishItem)
+    {
+        if (Rarity.isGolden(fishItem) && GoldRenderer.INSTANCE.hasTexture(texture))
         {
             return GoldRenderer.INSTANCE.getOrCreateEntity(texture, RenderTypes::entityCutout).renderType;
         }

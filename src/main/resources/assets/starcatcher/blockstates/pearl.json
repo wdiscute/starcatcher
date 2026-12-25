@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "golden=false": {
+      "model": "starcatcher:block/pearl"
+    },
+    "golden=true": {
+      "model": "starcatcher:block/golden_pearl"
+    }
+  }
+}

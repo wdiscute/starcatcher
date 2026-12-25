@@ -47,6 +47,12 @@ public class CuboidItemModelWrapperMixin
 
         for (BakedQuad quad : quads)
         {
+            if (!GoldRenderer.INSTANCE.hasTexture(quad.materialInfo().sprite().contents().name()))
+            {
+                remapped.add(quad);
+                continue;
+            }
+
             GoldRenderer.GoldTextureInstance gold =
                     GoldRenderer.INSTANCE.getOrCreateItem(quad);
 

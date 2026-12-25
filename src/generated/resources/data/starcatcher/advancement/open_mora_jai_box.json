@@ -1,0 +1,26 @@
+{
+  "parent": "starcatcher:obtain_mora_jai_box",
+  "criteria": {
+    "open_mora_jai_box": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.starcatcher.open_mora_jai_box.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "starcatcher:mora_jai_box"
+    },
+    "title": {
+      "translate": "advancements.starcatcher.open_mora_jai_box.title"
+    }
+  },
+  "requirements": [
+    [
+      "open_mora_jai_box"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

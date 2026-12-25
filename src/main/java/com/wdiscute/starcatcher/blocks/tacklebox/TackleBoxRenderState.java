@@ -11,6 +11,7 @@ public class TackleBoxRenderState extends BlockEntityRenderState implements Tack
     public AnimationState closeState = new AnimationState();
     public float animationTime;
     public float yRot;
+    public boolean handleUp = false;
     public Identifier texture;
 
     @Override
@@ -29,5 +30,11 @@ public class TackleBoxRenderState extends BlockEntityRenderState implements Tack
     public float animationTime()
     {
         return animationTime;
+    }
+
+    @Override
+    public boolean handleUp()
+    {
+        return handleUp;
     }
 }

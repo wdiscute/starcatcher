@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_table",
+  "condition": {
+    "type": "neoforge:loot_table_id",
+    "loot_table_id": "minecraft:chests/shipwreck_map"
+  },
+  "priority": 1,
+  "table": "starcatcher:chests/shipwreck_hats"
+}

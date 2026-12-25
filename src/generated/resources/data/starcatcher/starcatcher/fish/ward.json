@@ -52,7 +52,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:deep_dark"
+        "#starcatcher:is_deep_dark"
       ],
       "blacklist": []
     },
@@ -86,8 +86,7 @@
     "average_size_cm": 50.0,
     "average_weight_grams": 2600.0,
     "deviation_size_cm": 10.0,
-    "deviation_weight_grams": 600.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 600.0
   },
   "skips_minigame": false,
   "textures": {

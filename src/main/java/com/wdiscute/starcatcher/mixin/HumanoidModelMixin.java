@@ -20,5 +20,13 @@ public abstract class HumanoidModelMixin
 
         if (state.rightArmPose == pose) SCArmPoses.applyHoldAboveHead(self, state, HumanoidArm.RIGHT);
         if (state.leftArmPose == pose) SCArmPoses.applyHoldAboveHead(self, state, HumanoidArm.LEFT);
+
+        HumanoidModel.ArmPose rodPose = SCArmPoses.HOLD_ROD.getValue();
+
+        if (state.rightArmPose == rodPose)
+            SCArmPoses.applyHoldRod(self, state, HumanoidArm.RIGHT);
+
+        if (state.leftArmPose == rodPose)
+            SCArmPoses.applyHoldRod(self, state, HumanoidArm.LEFT);
     }
 }

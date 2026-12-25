@@ -1,13 +1,18 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.HatBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlockEntity;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockEntity;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockEntity;
+import com.wdiscute.starcatcher.blocks.clam.ClamBlockEntity;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
+import com.wdiscute.starcatcher.morajai.MoraJaiBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -29,6 +34,15 @@ public interface SCBlockEntities
     DeferredHolder<BlockEntityType<?>, BlockEntityType<AquariumBlockEntity>> AQUARIUM = BLOCK_ENTITIES.register("aquarium",
             () -> new BlockEntityType<>(AquariumBlockEntity::new,
                     SCBlocks.AQUARIUM.get()));
+
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<FishCrateBlockEntity>> FISH_CRATE = BLOCK_ENTITIES.register("fish_crate",
+            () -> new BlockEntityType<>(FishCrateBlockEntity::new,
+                    SCBlocks.FISH_CRATE.get()));
+
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<MoraJaiBlockEntity>> MORA_JAI_BOX = BLOCK_ENTITIES.register("mora_jai_box",
+            () -> new BlockEntityType<>(MoraJaiBlockEntity::new,
+                    SCBlocks.MORA_JAI_BOX.get()
+            ));
 
     DeferredHolder<BlockEntityType<?>, BlockEntityType<TackleBoxBlockEntity>> TACKLE_BOX = BLOCK_ENTITIES.register("tackle_box",
             () -> new BlockEntityType<>(TackleBoxBlockEntity::new,
@@ -69,6 +83,17 @@ public interface SCBlockEntities
     DeferredHolder<BlockEntityType<?>, BlockEntityType<CalendarBlockEntity>> FISH_OF_THE_DAY_CALENDAR = BLOCK_ENTITIES.register("fish_of_the_day_calendar",
             () -> new BlockEntityType<>(CalendarBlockEntity::new,
                     SCBlocks.FISH_OF_THE_DAY_CALENDAR.get()
+            ));
+
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<ClamBlockEntity>> CLAM = BLOCK_ENTITIES.register("clam",
+            () -> new BlockEntityType<>(ClamBlockEntity::new,
+                    SCBlocks.CLAM.get(),
+                    SCBlocks.CONCH.get()
+            ));
+
+    DeferredHolder<BlockEntityType<?>, BlockEntityType<HatBlockEntity>> HAT = BLOCK_ENTITIES.register("hat",
+            () -> new BlockEntityType<>(HatBlockEntity::new,
+                    SCBlocks.HATS.getEntries().stream().map(o -> (Block) o.get()).toArray(Block[]::new)
             ));
 
     static void register(IEventBus eventBus) {

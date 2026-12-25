@@ -9,7 +9,6 @@ import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
 public class AdjustPenaltyModifier extends AbstractMinigameModifier
@@ -33,6 +32,8 @@ public class AdjustPenaltyModifier extends AbstractMinigameModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
+        //skip negative penalties
+        if (instance.penalty < 0) return;
         instance.penalty = instance.penalty * multiplier;
     }
 

@@ -18,7 +18,6 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.model.data.ModelData;
 
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -32,11 +31,18 @@ import java.util.function.Function;
 public class GoldRenderer implements AutoCloseable
 {
     public final Map<Identifier, GoldTextureInstance> cache = new HashMap<>();
+    public final Map<Identifier, Boolean> textureExists = new HashMap<>();
     public static final GoldRenderer INSTANCE = new GoldRenderer();
 
     public static Identifier getTextureLoc(Identifier resourceLoc)
     {
         return Utils.rl(resourceLoc.getNamespace(), "textures/" + resourceLoc.getPath() + ".png");
+    }
+
+    //if there is a png to recolor
+    public boolean hasTexture(Identifier loc)
+    {
+        return textureExists.computeIfAbsent(loc, o -> Minecraft.getInstance().getResourceManager().getResource(getTextureLoc(o)).isPresent());
     }
 
     public GoldTextureInstance getOrCreateItem(BakedQuad quad)
@@ -56,6 +62,7 @@ public class GoldRenderer implements AutoCloseable
     {
         cache.values().forEach(GoldTextureInstance::close);
         cache.clear();
+        textureExists.clear();
     }
 
     public static class GoldTextureInstance implements AutoCloseable

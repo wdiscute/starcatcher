@@ -1,0 +1,64 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "starcatcher:block/mora_jai_box_item",
+    "tints": [
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 0
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 1
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 2
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 3
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 4
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 5
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 6
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 7
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 8
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 9
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 10
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 11
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 12
+      },
+      {
+        "type": "starcatcher:mora_jai",
+        "index": 13
+      }
+    ]
+  }
+}

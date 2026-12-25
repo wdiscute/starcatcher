@@ -122,7 +122,7 @@ public class EditableMessageScreen extends Screen
         //if pressed enter, send arrow down to go to next line
         if (event.key() == InputConstants.KEY_RETURN)
         {
-            keyPressed(new KeyEvent(InputConstants.KEY_DOWN, 0, 0, false));
+            keyPressed(new KeyEvent(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, 0, false));
             return true;
         }
 

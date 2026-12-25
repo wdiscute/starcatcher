@@ -23,7 +23,7 @@ public class FishProcessor extends AbstractProcessor
     public static final MapCodec<FishProcessor> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Codec.FLOAT.fieldOf("percentile_increase").forGetter(FishProcessor::getPercentileMultiplier),
-                    Codec.FLOAT.fieldOf("golden_multiplier").forGetter(FishProcessor::getGoldenMultiplier),
+                    Codec.FLOAT.optionalFieldOf("golden_multiplier", 1f).forGetter(FishProcessor::getGoldenMultiplier),
                     Codec.FLOAT.optionalFieldOf("fish_of_the_day_multiplier", 10f).forGetter(FishProcessor::getFishOfTheDayMultiplier)
             ).apply(instance, FishProcessor::new));
 

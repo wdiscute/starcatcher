@@ -26,6 +26,18 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+tasks.named('processResources') {
+    exclude '**/*.ase', '**/*.aseprite', '.cache/**'
+}
+
+// Wipe the datagen cache before every runData so every file is always rewritten.
+tasks.matching { it.name == 'runData' }.configureEach {
+    def datagenCache = file('src/generated/resources/.cache')
+    doFirst {
+        datagenCache.deleteDir()
+    }
+}
+
 repositories {
     mavenLocal()
 
@@ -45,11 +57,6 @@ repositories {
         url = 'https://nikdo53.github.io'
     }
 
-    //github
-    maven {
-        url = "https://wdiscute.github.io/"
-    }
-
     //jei
     maven {
         url = "https://modmaven.dev"
@@ -60,27 +67,35 @@ repositories {
         name = "Kaupenjoe"
         url = "https://maven.kaupenjoe.net/releases"
     }
+
+    //ftb
+    maven {
+        url = "https://maven.ftb.dev/releases"
+        content {
+            includeGroup "dev.ftb.mods"
+        }
+    }
 }
 
 dependencies {
     //wdUtils
-    jarJar(implementation("com.wdiscute:wdUtils:3.2-NEOFORGE-26.4"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.9-NEOFORGE-26.4.1"))
 
     //FTS
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.4"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.4.1"))
 
     //libtooltips
     jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-26.4"))
 
     //selling bin
-    jarJar(implementation("maven.modrinth:wds-selling-bin:2.1-NEOFORGE-26.4"))
+    jarJar(implementation("maven.modrinth:wds-selling-bin:2.2-NEOFORGE-26.4.1"))
 
     //tiny multiblock lib
     jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-26.4:4.0.1"))
 
     //JEI
-    compileOnly "mezz.jei:jei-26.4-neoforge:32.3.0.5"
-    runtimeOnly "mezz.jei:jei-26.4-neoforge:32.3.0.5"
+    compileOnly "mezz.jei:jei-26.4.1-neoforge:32.5.0.18"
+    runtimeOnly "mezz.jei:jei-26.4.1-neoforge:32.5.0.18"
 
     //little joys
     compileOnly "maven.modrinth:little-joys:26.4.0.1+neoforge-26.4"
@@ -105,9 +120,10 @@ dependencies {
 
     //Serene Seasons
     compileOnly "maven.modrinth:serene-seasons:26.1.2.0.7"
+    compileOnly "maven.modrinth:glitchcore:ImBkxukA"
 
-    //ftb teams not on 26.2 yet
-    //compileOnly files(".compatmods/ftb-teams-neoforge-26.1.2.4.jar")
+    //ftb teams not on 26.4 yet
+    //compileOnly("dev.ftb.mods:ftb-teams-neoforge:26.1.2.4") { transitive = false }
 
     //iris
     compileOnly "maven.modrinth:YL57xq9U:FXnlSFOS"
@@ -208,7 +224,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version_range      : neo_version,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

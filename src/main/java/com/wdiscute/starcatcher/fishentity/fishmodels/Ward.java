@@ -1,29 +1,21 @@
 package com.wdiscute.starcatcher.fishentity.fishmodels;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fishentity.FishEntityRenderState;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 
-public class Ward extends EntityModel<FishEntityRenderState>
+public class Ward extends SwimmingFishModel
 {
     private static final String NAME = "ward";
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-    private final ModelPart fish;
 
     public Ward(ModelPart root)
     {
         super(root);
         this.fish = root.getChild("fish");
-    }
-
-    public static Identifier getTexture()
-    {
-        return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
+        this.tail = fish.getChild("fin3");
     }
 
     public static LayerDefinition createBodyLayer() {

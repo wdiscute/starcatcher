@@ -60,6 +60,7 @@ public class BoneMealInteraction extends AbstractInteraction
 
                             //set kelp
                             above.decoration = new Decoration.Placed(Blocks.KELP.defaultBlockState(), abe.decoration.type(), abe.decoration.offset(), abe.decoration.scale());
+                            above.sync();
                             level.playLocalSound(bp, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                             ParticleUtils.spawnParticles(level, bp, 7, 1.0, 1.0, true, ParticleTypes.HAPPY_VILLAGER);
 
@@ -67,6 +68,7 @@ public class BoneMealInteraction extends AbstractInteraction
                             if (level.getBlockEntity(bp.offset(0, i - 1, 0)) instanceof AquariumBlockEntity below)
                             {
                                 below.decoration = new Decoration.Placed(Blocks.KELP_PLANT.defaultBlockState(), abe.decoration.type(), abe.decoration.offset(), abe.decoration.scale());
+                                below.sync();
                             }
 
                             return true;
@@ -106,6 +108,7 @@ public class BoneMealInteraction extends AbstractInteraction
                                 abe.decoration.offset(),
                                 abe.decoration.scale()
                         );
+                        above.sync();
 
                         return true;
                     }

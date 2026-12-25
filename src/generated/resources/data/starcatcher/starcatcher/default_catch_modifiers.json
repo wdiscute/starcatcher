@@ -20,6 +20,9 @@
       "weight": 0.01
     },
     {
+      "type": "starcatcher:luck_attribute"
+    },
+    {
       "type": "starcatcher:fish_of_the_day"
     }
   ]

@@ -1,29 +1,21 @@
 package com.wdiscute.starcatcher.fishentity.fishmodels;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fishentity.FishEntityRenderState;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 
-public class AzureCrystalbackMinnow extends EntityModel<FishEntityRenderState>
+public class AzureCrystalbackMinnow extends SwimmingFishModel
 {
     private static final String NAME = "azure_crystalback_minnow";
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-    private final ModelPart fish;
 
     public AzureCrystalbackMinnow(ModelPart root)
     {
         super(root);
         this.fish = root.getChild("fish");
-    }
-
-    public static Identifier getTexture()
-    {
-        return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
+        this.tail = fish.getChild("fin3");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -42,7 +34,7 @@ public class AzureCrystalbackMinnow extends EntityModel<FishEntityRenderState>
         PartDefinition fin2 = fish.addOrReplaceChild("fin2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -1.0F));
         PartDefinition cube_r5 = fin2.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(18, 13).addBox(-1.02F, 0.02F, 0.02F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.02F)), PartPose.offsetAndRotation(0.5F, 0.0F, 0.0F, 0.7854F, 0.0F, 0.0F));
         PartDefinition cube_r6 = fin2.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(18, 6).addBox(-0.5F, -0.15F, -0.5F, 0.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -0.2475F, 1.2233F, 0.7854F, 0.0F, 0.0F));
-        PartDefinition fin3 = fish.addOrReplaceChild("fin3", CubeListBuilder.create().texOffs(8, 7).addBox(0.0F, 0.0F, -3.0F, 0.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -2.0F, 6.0F));
+        PartDefinition fin3 = fish.addOrReplaceChild("fin3", CubeListBuilder.create().texOffs(8, 7).addBox(0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -2.0F, 3.0F));
 
         return LayerDefinition.create(meshdefinition, 32, 32);
     }

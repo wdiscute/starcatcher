@@ -70,13 +70,18 @@ public class ChancePercentageRestriction extends AbstractFishRestriction
         if (context.equals(Context.GUIDE_FISHES_HOVER)) return 0;
         if (context.equals(Context.FISH_ENTITY)) return Utils.r.nextFloat() > chance ? -9999 : 0;
         if (context.equals(Context.JEMI)) return 0;
+
+        //tracker scales the weight by the chance, minimum 1
+        if (context.equals(Context.TRACKER) && currentChance > 0)
+            return Math.max(1, Math.round(currentChance * chance)) - currentChance;
+
         return 0;
     }
 
     @Override
     public List<Component> getIndexHover(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
-        return List.of(Component.translatable("gui.guide.hover.elevation.correct", chance + "%").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GREEN)));
+        return List.of(getNonOverriddenDescription(level, fp, player, context).withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GREEN)));
     }
 
     @Override

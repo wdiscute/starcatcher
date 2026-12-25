@@ -1,40 +1,47 @@
 package com.wdiscute.starcatcher.blocks.plaque;
 
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Prediction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlock
+public class PlaqueBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, EntityBlock
 {
     public PlaqueBlock(Properties properties)
     {
         super(properties
-                .destroyTime(1)
+                .strength(1)
                 .sound(BlockSoundSets.WOOD)
         );
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     private static final VoxelShape NORTH_SHAPE = Block.box(1, 3, 15, 15, 13, 16);
@@ -55,21 +62,18 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random)
     {
-        if (level.getBlockEntity(pos) instanceof PlaqueBlockEntity pbe)
-        {
-            if (!pbe.item.isEmpty())
-            {
-                ItemStack itemstack = pbe.getImmutableItem();
-                ItemEntity itementity = new ItemEntity(level, (double) pos.getX() + (double) 0.5F, (pos.getY() + 1), (double) pos.getZ() + (double) 0.5F, itemstack);
-                itementity.setDefaultPickUpDelay();
-                level.addFreshEntity(itementity);
-                pbe.clearContent();
-            }
-        }
+        if (state.getValue(BlockStateProperties.WATERLOGGED))
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 
-        return super.playerWillDestroy(level, pos, state, player);
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state)
+    {
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override
@@ -99,7 +103,7 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
 
                 if (level.isClientSide()) return InteractionResult.SUCCESS;
 
-                player.addItem(pbe.getImmutableItem().copy());
+                player.getInventory().placeItemBackInInventory(pbe.getImmutableItem().copy(), Prediction.SERVER_ONLY);
                 pbe.clearContent();
                 pbe.sync();
                 return InteractionResult.SUCCESS;
@@ -108,6 +112,23 @@ public class PlaqueBlock extends HorizontalDirectionalBlock implements EntityBlo
         }
 
         return InteractionResult.PASS;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+    {
+        if (random.nextFloat() > 0.1f) return;
+        if (!(level.getBlockEntity(pos) instanceof PlaqueBlockEntity pbe)) return;
+        if (!Rarity.isGolden(pbe.getImmutableItem())) return;
+
+        //sparkle in front of the plaque around the golden fish
+        Direction wall = state.getValue(FACING).getOpposite();
+        Direction side = wall.getClockWise();
+        double offset = (random.nextDouble() - 0.5) * 0.8;
+        double x = pos.getX() + 0.5 + wall.getStepX() * 0.35 + side.getStepX() * offset;
+        double y = pos.getY() + 0.25 + random.nextDouble() * 0.5;
+        double z = pos.getZ() + 0.5 + wall.getStepZ() * 0.35 + side.getStepZ() * offset;
+        level.addParticle(SCParticles.SPARKLE.get(), x, y, z, 0, 0, 0);
     }
 
     @Override

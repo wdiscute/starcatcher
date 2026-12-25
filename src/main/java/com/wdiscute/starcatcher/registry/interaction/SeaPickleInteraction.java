@@ -10,8 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.TallSeagrassBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.Vec3;
 
 public class SeaPickleInteraction extends AbstractInteraction
 {
@@ -43,7 +43,7 @@ public class SeaPickleInteraction extends AbstractInteraction
                         .withBS(abe.decoration.bs()
                                 .setValue(SeaPickleBlock.PICKLES, pickles + 1));
 
-                AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), Blocks.SEA_PICKLE.defaultBlockState(), player, true);
+                playPlacedSound(abe, abe.decoration.bs());
                 return true;
             }
 
@@ -53,27 +53,14 @@ public class SeaPickleInteraction extends AbstractInteraction
 
             RandomSource r = abe.getLevel().getRandom();
 
-            //set offset
-            Vec3 offset = decoration.offset();
-            Vec3 randomOffset = decoration.randomOffset();
-            float randomX = (float) (r.nextFloat() * randomOffset.x - randomOffset.x / 2);
-            float randomY = (float) (r.nextFloat() * randomOffset.y - randomOffset.y / 2);
-            float randomZ = (float) (r.nextFloat() * randomOffset.z - randomOffset.z / 2);
-            Vec3 finalOffset = new Vec3(offset.x + randomX, offset.y + randomY, offset.z + randomZ);
-
-            //set scale
-            float randomScale = decoration.randomScale();
-            float finalScale = decoration.scale() + (r.nextFloat() * randomScale - randomScale / 2);
-
+            BlockState bs = Blocks.SEA_PICKLE.defaultBlockState();
             abe.decoration = new Decoration.Placed(
-                    Blocks.SEA_PICKLE.defaultBlockState(),
+                    bs,
                     this,
-                    finalOffset,
-                    finalScale
+                    getRandomOffset(decoration, r),
+                    getRandomScale(decoration, r)
             );
-
-            AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), Blocks.SEA_PICKLE.defaultBlockState(), player, true);
-
+            playPlacedSound(abe, bs);
             return true;
         }
         else

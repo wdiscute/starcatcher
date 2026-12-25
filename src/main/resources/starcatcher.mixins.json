@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "DispenserWormBehaviourMixin",
-    "FishingRodItemMixin",
-    "LecternReturnMixin"
+    "FishingRodItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -14,6 +13,7 @@
   "client": [
     "GetNameMixin",
     "HumanoidModelMixin",
+    "ItemInHandLayerMixin",
     "gold.CuboidItemModelWrapperMixin"
   ]
 }

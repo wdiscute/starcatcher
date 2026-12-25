@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +31,17 @@ public abstract class AbstractInteraction
     //called every tick on the client, for particles and such
     public void onClientTick(AquariumBlockEntity abe)
     {
+    }
+
+    //called every tick on the server
+    public void onServerTick(AquariumBlockEntity abe)
+    {
+    }
+
+    //clicked with an empty hand, true if something happened
+    public boolean use(AquariumBlockEntity abe, Player player, BlockHitResult hitResult)
+    {
+        return false;
     }
 
     //called on the server when the aquarium is updated (neighbor changed), for decorations that depend on their surroundings
@@ -94,7 +106,9 @@ public abstract class AbstractInteraction
 
     public void playDestroyedSound(Decoration.Placed decoration, AquariumBlockEntity abe, @Nullable Player player)
     {
-        AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), decoration.bs(), player, false);
+        BlockSoundSet sounds = decoration.bs().getSounds(abe.getLevel(), abe.getBlockPos(), player);
+        sounds.breakSound().ifPresent(o ->
+                abe.getLevel().playSound(player, abe.getBlockPos(), o, SoundSource.BLOCKS, 1.0F, 1.0F));
     }
 
     //block sounds are data driven now, so the place or break sound might be missing

@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -67,6 +68,21 @@ public class PlaqueBlockEntity extends BlockEntity
         output.store("fish", MaybeStack.CODEC, new MaybeStack(getImmutableItem()));
 
         output.putBoolean("empty", true);
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state)
+    {
+        super.preRemoveSideEffects(pos, state);
+
+        //drop the fish
+        if (!item.isEmpty())
+        {
+            ItemEntity itementity = new ItemEntity(level, pos.getX() + 0.5F, pos.getY() + 1, pos.getZ() + 0.5F, getImmutableItem());
+            itementity.setDefaultPickUpDelay();
+            level.addFreshEntity(itementity);
+            clearContent();
+        }
     }
 
     public void clearContent()

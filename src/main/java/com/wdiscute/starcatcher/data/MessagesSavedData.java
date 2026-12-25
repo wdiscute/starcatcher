@@ -26,9 +26,9 @@ public class MessagesSavedData extends SavedData
 
     private List<Message> messages = new ArrayList<>();
 
-    public MessagesSavedData(List<Message> tournaments)
+    public MessagesSavedData(List<Message> messages)
     {
-        this.messages = tournaments;
+        this.messages = new ArrayList<>(messages);
         setDirty();
     }
 
@@ -41,11 +41,13 @@ public class MessagesSavedData extends SavedData
     public void addMessage(Message message)
     {
         messages.add(message);
+        setDirty();
     }
 
     public void removeMessage(Message message)
     {
         messages.remove(message);
+        setDirty();
     }
 
     public static MessagesSavedData get(ServerLevel level)

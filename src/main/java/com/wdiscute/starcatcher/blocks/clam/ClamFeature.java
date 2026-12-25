@@ -22,8 +22,8 @@ public class ClamFeature implements Feature
 
     private boolean hasWater(WorldGenLevel level, BlockPos origin)
     {
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < 3; j++)
+        for (int i = -1; i < 2; i++)
+            for (int j = -1; j < 2; j++)
                 if (level.getBlockState(origin.offset(i, 0, j)).is(Blocks.WATER))
                     return true;
 
@@ -49,7 +49,12 @@ public class ClamFeature implements Feature
 
             BlockState bs = r.nextBoolean() ? SCBlocks.CLAM.get().defaultBlockState() : SCBlocks.CONCH.get().defaultBlockState();
             bs = bs.setValue(BlockStateProperties.WATERLOGGED, false);
-            bs = switch (r.nextInt(3))
+
+            //1% golden
+            if (r.nextFloat() < 0.01)
+                bs = bs.setValue(ClamBlock.GOLDEN, true);
+
+            bs = switch (r.nextInt(4))
             {
                 case 0 -> bs.setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
                 case 1 -> bs.setValue(HorizontalDirectionalBlock.FACING, Direction.EAST);

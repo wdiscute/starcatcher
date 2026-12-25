@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
+import com.wdiscute.starcatcher.blocks.clam.ConchItem;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatItem;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.guide.FishingGuideItem;
@@ -9,12 +10,15 @@ import com.wdiscute.starcatcher.messageinabottle.letter.BottledLetterItem;
 import com.wdiscute.starcatcher.messageinabottle.letter.LetterItem;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageInABottleItem;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageItem;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.items.*;
 import com.wdiscute.starcatcher.messageinabottle.*;
 import com.wdiscute.utils.item.BasicItem;
 import com.wdiscute.utils.item.FireResistantBasicItem;
 import com.wdiscute.utils.item.SingleStackBasicItem;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Compostable;
@@ -22,8 +26,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.data.loading.DatagenModLoader;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -31,8 +33,7 @@ public interface SCItems
 {
     static void registerExtraItems()
     {
-        if (ModList.get().isLoaded("create") || DatagenModLoader.isRunningDataGen())
-            CreateCompat.register();
+        CreateCompat.register();
     }
 
     DeferredRegister.Items ITEMS = DeferredRegister.createItems(Starcatcher.MOD_ID);
@@ -54,6 +55,7 @@ public interface SCItems
 
     DeferredItem<Item> SETTINGS = ITEMS.registerItem("settings", BasicItem::new);
     DeferredItem<Item> TREASURE = ITEMS.registerItem("treasure", BasicItem::new);
+    DeferredItem<Item> MORA_JAI_BOX = ITEMS.registerItem("mora_jai_box", MoraJaiItem::new);
 
     //tackle box boats
     DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.OAK_BOAT), TackleBoxBoatEntity.Type.OAK));
@@ -112,7 +114,7 @@ public interface SCItems
     DeferredItem<Item> MURKWATER_BAIT = ITEMS.registerItem("murkwater_bait", BasicItem::new);
     DeferredItem<Item> LEGENDARY_BAIT = ITEMS.registerItem("legendary_bait", BasicItem::new);
     DeferredItem<Item> METEOROLOGICAL_BAIT = ITEMS.registerItem("meteorological_bait", BasicItem::new);
-    DeferredItem<Item> TARGETED_BAIT = ITEMS.registerItem("targeted_bait", BasicItem::new);
+    DeferredItem<Item> TARGETED_BAIT = ITEMS.registerItem("targeted_bait", TargetedBaitItem::new);
 
 
     //tackle templates
@@ -157,16 +159,17 @@ public interface SCItems
 
     //secrets
     DeferredItem<Item> LETTER = ITEMS.registerItem("letter", LetterItem::new);
-    DeferredItem<Item> BOTTLED_LETTER = ITEMS.registerItem("bottled_letter", BottledLetterItem::new);
+    DeferredItem<Item> BOTTLED_LETTER = ITEMS.registerItem("bottled_letter", (p) -> new BottledLetterItem(p.dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)));
 
     DeferredItem<Item> MESSAGE_IN_A_BOTTLE = ITEMS.registerItem("message_in_a_bottle", MessageInABottleItem::new);
     DeferredItem<Item> MESSAGE = ITEMS.registerItem("message", MessageItem::new);
 
-    DeferredItem<Item> BROKEN_BOTTLE = ITEMS.registerItem("broken_bottle", BrokenBottleItem::new);
+    DeferredItem<Item> BROKEN_BOTTLE = ITEMS.registerItem("broken_bottle", (p) -> new BrokenBottleItem(p.dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)));
 
 
     DeferredItem<Item> FISH_BONES = ITEMS.registerItem("fish_bones", BasicItem::new);
-    DeferredItem<Item> PEARL = ITEMS.registerItem("pearl", BasicItem::new);
+    DeferredItem<Item> CONCH = ITEMS.registerItem("conch", (p) -> new ConchItem(SCBlocks.CONCH.get(), p));
+    DeferredItem<Item> PEARL = ITEMS.registerItem("pearl", (p) -> new BlockItem(SCBlocks.PEARL_BLOCK.get(), p));
 
     //
     //  ,---. ,--.         ,--.
@@ -352,7 +355,7 @@ public interface SCItems
     //nether
     DeferredItem<Item> EMBERGILL = registerLavaBucketFish("embergill");
     DeferredItem<Item> SCALDING_PIKE = registerLavaBucketFish("scalding_pike");
-    DeferredItem<Item> CINDER_SQUID = registerNonBucketFish("cinder_squid", true);
+    DeferredItem<Item> CINDER_SQUID = registerNonFishFish("cinder_squid", true);
     DeferredItem<Item> LAVA_CRAB = registerNonFishFish("lava_crab", true);
     DeferredItem<Item> MAGMA_FISH = registerLavaBucketFish("magma_fish");
     DeferredItem<Item> GLOWSTONE_SEEKER = registerLavaBucketFish("glowstone_seeker");
@@ -371,14 +374,14 @@ public interface SCItems
     DeferredItem<Item> VOIDBITER = registerBucketFish("voidbiter");
     DeferredItem<Item> PURPLE_CARP = registerBucketFish("purple_carp");
     DeferredItem<Item> VOIDFIN = registerBucketFish("voidfin");
-    DeferredItem<Item> SPACEJELLY = registerNonBucketFish("spacejelly");
+    DeferredItem<Item> SPACEJELLY = registerNonFishFish("spacejelly");
     DeferredItem<Item> CHORUS_MINNOW = registerBucketFish("chorus_minnow");
-    DeferredItem<Item> NEBULA_SQUID = registerNonBucketFish("nebula_squid");
+    DeferredItem<Item> NEBULA_SQUID = registerNonFishFish("nebula_squid");
 
 
     //bucket
-    DeferredItem<Item> STARCAUGHT_BUCKET = ITEMS.registerItem("starcaught_bucket", (p) -> new StarcaughtBucket(p, Fluids.WATER));
-    DeferredItem<Item> STARCAUGHT_LAVA_BUCKET = ITEMS.registerItem("starcaught_lava_bucket", (p) -> new StarcaughtBucket(p.fireResistant(), Fluids.LAVA));
+    DeferredItem<Item> STARCAUGHT_BUCKET = ITEMS.registerItem("starcaught_bucket", (p) -> new StarcaughtBucket(p.dispensed(DispenseBehaviorIds.FILLED_BUCKET), Fluids.WATER));
+    DeferredItem<Item> STARCAUGHT_LAVA_BUCKET = ITEMS.registerItem("starcaught_lava_bucket", (p) -> new StarcaughtBucket(p.fireResistant().dispensed(DispenseBehaviorIds.FILLED_BUCKET), Fluids.LAVA));
 
     DeferredItem<Item> STARCAUGHT_FISH = ITEMS.registerItem("starcaught_fish", (p) -> new Item(p.usingConvertsTo(SCItems.FISH_BONES.get()).food(SCFoodProperties.BASIC_RAW_FISH)));
     DeferredItem<Item> COOKED_STARCAUGHT_FISH = ITEMS.registerItem("cooked_starcaught_fish", (p) -> new Item(p.usingConvertsTo(SCItems.FISH_BONES.get()).food(SCFoodProperties.BASIC_COOKED_FISH)));
@@ -403,7 +406,7 @@ public interface SCItems
 
     static DeferredItem<Item> registerLavaBucketFish(String name)
     {
-        return BUCKETABLE_FISHES_REGISTRY.registerItem(name, (p) -> new FishItem(p.food(SCFoodProperties.BASIC_RAW_FISH).fireResistant()));
+        return BUCKETABLE_FISHES_REGISTRY.registerItem(name, (p) -> new FireResistantFishItem(p.food(SCFoodProperties.BASIC_RAW_FISH)));
     }
 
     static DeferredItem<Item> registerNonBucketFish(String name)
@@ -414,9 +417,9 @@ public interface SCItems
     static DeferredItem<Item> registerNonBucketFish(String name, boolean fireResistant)
     {
         if (fireResistant)
-            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, (p) -> new FishItem(p.food(SCFoodProperties.BASIC_RAW_FISH).fireResistant()));
+            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, (p) -> new FishItem(p.fireResistant()));
         else
-            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, (p) -> new FishItem(p.food(SCFoodProperties.BASIC_RAW_FISH)));
+            return NON_BUCKETABLE_FISH_REGISTRY.registerItem(name, FishItem::new);
     }
 
     static void register(IEventBus modEventBus)

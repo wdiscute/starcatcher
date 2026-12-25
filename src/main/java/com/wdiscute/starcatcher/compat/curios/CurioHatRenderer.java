@@ -7,10 +7,14 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HeadedModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
 
 public class CurioHatRenderer implements ICurioRenderer
 {
@@ -23,14 +27,11 @@ public class CurioHatRenderer implements ICurioRenderer
     {
         ICurioRenderer.super.render(stack, slotContext, poseStack, submitNodeCollector, packedLight, renderState, renderLayerParent, context, yRotation, xRotation);
 
-        LivingEntity entity = slotContext.entity();
         poseStack.pushPose();
 
-        float yOffset = entity.isCrouching() ? 25 : 0F;
-        poseStack.translate(0.0, yOffset, 0.0); //sneak offset is off by like the tiniest bit.
-
-        poseStack.rotate(Axis.YP.rotationDegrees(yRotation));
-        poseStack.rotate(Axis.XP.rotationDegrees(xRotation));
+        //move and rotate with the head
+        if (renderLayerParent.getModel() instanceof HeadedModel headed)
+            headed.translateToHead(poseStack);
 
         poseStack.rotate(Axis.XP.rotationDegrees(180f));
         poseStack.rotate(Axis.YP.rotationDegrees(180f));
@@ -38,10 +39,9 @@ public class CurioHatRenderer implements ICurioRenderer
         poseStack.translate(0.0, 0.25, 0.0);
         poseStack.scale(0.62f, 0.62f, 0.62f);
 
-        //todo 26
-        //Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.HEAD, light,
-        //        OverlayTexture.NO_OVERLAY, poseStack, bufferSource, Minecraft.getInstance().level, 0
-        //);
+        ItemStackRenderState hat = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(hat, stack, ItemDisplayContext.HEAD, slotContext.entity().level(), slotContext.entity(), 0);
+        hat.submit(poseStack, submitNodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
 
         poseStack.popPose();
     }

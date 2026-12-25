@@ -28,7 +28,7 @@ public class SimpleInteraction extends AbstractInteraction
                     getRandomScale(decoration,r)
             );
 
-            AbstractInteraction.playBlockSound(abe.getLevel(), abe.getBlockPos(), block.getBlock().defaultBlockState(), player, true);
+            playPlacedSound(abe, abe.decoration.bs());
 
             return true;
         }

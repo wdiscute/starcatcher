@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.registry.items;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.equipment.Equippable;
@@ -12,6 +13,9 @@ public class HatItem extends BlockItem
     {
         super(block, p
                 .stacksTo(1)
+                //same as leather
+                .enchantable(15)
+                .dispensed(DispenseBehaviorIds.EQUIPMENT)
                 .component(
                         DataComponents.EQUIPPABLE,
                         Equippable

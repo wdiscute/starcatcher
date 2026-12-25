@@ -17,6 +17,8 @@ import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.sellingbin.SCProcessors;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tooltips.SCLegendary;
+import com.wdiscute.starcatcher.tooltips.SCPlayer;
+import com.wdiscute.starcatcher.tooltips.SCShine;
 import com.wdiscute.starcatcher.tooltips.SCTooltipGradient;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -31,7 +33,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 import org.apache.commons.lang3.tuple.Triple;
 import org.slf4j.Logger;
@@ -108,6 +109,7 @@ public class Starcatcher
         SCTackleSkins.register(modEventBus);
         SCProcessors.register(modEventBus);
         SCLootModifiers.register(modEventBus);
+        SCConditions.register(modEventBus);
         SCStats.register(modEventBus);
         SCAttributes.register(modEventBus);
         SCEffects.register(modEventBus);
@@ -122,6 +124,8 @@ public class Starcatcher
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SCConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SYNCED, SCConfig.SPEC_SERVER);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, SCConfig.SPEC_COMMON);
+        Utils.registerConfigScreen(SCColors.CONFIG_ACCENT);
 
         //register mod-specific fishes
         SCItems.registerExtraItems();
@@ -136,14 +140,12 @@ public class Starcatcher
 
             SCClientRegistries.register(modEventBus);
 
-            modContainer.registerExtensionPoint(IConfigScreenFactory.class, SCConfigSectionScreen::create);
-
             //register tooltip tag processors
             Tooltips.registerProcessor("scgolden",
-                    (t, s, e) -> SCTooltipGradient.process(t,
+                    (t, s, e) -> SCShine.shine(SCTooltipGradient.process(t,
                             Triple.of(202, 93, 5),
                             Triple.of(230, 204, 9)
-                    ));
+                    )));
 
             Tooltips.registerProcessor("sclegendary", SCLegendary::process);
 
@@ -179,6 +181,15 @@ public class Starcatcher
                             Triple.of(219, 91, 41),
                             Triple.of(219, 129, 41)
                     ));
+
+            Tooltips.registerProcessor("scolderangler",
+                    (t, s, e) -> SCTooltipGradient.process(t,
+                            Triple.of(0, 200, 150),
+                            Triple.of(20, 175, 225)
+                    ));
+
+            Tooltips.registerProcessor("scshine", SCShine::process);
+            Tooltips.registerProcessor("scplayer", SCPlayer::process);
         }
 
         public static Level getLevel()

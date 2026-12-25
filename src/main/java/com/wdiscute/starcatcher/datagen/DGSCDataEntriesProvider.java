@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.datagen;
 
+import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.sky.StarSky;
 import com.wdiscute.utils.Utils;
@@ -35,5 +36,17 @@ public class DGSCDataEntriesProvider
 
         event.addProvider(output ->
                 new DataEntryProvider.MultiEntry<>(output, SCDataEntries.BONEMEAL_INTERACTION_ENTRY, DGSCBonemealInteractions.entries()));
+
+        event.addProvider(output ->
+                new DataEntryProvider.MultiEntry<>(output, SCDataEntries.MORA_JAI_EASY, DGSCMoraJaiPuzzles.EASY));
+
+        event.addProvider(output ->
+                new DataEntryProvider.MultiEntry<>(output, SCDataEntries.MORA_JAI_MEDIUM, DGSCMoraJaiPuzzles.MEDIUM));
+
+        event.addProvider(output ->
+                new DataEntryProvider.MultiEntry<>(output, SCDataEntries.MORA_JAI_HARD, DGSCMoraJaiPuzzles.HARD));
+
+        event.addProvider(output ->
+                new DataEntryProvider<>(output, SCDataEntries.DEFAULT_TACKLE_SKIN, Starcatcher.BASE));
     }
 }

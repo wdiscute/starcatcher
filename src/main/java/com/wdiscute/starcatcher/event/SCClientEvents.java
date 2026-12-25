@@ -1,6 +1,6 @@
 package com.wdiscute.starcatcher.event;
 
-import com.google.common.reflect.TypeToken;
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.display.DisplayBookModel;
@@ -12,10 +12,11 @@ import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
-import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxTooltipRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
+import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
@@ -25,21 +26,30 @@ import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.locators.FishRadarLayer;
 import com.wdiscute.starcatcher.locators.FishTrackerLayer;
 import com.wdiscute.starcatcher.minigame.KonamiDetector;
+import com.wdiscute.starcatcher.morajai.MoraJaiRenderer;
 import com.wdiscute.starcatcher.registry.items.*;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
+import com.wdiscute.starcatcher.configdisplay.BobberDisplay;
+import com.wdiscute.starcatcher.configdisplay.CaughtFishDisplay;
+import com.wdiscute.starcatcher.configdisplay.DifficultyDisplay;
+import com.wdiscute.starcatcher.configdisplay.GuideDisplay;
+import com.wdiscute.starcatcher.shaders.GoldRenderer;
 import com.wdiscute.starcatcher.sky.StarInfoLayer;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
+import com.wdiscute.utils.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
@@ -48,17 +58,22 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
+
+import java.util.Map;
 
 @EventBusSubscriber(modid = Starcatcher.MOD_ID, value = Dist.CLIENT)
 public class SCClientEvents
@@ -68,8 +83,12 @@ public class SCClientEvents
     {
         if (event.getAction() == 1)
             KonamiDetector.keyPressed(event.getKey());
+    }
 
-        if (SCKeymappings.EXPAND_TOURNAMENT.consumeClick())
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event)
+    {
+        if (SCKeymappings.EXPAND_TOURNAMENT.consumeClick() && TournamentLayer.tournament != null)
             TournamentLayer.expandedType = TournamentLayer.expandedType.next();
 
         if (SCKeymappings.OPEN_GUIDE.consumeClick() && SCConfig.ALLOW_GUIDE_KEYBIND.get())
@@ -78,22 +97,81 @@ public class SCClientEvents
         //open the guide on the star being looked at through the spyglass
         if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
             FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
-
     }
 
-    //@SubscribeEvent
-    //public static void onAssetReload(RegisterClientReloadListenersEvent event)
-    //{
-    //    event.registerReloadListener((ResourceManagerReloadListener) resourceManager ->
-    //    {
-    //        GoldRenderer.INSTANCE.close();
-    //        BakedModelRemapper.REMAPPED_MODELS.clear();
-    //    });
-    //}
+    @SubscribeEvent
+    public static void registerClientCommands(RegisterClientCommandsEvent event)
+    {
+        event.getDispatcher().register(Commands.literal("starcatcher")
+                .then(Commands.literal("config")
+                        //starcatcher config
+                        .executes(c -> openConfigScreen())
+                        //starcatcher config open
+                        .then(Commands.literal("open")
+                                .executes(c -> openConfigScreen())
+                        )
+                )
+        );
+    }
+
+    private static int openConfigScreen()
+    {
+        //opens after the chat closes
+        Minecraft.getInstance().schedule(() -> Minecraft.getInstance().setScreenAndShow(new ConfigScreen(null, Starcatcher.MOD_ID, SCColors.CONFIG_ACCENT)));
+        return 1;
+    }
+
+    @SubscribeEvent
+    public static void onConfigScreenInit(ScreenEvent.Init.Pre event)
+    {
+        if (!(event.getScreen() instanceof ConfigScreen cs)) return;
+        if (!cs.modId.equals(Starcatcher.MOD_ID)) return;
+        if (!cs.groups.isEmpty()) return;
+
+        //ui moving & scale starts collapsed
+        cs.build();
+        for (ConfigScreen.Group group : cs.groups)
+            if (group.name.equals(Component.translatable("starcatcher.configuration.ui_settings")))
+                group.collapsed = true;
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event)
+    {
+        //leaderboard of the world being left
+        FishingGuideScreen.leaderboards = Map.of();
+    }
+
+    //villager sounds are sent by the server, each client can turn them off
+    @SubscribeEvent
+    public static void playSound(PlaySoundEvent event)
+    {
+        if (event.getSound() == null) return;
+
+        Identifier rl = event.getSound().getIdentifier();
+        boolean villagerSound = rl.equals(SCSounds.TACKLE_SKIN_CATCH.get().location()) || rl.equals(SCSounds.TACKLE_SKIN_FAIL.get().location());
+        if (villagerSound && !SCConfig.ENABLE_VILLAGER_SOUNDS.get())
+            event.setSound(null);
+    }
+
+    @SubscribeEvent
+    public static void onAssetReload(AddClientReloadListenersEvent event)
+    {
+        event.addListener(Starcatcher.rl("gold_textures"), (ResourceManagerReloadListener) resourceManager -> GoldRenderer.INSTANCE.close());
+    }
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event)
     {
+        //config screen previews
+        event.enqueueWork(() ->
+        {
+            new GuideDisplay();
+            new CaughtFishDisplay();
+            new BobberDisplay();
+            new DifficultyDisplay();
+        });
+
         if (ModList.get().isLoaded("curios"))
             CuriosEvents.registerRenderers();
 
@@ -112,22 +190,27 @@ public class SCClientEvents
     }
 
     @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterStandalone event)
+    {
+        event.register(MoraJaiRenderer.LID, SimpleUnbakedStandaloneModel.simpleModelWrapper(Starcatcher.rl("block/mora_jai_box_lid")));
+    }
+
+    @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event)
     {
         //tackle skins
         event.registerLayerDefinition(BaseModel.LAYER_LOCATION, BaseModel::createBodyLayer);
-        event.registerLayerDefinition(ClearModel.LAYER_LOCATION, ClearModel::createBodyLayer);
-        event.registerLayerDefinition(ColorfulModel.LAYER_LOCATION, ColorfulModel::createBodyLayer);
         event.registerLayerDefinition(FrogModel.LAYER_LOCATION, FrogModel::createBodyLayer);
         event.registerLayerDefinition(KimbeModel.LAYER_LOCATION, KimbeModel::createBodyLayer);
         event.registerLayerDefinition(KingModel.LAYER_LOCATION, KingModel::createBodyLayer);
-        event.registerLayerDefinition(PearlModel.LAYER_LOCATION, PearlModel::createBodyLayer);
-        event.registerLayerDefinition(ValleyModel.LAYER_LOCATION, ValleyModel::createBodyLayer);
-        event.registerLayerDefinition(SurvivorModel.LAYER_LOCATION, SurvivorModel::createBodyLayer);
         event.registerLayerDefinition(TackleBoxBoatModel.LAYER_LOCATION, TackleBoxBoatModel::createBodyLayer);
 
-        //tackle box
-        //event.registerLayerDefinition(TackleBoxRenderer.LAYER_LOCATION, TackleBoxRenderer::createBodyLayer);
+        //bobbers
+        event.registerLayerDefinition(BobberModel.LAYER_LOCATION, BobberModel::createBodyLayer);
+        event.registerLayerDefinition(LeafBobberModel.LAYER_LOCATION, LeafBobberModel::createBodyLayer);
+
+        //hooks
+        event.registerLayerDefinition(HookModel.LAYER_LOCATION, HookModel::createBodyLayer);
 
         //book model
         event.registerLayerDefinition(DisplayBookModel.LAYER_LOCATION, DisplayBookModel::createBodyLayer);
@@ -292,7 +375,30 @@ public class SCClientEvents
         @Override
         public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack)
         {
+            if (!SCConfig.ENABLE_FISH_HOLDING.get()) return null;
+
             return SCArmPoses.HOLD_ABOVE_HEAD.getValue();
+        }
+    };
+
+    private static final IClientItemExtensions HOLD_ROD = new IClientItemExtensions()
+    {
+        @Override
+        public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack)
+        {
+            if (!SCConfig.ENABLE_ROD_HOLDING.get()) return null;
+
+            ItemStack other = entity.getOffhandItem();
+            if (hand == InteractionHand.OFF_HAND)
+                other = entity.getMainHandItem();
+
+            //only with the other hand empty
+            if (!other.isEmpty()) return null;
+
+            //only when cast
+            if (SCDataAttachments.get(entity, SCDataAttachments.FISHING_BOB).isEmpty()) return null;
+
+            return SCArmPoses.HOLD_ROD.getValue();
         }
     };
 
@@ -313,8 +419,17 @@ public class SCClientEvents
         );
 
         //eel dynamo
-        if (ModList.get().isLoaded("create"))
-            event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
+        event.registerItem(HOLD_ABOVE_HEAD, CreateCompat.EEL_DYNAMO.get());
+
+        //vanilla fish
+        event.registerItem(HOLD_ABOVE_HEAD, Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
+
+        //rods
+        event.registerItem(HOLD_ROD, SCItems.RODS_REGISTRY.getEntries()
+                .stream()
+                .map(DeferredHolder::value)
+                .toArray(Item[]::new)
+        );
     }
 
     @SubscribeEvent

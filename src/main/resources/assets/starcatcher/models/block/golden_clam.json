@@ -1,0 +1,7 @@
+{
+  "parent": "starcatcher:block/clam",
+  "textures": {
+    "0": "starcatcher:block/golden_clam",
+    "particle": "starcatcher:block/golden_clam"
+  }
+}

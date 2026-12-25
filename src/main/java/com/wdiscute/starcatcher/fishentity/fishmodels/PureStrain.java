@@ -7,7 +7,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 
 public class PureStrain extends EntityModel<FishEntityRenderState>
 {
@@ -17,12 +16,6 @@ public class PureStrain extends EntityModel<FishEntityRenderState>
 	public PureStrain(ModelPart root) {
 		super(root);
 	}
-
-	public static Identifier getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

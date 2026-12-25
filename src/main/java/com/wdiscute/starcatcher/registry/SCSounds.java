@@ -2,9 +2,13 @@ package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
@@ -51,6 +55,7 @@ public interface SCSounds
     Supplier<SoundEvent> MINIGAME_LEAF_APPEAR = registerSoundEvent("minigame_leaf_appear");
     Supplier<SoundEvent> MINIGAME_MUSHROOM_HIT = registerSoundEvent("minigame_mushroom_hit");
     Supplier<SoundEvent> MINIGAME_BOUNCE_BACK = registerSoundEvent("minigame_bounce_back");
+    Supplier<SoundEvent> MINIGAME_MISS_FORGIVEN = registerSoundEvent("minigame_miss_forgiven");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN = registerSoundEvent("minigame_handle_burn");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN_SHOOT = registerSoundEvent("minigame_handle_burn_shoot");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN_EXTINGUISH = registerSoundEvent("minigame_handle_burn_extinguish");
@@ -87,7 +92,18 @@ public interface SCSounds
     Supplier<SoundEvent> BOTTLE_SHATTER = registerSoundEvent("bottle_shatter");
     Supplier<SoundEvent> BOTTLE_OPEN = registerSoundEvent("bottle_open");
 
-    private static Supplier<SoundEvent> registerSoundEvent(String name) {
+    //conch horn
+    Supplier<SoundEvent> CONCH_HORN = registerSoundEvent("conch_horn");
+
+    //pearl block
+    DeferredHolder<SoundEvent, SoundEvent> PEARL_BREAK = registerSoundEvent("pearl_break");
+    DeferredHolder<SoundEvent, SoundEvent> PEARL_STEP = registerSoundEvent("pearl_step");
+    DeferredHolder<SoundEvent, SoundEvent> PEARL_PLACE = registerSoundEvent("pearl_place");
+    DeferredHolder<SoundEvent, SoundEvent> PEARL_HIT = registerSoundEvent("pearl_hit");
+    DeferredHolder<SoundEvent, SoundEvent> PEARL_FALL = registerSoundEvent("pearl_fall");
+    ResourceKey<BlockSoundSet> PEARL = ResourceKey.create(Registries.BLOCK_SOUND_SET, Starcatcher.rl("pearl"));
+
+    private static DeferredHolder<SoundEvent, SoundEvent> registerSoundEvent(String name) {
         Identifier id = Starcatcher.rl(name);
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
     }

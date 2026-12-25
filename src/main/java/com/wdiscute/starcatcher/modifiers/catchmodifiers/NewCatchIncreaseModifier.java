@@ -6,8 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -49,12 +50,12 @@ public class NewCatchIncreaseModifier extends AbstractCatchModifier
         // otherwise FPs with high base chances would disproportionally get increased odds
         Set<FishProperties> set = new HashSet<>();
 
-        Map<Identifier, FishCaughtCounter> fishesCaught = fbe.player.getData(SCDataAttachments.FISHING_GUIDE).fishesCaught;
+        Map<Identifier, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(fbe.player);
 
         for (FishProperties fp : available)
         {
             if(set.contains(fp)) continue;
-            Identifier key = fbe.level().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fp);
+            Identifier key = FishApi.getKey(fbe.level(), fp);
 
             if (key == null) continue;
 

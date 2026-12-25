@@ -1,12 +1,10 @@
 package com.wdiscute.starcatcher.blocks.tacklebox;
 
-import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.blocks.TickableBlockEntity;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
-import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -18,7 +16,8 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerLevel;
@@ -31,22 +30,19 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, TackleBoxWorldlyContainerHelper
 {
-    Codec<List<Utils.Duo<Integer, MaybeStack>>> ITEMS_CODEC = Utils.Duo.codec(Codec.INT, MaybeStack.CODEC).listOf();
     public TackleBoxContainer container = new TackleBoxContainer()
     {
         @Override
@@ -130,9 +126,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount == 1)
             {
                 this.level.gameEvent(player.getLivingEntity(), GameEvent.CONTAINER_OPEN, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
+                TackleBoxContainer.playOpenSounds(this.level, Vec3.atCenterOf(this.worldPosition), SoundSource.BLOCKS);
             }
         }
     }
@@ -147,9 +141,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount <= 0)
             {
                 this.level.gameEvent(player.getLivingEntity(), GameEvent.CONTAINER_CLOSE, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, this.level.getRandom().nextFloat() * 0.1F + 0.4F);
+                TackleBoxContainer.playCloseSounds(this.level, Vec3.atCenterOf(this.worldPosition), SoundSource.BLOCKS);
             }
         }
     }
@@ -159,14 +151,11 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         super.applyImplicitComponents(componentInput);
 
-        //apply fishes
-        container.fishes.clear();
-        for (MaybeStack fish : componentInput.getOrDefault(SCDataComponents.TACKLE_BOX_FISHES, List.<MaybeStack>of()))
-            container.fishes.add(fish.toStack());
-
-        //apply items
-        for (Utils.Duo<Integer, MaybeStack> duo : componentInput.getOrDefault(SCDataComponents.TACKLE_BOX_ITEMS, List.<Utils.Duo<Integer, MaybeStack>>of()))
-            container.items.put(duo.first(), duo.second().toStack());
+        //apply fishes and items
+        container.load(
+                componentInput.getOrDefault(SCDataComponents.TACKLE_BOX_FISHES, List.<MaybeStack>of()),
+                componentInput.getOrDefault(SCDataComponents.TACKLE_BOX_ITEMS, List.<Utils.Duo<Integer, MaybeStack>>of())
+        );
 
         //apply name
         this.name = componentInput.get(DataComponents.CUSTOM_NAME);
@@ -178,14 +167,9 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
         super.collectImplicitComponents(components);
         components.set(DataComponents.CUSTOM_NAME, this.name);
 
-        //store fishes
-        components.set(SCDataComponents.TACKLE_BOX_FISHES, container.fishes.stream().map(MaybeStack::new).toList());
-
-        //store items
-        List<Utils.Duo<Integer, MaybeStack>> list = new ArrayList<>();
-        for (Map.Entry<Integer, ItemStack> entry : container.items.entrySet())
-            list.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
-        components.set(SCDataComponents.TACKLE_BOX_ITEMS, list);
+        //store fishes and items
+        components.set(SCDataComponents.TACKLE_BOX_FISHES, container.getFishesList());
+        components.set(SCDataComponents.TACKLE_BOX_ITEMS, container.getItemsList());
     }
 
     @Override
@@ -199,13 +183,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
         else
             this.name = null;
 
-        //load normal slots
-        for (Utils.Duo<Integer, MaybeStack> duo : input.read("Items", ITEMS_CODEC).orElse(List.of()))
-            container.items.put(duo.first(), duo.second().toStack());
-
-        container.fishes.clear();
-        for (MaybeStack fish : input.read("Fishes", MaybeStack.CODEC.listOf()).orElse(List.of()))
-            container.fishes.add(fish.toStack());
+        container.loadFromTag(input);
     }
 
     @Override
@@ -213,14 +191,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         super.saveAdditional(output);
 
-        //store fishes
-        output.store("Fishes", MaybeStack.CODEC.listOf(), container.fishes.stream().map(MaybeStack::new).toList());
-
-        //store items
-        List<Utils.Duo<Integer, MaybeStack>> list = new ArrayList<>();
-        for (Map.Entry<Integer, ItemStack> entry : container.items.entrySet())
-            list.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
-        output.store("Items", ITEMS_CODEC, list);
+        container.saveToTag(output);
 
         if (name != null)
             output.store("CustomName", ComponentSerialization.CODEC, name);
@@ -256,9 +227,16 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     public @org.jetbrains.annotations.Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player)
     {
         if (!player.isSpectator())
-            return new TackleBoxMenu(containerId, playerInventory, container);
+            return new TackleBoxMenu(containerId, playerInventory, container, color);
         else
             return null;
+    }
+
+    //sends the box color to the client menu
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer)
+    {
+        buffer.writeNullable(color, FriendlyByteBuf::writeEnum);
     }
 
     @Override

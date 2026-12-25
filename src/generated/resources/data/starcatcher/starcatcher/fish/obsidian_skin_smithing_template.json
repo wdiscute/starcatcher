@@ -3,7 +3,14 @@
   "catch_info": {
     "type": "extra",
     "item": {
-      "identifier": "starcatcher:obsidian_skin_smithing_template"
+      "data_components_patch": {
+        "starcatcher:mora_jai_treasure": [
+          {
+            "identifier": "starcatcher:obsidian_skin_smithing_template"
+          }
+        ]
+      },
+      "identifier": "starcatcher:mora_jai_box"
     }
   },
   "difficulty": {
@@ -90,8 +97,7 @@
     "average_size_cm": 41.0,
     "average_weight_grams": 2001.0,
     "deviation_size_cm": 21.0,
-    "deviation_weight_grams": 701.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 701.0
   },
   "skips_minigame": false,
   "textures": {

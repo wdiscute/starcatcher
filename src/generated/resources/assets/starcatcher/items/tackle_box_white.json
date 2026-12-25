@@ -1,6 +1,22 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "starcatcher:block/tackle_box_white"
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "starcatcher:item/tackle_box_white_held"
+        },
+        "when": [
+          "thirdperson_righthand",
+          "thirdperson_lefthand"
+        ]
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "starcatcher:block/tackle_box_white"
+    },
+    "property": "minecraft:display_context"
   }
 }

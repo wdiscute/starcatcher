@@ -16,6 +16,8 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,10 +25,12 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,13 +49,12 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
 
     public static Item getBucketForStack(ItemStack stack)
     {
-        return getBucketForStack(stack.getItem());
+        return stack.has(DataComponents.DAMAGE_RESISTANT) ? SCItems.STARCAUGHT_LAVA_BUCKET.get() : SCItems.STARCAUGHT_BUCKET.get();
     }
 
     public static Item getBucketForStack(Item item)
     {
-        return item instanceof BucketItem bucketItem && bucketItem.getContent().equals(Fluids.LAVA)
-                ? SCItems.STARCAUGHT_LAVA_BUCKET.get() : SCItems.STARCAUGHT_BUCKET.get();
+        return item instanceof FireResistantFishItem ? SCItems.STARCAUGHT_LAVA_BUCKET.get() : SCItems.STARCAUGHT_BUCKET.get();
     }
 
     @Override
@@ -67,10 +70,22 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
     private void spawn(ServerLevel serverLevel, ItemStack bucketedMobStack, BlockPos pos)
     {
         FishEntity fishEntity = this.entity.spawn(serverLevel, bucketedMobStack, null, pos, EntitySpawnReason.BUCKET, true, false);
+        if (fishEntity == null) return;
+
         if (SCDataComponents.has(bucketedMobStack, SCDataComponents.BUCKETED_FISH))
             fishEntity.setFish(getFish(bucketedMobStack));
         else
             fishEntity.setFish(SCItems.CERBERAY.toStack());
+
+        //health and such
+        fishEntity.loadFromBucketTag(bucketedMobStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag());
+        fishEntity.setFromBucket(true);
+    }
+
+    @Override
+    protected void playEmptySound(@Nullable LivingEntity player, LevelAccessor level, BlockPos pos)
+    {
+        level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     private static ItemStack getFish(ItemStack bucket)
@@ -105,7 +120,7 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
             if (sw != null)
             {
                 Rarity rarity = sw.golden() ? Rarity.GOLDEN : sw.rarity();
-                return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", rarity.wrapWithRarityMarkdown(baseName.getString()));
+                return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", Component.literal(rarity.wrapWithRarityMarkdownAsString(baseName.getString())));
             }
             else
                 return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", baseName.getString());

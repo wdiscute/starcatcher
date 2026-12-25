@@ -1,0 +1,7 @@
+{
+  "break_sound": "starcatcher:pearl_break",
+  "fall_sound": "starcatcher:pearl_fall",
+  "hit_sound": "starcatcher:pearl_hit",
+  "place_sound": "starcatcher:pearl_place",
+  "step_sound": "starcatcher:pearl_step"
+}

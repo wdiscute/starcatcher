@@ -5,12 +5,14 @@ import com.mojang.serialization.*;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.*;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.*;
-import com.wdiscute.utils.MaybeStack;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -63,6 +65,11 @@ public interface Modifier
         stack.set(SCDataComponents.MODIFIERS, modifiers);
     }
 
+    static Tag encode(Modifier modifier)
+    {
+        return CODEC.encodeStart(NbtOps.INSTANCE, modifier).result().orElse(null);
+    }
+
     List<Component> getDescription(boolean shift);
 
     Identifier getIdentifier();
@@ -75,16 +82,21 @@ public interface Modifier
     }
 
     Codec<Modifier> CODEC = Identifier.CODEC
-            .dispatch(
-                    Modifier::getIdentifier,
+            .partialDispatch(
+                    "type",
+                    o -> DataResult.success(o.getIdentifier()),
                     rl ->
                     {
                         if (MODIFIERS.containsKey(rl))
-                            return MODIFIERS.get(rl);
+                            return DataResult.success(MODIFIERS.get(rl));
 
-                        throw new IllegalStateException("Modifier [" + rl + "] not found. Double check your spelling.");
+                        return DataResult.error(() -> "Modifier [" + rl + "] not found. Double check your spelling.");
                     }
             );
+
+    //skips modifiers that can't be read, used for modifiers saved on items and players
+    Codec<List<Modifier>> LENIENT_LIST_CODEC = CODEC.listOf().promotePartial(
+            o -> LogUtils.getLogger().warn("Starcatcher skipped a saved modifier: {}", o));
 
     static List<AbstractCatchModifier> getCatchModifiers(Player player)
     {
@@ -101,18 +113,14 @@ public interface Modifier
         List<Modifier> modifiers = new ArrayList<>();
 
         //rod
-        ItemStack main = player.getMainHandItem();
-        ItemStack off = player.getOffhandItem();
-
-        if (main.is(SCTags.RODS))
-            modifiers.addAll(getModifiers(main));
-        else if (player.getOffhandItem().is(SCTags.RODS))
-            modifiers.addAll(getModifiers(off));
+        ItemStack rod = FishApi.getHeldRod(player);
+        if (!rod.isEmpty())
+            modifiers.addAll(getModifiers(rod));
 
         //armor
         modifiers.addAll(getModifiers(player.getItemBySlot(EquipmentSlot.FEET)));
         modifiers.addAll(getModifiers(player.getItemBySlot(EquipmentSlot.LEGS)));
-        modifiers.addAll(getModifiers(player.getItemBySlot(EquipmentSlot.BODY)));
+        modifiers.addAll(getModifiers(player.getItemBySlot(EquipmentSlot.CHEST)));
         modifiers.addAll(getModifiers(player.getItemBySlot(EquipmentSlot.HEAD)));
 
         //curios
@@ -165,9 +173,9 @@ public interface Modifier
         if (!itemStack.is(SCTags.RODS)) return modifiers;
 
         //if rod, add hook bobber and bait slot modifiers too
-        var hook = SCDataComponents.getOrDefault(itemStack, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
-        var bait = SCDataComponents.getOrDefault(itemStack, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-        var bobber = SCDataComponents.getOrDefault(itemStack, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
+        var hook = FishApi.getHook(itemStack);
+        var bait = FishApi.getBait(itemStack);
+        var bobber = FishApi.getBobber(itemStack);
 
         modifiers.addAll(getModifiers(hook));
         modifiers.addAll(getModifiers(bait));
@@ -186,7 +194,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("little_joys"), LittleJoysModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("ftb_teams_share"), FTBTeamsShareModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("fish_of_the_day"), FishOfTheDayModifier.CODEC);
-        //Modifier.MODIFIERS.put(Starcatcher.rl("luck_attribute"), LuckAttributeModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("luck_attribute"), LuckAttributeModifier.CODEC);
 
         //others
         Modifier.MODIFIERS.put(Starcatcher.rl("increase_chance"), IncreaseChanceModifier.CODEC);
@@ -208,13 +216,21 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("extra_golden_chance"), ExtraGoldenChanceModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("cancel_golden"), CancelGoldenModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("hide_catch"), HideCatchModifier.CODEC);
-        //Modifier.MODIFIERS.put(Starcatcher.rl("anglers_hat"), AnglersHatModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("award_treasure_on_perfect_catch"), AwardTreasureOnPerfectCatch.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("no_gravity"), NoGravityModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("boost_throw_speed"), BoostThrowSpeedModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("force_select_fish_from_entry"), ForceSelectFishFromEntryModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("force_select_fish"), ForceSelectFishModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("roll_percentile"), RollPercentileModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("faster_lure_on_perfect_streak"), FasterLureOnPerfectStreakModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("bigger_fish_on_hits"), BiggerFishOnHitsModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("treasure_on_distance"), TreasureOnDistanceModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("storm_chaser"), StormChaserModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("familiar_fish"), FamiliarFishModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("one_that_got_away"), OneThatGotAwayModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("extra_catch_on_perfect_streak"), ExtraCatchOnPerfectStreakModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("fishing_frenzy"), FishingFrenzyModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("mora_jai_treasure"), MoraJaiTreasureModifier.CODEC);
     }
 
     static void registerMinigame()
@@ -236,6 +252,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("spawn_sweetspots"), SpawnSweetSpotsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("add_leaves_spots"), AddLeavesSweetspotsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("bounce_back"), BounceBackModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("rebound"), ReboundModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("never_lose"), NeverLoseModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("prevent_frozen"), PreventFrozenModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("deep_dark"), DeepDarkModifier.CODEC);
@@ -250,5 +267,18 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("disable_miss_sounds"), DisableMissSoundsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("disable_hit_sounds"), DisableHitSoundsModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("flip_sweetspots_on_miss"), FlipSweetSpotsOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("move_sweetspots_on_miss"), MoveSweetSpotsOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("freeze_fish_on_miss"), FreezeFishOnMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("forgive_first_miss"), ForgiveFirstMissModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("combo"), ComboModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("hot_spot"), HotSpotModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("last_stand"), LastStandModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("extra_starting_progress"), ExtraStartingProgressModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("falling_cherry_leaves"), FallingCherryLeavesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("falling_spores"), FallingSporesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("falling_snow"), FallingSnowModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("fireflies"), FirefliesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("mycelium_particles"), MyceliumParticlesModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("split_sweetspots"), SplitSweetSpotsModifier.CODEC);
     }
 }
