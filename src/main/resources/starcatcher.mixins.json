@@ -15,6 +15,7 @@
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",
     "ItemRendererMixin",
-    "PlayerRendererMixin"
+    "PlayerRendererMixin",
+    "ScreenMixin"
   ]
 }

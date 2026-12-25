@@ -35,6 +35,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.PacketDistributor;
 import net.nikdo53.neobackports.io.networking.PacketDistributorNeo;
+import net.nikdo53.neobackports.screen.BlurScreenBackports;
 import org.joml.Quaternionf;
 import org.joml.Vector2d;
 
@@ -238,7 +239,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     public void render(GuiGraphics g, int mouseX, int mouseY, float donotuse)
     {
         if (renderBlur)
-            super.renderBackground(g);
+            BlurScreenBackports.renderBlurOrPanorama(g, width, height);
         super.render(g, mouseX, mouseY, donotuse);
 
         //progress between the last tick and the next, 0 to 1
