@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -41,7 +42,7 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
 
     public StandBlock()
     {
-        super(Properties.of().noOcclusion().destroyTime(2));
+        super(Properties.of().noOcclusion().strength(2).sound(SoundType.WOOD));
         registerDefaultState(defaultBlockState().setValue(PART, StandPart.BOTTOM_LEFT));
     }
 
@@ -87,17 +88,16 @@ public class StandBlock extends AbstractMultiBlock implements IPreviewableMultib
             //initial tournament setup, makes new one if empty
             sbe.makeOrGetTournament(player);
 
-            if(sbe.tournament.status.equals(Tournament.Status.FINISHED))
+            if (sbe.tournament.status.isDone())
             {
-                sbe.tournament = null;
-                sbe.setUuid(UUID.randomUUID());
+                sbe.clearTournament();
                 sbe.makeOrGetTournament(player);
             }
 
-            if (sbe.tournament.owner == null)
-            {
-                sbe.tournament.owner = player.getUUID();
-            }
+            //the last organizer gave it up, whoever opens it takes over
+            if (!sbe.tournament.hasOwner() && sbe.tournament.status == Tournament.Status.PREPARING)
+                sbe.tournament.setOwner(player);
+
             sbe.sync();
 
             player.openMenu(new SimpleMenuProvider(sbe, Component.empty()), center);

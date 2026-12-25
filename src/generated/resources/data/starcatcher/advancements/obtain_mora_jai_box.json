@@ -1,0 +1,38 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "mora_jai_box": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starcatcher:mora_jai_box"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.starcatcher.obtain_mora_jai_box.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "starcatcher:mora_jai_box"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.starcatcher.obtain_mora_jai_box.title"
+    }
+  },
+  "requirements": [
+    [
+      "mora_jai_box"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

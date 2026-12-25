@@ -30,6 +30,14 @@ public class DGSCEntityTypeTagsProvider extends EntityTypeTagsProvider
         this.tag(create(Utils.rl("streamsreflowing", "ignores_current")))
                 .add(SCEntities.FISHING_BOB.get())
         ;
+
+        //bobber and star sky
+        this.tag(create(Utils.rl("forge", "capturing_not_supported")))
+                .add(SCEntities.FISHING_BOB.get())
+                .add(SCEntities.STAR_SKY.get());
+        this.tag(create(Utils.rl("forge", "teleporting_not_supported")))
+                .add(SCEntities.FISHING_BOB.get())
+                .add(SCEntities.STAR_SKY.get());
     }
 
     private static TagKey<EntityType<?>> create(ResourceLocation rl)

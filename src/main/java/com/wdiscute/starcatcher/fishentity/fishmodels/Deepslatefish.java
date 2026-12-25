@@ -4,29 +4,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.utils.Utils;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
-public class Deepslatefish<T extends Entity> extends EntityModel<T>
+public class Deepslatefish<T extends Entity> extends SwimmingFishModel<T>
 {
 	private static final String NAME = "deepslatefish";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-	private final ModelPart fish;
 
 	public Deepslatefish(ModelPart root) {
 		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin3");
 	}
-
-	public static ResourceLocation getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();
@@ -64,14 +56,10 @@ public class Deepslatefish<T extends Entity> extends EntityModel<T>
 	{
 		fish.render(poseStack, vertexConsumer, i, i1, i2);
 	}
+
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha)
 	{
 		renderToBuffer(poseStack, buffer, packedLight, packedOverlay, Utils.toColorF(red, green, blue, alpha));
-	}
-	@Override
-	public void setupAnim(T fishEntity, float v, float v1, float v2, float v3, float v4)
-	{
-
 	}
 }

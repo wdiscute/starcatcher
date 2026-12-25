@@ -1,9 +1,9 @@
 package com.wdiscute.starcatcher.registry;
 
-import com.wdiscute.sellingbin.registry.SBBlocks;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.mcexpanded.fancytabsections.FancyTabSections;
@@ -35,6 +35,7 @@ public interface SCCreativeModeTabs
                         .setTextOutline(SCColors.BLACK)
                         .setTitle(Component.empty())
                         .setCollapsible(false)
+                        .setShowInIndex(false)
                         .add(SCItems.ROD)
                         //.add(() ->
                         //{
@@ -59,8 +60,10 @@ public interface SCCreativeModeTabs
                         .add(SCBlocks.DISPLAY)
                         .add(SCBlocks.TACKLE_BOX_CYAN)
                         .add(SCBlocks.AQUARIUM)
+                        .add(SCBlocks.FISH_CRATE)
                         .add(SCBlocks.OAK_FISH_PLAQUE)
                         .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR)
+                        .add(SCItems.MORA_JAI_BOX)
                         .add(SCItems.FISH_RADAR)
         );
 
@@ -152,9 +155,9 @@ public interface SCCreativeModeTabs
         FancyTabSections.addSection(Starcatcher.rl("starcatcher"),
                 new SectionColored(Starcatcher.rl("fish"))
                         .setBannerColor(SCColors.BANNER_COLOR)
-                        .add((d) -> SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().map(o -> o.getDelegate().value().getDefaultInstance()).toList())
-                        .add((d) -> SCItems.NON_BUCKETABLE_FISH_REGISTRY.getEntries().stream().map(o -> o.getDelegate().value().getDefaultInstance()).toList())
-                        .add((d) -> SCItems.NON_FISH_FISH_REGISTRY.getEntries().stream().map(o -> o.getDelegate().value().getDefaultInstance()).toList())
+                        .add((registryAccess) -> SCItems.BUCKETABLE_FISHES_REGISTRY.getEntries().stream().map(o -> o.get().getDefaultInstance()).filter(o -> !CreateCompat.isDisabled(o.getItem(), registryAccess)).toList())
+                        .add((registryAccess) -> SCItems.NON_BUCKETABLE_FISH_REGISTRY.getEntries().stream().map(o -> o.get().getDefaultInstance()).filter(o -> !CreateCompat.isDisabled(o.getItem(), registryAccess)).toList())
+                        .add((registryAccess) -> SCItems.NON_FISH_FISH_REGISTRY.getEntries().stream().map(o -> o.get().getDefaultInstance()).toList())
                         .add(SCItems.LAVA_CRAB_CLAW)
                         .add(SCBlocks.CLAM)
                         .add(SCBlocks.CONCH)
@@ -167,7 +170,6 @@ public interface SCCreativeModeTabs
                         .add(SCItems.BOOT)
                         .add(SCItems.MOSSY_BOOT)
                         .add(SCItems.DRIED_SEAWEED)
-                        .add(SCItems.LAVA_CRAB_CLAW)
                         .add(SCItems.OCULI)
 
                         .add(SCItems.FISH_BONES)

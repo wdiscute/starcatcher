@@ -1,3 +1,21 @@
 {
-  "parent": "starcatcher:block/tackle_box_lime"
+  "parent": "starcatcher:block/tackle_box_lime",
+  "base": {
+    "parent": "starcatcher:block/tackle_box_lime"
+  },
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "thirdperson_lefthand": {
+      "parent": "starcatcher:block/tackle_box_held",
+      "textures": {
+        "0": "starcatcher:block/tackle_box/tackle_box_lime"
+      }
+    },
+    "thirdperson_righthand": {
+      "parent": "starcatcher:block/tackle_box_held",
+      "textures": {
+        "0": "starcatcher:block/tackle_box/tackle_box_lime"
+      }
+    }
+  }
 }

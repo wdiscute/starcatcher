@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": {
+    "type": "forge:any"
+  },
+  "spawners": {
+    "type": "starcatcher:fish",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

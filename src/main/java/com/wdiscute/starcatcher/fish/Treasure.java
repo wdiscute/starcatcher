@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.registries.Registries;
@@ -38,6 +39,12 @@ public record Treasure
 {
     public static final Treasure EMPTY = new Treasure(List.of(), List.of(), List.of());
     public static final Treasure VANILLA_FISHING_LOOT_TABLE = Treasure.lootTable(List.of(BuiltInLootTables.FISHING_TREASURE), Items.FISHING_ROD);
+    public static final Treasure BASE_TREASURE =
+            new Treasure(
+                    List.of(new WeightedLootTable(BuiltInLootTables.FISHING_TREASURE, 95)),
+                    List.of(new WeightedStack(new MaybeStack(SCItems.MORA_JAI_BOX.asItem()), 5)),
+                    List.of(Ingredient.of(Items.FISHING_ROD))
+            );
     public static final Treasure EXAMPLE_TREASURE =
             new Treasure(
                     List.of(
@@ -53,15 +60,15 @@ public record Treasure
                     ));
 
 
-    public static final Treasure AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure KIMBE_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.KIMBE_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure COLORFUL_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.COLORFUL_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure CLEAR_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.CLEAR_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure KING_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.KING_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure ICEBORN_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure SKY_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.SKY_SKIN_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure SHARK_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE.value().getDefaultInstance());
-    public static final Treasure LUSH_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE.value().getDefaultInstance());
+    public static final Treasure AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.AZURE_CRYSTAL_SKIN_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure KIMBE_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.KIMBE_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure COLORFUL_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.COLORFUL_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure CLEAR_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.CLEAR_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure KING_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.KING_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure ICEBORN_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure SKY_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.SKY_SKIN_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure SHARK_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.SHARKTOOTH_SKIN_SMITHING_TEMPLATE.toStack()));
+    public static final Treasure LUSH_SKIN_SMITHING_TEMPLATE = Treasure.specificItem(MoraJaiItem.withTreasure(SCItems.LUSH_GLOWBERRY_SKIN_SMITHING_TEMPLATE.toStack()));
 
     public static final Codec<Treasure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             WeightedLootTable.CODEC.listOf().optionalFieldOf("loot_tables", List.of()).forGetter(Treasure::lootTables),

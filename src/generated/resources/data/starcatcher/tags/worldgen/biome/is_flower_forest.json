@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "minecraft:flower_forest",
+      "required": false
+    },
+    {
+      "id": "#forge:is_flower_forest",
+      "required": false
+    }
+  ]
+}

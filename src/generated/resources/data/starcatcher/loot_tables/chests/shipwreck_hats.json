@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "chance": 0.5,
+          "condition": "minecraft:random_chance"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "expand": true,
+          "name": "starcatcher:hats"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "starcatcher:chests/shipwreck_hats"
+}

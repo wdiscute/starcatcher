@@ -112,6 +112,12 @@ public abstract class AbstractFishRestriction implements Comparable<AbstractFish
         return List.of();
     }
 
+    //shows the [!] in the guide, override with a cheap check if getBlacklist is slow
+    public boolean hasBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return !getBlacklist(level, fp, player, context).isEmpty();
+    }
+
     public void render(GuiGraphics guiGraphics, int topLeftX, int topLeftY, int mouseX, int mouseY, Context context)
     {
     }

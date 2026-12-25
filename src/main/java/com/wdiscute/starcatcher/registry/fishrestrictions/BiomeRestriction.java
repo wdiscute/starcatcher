@@ -18,14 +18,12 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.nikdo53.neobackports.registry.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
@@ -84,17 +82,38 @@ public class BiomeRestriction extends AbstractFishRestriction
             new BlockPos(0, 0, -5)
     };
 
+    //biomes around the last checked position
+    private record NearbyBiomes(boolean isClientSide, ResourceKey<Level> dimension, long gameTime, BlockPos bp, List<Holder<Biome>> biomes)
+    {
+    }
+
+    private static NearbyBiomes nearbyBiomes = null;
+
+    static List<Holder<Biome>> getNearbyBiomes(Level level, BlockPos bp)
+    {
+        NearbyBiomes last = nearbyBiomes;
+
+        //same position on the same tick
+        if (last != null && last.isClientSide == level.isClientSide && last.gameTime == level.getGameTime()
+            && last.bp.equals(bp) && last.dimension.equals(level.dimension()))
+            return last.biomes;
+
+        List<Holder<Biome>> list = new ArrayList<>();
+        for (BlockPos offset : BPS)
+            list.add(level.getBiome(bp.offset(offset)));
+
+        nearbyBiomes = new NearbyBiomes(level.isClientSide, level.dimension(), level.getGameTime(), bp, list);
+        return list;
+    }
+
     @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
         Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
 
         //check biomes around the bobber
-        for (int i = 0; i < 4; i++)
+        for (Holder<Biome> biome : getNearbyBiomes(level, entity.blockPosition()))
         {
-            BlockPos offset = BPS[i];
-            Holder<Biome> biome = level.getBiome(entity.blockPosition().offset(offset.getX(), offset.getY(), offset.getZ()));
-
             //if biomes contains biome and blacklist doesn't contain biome
             if ((biomes.isEmpty() || biomes.stream().anyMatch(o -> o.matches(biome, registry)))
                 && blacklist.stream().noneMatch(o -> o.matches(biome, registry)))
@@ -143,6 +162,12 @@ public class BiomeRestriction extends AbstractFishRestriction
     {
         if (!this.hover.isEmpty()) return List.of(Tooltips.resolveTagsToComponentFromTranslationKey(this.hover));
 
+        return getBiomesHover(level, biomes);
+    }
+
+    //list of tags and list of biomes, including the ones from the tags
+    static List<Component> getBiomesHover(Level level, List<EntryOrTag<Biome>> entries)
+    {
         List<Component> list = new ArrayList<>();
 
         List<Component> tags = new ArrayList<>();
@@ -151,7 +176,7 @@ public class BiomeRestriction extends AbstractFishRestriction
         tags.add(Tooltips.resolveTagsToComponentFromTranslationKey("gui.guide.biome_tags").withStyle(ChatFormatting.BOLD));
         biomes.add(Tooltips.resolveTagsToComponentFromTranslationKey("gui.guide.biome").withStyle(ChatFormatting.BOLD));
 
-        for (EntryOrTag<Biome> eot : this.biomes)
+        for (EntryOrTag<Biome> eot : entries)
         {
             if (eot instanceof EntryOrTag.Tag<Biome> tag)
             {
@@ -182,6 +207,12 @@ public class BiomeRestriction extends AbstractFishRestriction
         }
 
         return list;
+    }
+
+    @Override
+    public boolean hasBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return !blacklist.isEmpty();
     }
 
     @Override
@@ -253,134 +284,134 @@ public class BiomeRestriction extends AbstractFishRestriction
     }
 
     public static final BiomeRestriction LAKES = empty()
-            .blacklistedTag(SCTags.IS_OCEAN)
-            .blacklistedTag(SCTags.IS_RIVER)
-            .blacklistedTag(SCTags.IS_MUSHROOM_FIELDS)
-            .blacklistedTag(SCTags.IS_COLD_LAKE)
-            .blacklistedTag(SCTags.IS_WARM_LAKE)
-            .blacklistedTag(SCTags.IS_CHERRY_GROVE)
+            .blacklistedTag(SCTags.Biomes.IS_OCEAN)
+            .blacklistedTag(SCTags.Biomes.IS_RIVER)
+            .blacklistedTag(SCTags.Biomes.IS_MUSHROOM_FIELDS)
+            .blacklistedTag(SCTags.Biomes.IS_COLD_LAKE)
+            .blacklistedTag(SCTags.Biomes.IS_WARM_LAKE)
+            .blacklistedTag(SCTags.Biomes.IS_CHERRY_GROVE)
             .hover("gui.guide.lakes.hover")
             .translation("gui.guide.lakes");
 
     public static final BiomeRestriction WARM_LAKES = empty()
-            .tag(SCTags.IS_WARM_LAKE);
+            .tag(SCTags.Biomes.IS_WARM_LAKE);
 
     public static final BiomeRestriction COLD_LAKES = empty()
-            .tag(SCTags.IS_COLD_LAKE);
+            .tag(SCTags.Biomes.IS_COLD_LAKE);
 
     public static final BiomeRestriction ICE_SPIKES = empty()
-            .biome(Biomes.ICE_SPIKES.location());
+            .tag(SCTags.Biomes.IS_ICE_SPIKES);
 
     public static final BiomeRestriction FLOWER_FOREST = empty()
-            .biome(Biomes.FLOWER_FOREST.location());
+            .tag(SCTags.Biomes.IS_FLOWER_FOREST);
 
     public static final BiomeRestriction SUNFLOWER_PLAINS = empty()
-            .biome(Biomes.SUNFLOWER_PLAINS.location());
+            .tag(SCTags.Biomes.IS_SUNFLOWER_PLAINS);
 
     public static final BiomeRestriction SWAMP_ONLY = empty()
-            .biome(Biomes.SWAMP.location());
+            .tag(SCTags.Biomes.IS_NORMAL_SWAMP);
 
     public static final BiomeRestriction BAMBOO_JUNGLE = empty()
-                .biome(Biomes.BAMBOO_JUNGLE.location());
+                .tag(SCTags.Biomes.IS_BAMBOO_JUNGLE);
 
     public static final BiomeRestriction LUSH_CAVES = empty()
-                .biome(Biomes.LUSH_CAVES.location());
+                .tag(SCTags.Biomes.IS_LUSH_CAVES);
 
     public static final BiomeRestriction UNDERGROUND = empty()
-                .blacklisted(Biomes.DRIPSTONE_CAVES.location())
-                .blacklisted(Biomes.LUSH_CAVES.location())
-                .blacklisted(Biomes.DEEP_DARK.location())
+                .blacklistedTag(SCTags.Biomes.IS_DRIPSTONE_CAVES)
+                .blacklistedTag(SCTags.Biomes.IS_LUSH_CAVES)
+                .blacklistedTag(SCTags.Biomes.IS_DEEP_DARK)
                 .translation("gui.guide.caves")
                 ;
 
     public static final BiomeRestriction DRIPSTONE_CAVES = empty()
-                .biome(Biomes.DRIPSTONE_CAVES.location());
+                .tag(SCTags.Biomes.IS_DRIPSTONE_CAVES);
 
     public static final BiomeRestriction DEEP_DARK = empty()
-                .biome(Biomes.DEEP_DARK.location());
+                .tag(SCTags.Biomes.IS_DEEP_DARK);
 
     public static final BiomeRestriction FROZEN_OCEAN = empty()
-                .tag(SCTags.IS_FROZEN_OCEAN);
+                .tag(SCTags.Biomes.IS_FROZEN_OCEAN);
 
     public static final BiomeRestriction ALL_OCEANS = empty()
-                .tag(SCTags.IS_OCEAN);
+                .tag(SCTags.Biomes.IS_OCEAN);
 
     public static final BiomeRestriction NORMAL_OCEANS = empty()
-                .tag(SCTags.IS_NORMAL_OCEAN);
+                .tag(SCTags.Biomes.IS_NORMAL_OCEAN);
 
     public static final BiomeRestriction LUKEWARM_OCEAN = empty()
-                .tag(SCTags.IS_LUKEWARM_OCEAN);
+                .tag(SCTags.Biomes.IS_LUKEWARM_OCEAN);
 
     public static final BiomeRestriction COLD_AND_LUKEWARM_OCEAN = empty()
-                .tag(SCTags.IS_LUKEWARM_OCEAN)
-                .tag(SCTags.IS_FROZEN_OCEAN);
+                .tag(SCTags.Biomes.IS_LUKEWARM_OCEAN)
+                .tag(SCTags.Biomes.IS_FROZEN_OCEAN);
 
     public static final BiomeRestriction WARM_OCEANS = empty()
-                .tag(SCTags.IS_WARM_OCEAN);
+                .tag(SCTags.Biomes.IS_WARM_OCEAN);
 
     public static final BiomeRestriction DEEP_OCEANS = empty()
-                .tag(SCTags.IS_DEEP_OCEAN);
+                .tag(SCTags.Biomes.IS_DEEP_OCEAN);
 
     public static final BiomeRestriction COLD_RIVERS = empty()
-                .tag(SCTags.IS_COLD_RIVER);
+                .tag(SCTags.Biomes.IS_COLD_RIVER);
 
     public static final BiomeRestriction RIVERS = empty()
-                .tag(SCTags.IS_RIVER)
-                .blacklistedTag(SCTags.IS_COLD_RIVER);
+                .tag(SCTags.Biomes.IS_RIVER)
+                .blacklistedTag(SCTags.Biomes.IS_COLD_RIVER);
 
     public static final BiomeRestriction SAVANNAS = empty()
-                .tag(BiomeTags.IS_SAVANNA.location());
+                .tag(SCTags.Biomes.IS_SAVANNA);
 
     public static final BiomeRestriction BEACHES = empty()
-                .tag(SCTags.IS_BEACH);
+                .tag(SCTags.Biomes.IS_BEACH);
 
     public static final BiomeRestriction MUSHROOM_FIELDS = empty()
-                .tag(SCTags.IS_MUSHROOM_FIELDS);
+                .tag(SCTags.Biomes.IS_MUSHROOM_FIELDS);
 
     public static final BiomeRestriction JUNGLES = empty()
-                .tag(BiomeTags.IS_JUNGLE.location());
+                .tag(SCTags.Biomes.IS_JUNGLE);
 
     public static final BiomeRestriction TAIGAS = empty()
-                .tag(BiomeTags.IS_TAIGA.location());
+                .tag(SCTags.Biomes.IS_TAIGA);
 
     public static final BiomeRestriction CHERRY_GROVES = empty()
-                .tag(SCTags.IS_CHERRY_GROVE);
+                .tag(SCTags.Biomes.IS_CHERRY_GROVE);
 
     public static final BiomeRestriction JUNGLES_AND_SWAMPS = empty()
-                .tag(BiomeTags.IS_JUNGLE.location())
-                .tag(SCTags.IS_SWAMP);
+                .tag(SCTags.Biomes.IS_JUNGLE)
+                .tag(SCTags.Biomes.IS_SWAMP);
 
     public static final BiomeRestriction SWAMPS = empty()
-                .tag(SCTags.IS_SWAMP);
+                .tag(SCTags.Biomes.IS_SWAMP);
 
     public static final BiomeRestriction MANGROVE_SWAMP = empty()
-                .biome(Biomes.MANGROVE_SWAMP.location());
+                .tag(SCTags.Biomes.IS_MANGROVE_SWAMP);
 
     public static final BiomeRestriction DARK_FOREST = empty()
-                .tag(SCTags.IS_DARK_FOREST);
+                .tag(SCTags.Biomes.IS_DARK_FOREST);
 
     public static final BiomeRestriction FOREST = empty()
-                .tag(BiomeTags.IS_FOREST.location());
+                .tag(SCTags.Biomes.IS_FOREST);
 
     public static final BiomeRestriction LUSH_CAVES_AND_JUNGLES = empty()
-                .biome(Biomes.LUSH_CAVES.location())
-                .tag(BiomeTags.IS_JUNGLE.location());
+                .tag(SCTags.Biomes.IS_LUSH_CAVES)
+                .tag(SCTags.Biomes.IS_JUNGLE);
 
     public static final BiomeRestriction CRIMSON_FOREST = empty()
-                .tag(SCTags.IS_CRIMSON_FOREST);
+                .tag(SCTags.Biomes.IS_CRIMSON_FOREST);
 
     public static final BiomeRestriction WARPED_FOREST = empty()
-                .tag(SCTags.IS_WARPED_FOREST);
+                .tag(SCTags.Biomes.IS_WARPED_FOREST);
 
     public static final BiomeRestriction SOUL_SAND_VALLEY = empty()
-                .tag(SCTags.IS_SOUL_SAND_VALLEY);
+                .tag(SCTags.Biomes.IS_SOUL_SAND_VALLEY);
 
     public static final BiomeRestriction BASALT_DELTAS = empty()
-                .tag(SCTags.IS_BASALT_DELTAS);
+                .tag(SCTags.Biomes.IS_BASALT_DELTAS);
 
     public static final BiomeRestriction OUTER_ISLANDS = empty()
-                .tag(BiomeTags.IS_END.location())
-                .blacklisted(Biomes.THE_END.location())
+                .tag(SCTags.Biomes.IS_END)
+                .blacklistedTag(SCTags.Biomes.IS_END_MAIN_ISLAND)
                 .translation("gui.guide.outer_end_islands");
 
 }

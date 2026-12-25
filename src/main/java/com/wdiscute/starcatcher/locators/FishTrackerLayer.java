@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.SettingsScreen;
@@ -18,6 +19,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.nikdo53.neobackports.screen.LayeredDraw;
 
 import java.text.DecimalFormat;
@@ -28,7 +30,6 @@ public class FishTrackerLayer implements LayeredDraw.Layer
 {
 
     private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(Starcatcher.rl("textures/gui/fish_tracker/background.png"), 155, 135);
-    private static final ScreenUtils.Image EMPTY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/fish_tracker/empty.png"), 34, 34);
 
     int uiX;
     int uiY;
@@ -45,9 +46,12 @@ public class FishTrackerLayer implements LayeredDraw.Layer
     Player player;
     ClientLevel level;
 
-    int cachedChance = 0;
-    int cachedTotalChance = 0;
+    String cachedName = "";
+    ItemStack cachedStack = ItemStack.EMPTY;
+    Component cachedPercentage = Component.empty();
+    Component cachedWeight = Component.empty();
     boolean cachedCaughtFish = false;
+    boolean cachedInSettings = false;
     List<Component> cachedRestrictions = new ArrayList<>();
 
     FishProperties cachedFP = null;
@@ -58,50 +62,42 @@ public class FishTrackerLayer implements LayeredDraw.Layer
         lastRefreshMS = System.currentTimeMillis();
 
         LocalPlayer player = Minecraft.getInstance().player;
+        cachedInSettings = Minecraft.getInstance().screen instanceof SettingsScreen;
         cachedRL = player.getData(SCDataAttachments.TRACKED_FISH);
-        cachedCaughtFish = player.getData(SCDataAttachments.FISHING_GUIDE).fishesCaught.containsKey(cachedRL);
+        cachedCaughtFish = FishingGuideAttachment.getFishesCaught(player).containsKey(cachedRL);
+
+        //null if the tracked fish isn't registered
+        FishProperties trackedFP = FishApi.getFP(level, cachedRL);
 
         //chances
-        cachedChance = 0;
-        cachedTotalChance = 0;
-        List<FishProperties> fishes = FishApi.getFishes(level);
+        List<FishProperties> pool = FishApi.getFishPool(player);
+        int totalChance = pool.size();
+        int trackedChance = (int) pool.stream().filter(o -> o == trackedFP).count();
 
-        for (FishProperties fish : fishes)
-        {
-            ResourceLocation key = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKey(fish);
+        double percentage = 0;
+        if (totalChance > 0)
+            percentage = (double) trackedChance / totalChance * 100;
 
-            int chance = fish.calculateChance(player, level, player.getMainHandItem().is(SCTags.RODS) ? player.getMainHandItem() : player.getOffhandItem(), AbstractFishRestriction.Context.TRACKER);
-
-            //if fish being checked is registered
-            if (key != null)
-            {
-                //if fish being checked is tracked fish
-                if (key.equals(cachedRL))
-                {
-                    cachedFP = fish;
-                    //if chance > 0 then add that chance to chanced and total chance pool
-                    if (chance > 0)
-                    {
-                        cachedChance = chance;
-                        cachedTotalChance += chance;
-                    }
-                }
-                else
-                //if not tracked fish
-                {
-                    //add chance to total if it's possible
-                    if (chance > 0)
-                        cachedTotalChance += chance;
-                }
-            }
-        }
+        cachedPercentage = Component.literal(new DecimalFormat("0.#").format(percentage) + "%");
+        cachedWeight = Component.literal(trackedChance + "/" + totalChance);
 
         //cache restrictions
         cachedRestrictions.clear();
-        if (cachedFP != null)
-            cachedFP.restrictions().stream().filter(AbstractFishRestriction::isEnabled)
+        if (trackedFP != null)
+            trackedFP.restrictions().stream().filter(AbstractFishRestriction::isEnabled)
                     .forEach(o -> cachedRestrictions
-                            .addAll(o.getIndexHover(level, cachedFP, player, AbstractFishRestriction.Context.GUIDE_FISHES_HOVER)));
+                            .addAll(o.getIndexHover(level, trackedFP, player, AbstractFishRestriction.Context.TRACKER)));
+
+        //settings screen shows an empty fish
+        cachedFP = trackedFP;
+        if (cachedInSettings)
+            cachedFP = FishProperties.empty();
+
+        if (cachedFP == null) return;
+
+        //cache fish + name
+        cachedName = font.plainSubstrByWidth(cachedFP.getDisplayName().getString(), 77);
+        cachedStack = cachedFP.catchInfo().fish().toStack();
     }
 
     @Override
@@ -127,11 +123,9 @@ public class FishTrackerLayer implements LayeredDraw.Layer
         ResourceLocation trackedRL = Minecraft.getInstance().player.getData(SCDataAttachments.TRACKED_FISH);
         shouldShow = shouldShow && !trackedRL.equals(Starcatcher.MISSINGNO);
 
-        if (Minecraft.getInstance().screen instanceof SettingsScreen)
-        {
+        boolean inSettings = Minecraft.getInstance().screen instanceof SettingsScreen;
+        if (inSettings)
             shouldShow = true;
-            cachedFP = FishProperties.empty();
-        }
 
         //smoothly moves ui in and out of screen
         //v is the partial tick on 1.20.1, the frame time in ticks is what 1.21's getRealtimeDeltaTicks gives
@@ -157,9 +151,23 @@ public class FishTrackerLayer implements LayeredDraw.Layer
         //translate offset animation
         g.pose().translate(-offScreen, 0, 0);
 
-        //recalculate every <config freq>
-        if (System.currentTimeMillis() > lastRefreshMS + SCConfig.OVERLAY_UPDATE_FREQUENCY.get())
-            recalculate();
+        //keeps the last fish while moving out of screen
+        if (shouldShow)
+        {
+            //recalculate every <config freq>
+            boolean shouldRecalculate = System.currentTimeMillis() > lastRefreshMS + SCConfig.OVERLAY_UPDATE_FREQUENCY.get();
+
+            //tracked fish changed
+            if (!trackedRL.equals(cachedRL))
+                shouldRecalculate = true;
+
+            //settings screen opened or closed
+            if (inSettings != cachedInSettings)
+                shouldRecalculate = true;
+
+            if (shouldRecalculate)
+                recalculate();
+        }
 
         if (cachedFP == null || cachedRL == null)
         {
@@ -170,24 +178,21 @@ public class FishTrackerLayer implements LayeredDraw.Layer
         //render base background
         BACKGROUND.render(g, uiX, uiY);
 
+        //bounds for the settings screen outline
+        SettingsScreen.TRACKER.setBounds(g, uiX + 4, uiY, 151, 135);
+
         //render fish + name
         if (cachedCaughtFish || !SCConfig.HIDE_ENTRIES_UNTIL_FOUND.get())
         {
-            ScreenUtils.text(g, font, font.plainSubstrByWidth(cachedFP.getDisplayName().getString(), 77),
-                    uiX + 77, uiY + 27, SCColors.GUIDE_TEXT_DARK, false);
-            ScreenUtils.item(g, cachedFP.catchInfo().fish().toStack(), uiX + 42, uiY + 15, g.pose(), 2);
+            ScreenUtils.text(g, font, cachedName, uiX + 77, uiY + 27, SCColors.GUIDE_TEXT_DARK, false);
+            ScreenUtils.item(g, cachedStack, uiX + 42, uiY + 15, g.pose(), 2);
         }
         else
-        {
-            EMPTY.render(g, uiX + 34, uiY + 7);
-        }
+            ScreenUtils.itemSilhouette(g, cachedStack, uiX + 34, uiY + 7, 2, SCConfig.GUIDE_SILHOUETTE.get());
 
         //render weight
-        double percentage = (double) cachedChance / cachedTotalChance * 100;
-        ScreenUtils.centeredText(g, font, Component.literal(new DecimalFormat("0.#").format(percentage) + "%"),
-                uiX + 34, uiY + 65, SCColors.GUIDE_TEXT_DARK, false);
-        ScreenUtils.centeredText(g, font, Component.literal(cachedChance + "/" + cachedTotalChance),
-                uiX + 34, uiY + 75, SCColors.GUIDE_TEXT_DARK, false);
+        ScreenUtils.centeredText(g, font, cachedPercentage, uiX + 34, uiY + 65, SCColors.GUIDE_TEXT_DARK, false);
+        ScreenUtils.centeredText(g, font, cachedWeight, uiX + 34, uiY + 75, SCColors.GUIDE_TEXT_DARK, false);
 
         //render restrictions
         for (int i = 0; i < cachedRestrictions.size(); i++)

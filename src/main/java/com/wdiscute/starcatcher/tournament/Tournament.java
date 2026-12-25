@@ -2,7 +2,8 @@ package com.wdiscute.starcatcher.tournament;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.starcatcher.data.ExtraComposites;
+import com.wdiscute.utils.ExtraComposites;
+import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.nikdo53.neobackports.io.utils.ByteBufCodecs;
@@ -147,6 +148,57 @@ public class Tournament
         );
     }
 
+    //nobody owns it after the organizer gives up the stand
+    public boolean hasOwner()
+    {
+        return !owner.equals(Util.NIL_UUID);
+    }
+
+    //organizer is always signed up, pays when starting it
+    public void setOwner(Player player)
+    {
+        owner = player.getUUID();
+        ownerName = player.getName().getString();
+        if (!isPlayerSignedUp(player))
+            addPlayer(new PlayerScore(owner, ownerName, 0));
+    }
+
+    public void clearOwner()
+    {
+        removePlayer(owner);
+        owner = Util.NIL_UUID;
+        ownerName = "";
+    }
+
+    //the cost can't change once someone besides the owner is signed up
+    public boolean isEntryCostLocked()
+    {
+        return playerScores.stream().anyMatch(o -> !o.uuid.equals(owner));
+    }
+
+    public void addPlayer(PlayerScore playerScore)
+    {
+        List<PlayerScore> list = new ArrayList<>(playerScores);
+        list.add(playerScore);
+        playerScores = list;
+    }
+
+    public void removePlayer(UUID uuid)
+    {
+        List<PlayerScore> list = new ArrayList<>(playerScores);
+        list.removeIf(o -> o.uuid.equals(uuid));
+        playerScores = list;
+    }
+
+    //only needed while it's running
+    public void clearRecords()
+    {
+        biggestCatches.clear();
+        fastestCatches.clear();
+        for (PlayerScore playerScore : playerScores)
+            playerScore.caughtSpecies.clear();
+    }
+
     public boolean isPlayerSignedUp(Player player)
     {
         return playerScores.stream().anyMatch(o -> o.uuid.equals(player.getUUID()));
@@ -156,7 +208,8 @@ public class Tournament
     {
         PREPARING("gui.starcatcher.tournament.status.preparing"),
         ACTIVE("gui.starcatcher.tournament.status.active"),
-        FINISHED("gui.starcatcher.tournament.status.finished");
+        FINISHED("gui.starcatcher.tournament.status.finished"),
+        CANCELED("gui.starcatcher.tournament.status.canceled");
 
         Status(String name)
         {
@@ -180,6 +233,7 @@ public class Tournament
 
         public boolean isDone()
         {
+            if (this == CANCELED) return true;
             return this == FINISHED;
         }
     }

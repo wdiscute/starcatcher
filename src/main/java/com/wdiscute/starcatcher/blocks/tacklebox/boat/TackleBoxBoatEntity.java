@@ -1,8 +1,14 @@
 package com.wdiscute.starcatcher.blocks.tacklebox.boat;
 
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxItemHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
 import javax.annotation.Nullable;
 
-import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxMenu;
@@ -10,12 +16,8 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxWorldlyContainerHelper
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
-import com.wdiscute.starcatcher.registry.SCSounds;
-import com.wdiscute.utils.MaybeStack;
-import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -35,11 +37,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
 import net.nikdo53.neobackports.io.components.DataComponents;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScreen, TackleBoxWorldlyContainerHelper, MenuProvider
 {
@@ -47,7 +50,6 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     public static final EntityDataAccessor<Integer> OPEN_COUNTER = SynchedEntityData.defineId(TackleBoxBoatEntity.class, EntityDataSerializers.INT);
     public final AnimationState openAnimationState = new AnimationState();
     public final AnimationState closeAnimationState = new AnimationState();
-    Codec<List<Utils.Duo<Integer, MaybeStack>>> ITEMS_CODEC = Utils.Duo.codec(Codec.INT, MaybeStack.CODEC).listOf();
     public TackleBoxContainer container = new TackleBoxContainer()
     {
         @Override
@@ -74,6 +76,8 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
             TackleBoxBoatEntity.this.stopOpen(player);
         }
     };
+
+    LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> new TackleBoxItemHandler(container, null));
 
     public TackleBoxBoatEntity(EntityType<? extends Boat> entityType, Level level)
     {
@@ -117,14 +121,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
 
         tag.putInt("color", entityData.get(BOX_COLOR));
 
-        //store fishes
-        ValueHelper.store("Fishes", MaybeStack.CODEC.listOf(), container.fishes.stream().map(MaybeStack::new).toList(), tag);
-
-        //store items
-        List<Utils.Duo<Integer, MaybeStack>> list = new ArrayList<>();
-        for (Map.Entry<Integer, ItemStack> entry : container.items.entrySet())
-            list.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
-        ValueHelper.store("Items", ITEMS_CODEC, list, tag);
+        container.saveToTag(tag, level().registryAccess());
     }
 
     @Override
@@ -135,13 +132,36 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         if (tag.contains("color"))
             entityData.set(BOX_COLOR, tag.getInt("color"));
 
-        //load normal slots
-        for (Utils.Duo<Integer, MaybeStack> duo : ValueHelper.read("Items", ITEMS_CODEC, tag).orElse(List.of()))
-            container.items.put(duo.first(), duo.second().toStack());
+        container.loadFromTag(tag, level().registryAccess());
+    }
 
-        container.fishes.clear();
-        for (MaybeStack fish : ValueHelper.read("Fishes", MaybeStack.CODEC.listOf(), tag).orElse(List.of()))
-            container.fishes.add(fish.toStack());
+    @Override
+    public boolean hurt(DamageSource source, float amount)
+    {
+        boolean wasRemoved = isRemoved();
+        boolean hurt = super.hurt(source, amount);
+
+        //broken in creative, drops the boat if it has something inside
+        if (!level().isClientSide && !wasRemoved && isRemoved() && !container.isEmpty())
+            if (source.getEntity() instanceof Player player && player.isCreative())
+                this.spawnAtLocation(getDropStack());
+
+        return hurt;
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos)
+    {
+        boolean wasRemoved = isRemoved();
+        super.checkFallDamage(y, onGround, state, pos);
+
+        //boat broke into planks and sticks from the fall, drop the tackle box
+        if (!level().isClientSide && !wasRemoved && isRemoved() && level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS))
+        {
+            ItemStack stack = TackleBoxBlock.getColoredItemStack(DyeColor.byId(entityData.get(BOX_COLOR)));
+            container.saveToStack(stack);
+            this.spawnAtLocation(stack);
+        }
     }
 
     @Override
@@ -149,24 +169,16 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     {
         this.kill();
         if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS))
-        {
-            //get stack of boat + color
-            ItemStack stack = getPickResult();
+            this.spawnAtLocation(getDropStack());
+    }
 
-            //store custom name
-            stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
-
-            //store fishes in dropped item
-            SCDataComponents.set(stack, SCDataComponents.TACKLE_BOX_FISHES, container.fishes.stream().map(MaybeStack::new).toList());
-
-            //store items in dropped item
-            List<Utils.Duo<Integer, MaybeStack>> list = new ArrayList<>();
-            for (Map.Entry<Integer, ItemStack> entry : container.items.entrySet())
-                list.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
-            SCDataComponents.set(stack, SCDataComponents.TACKLE_BOX_ITEMS, list);
-
-            this.spawnAtLocation(stack);
-        }
+    //boat item with the color, name and contents
+    private ItemStack getDropStack()
+    {
+        ItemStack stack = getPickResult();
+        stack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
+        container.saveToStack(stack);
+        return stack;
     }
 
     @Override
@@ -210,7 +222,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         }
         else
         {
-            player.openMenu(this);
+            openCustomInventoryScreen(player);
             return !player.level().isClientSide ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
         }
     }
@@ -218,7 +230,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     @Override
     public void openCustomInventoryScreen(Player player)
     {
-        player.openMenu(this);
+        player.openMenu(this, o -> o.writeNullable(DyeColor.byId(entityData.get(BOX_COLOR)), FriendlyByteBuf::writeEnum));
     }
 
     @Override
@@ -249,7 +261,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player)
     {
         if (!player.isSpectator())
-            return new TackleBoxMenu(containerId, playerInventory, container);
+            return new TackleBoxMenu(containerId, playerInventory, container, DyeColor.byId(entityData.get(BOX_COLOR)));
         else
             return null;
     }
@@ -265,9 +277,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         TackleBoxWorldlyContainerHelper.super.stopOpen(player);
         entityData.set(OPEN_COUNTER, Math.max(entityData.get(OPEN_COUNTER) - 1, 0));
 
-        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
-        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, level().random.nextFloat() * 0.1F + 0.4F);
+        TackleBoxContainer.playCloseSounds(level(), Vec3.atCenterOf(blockPosition()), SoundSource.BLOCKS);
     }
 
     @Override
@@ -276,9 +286,7 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
         TackleBoxWorldlyContainerHelper.super.startOpen(player);
         entityData.set(OPEN_COUNTER, entityData.get(OPEN_COUNTER) + 1);
 
-        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.9F);
-        level().playSound(null, blockPosition(), SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, level().random.nextFloat() * 0.1F + 0.4F);
+        TackleBoxContainer.playOpenSounds(level(), Vec3.atCenterOf(blockPosition()), SoundSource.BLOCKS);
     }
 
     @Override
@@ -297,5 +305,27 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
             closeAnimationState.startIfStopped(tickCount);
             openAnimationState.stop();
         }
+    }
+
+    @Override
+    public <C> LazyOptional<C> getCapability(Capability<C> cap, @Nullable Direction side)
+    {
+        if (cap == ForgeCapabilities.ITEM_HANDLER && isAlive())
+            return itemHandler.cast();
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps()
+    {
+        super.invalidateCaps();
+        itemHandler.invalidate();
+    }
+
+    @Override
+    public void reviveCaps()
+    {
+        super.reviveCaps();
+        itemHandler = LazyOptional.of(() -> new TackleBoxItemHandler(container, null));
     }
 }

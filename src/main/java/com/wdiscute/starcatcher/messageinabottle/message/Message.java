@@ -36,7 +36,7 @@ public record Message(
                     "Usually players would write their own",
                     "message and send it to the ocean for",
                     "others to fish later.",
-                    "(5%% weight if there is any available)",
+                    "(5% weight if there is any available)",
                     "",
                     "<scgolden>It also supports text processors!</scgolden>",
                     "learn more about it in the LibTooltips wiki"
@@ -73,6 +73,29 @@ public record Message(
         Message TRUE_BLUE = create("true_blue", Message.BACKGROUND_OVERWORLD, 16);
         Message WITHER = create("wither", Message.BACKGROUND_NETHER, 16);
         Message THE_END = create("the_end", Message.BACKGROUND_END, 16);
+        Message CLOUD_BOBBER = create("cloud_bobber", Message.BACKGROUND_OVERWORLD, 16);
+        Message FROZEN_HOOK = create("frozen_hook", Message.BACKGROUND_OVERWORLD, 16);
+        Message ECHOING_HOOK = create("echoing_hook", Message.BACKGROUND_OVERWORLD, 16);
+        Message HEART_OF_THE_SEA = create("heart_of_the_sea", Message.BACKGROUND_OVERWORLD, 16);
+        Message KING_OF_THE_FROST = create("king_of_the_frost", Message.BACKGROUND_OVERWORLD, 16);
+        Message TRIDENT = create("trident", Message.BACKGROUND_OVERWORLD, 16);
+        Message VOID_PROOF = create("void_proof", Message.BACKGROUND_END, 16);
+        Message GUNPOWDER = create("gunpowder", Message.BACKGROUND_OVERWORLD, 16);
+        Message PEN_PAL_1 = create("pen_pal_1", Message.BACKGROUND_OVERWORLD, 16);
+        Message PEN_PAL_2 = create("pen_pal_2", Message.BACKGROUND_OVERWORLD, 16);
+        Message PEN_PAL_3 = create("pen_pal_3", Message.BACKGROUND_OVERWORLD, 16);
+        Message PEN_PAL_4 = create("pen_pal_4", Message.BACKGROUND_OVERWORLD, 16);
+        Message OLDER_ANGLERS_1 = create("older_anglers_1", Message.BACKGROUND_OVERWORLD, 16);
+        Message OLDER_ANGLERS_BOXES = create("older_anglers_boxes", Message.BACKGROUND_OVERWORLD, 16);
+        Message OLDER_ANGLERS_2 = create("older_anglers_2", Message.BACKGROUND_OVERWORLD, 16);
+        Message OLDER_ANGLERS_3 = create("older_anglers_3", Message.BACKGROUND_END, 16);
+        Message OLDER_ANGLERS_TROPHY = create("older_anglers_trophy", Message.BACKGROUND_OVERWORLD, 16);
+        Message FISH_COMPLAINT = create("fish_complaint", Message.BACKGROUND_OVERWORLD, 16);
+        Message RIVAL_1 = create("rival_1", Message.BACKGROUND_OVERWORLD, 16);
+        Message RIVAL_2 = create("rival_2", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_1 = create("locksmith_1", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_2 = create("locksmith_2", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_3 = create("locksmith_3", Message.BACKGROUND_OVERWORLD, 16);
 
         //creates a built-in message from a translation key
         static Message create(String translationKey, ResourceLocation background, int length)

@@ -1,16 +1,10 @@
 package com.wdiscute.starcatcher.blocks.tacklebox;
 
-import com.mojang.serialization.Codec;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
-import com.wdiscute.starcatcher.registry.SCDataComponents;
-import com.wdiscute.starcatcher.registry.SCSounds;
-import com.wdiscute.utils.MaybeStack;
-import com.wdiscute.utils.Utils;
-import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -24,16 +18,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.nikdo53.neobackports.io.components.DataComponents;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, TackleBoxWorldlyContainerHelper
 {
-    Codec<List<Utils.Duo<Integer, MaybeStack>>> ITEMS_CODEC = Utils.Duo.codec(Codec.INT, MaybeStack.CODEC).listOf();
     public TackleBoxContainer container = new TackleBoxContainer()
     {
         @Override
@@ -112,9 +106,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount == 1)
             {
                 this.level.gameEvent(player, GameEvent.CONTAINER_OPEN, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_BARREL.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_OPEN_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.4F);
+                TackleBoxContainer.playOpenSounds(this.level, Vec3.atCenterOf(this.worldPosition), SoundSource.BLOCKS);
             }
         }
     }
@@ -129,23 +121,15 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
             if (this.openCount <= 0)
             {
                 this.level.gameEvent(player, GameEvent.CONTAINER_CLOSE, this.worldPosition);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.9F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_CHAIN.get(), SoundSource.BLOCKS, 0.2F, this.level.random.nextFloat() * 0.1F + 0.4F);
-                this.level.playSound(null, this.worldPosition, SCSounds.TACKLE_BOX_CLOSE_SNOW.get(), SoundSource.BLOCKS, 1.3F, this.level.random.nextFloat() * 0.1F + 0.4F);
+                TackleBoxContainer.playCloseSounds(this.level, Vec3.atCenterOf(this.worldPosition), SoundSource.BLOCKS);
             }
         }
     }
 
     public void applyImplicitComponents(ItemStack componentInput)
     {
-        //apply fishes
-        container.fishes.clear();
-        for (MaybeStack fish : componentInput.getOrDefault(SCDataComponents.TACKLE_BOX_FISHES, List.of()))
-            container.fishes.add(fish.toStack());
-
-        //apply items
-        for (Utils.Duo<Integer, MaybeStack> duo : componentInput.getOrDefault(SCDataComponents.TACKLE_BOX_ITEMS, List.of()))
-            container.items.put(duo.first(), duo.second().toStack());
+        //apply fishes and items
+        container.loadFromStack(componentInput);
 
         //apply name
         if (componentInput.hasCustomHoverName())
@@ -155,19 +139,11 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     @Override
     public void saveToItem(ItemStack stack)
     {
-        //save fishes to item
-        List<MaybeStack> fishes = container.fishes.stream().filter(o -> !o.isEmpty()).map(MaybeStack::new).toList();
-        stack.set(SCDataComponents.TACKLE_BOX_FISHES.get(), fishes);
-
-        //apply items
-        List<Utils.Duo<Integer, MaybeStack>> items = new ArrayList<>();
-        for (Map.Entry<Integer, ItemStack> entry : container.items.entrySet())
-            items.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
-        stack.set(SCDataComponents.TACKLE_BOX_ITEMS, items);
-
-        //apply name
         if (name != null)
-            this.name = stack.get(DataComponents.CUSTOM_NAME.get());
+            stack.setHoverName(name);
+
+        //store fishes and items
+        container.saveToStack(stack);
     }
 
     @Override
@@ -178,13 +154,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
         if (tag.contains("CustomName", 8))
             this.name = Component.Serializer.fromJson(tag.getString("CustomName"));
 
-        //load normal slots
-        for (Utils.Duo<Integer, MaybeStack> duo : ValueHelper.read("Items", ITEMS_CODEC, tag).orElse(List.of()))
-            container.items.put(duo.first(), duo.second().toStack());
-
-        container.fishes.clear();
-        for (MaybeStack fish : ValueHelper.read("Fishes", MaybeStack.CODEC.listOf(), tag).orElse(List.of()))
-            container.fishes.add(fish.toStack());
+        container.loadFromTag(tag, registries);
     }
 
     @Override
@@ -192,14 +162,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         super.saveAdditional(tag, registries);
 
-        //store fishes
-        ValueHelper.store("Fishes", MaybeStack.CODEC.listOf(), container.fishes.stream().map(MaybeStack::new).toList(), tag);
-
-        //store items
-        List<Utils.Duo<Integer, MaybeStack>> list = new ArrayList<>();
-        for (Map.Entry<Integer, ItemStack> entry : container.items.entrySet())
-            list.add(new Utils.Duo<>(entry.getKey(), new MaybeStack(entry.getValue())));
-        ValueHelper.store("Items", ITEMS_CODEC, list, tag);
+        container.saveToTag(tag, registries);
 
         if (this.name != null)
             tag.putString("CustomName", Component.Serializer.toJson(this.name));
@@ -210,6 +173,8 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     {
         return this.color;
     }
+
+    LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> new TackleBoxItemHandler(container, null));
 
     public TackleBoxBlockEntity(@Nullable DyeColor color, BlockPos pos, BlockState blockState)
     {
@@ -235,7 +200,7 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     public @org.jetbrains.annotations.Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player)
     {
         if (!player.isSpectator())
-            return new TackleBoxMenu(containerId, playerInventory, container);
+            return new TackleBoxMenu(containerId, playerInventory, container, color);
         else
             return null;
     }
@@ -244,5 +209,27 @@ public class TackleBoxBlockEntity extends BlockEntity implements MenuProvider, T
     public TackleBoxContainer getTackleBoxContainer()
     {
         return container;
+    }
+
+    @Override
+    public <C> LazyOptional<C> getCapability(Capability<C> cap, @Nullable Direction side)
+    {
+        if (cap == ForgeCapabilities.ITEM_HANDLER && !remove)
+            return itemHandler.cast();
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps()
+    {
+        super.invalidateCaps();
+        itemHandler.invalidate();
+    }
+
+    @Override
+    public void reviveCaps()
+    {
+        super.reviveCaps();
+        itemHandler = LazyOptional.of(() -> new TackleBoxItemHandler(container, null));
     }
 }

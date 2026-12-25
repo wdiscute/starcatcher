@@ -1,7 +1,6 @@
 package com.wdiscute.starcatcher.blocks.calendar;
 
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
-import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.NotificationLayer;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -32,7 +31,7 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
     public CalendarBlock(Properties properties)
     {
         super(properties
-                .destroyTime(1)
+                .strength(1)
                 .sound(SoundType.WOOD)
                 .noCollission()
         );
@@ -41,8 +40,8 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
     //upright page (10 wide, 14 tall) + rings sticking out the top
     private static final VoxelShape NORTH_SHAPE = Block.box(3, 1, 15, 13, 16, 16);
     private static final VoxelShape SOUTH_SHAPE = Block.box(3, 1, 0, 13, 16, 1);
-    private static final VoxelShape EAST_SHAPE = Block.box(15, 1, 3, 16, 16, 13);
-    private static final VoxelShape WEST_SHAPE = Block.box(0, 1, 3, 1, 16, 13);
+    private static final VoxelShape EAST_SHAPE = Block.box(0, 1, 3, 1, 16, 13);
+    private static final VoxelShape WEST_SHAPE = Block.box(15, 1, 3, 16, 16, 13);
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
@@ -50,8 +49,8 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
         return switch (state.getValue(FACING))
         {
             case NORTH -> NORTH_SHAPE;
-            case EAST -> WEST_SHAPE;
-            case WEST -> EAST_SHAPE;
+            case EAST -> EAST_SHAPE;
+            case WEST -> WEST_SHAPE;
             default -> SOUTH_SHAPE;
         };
     }
@@ -61,9 +60,7 @@ public class CalendarBlock extends HorizontalDirectionalBlock implements EntityB
     {
         if (!level.isClientSide()) return InteractionResult.SUCCESS;
 
-        FishProperties fp = FishOfTheDay.getFP(level);
-        if (fp != null)
-            NotificationLayer.showFishOfTheDay(fp);
+        NotificationLayer.showFishOfTheDay(FishOfTheDay.getFP(level));
 
         return InteractionResult.SUCCESS;
     }

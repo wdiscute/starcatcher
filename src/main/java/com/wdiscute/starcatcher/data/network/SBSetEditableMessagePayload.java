@@ -36,12 +36,17 @@ public record SBSetEditableMessagePayload(EditableMessage editableMessage) imple
             Level level = player.level();
             if (level instanceof ServerLevel)
             {
+                //same limits as the screen
+                if (editableMessage.sender().length() > 17) return;
+                if (editableMessage.text().size() > 15) return;
+                if (editableMessage.text().stream().anyMatch(o -> o.length() > 40)) return;
+
                 ItemStack is = null;
                 ItemStack main = player.getMainHandItem();
                 ItemStack off = player.getOffhandItem();
 
-                if(main.is(SCItems.LETTER)) is = main;
                 if(off.is(SCItems.LETTER)) is = off;
+                if(main.is(SCItems.LETTER)) is = main;
                 if(is == null) return;
                 SCDataComponents.set(is, SCDataComponents.EDITABLE_MESSAGE, editableMessage);
             }

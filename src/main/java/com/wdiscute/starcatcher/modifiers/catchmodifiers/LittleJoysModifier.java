@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -81,7 +82,7 @@ public class LittleJoysModifier extends AbstractCatchModifier
     public void tick(FishingBobEntity fbe)
     {
         if (LittleJoysCompat.isLoaded())
-            if (LittleJoysCompat.isOnFishingSpot(fbe))
+            if (fbe.level().getFluidState(fbe.blockPosition()).is(FluidTags.WATER) && LittleJoysCompat.isOnFishingSpot(fbe))
                 fbe.maxTicksToFish = 0;
         super.tick(fbe);
     }

@@ -4,13 +4,17 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
-import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
+import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
+import com.wdiscute.starcatcher.data.FishRestrictionModifier;
+import com.wdiscute.starcatcher.data.LeaderboardSavedData;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.registry.*;
-import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
 import com.wdiscute.starcatcher.data.TournamentSavedData;
 import com.wdiscute.utils.MaybeStack;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.*;
@@ -19,29 +23,27 @@ import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
-import net.nikdo53.neobackports.io.networking.PacketDistributorNeo;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mod.EventBusSubscriber(modid = Starcatcher.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class SCEvents
@@ -83,10 +85,7 @@ public class SCEvents
 
                 FishingHook bobber = event.getHookEntity();
 
-                double x = Mth.clamp((player.position().x - bobber.position().x) / 25, -1, 1);
-                double y = Mth.clamp((player.position().y - bobber.position().y) / 20, -1, 1);
-                double z = Mth.clamp((player.position().z - bobber.position().z) / 25, -1, 1);
-                Vec3 vec3 = new Vec3(x, 0.7 + y, z);
+                Vec3 vec3 = FishApi.getDirectionToPlayer(bobber.position(), player).add(0, 0.7, 0);
 
                 //fished rod comes with a wood hook, set explicitly so the default iron hook on existing rods doesnt change
                 ItemStack rod = SCItems.ROD.toStack();
@@ -121,10 +120,21 @@ public class SCEvents
     @SubscribeEvent
     public static void serverStopping(ServerStoppingEvent event)
     {
-        TournamentSavedData data = TournamentSavedData.get(event.getServer().overworld());
-        data.setTournaments(TournamentHandler.getAll());
-        data.setUnseenResults(TournamentHandler.getUnseenResults());
-        data.setPendingItems(TournamentHandler.getPendingItems());
+        TournamentHandler.save(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void removeFishFromSpawns(LevelEvent.PotentialSpawns event)
+    {
+        //leaves vanilla fish spawns untouched when natural spawning is off
+        if (SCConfig.ENABLE_NATURAL_SPAWNING.get()) return;
+        if (event.getMobCategory() != SCEntities.FISH.get().getCategory()) return;
+
+        for (MobSpawnSettings.SpawnerData data : List.copyOf(event.getSpawnerDataList()))
+        {
+            if (data.type == SCEntities.FISH.get())
+                event.removeSpawnerData(data);
+        }
     }
 
     @SubscribeEvent
@@ -132,8 +142,43 @@ public class SCEvents
     {
         if (!event.phase.equals(TickEvent.Phase.END)) return;
 
+
         TournamentHandler.tick(event);
         FishOfTheDay.tick(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void syncStructuresForLayers(TickEvent.PlayerTickEvent event)
+    {
+        if (!event.phase.equals(TickEvent.Phase.END)) return;
+        if (!(event.player instanceof ServerPlayer sp)) return;
+        if (sp.tickCount % 20 != 0) return;
+
+        List<ItemStack> stacks = new ArrayList<>(sp.getInventory().armor);
+        stacks.add(sp.getMainHandItem());
+        stacks.add(sp.getOffhandItem());
+        if (CuriosCompat.isLoaded())
+            stacks.addAll(CuriosCompat.getItems(sp));
+
+        //radar or tracker showing
+        if (stacks.stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER) || o.is(SCTags.HAS_TRACKER_LAYER)))
+            CBPlayerStructuresPayload.send(sp, false);
+    }
+
+    @SubscribeEvent
+    public static void awardHatInCurioSlot(TickEvent.PlayerTickEvent event)
+    {
+        if (!event.phase.equals(TickEvent.Phase.END)) return;
+        if (!(event.player instanceof ServerPlayer sp)) return;
+        if (sp.tickCount % 20 != 0) return;
+        if (!CuriosCompat.isLoaded()) return;
+
+        if (CuriosCompat.getItems(sp).stream().anyMatch(o -> o.is(SCTags.HATS)))
+        {
+            Advancement advancement = sp.server.getAdvancements().getAdvancement(Starcatcher.rl("wear_hat"));
+            if (advancement != null)
+                sp.getAdvancements().award(advancement, "wear_hat");
+        }
     }
 
     @SubscribeEvent
@@ -145,9 +190,22 @@ public class SCEvents
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
     {
-        //cancel standalone minigame so its callback isn't left waiting
         if (event.getEntity() instanceof ServerPlayer sp)
+        {
+            //cancel standalone minigame so its callback isn't left waiting
             FishApi.cancelMinigame(sp);
+
+            //final scores for the leaderboard
+            LeaderboardSavedData.update(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event)
+    {
+        //tournament refunds and prizes from while dead
+        if (event.getEntity() instanceof ServerPlayer sp)
+            TournamentHandler.givePendingItems(sp);
     }
 
     @SubscribeEvent
@@ -166,9 +224,6 @@ public class SCEvents
             else
                 TournamentHandler.clearTournamentToClient(sp);
 
-            //send list of finished tournaments to client
-            PacketDistributorNeo.sendToPlayer(sp, new CBFinishedTournamentsListPayload(TournamentHandler.getFinishedTournaments()));
-
             //results of tournaments that ended while offline
             TournamentHandler.sendUnseenResults(sp);
 
@@ -178,42 +233,47 @@ public class SCEvents
             //fish of the day for guide
             FishOfTheDay.syncToPlayer(sp);
 
+            //scores for the leaderboard
+            LeaderboardSavedData.update(sp);
+
             //guide
             if (SCConfig.GIVE_GUIDE.get() && !FishingGuideAttachment.getReceivedGuide(player))
             {
-                sp.addItem(new ItemStack(SCItems.GUIDE.get()));
+                //drops if the inventory is full
+                sp.getInventory().placeItemBackInInventory(new ItemStack(SCItems.GUIDE.get()));
                 FishingGuideAttachment.setReceivedGuide(player, true);
             }
         }
     }
 
     @SubscribeEvent
+    public static void linkFishesToRegistry(TagsUpdatedEvent event)
+    {
+        event.getRegistryAccess().registry(Starcatcher.FISH_REGISTRY_KEY)
+                .ifPresent(registry -> registry.forEach(o -> FishRestrictionModifier.REGISTRIES.put(o, registry)));
+    }
+
+    @SubscribeEvent
     public static void dropWormsWhenBonemealing(PlayerInteractEvent.RightClickBlock event)
     {
-        Level level = event.getLevel();
-        BlockPos pos = event.getPos();
-        ItemStack itemStack = event.getItemStack();
+        Player player = event.getEntity();
+        ItemStack stack = event.getItemStack();
 
-        if (itemStack.is(SCTags.HAS_FARMLAND_INTERACTION) && !level.isClientSide && SCConfig.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.get())
-        {
-            ItemStack is = BonemealInteractionEntry.getRandom(level.getBlockState(pos).getBlockHolder(), level.getRandom()).toStack();
+        if (!stack.is(SCTags.HAS_FARMLAND_INTERACTION)) return;
+        if (!SCConfig.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.get()) return;
 
-            if (is.isEmpty())
-                return;
+        //spectator and adventure mode
+        if (!player.mayBuild()) return;
 
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5F, 1.01, 0.5F).offsetRandom(level.random, 0.7F);
-            ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), is);
-            level.addFreshEntity(itementity);
+        //crop or any other block above
+        if (!event.getLevel().getBlockState(event.getPos().above()).isAir()) return;
 
-            level.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (!BonemealInteractionEntry.dropRandom(event.getLevel(), event.getPos())) return;
 
-            if (event.getEntity() instanceof ServerPlayer player)
-            {
-                player.swing(event.getHand(), true);
-                if (!player.isCreative())
-                    itemStack.shrink(1);
-            }
-        }
+        stack.consume(1, player);
 
+        //stops the offhand from being used too
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
     }
 }

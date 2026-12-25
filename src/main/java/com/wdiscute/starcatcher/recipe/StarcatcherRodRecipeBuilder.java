@@ -91,6 +91,7 @@ public class StarcatcherRodRecipeBuilder
     public void save(Consumer<FinishedRecipe> recipeConsumer, ResourceLocation location)
     {
         this.ensureValid(location);
+        this.criteria.forEach(this.advancement::addCriterion);
         this.advancement.parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(location)).rewards(AdvancementRewards.Builder.recipe(location)).requirements(RequirementsStrategy.OR);
         recipeConsumer.accept(new Result(location, this.type, this.template, this.base, this.addition, this.result, addText, keepStack, applySkin, this.advancement, location.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }

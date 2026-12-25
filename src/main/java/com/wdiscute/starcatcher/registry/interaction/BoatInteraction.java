@@ -97,9 +97,6 @@ public class BoatInteraction extends AbstractInteraction
         if (offset.y == y) return;
 
         abe.decoration = abe.decoration.withOffset(new Vec3(offset.x, y, offset.z));
-        abe.setChanged();
-
-        BlockState bs = abe.getBlockState();
-        abe.getLevel().sendBlockUpdated(abe.getBlockPos(), bs, bs, 3);
+        abe.sync();
     }
 }

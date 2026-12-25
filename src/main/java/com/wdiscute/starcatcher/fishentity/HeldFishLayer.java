@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.fishentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.SCTags;
@@ -31,6 +32,8 @@ public class HeldFishLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     public void render(PoseStack ps, MultiBufferSource buffer, int packedLight, AbstractClientPlayer player, float limbSwing,
                        float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch)
     {
+        if (!SCConfig.ENABLE_FISH_HOLDING.get()) return;
+
         for (InteractionHand hand : InteractionHand.values())
         {
             ItemStack stack = player.getItemInHand(hand);
@@ -69,7 +72,7 @@ public class HeldFishLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
 
             ps.translate(0, -1, 0);
 
-            FishRenderer.renderFishFromItem(stack, buffer, ps, packedLight, OverlayTexture.NO_OVERLAY);
+            FishRenderer.renderFishFromItem(stack, buffer, ps, packedLight, OverlayTexture.NO_OVERLAY, 0);
             ps.popPose();
         }
     }

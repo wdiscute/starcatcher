@@ -77,6 +77,9 @@ public class SeasonRestriction extends AbstractFishRestriction
         if (seasons.containsKey(currentSeason))
             return seasons.get(currentSeason);
 
+        if (seasons.containsKey(Seasons.ALL))
+            return seasons.get(Seasons.ALL);
+
         //not in season
         return -9999;
     }
@@ -247,7 +250,7 @@ public class SeasonRestriction extends AbstractFishRestriction
             Seasons.EARLY_AUTUMN, 0,
             Seasons.MID_AUTUMN, 0,
             Seasons.LATE_AUTUMN, 0
-    ), "gui.guide.seasons.spring_winter");
+    ), "gui.guide.seasons.spring_autumn");
 
     public static final SeasonRestriction AUTUMN_WINTER = new SeasonRestriction(Map.of(
             Seasons.EARLY_AUTUMN, 0,
@@ -281,7 +284,7 @@ public class SeasonRestriction extends AbstractFishRestriction
             Seasons.MID_SUMMER, 0,
             Seasons.LATE_SUMMER, 0,
             Seasons.EARLY_AUTUMN, 0
-    ), "gui.guide.seasons.around_spring");
+    ), "gui.guide.seasons.around_summer");
 
     public static final SeasonRestriction AROUND_AUTUMN = new SeasonRestriction(Map.of(
             Seasons.LATE_SUMMER, 0,
@@ -289,13 +292,13 @@ public class SeasonRestriction extends AbstractFishRestriction
             Seasons.MID_AUTUMN, 0,
             Seasons.LATE_AUTUMN, 0,
             Seasons.EARLY_WINTER, 0
-    ), "gui.guide.seasons.around_spring");
+    ), "gui.guide.seasons.around_autumn");
 
     public static final SeasonRestriction AROUND_WINTER = new SeasonRestriction(Map.of(
+            Seasons.LATE_AUTUMN, 0,
+            Seasons.EARLY_WINTER, 0,
+            Seasons.MID_WINTER, 0,
             Seasons.LATE_WINTER, 0,
-            Seasons.EARLY_SPRING, 0,
-            Seasons.MID_SPRING, 0,
-            Seasons.LATE_SPRING, 0,
-            Seasons.EARLY_SUMMER, 0
-    ), "gui.guide.seasons.around_spring");
+            Seasons.EARLY_SPRING, 0
+    ), "gui.guide.seasons.around_winter");
 }

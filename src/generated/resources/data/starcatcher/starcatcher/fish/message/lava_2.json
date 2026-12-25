@@ -106,6 +106,16 @@
       "translation_override": "fluid.starcatcher.lava"
     },
     {
+      "type": "starcatcher:daytime_restriction",
+      "ranges": [
+        {
+          "max": 12700,
+          "min": 0
+        }
+      ],
+      "translation_override": "gui.guide.day"
+    },
+    {
       "type": "starcatcher:caught_limit",
       "limit": 1
     },
@@ -118,14 +128,19 @@
           "rarity": "legendary"
         }
       ]
+    },
+    {
+      "type": "starcatcher:caught_fish",
+      "fishes": [
+        "starcatcher:message/lava_1"
+      ]
     }
   ],
   "size_and_weight": {
     "average_size_cm": 41.0,
     "average_weight_grams": 2001.0,
     "deviation_size_cm": 21.0,
-    "deviation_weight_grams": 701.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 701.0
   },
   "skips_minigame": false,
   "textures": {

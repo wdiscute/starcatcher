@@ -4,6 +4,8 @@ import com.mojang.datafixers.util.Pair;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -82,6 +84,12 @@ public abstract class AbstractCatchModifier implements Modifier
         return false;
     }
 
+    //extra minigame modifiers for this catch only
+    public List<AbstractMinigameModifier> addToMinigame(FishingBobEntity fbe)
+    {
+        return List.of();
+    }
+
     public boolean shouldStopFishing(FishingBobEntity fbe)
     {
         return false;
@@ -103,7 +111,7 @@ public abstract class AbstractCatchModifier implements Modifier
 
     //called after the catch went through (not canceled) and the guide entry was awarded. rl can be null
     public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable ResourceLocation rl,
-                             int time, float percentile, boolean perfectCatch, boolean golden)
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
     {
     }
 
@@ -176,5 +184,27 @@ public abstract class AbstractCatchModifier implements Modifier
     public void tick(FishingBobEntity fishingBobEntity)
     {
 
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) return true;
+        if (!(o instanceof Modifier m)) return false;
+
+        Tag tag = Modifier.encode(this);
+        if (tag == null) return false;
+
+        //same encoded data
+        return tag.equals(Modifier.encode(m));
+    }
+
+    @Override
+    public int hashCode()
+    {
+        Tag tag = Modifier.encode(this);
+        if (tag == null) return System.identityHashCode(this);
+
+        return tag.hashCode();
     }
 }

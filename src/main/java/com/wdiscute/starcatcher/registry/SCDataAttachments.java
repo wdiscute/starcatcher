@@ -42,8 +42,10 @@ public interface SCDataAttachments
 
     Supplier<AttachmentType<List<Message>>> MESSAGES_CAUGHT = ATTACHMENT_TYPES.register(
             "messages_caught", () -> AttachmentType.builder(MESSAGES_CAUGHT_CAP, List::of)
+                    .serialize(Message.CODEC.listOf())
                     .sync(Message.STREAM_CODEC.apply(ByteBufCodecs.list()))
                     .canAttachTo(AdvancedCapabilityType.PLAYER)
+                    .copyOnDeath()
                     .build()
     );
 
@@ -83,6 +85,18 @@ public interface SCDataAttachments
                             .build()
     );
 
+    class EscapedFishAttachmentCap extends DataAttachment<ResourceLocation>{}
+    Capability<EscapedFishAttachmentCap> ESCAPED_FISH_CAP = CapabilityManager.get(new CapabilityToken<>() {});
+
+    Supplier<AttachmentType<ResourceLocation>> ESCAPED_FISH = ATTACHMENT_TYPES.register(
+            "escaped_fish", () ->
+                    AttachmentType.builder(ESCAPED_FISH_CAP, () -> Starcatcher.MISSINGNO)
+                            .serialize(ResourceLocation.CODEC)
+                            .canAttachTo(AdvancedCapabilityType.PLAYER)
+                            .copyOnDeath()
+                            .build()
+    );
+
     class TackleSkinAttachmentCap extends DataAttachment<ResourceLocation>{}
     Capability<TackleSkinAttachmentCap> TACKLE_SKIN_CAP = CapabilityManager.get(new CapabilityToken<>() {});
 
@@ -101,8 +115,9 @@ public interface SCDataAttachments
     Supplier<AttachmentType<List<Modifier>>> MODIFIERS = ATTACHMENT_TYPES.register(
             "modifiers", () ->
                     AttachmentType.builder(MODIFIERS_CAP, List::of)
-                            .serialize(Modifier.CODEC.listOf())
+                            .serialize(Modifier.LENIENT_LIST_CODEC)
                             .sync(ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()))
+                            .copyOnDeath()
                             .build()
     );
 

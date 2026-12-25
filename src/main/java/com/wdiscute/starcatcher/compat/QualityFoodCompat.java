@@ -14,12 +14,13 @@ public class QualityFoodCompat
     {
         Quality selected = Quality.NONE;
 
+        //luck pulls the roll closer to 1, less for each extra point
+        chance = Math.pow(chance, 1 / Modification.luck(player).apply(1));
+
         for (Quality quality : Quality.values())
         {
             if (quality.level() > selected.level())
             {
-                chance = Modification.luck(player).apply(chance);
-
                 double qualityChance = (double) 1.0F - QualityConfig.getChance(quality);
                 if (chance >= qualityChance)
                     selected = quality;

@@ -45,13 +45,14 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //fishes with a model that can go on displays, plaques and be held above head
         tag(SCTags.DISPLAYABLE_FISHES)
                 .addTag(SCTags.BUCKETABLE_FISHES)
+                .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
                 .addOptional(BuiltInRegistries.ITEM.getKey(CreateCompat.EEL_DYNAMO.value()));
 
         for (var item : NON_FISH_FISH_REGISTRY.getEntries())
             tag(SCTags.DISPLAYABLE_FISHES).add(item.value());
 
         //starcatcher fishes to minecraft and common tags
-        tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH);
+        tag(ItemTags.FISHES).addTag(SCTags.STARCAUGHT_FISHABLE_FISH).add(STARCAUGHT_FISH.get()).add(COOKED_STARCAUGHT_FISH.get());
 
         //add every starcatcher FP of STARCAUGHT_FISHABLES to STARCAUGHT_FISHABLES item tag
         for (FishProperties fp : FishRegistration.STARCATCHER_FISHABLE)
@@ -66,6 +67,11 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .remove(SCTags.CRABS)
                 .remove(SCTags.EELS)
                 .remove(SCTags.SHRIMPS)
+                .remove(CINDER_SQUID.get())
+                .remove(NEBULA_SQUID.get())
+                .remove(FROSTBIT_JELLY.get())
+                .remove(SPACEJELLY.get())
+                .remove(KING_OF_THE_FROST.get())
         ;
 
         //fish that can be crafted into targeted bait
@@ -73,6 +79,9 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .addTag(SCTags.STARCAUGHT_FISHABLE)
                 .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
         ;
+
+        //modded fishes for tackle box
+        tag(SCTags.STORABLE_FISHES).addOptionalTag(rl("forge", "raw_fishes"));
 
         //cycle every FP
         for (FishProperties fp : FishRegistration.ALL_FISHABLE)
@@ -83,7 +92,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
             if (fp.hasGuideEntry() && fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH) && !fp.catchInfo().alwaysSpawnEntity())
             {
                 //fishable for tackle box
-                tag(SCTags.FISHABLE).addOptional(key);
+                tag(SCTags.STORABLE_FISHES).addOptional(key);
 
                 switch (fp.rarity())
                 {
@@ -148,6 +157,7 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(METEOROLOGICAL_BAIT.get())
                 .add(TARGETED_BAIT.get())
                 .add(LILAC_MINNOW.get())
+                .add(BLUE_HERRING.get())
                 .add(Items.WITHER_SKELETON_SKULL)
                 .add(Items.BUCKET)
 
@@ -175,14 +185,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(COLORFUL_SMITHING_TEMPLATE.get())
                 .add(CLEAR_SMITHING_TEMPLATE.get())
                 .add(FROG_SMITHING_TEMPLATE.get())
-                .add(PEARL_SMITHING_TEMPLATE.get())
+                .add(KIMBE_SMITHING_TEMPLATE.get())
+                .add(VALLEY_SMITHING_TEMPLATE.get())
+                .add(SURVIVOR_SMITHING_TEMPLATE.get())
         ;
-
-        //Equipment tag
-        RODS_REGISTRY.getEntries().forEach(o -> tag(SCTags.EQUIPMENTS).add(o.get()));
-
-        //gadgets
-        tag(SCTags.GADGETS).add(FISH_RADAR.get());
 
         //hooks tag
         HOOKS_REGISTRY.getEntries().forEach(o -> tag(SCTags.HOOKS).add(o.get()));
@@ -199,6 +205,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //hats
         HATS.getEntries().forEach(o -> tag(SCTags.HATS).add(((DeferredBlock<?>) o).asItem()));
 
+        //hats in common armors
+        tag(Tags.Items.ARMORS)
+                .addTag(SCTags.HATS);
+
         //equippable hats - this is done on item class on 1.20.1
         //tag(ItemTags.EQUIPPABLE_ENCHANTABLE)
         //        .addTag(SCTags.HATS);
@@ -207,16 +217,11 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //tag(ItemTags.FISHING_ENCHANTABLE)
         //        .addTag(SCTags.RODS);
 
-        tag(SCTags.PLACEABLE_IN_DISPLAY)
-                .addTag(SCTags.DISPLAYABLE_FISHES)
-                .add(GUIDE.get())
-        ;
-
         tag(SCTags.PLACEABLE_IN_TACKLE_BOX)
                 .addTag(SCTags.BAITS)
                 .addTag(SCTags.HOOKS)
                 .addTag(SCTags.BOBBERS)
-                .addTag(SCTags.FISHABLE)
+                .addTag(SCTags.STORABLE_FISHES)
                 .addTag(SCTags.HATS)
                 .addTag(ItemTags.FISHES)
                 .add(GUIDE.get())

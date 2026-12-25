@@ -1,13 +1,18 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.HatBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
+import com.wdiscute.starcatcher.blocks.clam.ClamBlockEntity;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockEntity;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlockEntity;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockEntity;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockEntity;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockEntity;
+import com.wdiscute.starcatcher.morajai.MoraJaiBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
@@ -32,6 +37,16 @@ public interface SCBlockEntities
     Supplier<BlockEntityType<AquariumBlockEntity>> AQUARIUM = BLOCK_ENTITIES.register("aquarium",
             () -> BlockEntityType.Builder.of(AquariumBlockEntity::new,
                     SCBlocks.AQUARIUM.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<FishCrateBlockEntity>> FISH_CRATE = BLOCK_ENTITIES.register("fish_crate",
+            () -> BlockEntityType.Builder.of(FishCrateBlockEntity::new,
+                    SCBlocks.FISH_CRATE.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<MoraJaiBlockEntity>> MORA_JAI_BOX = BLOCK_ENTITIES.register("mora_jai_box",
+            () -> BlockEntityType.Builder.of(MoraJaiBlockEntity::new,
+                    SCBlocks.MORA_JAI_BOX.get()
             ).build(null));
 
     Supplier<BlockEntityType<TackleBoxBlockEntity>> TACKLE_BOX = BLOCK_ENTITIES.register("tackle_box",
@@ -71,6 +86,17 @@ public interface SCBlockEntities
     Supplier<BlockEntityType<CalendarBlockEntity>> FISH_OF_THE_DAY_CALENDAR = BLOCK_ENTITIES.register("fish_of_the_day_calendar",
             () -> BlockEntityType.Builder.of(CalendarBlockEntity::new,
                     SCBlocks.FISH_OF_THE_DAY_CALENDAR.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<ClamBlockEntity>> CLAM = BLOCK_ENTITIES.register("clam",
+            () -> BlockEntityType.Builder.of(ClamBlockEntity::new,
+                    SCBlocks.CLAM.get(),
+                    SCBlocks.CONCH.get()
+            ).build(null));
+
+    Supplier<BlockEntityType<HatBlockEntity>> HAT = BLOCK_ENTITIES.register("hat",
+            () -> BlockEntityType.Builder.of(HatBlockEntity::new,
+                    SCBlocks.HATS.getEntries().stream().map(o -> (Block) o.get()).toArray(Block[]::new)
             ).build(null));
 
     static void register(IEventBus eventBus) {

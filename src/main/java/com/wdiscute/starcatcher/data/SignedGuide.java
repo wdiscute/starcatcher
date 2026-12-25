@@ -2,8 +2,7 @@ package com.wdiscute.starcatcher.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.starcatcher.guide.FishingGuideScreen;
-import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.SCStats;
@@ -12,6 +11,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,39 +35,63 @@ public record SignedGuide(UUID owner, Map<ResourceLocation, FishCaughtCounter> f
 
     public static void signGuide(String signature, Player player)
     {
-        ItemStack book = null;
-        if (player.getMainHandItem().is(SCItems.GUIDE))
-            book = player.getMainHandItem();
-
-        if (player.getOffhandItem().is(SCItems.GUIDE))
-            book = player.getOffhandItem();
-
-        if (book == null) return;
-        if (SCDataComponents.has(book, SCDataComponents.SIGNED_GUIDE)) return;
-
-        Map<ResourceLocation, FishCaughtCounter> map = SCDataAttachments.get(player, SCDataAttachments.FISHING_GUIDE).fishesCaught;
-
-        Map<ResourceLocation, FishCaughtCounter> mapToSave = new HashMap<>();
-        map.forEach((rl, fcc) -> mapToSave.put(rl, fcc.removeNotification()));
+        ItemStack book = getUnsignedGuideInHand(player);
+        if (book.isEmpty()) return;
 
         if (player instanceof ServerPlayer sp)
-        {
-            StatsData statsData = new StatsData(
-                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get())),
-                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get())),
-                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get())),
-                    sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BAIT_USED.get()))
-            );
+            sign(book, sp, signature, List.of());
+    }
 
-            SCDataComponents.set(book, SCDataComponents.SIGNED_GUIDE,
-                    new SignedGuide(
-                            player.getUUID(),
-                            mapToSave,
-                            signature,
-                            Date.from(Instant.now()).getTime(),
-                            statsData,
-                            List.of()
-                    ));
+    //main hand first, empty if there is none
+    public static ItemStack getUnsignedGuideInHand(Player player)
+    {
+        for (InteractionHand hand : InteractionHand.values())
+        {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.is(SCItems.GUIDE) && !SCDataComponents.has(stack, SCDataComponents.SIGNED_GUIDE)) return stack;
+        }
+
+        return ItemStack.EMPTY;
+    }
+
+    //stores the player's current catches and stats in the guide
+    public static void sign(ItemStack guide, ServerPlayer sp, String signature, List<Utils.Duo<UUID, String>> visitors)
+    {
+        Map<ResourceLocation, FishCaughtCounter> mapToSave = new HashMap<>();
+        FishingGuideAttachment.getFishesCaught(sp).forEach((rl, fcc) -> mapToSave.put(rl, fcc.removeNotification()));
+
+        StatsData statsData = new StatsData(
+                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get())),
+                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get())),
+                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get())),
+                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BEST_FISHING_FRENZY.get()))
+        );
+
+        SCDataComponents.set(guide, SCDataComponents.SIGNED_GUIDE,
+                new SignedGuide(
+                        sp.getUUID(),
+                        mapToSave,
+                        signature,
+                        Date.from(Instant.now()).getTime(),
+                        statsData,
+                        visitors
+                ));
+    }
+
+    //updates an already signed guide when a player opens it
+    public static void onOpened(ItemStack guide, ServerPlayer sp)
+    {
+        SignedGuide signedGuide = SCDataComponents.get(guide, SCDataComponents.SIGNED_GUIDE);
+
+        //if owner opening guide
+        if (signedGuide.owner().equals(sp.getUUID()))
+            sign(guide, sp, signedGuide.signature(), signedGuide.visitors());
+        //visitor opening guide
+        else
+        {
+            HashSet<Utils.Duo<UUID, String>> visitors = new HashSet<>(signedGuide.visitors());
+            visitors.add(new Utils.Duo<>(sp.getUUID(), sp.getScoreboardName()));
+            SCDataComponents.set(guide, SCDataComponents.SIGNED_GUIDE, signedGuide.withVisitors(List.copyOf(visitors)));
         }
     }
 

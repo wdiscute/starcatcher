@@ -29,5 +29,13 @@ public abstract class HumanoidModelMixin<T extends LivingEntity>
 
         if (rightArmPose == pose) SCArmPoses.applyHoldAboveHead(self, entity, HumanoidArm.RIGHT);
         if (leftArmPose == pose) SCArmPoses.applyHoldAboveHead(self, entity, HumanoidArm.LEFT);
+
+        HumanoidModel.ArmPose rodPose = SCArmPoses.HOLD_ROD;
+
+        if (rightArmPose == rodPose)
+            SCArmPoses.applyHoldRod(self, entity, HumanoidArm.RIGHT);
+
+        if (leftArmPose == rodPose)
+            SCArmPoses.applyHoldRod(self, entity, HumanoidArm.LEFT);
     }
 }

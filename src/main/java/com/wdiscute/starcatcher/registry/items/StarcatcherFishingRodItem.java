@@ -1,10 +1,13 @@
 package com.wdiscute.starcatcher.registry.items;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.StarcatcherClient;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.data.attachments.FishingBobAttachment;
+import com.wdiscute.starcatcher.registry.SCDataEntries;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
@@ -23,8 +26,10 @@ import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class StarcatcherFishingRodItem extends Item
 {
@@ -46,8 +51,8 @@ public class StarcatcherFishingRodItem extends Item
         ItemStack stack = player.getItemInHand(hand);
 
         //if rod has no hook & bobber
-        if (SCDataComponents.getOrDefault(stack, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack().isEmpty()
-            || SCDataComponents.getOrDefault(stack, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack().isEmpty())
+        if (FishApi.getHook(stack).isEmpty()
+            || FishApi.getBobber(stack).isEmpty())
         {
             player.displayClientMessage(Component.translatable("gui.starcatcher.no_hook_or_bobber"), true);
             return InteractionResultHolder.fail(stack);
@@ -60,12 +65,12 @@ public class StarcatcherFishingRodItem extends Item
         FishingBobAttachment fishingBobAttachment = SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB.get());
 
         //get tackle skin
-        AbstractTackleSkin tackleSkin = Starcatcher.TACKLE_SKIN_REGISTRY.getValue(SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_SKIN, Starcatcher.BASE));
+        AbstractTackleSkin tackleSkin = Starcatcher.TACKLE_SKIN_REGISTRY.getValue(SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_SKIN, SCDataEntries.DEFAULT_TACKLE_SKIN.get()));
 
         //if player is not fishing, cast
         if (fishingBobAttachment.isEmpty())
         {
-            ItemStack bait = SCDataComponents.getOrDefault(stack, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
+            ItemStack bait = FishApi.getBait(stack);
 
             //display bait count messages
             if (bait.isEmpty())
@@ -138,6 +143,11 @@ public class StarcatcherFishingRodItem extends Item
         return itemStack.copy();
     }
 
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer)
+    {
+        consumer.accept(StarcatcherClient.HOLD_ROD);
+    }
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack)

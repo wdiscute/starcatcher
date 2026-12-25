@@ -1,8 +1,7 @@
 {
   "forge:conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "create"
+      "type": "starcatcher:create_fish"
     }
   ],
   "base_chance": 8,

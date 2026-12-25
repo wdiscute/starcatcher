@@ -63,7 +63,7 @@ public class DimensionRestriction extends AbstractFishRestriction
 
         if(allowedDimensions.contains(level.dimension().location())) return 0;
 
-        return allowedDimensions.isEmpty() ? 0 : -9999;
+        return -9999;
     }
 
     @Override

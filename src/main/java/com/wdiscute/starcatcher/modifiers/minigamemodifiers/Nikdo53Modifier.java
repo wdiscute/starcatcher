@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 
 public class Nikdo53Modifier extends AbstractMinigameModifier
@@ -23,10 +24,12 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     public static final ScreenUtils.Image HANDLE_LARGE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/modifiers/nikdo53_handle_2.png"), 128, 128);
     public static final ResourceLocation WHEEL = Starcatcher.rl("textures/gui/minigame/modifiers/nikdo53_wheel.png");
 
-    public int handleLayer = 0;
+    //modifier data keys
+    public static final ResourceLocation HANDLE_LAYER = Starcatcher.rl("multi_layer_handle");
+    public static final ResourceLocation HOLDING_LEFT = Starcatcher.rl("multi_layer_left");
+    public static final ResourceLocation HOLDING_RIGHT = Starcatcher.rl("multi_layer_right");
+
     public int maxHandleLayer;
-    public boolean isHoldingLeft = false;
-    public boolean isHoldingRight = false;
 
     public static final MapCodec<Nikdo53Modifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
@@ -44,13 +47,38 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
-        instance.modifierData.put(getIdentifier(), maxHandleLayer);
+        instance.modifierData.put(getIdentifier(), Math.max(getMaxLayer(instance), maxHandleLayer));
+    }
+
+    //only one at a time, keeps the most layers
+    @Override
+    public boolean onModifierAdded(FishingMinigameScreen instance, AbstractMinigameModifier mod)
+    {
+        if (!(mod instanceof Nikdo53Modifier nm)) return false;
+
+        instance.modifierData.put(getIdentifier(), Math.max(getMaxLayer(instance), nm.maxHandleLayer));
+        return true;
+    }
+
+    private int getMaxLayer(FishingMinigameScreen instance)
+    {
+        return (int) instance.modifierData.getOrDefault(getIdentifier(), 0);
+    }
+
+    private static int getHandleLayer(FishingMinigameScreen instance)
+    {
+        return (int) instance.modifierData.getOrDefault(HANDLE_LAYER, 0);
+    }
+
+    private void moveHandle(FishingMinigameScreen instance, int layers)
+    {
+        instance.modifierData.put(HANDLE_LAYER, Mth.clamp(getHandleLayer(instance) + layers, 0, getMaxLayer(instance)));
     }
 
     @Override
     public boolean canHitSpot(FishingMinigameScreen fishingMinigameScreen, ActiveSweetSpot ass)
     {
-        return getSpotLayer(ass) == handleLayer;
+        return getSpotLayer(ass) == getHandleLayer(fishingMinigameScreen);
     }
 
     @Override
@@ -59,22 +87,18 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
         instance.kimbeMarkerColor = SCColors.GREEN;
         instance.kimbeMarkerPos = instance.getHandlePosPrecise();
 
-        if (getSpotLayer(ass) == handleLayer)
-        {
-            putSpotLayer(ass, getRandomLayer());
-            return super.onHit(instance, ass);
-        }
-        return true;
+        putSpotLayer(ass, getRandomLayer(instance));
+        return super.onHit(instance, ass);
     }
 
     @Override
     public void onKeyReleased(FishingMinigameScreen instance, int key, int scanCode, int keyModifiers)
     {
         if (key == getOptions().keyLeft.getKey().getValue())
-            isHoldingLeft = false;
+            instance.modifierData.put(HOLDING_LEFT, false);
 
         if (key == getOptions().keyRight.getKey().getValue())
-            isHoldingRight = false;
+            instance.modifierData.put(HOLDING_RIGHT, false);
     }
 
     private static Options getOptions()
@@ -88,20 +112,14 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
         if (delta < 0)
         {
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
-            handleLayer--;
+            moveHandle(instance, -1);
         }
 
         if (delta > 0)
         {
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
-            handleLayer++;
+            moveHandle(instance, 1);
         }
-
-        if (handleLayer > maxHandleLayer)
-            handleLayer = maxHandleLayer;
-
-        if (handleLayer < 0)
-            handleLayer = 0;
 
         super.mouseScrolled(instance, mouseX, mouseY, delta);
     }
@@ -112,22 +130,16 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
         if (key == getOptions().keyLeft.getKey().getValue())
         {
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
-            handleLayer--;
-            isHoldingLeft = true;
+            moveHandle(instance, -1);
+            instance.modifierData.put(HOLDING_LEFT, true);
         }
 
         if (key == getOptions().keyRight.getKey().getValue())
         {
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_LAYER.get(), 0.6f, 1f);
-            handleLayer++;
-            isHoldingRight = true;
+            moveHandle(instance, 1);
+            instance.modifierData.put(HOLDING_RIGHT, true);
         }
-
-        if (handleLayer > maxHandleLayer)
-            handleLayer = maxHandleLayer;
-
-        if (handleLayer < 0)
-            handleLayer = 0;
     }
 
     @Override
@@ -135,8 +147,8 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     {
         instance.getModifiers().forEach(o ->
         {
-            if (o instanceof KimbeMarkerModifier k)
-                k.removed = true;
+            if (o instanceof KimbeMarkerModifier)
+                instance.removeModifier(o);
         });
 
         //decrease kimbe markers alpha
@@ -155,20 +167,20 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     @Override
     public ActiveSweetSpot onSpotAdded(FishingMinigameScreen instance, ActiveSweetSpot spot)
     {
-        int layer = getRandomLayer();
+        int layer = getRandomLayer(instance);
         putSpotLayer(spot, layer);
         return super.onSpotAdded(instance, spot);
     }
 
-    private int getRandomLayer()
+    private int getRandomLayer(FishingMinigameScreen instance)
     {
-        return Minecraft.getInstance().level.getRandom().nextIntBetweenInclusive(0, maxHandleLayer);
+        return Minecraft.getInstance().level.getRandom().nextIntBetweenInclusive(0, getMaxLayer(instance));
     }
 
     @Override
     public void renderOnHandle(FishingMinigameScreen instance, GuiGraphics g, PoseStack poseStack, float partialTick)
     {
-        if (handleLayer == 0)
+        if (getHandleLayer(instance) == 0)
             HANDLE_SMALL.render(g, -64, -64);
         else
             HANDLE_LARGE.render(g, -64, -64);
@@ -186,7 +198,7 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
         poseStack.translate(0, -9 * layer, 0);
 
         // Dim when not in use
-        if (handleLayer != layer)
+        if (getHandleLayer(instance) != layer)
             ScreenUtils.setColorF(1, 0.3f, 0.3f, 0.3f);
 
         ass.behaviour.render(guiGraphics, poseStack, partialTick, instance, ass);
@@ -197,7 +209,7 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     @Override
     public boolean shouldDarkenWheel(FishingMinigameScreen instance)
     {
-        return handleLayer != 0;
+        return getHandleLayer(instance) != 0;
     }
 
     @Override
@@ -210,10 +222,10 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
         // kapiten reference!1!1!1!1!!
         poseStack.translate(width >> 1, height >> 1, 0);
 
-        for (int i = maxHandleLayer; i > 0; i--)
+        for (int i = getMaxLayer(instance); i > 0; i--)
         {
             // Dim when not in use
-            if (handleLayer != i)
+            if (getHandleLayer(instance) != i)
                 ScreenUtils.setColorF(1, 0.5f, 0.5f, 0.5f);
 
             float increase = (i - 1) * 0.22f + 1;
@@ -247,17 +259,18 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
         poseStack.mulPose(new Quaternionf().rotateZ((float) Math.toRadians(instance.kimbeMarkerPos)));
         poseStack.translate(-centerX, -centerY, 0);
 
-        ScreenUtils.outline(g, (int) centerX, (int) centerY - 34 - maxHandleLayer * 7, 2, 34 + maxHandleLayer * 7, instance.kimbeMarkerColor);
+        int markerLength = 34 + getMaxLayer(instance) * 7;
+        ScreenUtils.outline(g, (int) centerX, (int) centerY - markerLength, 2, markerLength, instance.kimbeMarkerColor);
 
         poseStack.popPose();
 
         //render A
         instance.buttons.render(g, width / 2 - 50, height / 2 + 50,
-                48, isHoldingLeft ? 16 : 0, 32, 16);
+                48, (boolean) instance.modifierData.getOrDefault(HOLDING_LEFT, false) ? 16 : 0, 32, 16);
 
         //render D
         instance.buttons.render(g, width / 2 + 18, height / 2 + 50,
-                80, isHoldingRight ? 16 : 0, 32, 16);
+                80, (boolean) instance.modifierData.getOrDefault(HOLDING_RIGHT, false) ? 16 : 0, 32, 16);
     }
 
     @Override
@@ -274,7 +287,7 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
 
     private static int getSpotLayer(ActiveSweetSpot spot)
     {
-        return (int) spot.extraData.get(53);
+        return (int) spot.extraData.getOrDefault(53, 0);
     }
 
     private static void putSpotLayer(ActiveSweetSpot spot, int layer)
@@ -297,6 +310,6 @@ public class Nikdo53Modifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[Nikdo53Modifier@" + Integer.toHexString(hashCode()) + "] (handleLayer: " + handleLayer + " / maxHandleLayer: " + maxHandleLayer + " / isHoldingLeft: " + isHoldingLeft + " / isHoldingRight: " + isHoldingRight + ")";
+        return "[Nikdo53Modifier@" + Integer.toHexString(hashCode()) + "] (maxHandleLayer: " + maxHandleLayer + ")";
     }
 }

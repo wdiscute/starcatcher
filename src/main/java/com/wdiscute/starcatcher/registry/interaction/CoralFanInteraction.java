@@ -60,85 +60,35 @@ public class CoralFanInteraction extends AbstractInteraction
         if (coralBlocks == null)
             return false;
 
+        BlockState bs;
+
         //place on ground
         if (abe.decoration == null && abe.hasGround())
         {
-            BlockState bs = coralBlocks.first().defaultBlockState();
+            bs = coralBlocks.first().defaultBlockState();
+        }
+        //place on wall, move from ground to wall or rotate on wall
+        else if (abe.decoration == null || abe.decoration.bs().is(coralBlocks.first()) || abe.decoration.bs().is(coralBlocks.second()))
+        {
+            List<Direction> availableDirections = getAvailableDirections(abe);
+            if (availableDirections.isEmpty())
+                return false;
+
+            bs = coralBlocks.second().defaultBlockState();
+            bs = bs.trySetValue(HorizontalDirectionalBlock.FACING, availableDirections.get(r.nextInt(availableDirections.size())));
+        }
+        else
+            return false;
+
+        if (!abe.getLevel().isClientSide)
             abe.decoration = new Decoration.Placed(
                     bs,
                     this,
                     getRandomOffset(decoration, r),
                     getRandomScale(decoration, r)
             );
-
-            playPlacedSound(abe, bs);
-
-            return true;
-        }
-
-        //place on wall
-        if (abe.decoration == null && !abe.hasGround())
-        {
-            BlockState bs = coralBlocks.second().defaultBlockState();
-            abe.decoration = new Decoration.Placed(
-                    bs,
-                    this,
-                    getRandomOffset(decoration, r),
-                    getRandomScale(decoration, r)
-            );
-
-            playPlacedSound(abe, bs);
-
-            return true;
-        }
-
-        //ground to wall
-        if (abe.decoration.bs().is(coralBlocks.first()))
-        {
-            List<Direction> availableDirections = getAvailableDirections(abe);
-
-            if (availableDirections.isEmpty())
-                return false;
-            BlockState bs = coralBlocks.second().defaultBlockState();
-            bs = bs.trySetValue(HorizontalDirectionalBlock.FACING, availableDirections.get(r.nextInt(availableDirections.size())));
-
-            if (!abe.getLevel().isClientSide)
-                abe.decoration = new Decoration.Placed(
-                        bs,
-                        this,
-                        getRandomOffset(decoration, r),
-                        getRandomScale(decoration, r)
-                );
-
-            playPlacedSound(abe, bs);
-
-            return true;
-        }
-
-        //rotate on wall
-        if (abe.decoration.bs().is(coralBlocks.second()))
-        {
-            List<Direction> availableDirections = getAvailableDirections(abe);
-
-            if (availableDirections.isEmpty())
-                return false;
-            BlockState bs = coralBlocks.second().defaultBlockState();
-            bs = bs.trySetValue(HorizontalDirectionalBlock.FACING, availableDirections.get(r.nextInt(availableDirections.size())));
-
-            if (!abe.getLevel().isClientSide)
-                abe.decoration = new Decoration.Placed(
-                        bs,
-                        this,
-                        getRandomOffset(decoration, r),
-                        getRandomScale(decoration, r)
-                );
-
-            playPlacedSound(abe, bs);
-
-            return true;
-        }
-
-        return false;
+        playPlacedSound(abe, bs);
+        return true;
     }
 
     public List<Direction> getAvailableDirections(AquariumBlockEntity abe)

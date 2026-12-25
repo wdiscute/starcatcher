@@ -12,6 +12,7 @@ public class LeafSweetSpotBehaviour extends NormalSweetSpotBehaviour
     {
         super.onHit(instance, ass);
         ass.removed = true;
-        Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_LEAF_HIT.get(), 1f, 1.6f);
+        if (instance.shouldPlayHitSound())
+            Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_LEAF_HIT.get(), 1f, 1.6f);
     }
 }

@@ -5,10 +5,8 @@ import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.model.data.ModelData;
 
 import java.io.InputStream;
@@ -19,15 +17,12 @@ import java.util.function.Function;
 public class GoldRenderer implements AutoCloseable
 {
     public final Map<ResourceLocation, GoldTextureInstance> cache = new HashMap<>();
+    public final Map<ResourceLocation, Boolean> textureExists = new HashMap<>();
     public static final GoldRenderer INSTANCE = new GoldRenderer();
 
-    public static TextureAtlasSprite getItemSprite(ItemStack stack)
+    public static ResourceLocation getSpriteLoc(BakedModel model)
     {
-        Minecraft minecraft = Minecraft.getInstance();
-
-        BakedModel model = minecraft.getItemRenderer().getModel(stack, minecraft.level, minecraft.player, 0);
-
-        return model.getParticleIcon(ModelData.EMPTY);
+        return model.getParticleIcon(ModelData.EMPTY).contents().name();
     }
 
     public static ResourceLocation getTextureLoc(ResourceLocation resourceLoc)
@@ -35,10 +30,20 @@ public class GoldRenderer implements AutoCloseable
         return Utils.rl(resourceLoc.getNamespace(), "textures/" + resourceLoc.getPath() + ".png");
     }
 
-    public GoldTextureInstance getOrCreateItem(ItemStack stack, boolean cull)
+    //if there is a png to recolor
+    public boolean hasTexture(ResourceLocation loc)
     {
-        TextureAtlasSprite sprite = getItemSprite(stack);
-        ResourceLocation loc = sprite.contents().name();
+        return textureExists.computeIfAbsent(loc, o -> Minecraft.getInstance().getResourceManager().getResource(getTextureLoc(o)).isPresent());
+    }
+
+    public boolean canRecolor(BakedModel model)
+    {
+        if (model.getParticleIcon(ModelData.EMPTY) == null) return false;
+        return hasTexture(getSpriteLoc(model));
+    }
+
+    public GoldTextureInstance getOrCreateItem(ResourceLocation loc, boolean cull)
+    {
         return cache.computeIfAbsent(loc, l -> GoldTextureInstance.fromItemStack(l, cull));
     }
 
@@ -52,18 +57,20 @@ public class GoldRenderer implements AutoCloseable
     {
         cache.values().forEach(GoldTextureInstance::close);
         cache.clear();
+        textureExists.clear();
     }
 
     public static class GoldTextureInstance implements AutoCloseable
     {
         public final DynamicTexture texture;
+        public final ResourceLocation registeredLoc;
         public final RenderType renderType;
 
         public GoldTextureInstance(ResourceLocation loc, Function<ResourceLocation, RenderType> renderTypeGetter)
         {
             this.texture = recolorTexture(getNativeImage(getTextureLoc(loc)));
-            ResourceLocation resourcelocation = Minecraft.getInstance().getTextureManager().register("starcatcher_gold/" + loc.getPath(), this.texture);
-            this.renderType = renderTypeGetter.apply(resourcelocation);
+            this.registeredLoc = Minecraft.getInstance().getTextureManager().register("starcatcher_gold/" + loc.getPath(), this.texture);
+            this.renderType = renderTypeGetter.apply(registeredLoc);
         }
 
 
@@ -110,7 +117,7 @@ public class GoldRenderer implements AutoCloseable
         @Override
         public void close()
         {
-            texture.close();
+            Minecraft.getInstance().getTextureManager().release(registeredLoc);
         }
     }
 

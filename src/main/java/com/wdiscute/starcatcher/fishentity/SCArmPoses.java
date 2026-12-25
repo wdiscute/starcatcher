@@ -2,13 +2,23 @@ package com.wdiscute.starcatcher.fishentity;
 
 import com.wdiscute.starcatcher.SCTags;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.IEventBus;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public interface SCArmPoses
 {
+    //rod tip of players in the two handed rod pose, relative to the player
+    Map<UUID, Vec3> ROD_TIPS = new HashMap<>();
+
     static void register()
     {
 
@@ -19,6 +29,13 @@ public interface SCArmPoses
                     "HOLD_ABOVE_HEAD",
                     false,
                     SCArmPoses::applyHoldAboveHead
+            );
+
+    HumanoidModel.ArmPose HOLD_ROD =
+            HumanoidModel.ArmPose.create(
+                    "HOLD_ROD",
+                    false,
+                    SCArmPoses::applyHoldRod
             );
 
     enum ArmsUp
@@ -108,5 +125,43 @@ public interface SCArmPoses
                 model.rightArm.zRot = 0.0F;
             }
         }
+    }
+
+    static void applyHoldRod(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm)
+    {
+        //no swing twist
+        model.body.yRot = 0.0F;
+        model.rightArm.x = -5.0F;
+        model.rightArm.z = 0.0F;
+        model.leftArm.x = 5.0F;
+        model.leftArm.z = 0.0F;
+
+        //sharp pull up on swing, fast up and slower back down
+        float pull = 0;
+        if (model.attackTime > 0)
+            pull = Mth.sin(Mth.sqrt(model.attackTime) * (float) Math.PI);
+
+        //30 degrees at the top of the pull
+        float raise = pull * (float) Math.toRadians(30);
+
+        ModelPart rodArm = model.rightArm;
+        ModelPart otherArm = model.leftArm;
+        float side = 1;
+        if (arm == HumanoidArm.LEFT)
+        {
+            rodArm = model.leftArm;
+            otherArm = model.rightArm;
+            side = -1;
+        }
+
+        //rod arm forward and slightly in
+        rodArm.xRot = -0.8F - raise;
+        rodArm.yRot = -0.3F * side;
+        rodArm.zRot = -0.25F * side;
+
+        //other arm across the body, hand on the rod handle
+        otherArm.xRot = -0.8F - raise;
+        otherArm.yRot = 0.6F * side;
+        otherArm.zRot = 0.32F * side;
     }
 }

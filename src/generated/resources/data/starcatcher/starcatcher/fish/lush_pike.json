@@ -13,7 +13,12 @@
     "decay": 1.0,
     "hp": 300,
     "missPenalty": 20,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:falling_spores",
+        "chance_per_tick": 0.03
+      }
+    ],
     "speed": 11,
     "sweetspots": [
       {
@@ -49,7 +54,7 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "minecraft:lush_caves"
+        "#starcatcher:is_lush_caves"
       ],
       "blacklist": []
     },
@@ -71,8 +76,7 @@
     "average_size_cm": 75.0,
     "average_weight_grams": 5000.0,
     "deviation_size_cm": 20.0,
-    "deviation_weight_grams": 3000.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 3000.0
   },
   "skips_minigame": false,
   "textures": {

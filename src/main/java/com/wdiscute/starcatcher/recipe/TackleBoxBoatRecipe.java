@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
+import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxContainer;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCRecipes;
 import net.minecraft.core.HolderLookup;
@@ -13,6 +14,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -24,8 +26,6 @@ import net.nikdo53.neobackports.utils.recipe.RecipeSerializerNeo;
 import net.nikdo53.neobackports.utils.recipe.holder.CraftingRecipeHolder;
 import net.nikdo53.neobackports.utils.recipe.holder.RecipeHolder;
 import net.nikdo53.neobackports.utils.recipe.input.CraftingInput;
-
-import java.util.List;
 
 public class TackleBoxBoatRecipe implements CraftingRecipeNeo
 {
@@ -113,22 +113,17 @@ public class TackleBoxBoatRecipe implements CraftingRecipeNeo
         {
             if (stack.is(SCTags.TACKLE_BOXES))
             {
-                var fishes = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.of());
-                var items = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of());
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_FISHES, fishes);
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_ITEMS, items);
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_COLOR,
-                        TackleBoxBlock.getColorFromItem(stack.getItem()));
+                TackleBoxContainer.copyContents(stack, result);
+                DyeColor color = TackleBoxBlock.getColorFromItem(stack.getItem());
+                if (color != null)
+                    SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_COLOR, color);
             }
 
             //un-crafting a boat, give back the tackle box with the same color and contents (boat is the craft remainder)
             if (stack.is(SCTags.TACKLE_BOX_BOATS))
             {
-                var fishes = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_FISHES, List.of());
-                var items = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_ITEMS, List.of());
                 result = TackleBoxBlock.getColoredItemStack(SCDataComponents.get(stack, SCDataComponents.TACKLE_BOX_COLOR));
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_FISHES, fishes);
-                SCDataComponents.set(result, SCDataComponents.TACKLE_BOX_ITEMS, items);
+                TackleBoxContainer.copyContents(stack, result);
             }
         }
 

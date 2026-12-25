@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.datagen;
 import com.wdiscute.sellingbin.registry.SBBlocks;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.SCBlocks;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
@@ -34,13 +35,26 @@ public class DGSCBlocksTagsProvider extends BlockTagsProvider
             tag(BlockTags.MINEABLE_WITH_AXE).add(entry.value());
 
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(SCBlocks.AQUARIUM.get());
+                .add(SCBlocks.AQUARIUM.get())
+                .add(SCBlocks.TROPHY_OF_THE_OLDER_ANGLER.get())
+                .add(SCBlocks.TROPHY_DIAMOND.get())
+                .add(SCBlocks.TROPHY_EMERALD.get())
+                .add(SCBlocks.TROPHY_GOLD.get())
+                .add(SCBlocks.TROPHY_IRON.get())
+                .add(SCBlocks.TROPHY_COPPER.get());
 
         tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(SCBlocks.STAND.value())
                 .add(SCBlocks.DISPLAY.value())
+                .add(SCBlocks.FISH_CRATE.value())
+                .add(SCBlocks.MORA_JAI_BOX.value())
                 .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR.value())
                 .add(SBBlocks.SELLING_BIN.value())
         ;
+
+        //multiblocks
+        tag(BlockTags.create(Utils.rl("forge", "relocation_not_supported")))
+                .add(SCBlocks.STAND.get())
+                .add(SCBlocks.TROPHY_OF_THE_OLDER_ANGLER.get());
     }
 }

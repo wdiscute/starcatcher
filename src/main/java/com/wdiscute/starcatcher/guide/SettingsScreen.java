@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.guide;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -10,12 +11,20 @@ import com.wdiscute.starcatcher.registry.tackleskin.BaseTackleSkin;
 import com.wdiscute.starcatcher.tournament.Tournament;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import com.wdiscute.starcatcher.tournament.TournamentScoreSettings;
+import com.wdiscute.utils.ConfigScreen;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.ScreenUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraftforge.common.ForgeConfigSpec;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,17 +32,45 @@ import java.util.UUID;
 
 public class SettingsScreen extends FishingMinigameScreen
 {
-    private static final ScreenUtils.Image ARROW_LEFT = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/arrow_left.png"), 16, 16);
-    private static final ScreenUtils.Image ARROW_RIGHT = new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/arrow_right.png"), 16, 16);
+    //draggable ui, bounds are set by each ui while it renders
+    public static Element MINIGAME = new Element("starcatcher.configuration.ui_minigame", SCConfig.MINIGAME_X_OFFSET, SCConfig.MINIGAME_Y_OFFSET, SCConfig.MINIGAME_RENDER_SCALE, false);
+    public static Element TOURNAMENT = new Element("starcatcher.configuration.ui_tournament", SCConfig.TOURNAMENT_X_OFFSET, SCConfig.TOURNAMENT_Y_OFFSET, SCConfig.TOURNAMENT_SCALE, false);
+    public static Element RADAR = new Element("starcatcher.configuration.ui_radar", SCConfig.RADAR_X_OFFSET, SCConfig.RADAR_Y_OFFSET, SCConfig.RADAR_SCALE, true);
+    public static Element TRACKER = new Element("starcatcher.configuration.ui_tracker", SCConfig.TRACKER_X_OFFSET, SCConfig.TRACKER_Y_OFFSET, SCConfig.TRACKER_SCALE, true);
+    public static Element NOTIFICATION = new Element("starcatcher.configuration.ui_notification", SCConfig.NOTIFICATION_X_OFFSET, SCConfig.NOTIFICATION_Y_OFFSET, SCConfig.NOTIFICATION_SCALE, false);
+    public static Element ANNOUNCEMENT = new Element("starcatcher.configuration.ui_announcement", SCConfig.ANNOUNCEMENT_X_OFFSET, SCConfig.ANNOUNCEMENT_Y_OFFSET, SCConfig.ANNOUNCEMENT_SCALE, false);
 
-    Tournament tournamentCached = null;
-    boolean hasCachedTournament = false;
+    //checked in this order, minigame last
+    static List<Element> elements = List.of(TOURNAMENT, RADAR, TRACKER, NOTIFICATION, ANNOUNCEMENT, MINIGAME);
 
-    List<Button> buttons = new ArrayList<>();
 
-    public SettingsScreen()
+    List<Header> headers = new ArrayList<>();
+    List<Field> fields = new ArrayList<>();
+
+    int panelX;
+    int panelY;
+    int panelW;
+    int panelH;
+
+    //panel position after dragging, kept while the game is open
+    static boolean panelMoved = false;
+    static int movedX;
+    static int movedY;
+
+    boolean dragging = false;
+    double dragOffsetX;
+    double dragOffsetY;
+
+    //ui being dragged
+    Element draggedElement = null;
+
+    //screen to go back to when closed
+    Screen parent;
+
+    public SettingsScreen(Screen parent)
     {
         super(FishProperties.empty().withFish(new MaybeStack(SCItems.AURORA.asItem())), SCItems.UNKNOWN_FISH.toStack(), List.of(), new BaseTackleSkin());
+        this.parent = parent;
     }
 
     @Override
@@ -43,135 +80,493 @@ public class SettingsScreen extends FishingMinigameScreen
 
         hitDelay = (SCConfig.HIT_DELAY.get().floatValue());
 
-        renderBlur = true;
+        renderBlur = false;
 
-        //init runs again when the window is resized, only cache the real tournament once
-        if (!hasCachedTournament)
+        //example tournament, 10 minutes in
+        if (TournamentLayer.example == null)
         {
-            hasCachedTournament = true;
-            tournamentCached = TournamentLayer.tournament;
-            TournamentLayer.onTournamentReceived(new Tournament(
+            TournamentLayer.example = new Tournament(
                     UUID.randomUUID(),
                     "example",
                     Tournament.Status.ACTIVE,
                     UUID.randomUUID(),
                     "wd",
                     List.of(
-                            new Tournament.PlayerScore(UUID.randomUUID(), "wd", 10),
-                            new Tournament.PlayerScore(UUID.randomUUID(), "nikdo", 67),
                             new Tournament.PlayerScore(UUID.randomUUID(), "day", 420),
+                            new Tournament.PlayerScore(UUID.randomUUID(), "nikdo", 67),
+                            new Tournament.PlayerScore(UUID.randomUUID(), "wd", 10),
                             new Tournament.PlayerScore(Minecraft.getInstance().player.getUUID(), "you", 2)
                     ),
                     TournamentScoreSettings.empty(),
-                    10,
-                    10,
+                    TournamentLayer.getServerTime() - 600000,
+                    36000,
                     Tournament.EndCondition.TIME,
                     50
-            ));
+            );
         }
 
-        buttons.clear();
-        buttons.add(new Button(SCConfig.MINIGAME_X_OFFSET, 70, -110, "x offset: ", 1));
-        buttons.add(new Button(SCConfig.MINIGAME_Y_OFFSET, 70, -95, "y offset: ", 1));
-        buttons.add(new Button(SCConfig.MINIGAME_RENDER_SCALE, 70, -80, "scale: ", 0.01f));
+        //example catch and announcement to drag around
+        NotificationLayer.show(SCItems.AURORA.toStack(), Rarity.LEGENDARY, "42cm", "1.3kg", 50, true, true);
+        NotificationLayer.showTournamentAnnouncement("example", true, "wd", 420, 0, false);
 
-        buttons.add(new Button(SCConfig.TOURNAMENT_X_OFFSET, 70, -50, "x offset: ", 1));
-        buttons.add(new Button(SCConfig.TOURNAMENT_Y_OFFSET, 70, -35, "y offset: ", 1));
-        buttons.add(new Button(SCConfig.TOURNAMENT_SCALE, 70, -20, "scale: ", 0.01f));
+        headers.clear();
+        fields.clear();
 
-        buttons.add(new Button(SCConfig.RADAR_X_OFFSET, 70, 10, "x offset: ", 1));
-        buttons.add(new Button(SCConfig.RADAR_Y_OFFSET, 70, 25, "y offset: ", 1));
-        buttons.add(new Button(SCConfig.RADAR_SCALE, 70, 40, "scale: ", 0.01f));
+        //columns and rows, relative to the panel
+        int left = 6;
+        int middle = 112;
+        int right = 218;
+        int top = 23;
+        int bottom = 62;
 
-        buttons.add(new Button(SCConfig.TRACKER_X_OFFSET, 70, 70, "x offset: ", 1));
-        buttons.add(new Button(SCConfig.TRACKER_Y_OFFSET, 70, 85, "y offset: ", 1));
-        buttons.add(new Button(SCConfig.TRACKER_SCALE, 70, 100, "scale: ", 0.01f));
+        //minigame, top left
+        addSection(MINIGAME, left, top);
+        fields.add(new Field(SCConfig.HIT_DELAY, "gui.starcatcher.settings.hit_delay", new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/hit_delay.png"), 7, 7), 0.1, left + 52, top + 24));
 
+        //radar, top middle
+        addSection(RADAR, middle, top);
+
+        //notification, top right
+        addSection(NOTIFICATION, right, top);
+
+        //tournament, bottom left
+        addSection(TOURNAMENT, left, bottom);
+
+        //tracker, bottom middle
+        addSection(TRACKER, middle, bottom);
+
+        //announcement, bottom right
+        addSection(ANNOUNCEMENT, right, bottom);
+
+        //panel on the top right
+        panelW = 324;
+        panelH = 105;
+        panelX = width - panelW - 8;
+        panelY = 8;
+
+        //dragged position, kept on screen
+        if (panelMoved)
+        {
+            panelX = Mth.clamp(movedX, 0, width - panelW);
+            panelY = Mth.clamp(movedY, 0, height - panelH);
+        }
+    }
+
+    //header, x and y on the first line, scale on the second
+    void addSection(Element element, int x, int y)
+    {
+        headers.add(new Header(element.name, x, y));
+        fields.add(new Field(element.xOffset, "gui.starcatcher.settings.x_offset", new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/x_offset.png"), 7, 7), 1, x, y + 11));
+        fields.add(new Field(element.yOffset, "gui.starcatcher.settings.y_offset", new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/y_offset.png"), 7, 7), 1, x + 52, y + 11));
+        fields.add(new Field(element.scale, "gui.starcatcher.settings.scale", new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/scale.png"), 7, 7), 0.01, x, y + 24));
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
     {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        buttons.forEach(o -> o.render(guiGraphics, width, height, font));
 
-        ScreenUtils.text(guiGraphics, font, "Minigame: ", width / 2 + 70, height / 2 - 120, SCColors.YELLOW);
-        ScreenUtils.text(guiGraphics, font, "Tournament: ", width / 2 + 70, height / 2 - 60, SCColors.YELLOW);
-        ScreenUtils.text(guiGraphics, font, "Radar: ", width / 2 + 70, height / 2, SCColors.YELLOW);
-        ScreenUtils.text(guiGraphics, font, "Tracker: ", width / 2 + 70, height / 2 + 60, SCColors.YELLOW);
+        //ui outlines
+        Element hovered = elementAt(mouseX, mouseY);
+        for (Element element : elements)
+            renderOutline(guiGraphics, element, element == hovered || element == draggedElement);
+
+        //panel
+        ScreenUtils.fill(guiGraphics, panelX, panelY, panelW, panelH, SCColors.SETTINGS_PANEL);
+        ScreenUtils.outline(guiGraphics, panelX, panelY, panelW, panelH, SCColors.SETTINGS_LINE);
+
+        //drag handle
+        int handleColor = SCColors.SETTINGS_TEXT_DIM;
+        if (dragging || isHoveringHandle(mouseX, mouseY))
+            handleColor = SCColors.SETTINGS_ACCENT;
+        if (isHoveringHandle(mouseX, mouseY) && !dragging)
+            ScreenUtils.Tooltip.set(Component.translatable("gui.starcatcher.settings.drag"));
+        icon(guiGraphics, new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/move.png"), 7, 7), panelX + 8, panelY + 8, handleColor);
+
+        //title
+        ScreenUtils.text(guiGraphics, font, Component.translatable("gui.starcatcher.settings.title"), panelX + 20, panelY + 8, SCColors.SETTINGS_TEXT);
+
+        //all settings button, gear and text on the top right
+        Component allSettings = Component.translatable("gui.starcatcher.settings.all_settings");
+        int allSettingsX = panelX + panelW - 8 - font.width(allSettings);
+        int gearColor = SCColors.SETTINGS_TEXT_DIM;
+        if (isHoveringGear(mouseX, mouseY))
+            gearColor = SCColors.SETTINGS_ACCENT;
+        icon(guiGraphics, new ScreenUtils.Image(Starcatcher.rl("textures/gui/guide/settings/gear.png"), 7, 7), allSettingsX - 10, panelY + 8, gearColor);
+        ScreenUtils.text(guiGraphics, font, allSettings, allSettingsX, panelY + 8, gearColor);
+
+        ScreenUtils.fill(guiGraphics, panelX + 6, panelY + 19, panelW - 12, 1, SCColors.SETTINGS_LINE);
+
+        //section headers
+        for (Header header : headers)
+            ScreenUtils.text(guiGraphics, font, header.text(), panelX + header.x() + 2, panelY + header.y() + 2, SCColors.SETTINGS_ACCENT);
+
+        //fields
+        for (Field field : fields)
+            field.render(guiGraphics, mouseX, mouseY);
+
+        ScreenUtils.Tooltip.render(guiGraphics, font, mouseX, mouseY);
     }
 
-    public record Button(ForgeConfigSpec.DoubleValue configSpec, int x, int y, String text, float increase)
+    void renderOutline(GuiGraphics guiGraphics, Element element, boolean highlighted)
     {
-        public void render(GuiGraphics guiGraphics, int width, int height, Font font)
+        //ui wasn't rendered recently
+        if (System.currentTimeMillis() - element.lastSeen > 200) return;
+
+        int x = (int) element.left;
+        int y = (int) element.top;
+        int w = (int) (element.right - element.left);
+        int h = (int) (element.bottom - element.top);
+
+        int color = SCColors.SETTINGS_TEXT_DIM;
+        if (highlighted)
+            color = SCColors.SETTINGS_ACCENT;
+        ScreenUtils.outline(guiGraphics, x, y, w, h, color);
+
+        if (!highlighted) return;
+
+        //name tag above the outline
+        int tagW = font.width(element.name) + 6;
+        ScreenUtils.fill(guiGraphics, x, y - 12, tagW, 12, SCColors.SETTINGS_ACCENT);
+        ScreenUtils.text(guiGraphics, font, element.name, x + 3, y - 10, SCColors.BLACK, false);
+    }
+
+    //top ui under the mouse, null over the panel
+    Element elementAt(double mouseX, double mouseY)
+    {
+        if (inside(mouseX, mouseY, panelX, panelY, panelW, panelH)) return null;
+
+        for (Element element : elements)
+            if (element.contains(mouseX, mouseY)) return element;
+
+        return null;
+    }
+
+    boolean isHoveringHandle(double mouseX, double mouseY)
+    {
+        return inside(mouseX, mouseY, panelX + 4, panelY + 5, 14, 14);
+    }
+
+    boolean isHoveringGear(double mouseX, double mouseY)
+    {
+        int w = font.width(Component.translatable("gui.starcatcher.settings.all_settings")) + 16;
+        return inside(mouseX, mouseY, panelX + panelW - 5 - w, panelY + 5, w, 14);
+    }
+
+    static boolean inside(double mouseX, double mouseY, int x, int y, int w, int h)
+    {
+        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+    }
+
+    static void icon(GuiGraphics guiGraphics, ScreenUtils.Image image, int x, int y, int color)
+    {
+        ScreenUtils.setColor(color);
+        image.render(guiGraphics, x, y);
+        ScreenUtils.resetColor();
+    }
+
+    static void playClick()
+    {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+    }
+
+    //sets the value clamped to the config range, rounded to 3 decimals or to an int
+    static void setValue(ForgeConfigSpec.ConfigValue<? extends Number> config, double value)
+    {
+        ForgeConfigSpec.ValueSpec spec = SCConfig.SPEC.getSpec().get(config.getPath());
+        double min = ((Number) spec.getRange().getMin()).doubleValue();
+        double max = ((Number) spec.getRange().getMax()).doubleValue();
+        double clamped = Mth.clamp(value, min, max);
+
+        if (config instanceof ForgeConfigSpec.IntValue iv)
+            iv.set((int) Math.round(clamped));
+        if (config instanceof ForgeConfigSpec.DoubleValue dv)
+            dv.set(Math.round(clamped * 1000) / 1000d);
+    }
+
+    public static class Element
+    {
+        Component name;
+        ForgeConfigSpec.IntValue xOffset;
+        ForgeConfigSpec.IntValue yOffset;
+        ForgeConfigSpec.DoubleValue scale;
+
+        //offset is in scaled units
+        boolean offsetScaled;
+
+        //offsets and mouse when the drag started
+        int startX;
+        int startY;
+        double startMouseX;
+        double startMouseY;
+
+        //screen bounds from the last render
+        float left;
+        float top;
+        float right;
+        float bottom;
+        long lastSeen;
+
+        Element(String key, ForgeConfigSpec.IntValue xOffset, ForgeConfigSpec.IntValue yOffset, ForgeConfigSpec.DoubleValue scale, boolean offsetScaled)
         {
-            //fill background for text
-            ScreenUtils.fill(guiGraphics, width / 2 + x, height / 2 + y, 100, 15, SCColors.BLACK);
-
-            //render arrows
-            ARROW_LEFT.render(guiGraphics, width / 2 + x, height / 2 + y);
-            ARROW_RIGHT.render(guiGraphics, width / 2 + x + 7, height / 2 + y);
-
-            //draw text
-            ScreenUtils.text(guiGraphics, font, text + Starcatcher.FORMAT.format(configSpec.get()), width / 2 + x + 23, height / 2 + y + 2, 0xffffffff);
-            ScreenUtils.text(guiGraphics, font, "X", width / 2 + x + 92, height / 2 + y + 2, 0xffff0000);
+            this.name = Component.translatable(key);
+            this.xOffset = xOffset;
+            this.yOffset = yOffset;
+            this.scale = scale;
+            this.offsetScaled = offsetScaled;
         }
 
-        public void mouseClicked(double mouseX, double mouseY)
+        //area in the current pose, turned into screen coordinates
+        public void setBounds(GuiGraphics guiGraphics, float x, float y, float w, float h)
         {
-            //left button
-            if (mouseX > x && mouseX < x + 10 && mouseY > y && mouseY < y + 10)
-            {
-                if (hasShiftDown())
-                    configSpec.set(configSpec.get() - increase * 10);
-                else
-                    configSpec.set(configSpec.get() - increase);
-            }
+            Matrix4f pose = guiGraphics.pose().last().pose();
+            Vector3f min = pose.transformPosition(x, y, 0, new Vector3f());
+            Vector3f max = pose.transformPosition(x + w, y + h, 0, new Vector3f());
 
-            //right button
-            if (mouseX > x + 10 && mouseX < x + 20 && mouseY > y && mouseY < y + 10)
-            {
-                if (hasShiftDown())
-                    configSpec.set(configSpec.get() + increase * 10);
-                else
-                    configSpec.set(configSpec.get() + increase);
-            }
-
-            //X button
-            if (mouseX > x + 92 && mouseX < x + 100 && mouseY > y && mouseY < y + 10)
-            {
-                configSpec.set(configSpec.getDefault());
-            }
-            configSpec.save();
+            left = min.x;
+            top = min.y;
+            right = max.x;
+            bottom = max.y;
+            lastSeen = System.currentTimeMillis();
         }
 
-        public void mouseScrolled(double mouseX, double mouseY, double scroll)
+        boolean contains(double mouseX, double mouseY)
         {
-            //scroll
-            if (mouseX > x && mouseX < x + 70 && mouseY > y && mouseY < y + 10)
+            if (System.currentTimeMillis() - lastSeen > 200) return false;
+
+            return mouseX >= left && mouseX < right && mouseY >= top && mouseY < bottom;
+        }
+
+        void startDrag(double mouseX, double mouseY)
+        {
+            startX = xOffset.get();
+            startY = yOffset.get();
+            startMouseX = mouseX;
+            startMouseY = mouseY;
+        }
+
+        void move(double mouseX, double mouseY)
+        {
+            double dragX = mouseX - startMouseX;
+            double dragY = mouseY - startMouseY;
+
+            if (offsetScaled)
             {
-                if (hasShiftDown())
-                    configSpec.set(configSpec.get() + (increase * 10) * scroll);
-                else
-                    configSpec.set(configSpec.get() + (increase) * scroll);
+                dragX /= scale.get();
+                dragY /= scale.get();
             }
-            configSpec.save();
+
+            setValue(xOffset, startX + dragX);
+            setValue(yOffset, startY + dragY);
+        }
+    }
+
+    record Header(Component text, int x, int y)
+    {
+    }
+
+    class Field
+    {
+        ForgeConfigSpec.ConfigValue<? extends Number> config;
+        Component name;
+        ScreenUtils.Image image;
+        double step;
+        int x;
+        int y;
+
+        Field(ForgeConfigSpec.ConfigValue<? extends Number> config, String key, ScreenUtils.Image image, double step, int x, int y)
+        {
+            this.config = config;
+            this.name = Component.translatable(key);
+            this.image = image;
+            this.step = step;
+            this.x = x;
+            this.y = y;
+        }
+
+        boolean hovered(double mouseX, double mouseY)
+        {
+            return inside(mouseX, mouseY, panelX + x, panelY + y, 48, 12);
+        }
+
+        void render(GuiGraphics guiGraphics, int mouseX, int mouseY)
+        {
+            int left = panelX + x;
+            int top = panelY + y;
+            boolean hovered = hovered(mouseX, mouseY);
+            boolean changed = !config.get().equals(config.getDefault());
+
+            //background
+            int background = SCColors.SETTINGS_FIELD;
+            if (hovered)
+                background = SCColors.SETTINGS_FIELD_HOVER;
+            ScreenUtils.fill(guiGraphics, left, top, 48, 12, background);
+
+            //icon
+            icon(guiGraphics, image, left + 3, top + 3, SCColors.SETTINGS_TEXT_DIM);
+
+            //value, accent when changed from default
+            int valueColor = SCColors.SETTINGS_TEXT;
+            if (changed)
+                valueColor = SCColors.SETTINGS_ACCENT;
+            ScreenUtils.centeredText(guiGraphics, font, Starcatcher.FORMAT.format(config.get()), left + 29, top + 2, valueColor, false);
+
+            if (!hovered) return;
+
+            //arrows for the click halves
+            ScreenUtils.text(guiGraphics, font, "<", left + 11, top + 2, SCColors.SETTINGS_TEXT_DIM, false);
+            ScreenUtils.text(guiGraphics, font, ">", left + 43, top + 2, SCColors.SETTINGS_TEXT_DIM, false);
+
+            //tooltip
+            List<Component> tooltip = new ArrayList<>();
+            tooltip.add(name);
+            tooltip.add(Component.translatable("gui.starcatcher.settings.adjust").withStyle(ChatFormatting.GRAY));
+            if (changed)
+                tooltip.add(Component.translatable("gui.starcatcher.settings.reset").withStyle(ChatFormatting.GRAY));
+            ScreenUtils.Tooltip.set(tooltip);
+        }
+
+        boolean mouseClicked(double mouseX, double mouseY, int button)
+        {
+            if (!hovered(mouseX, mouseY)) return false;
+
+            //right click resets
+            if (button == 1)
+            {
+                setValue(config, config.getDefault().doubleValue());
+                hitDelay = SCConfig.HIT_DELAY.get().floatValue();
+                playClick();
+                return true;
+            }
+
+            //left half lowers, right half raises
+            if (mouseX < panelX + x + 29)
+                change(-step);
+            else
+                change(step);
+
+            playClick();
+            return true;
+        }
+
+        boolean mouseScrolled(double mouseX, double mouseY, double scroll)
+        {
+            if (!hovered(mouseX, mouseY)) return false;
+
+            change(step * scroll);
+            return true;
+        }
+
+        void change(double amount)
+        {
+            //shift for 10x steps
+            if (hasShiftDown())
+                amount *= 10;
+
+            setValue(config, config.get().doubleValue() + amount);
+            hitDelay = SCConfig.HIT_DELAY.get().floatValue();
         }
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta)
     {
-        buttons.forEach(o -> o.mouseScrolled(mouseX - (double) width / 2, mouseY - (double) height / 2, delta));
+        for (Field field : fields)
+            if (field.mouseScrolled(mouseX, mouseY, delta)) return true;
+
+        //scroll on a ui changes its scale, shift for 10x steps
+        Element element = elementAt(mouseX, mouseY);
+        if (element != null)
+        {
+            double amount = 0.01 * delta;
+            if (hasShiftDown())
+                amount *= 10;
+
+            setValue(element.scale, element.scale.get() + amount);
+            return true;
+        }
+
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
-        buttons.forEach(o -> o.mouseClicked(mouseX - (double) width / 2, mouseY - (double) height / 2));
+        //start dragging the panel
+        if (isHoveringHandle(mouseX, mouseY))
+        {
+            dragging = true;
+            dragOffsetX = mouseX - panelX;
+            dragOffsetY = mouseY - panelY;
+            return true;
+        }
+
+        //open the wdutils config screen, comes back to this screen when closed
+        if (isHoveringGear(mouseX, mouseY))
+        {
+            playClick();
+            minecraft.setScreen(new ConfigScreen(this, Starcatcher.MOD_ID, SCColors.CONFIG_ACCENT));
+            return true;
+        }
+
+        for (Field field : fields)
+            if (field.mouseClicked(mouseX, mouseY, button)) return true;
+
+        //clicks on the panel stay on the panel
+        if (inside(mouseX, mouseY, panelX, panelY, panelW, panelH)) return true;
+
+        //start dragging a ui
+        Element element = elementAt(mouseX, mouseY);
+        if (element != null && button == 0)
+        {
+            draggedElement = element;
+            element.startDrag(mouseX, mouseY);
+            return true;
+        }
 
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY)
+    {
+        //move the dragged ui with the mouse
+        if (draggedElement != null)
+        {
+            draggedElement.move(mouseX, mouseY);
+            return true;
+        }
+
+        if (!dragging) return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+
+        //move the panel with the mouse, kept on screen
+        panelX = Mth.clamp((int) (mouseX - dragOffsetX), 0, width - panelW);
+        panelY = Mth.clamp((int) (mouseY - dragOffsetY), 0, height - panelH);
+
+        panelMoved = true;
+        movedX = panelX;
+        movedY = panelY;
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button)
+    {
+        //stop dragging a ui
+        if (draggedElement != null)
+        {
+            draggedElement = null;
+            return true;
+        }
+
+        //stop dragging the panel
+        if (dragging)
+        {
+            dragging = false;
+            return true;
+        }
+
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -186,13 +581,17 @@ public class SettingsScreen extends FishingMinigameScreen
         super.tick();
         if (progress > 100) progress = 100;
         if (progress < 0) progress = 0;
+
+        //keep the example catch and announcement showing
+        NotificationLayer.caughtMS = System.currentTimeMillis();
+        NotificationLayer.announcementMS = System.currentTimeMillis() - 1000;
     }
 
     @Override
     public void onClose()
     {
         modifiers.forEach(o -> o.onRemove(this));
-        this.minecraft.popGuiLayer();
+        this.minecraft.setScreen(parent);
     }
 
     @Override
@@ -200,12 +599,13 @@ public class SettingsScreen extends FishingMinigameScreen
     {
         super.removed();
 
-        if (tournamentCached == null)
-            TournamentLayer.clear();
-        else
-            TournamentLayer.onTournamentReceived(tournamentCached);
+        //write the changed values to the config file
+        SCConfig.SPEC.save();
 
-        //cache again next time the screen is opened
-        hasCachedTournament = false;
+        TournamentLayer.example = null;
+
+        //hide the example catch and announcement
+        NotificationLayer.caughtMS = 0;
+        NotificationLayer.announcementMS = 0;
     }
 }

@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.datagen.fish;
 
 import com.mojang.datafixers.util.Pair;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.compat.CreateFishCondition;
 import com.wdiscute.starcatcher.datagen.DGSCDataGenerators;
 import com.wdiscute.starcatcher.datagen.fish.compat.*;
 import com.wdiscute.starcatcher.fish.*;
@@ -60,7 +61,7 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
     {
         //null context = only collect conditions, can run at the same time as the real bootstrap
         bootstrap(null);
-        conditionsFps.forEach(pair -> consumer.accept(pair.getFirst(), new ModLoadedCondition(pair.getSecond())));
+        conditionsFps.forEach(pair -> consumer.accept(pair.getFirst(), pair.getSecond().equals("create") ? new CreateFishCondition() : new ModLoadedCondition(pair.getSecond())));
 
         super.registerConditions(consumer);
     }

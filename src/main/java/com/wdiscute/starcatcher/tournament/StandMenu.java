@@ -4,20 +4,18 @@ import com.wdiscute.starcatcher.registry.SCMenuTypes;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.blocks.stand.StandBlockEntity;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 public class StandMenu extends AbstractContainerMenu
 {
@@ -76,14 +74,6 @@ public class StandMenu extends AbstractContainerMenu
         //_/¯(ツ)_/¯
 
         Tournament currentTournament = sbe.makeOrGetTournament(player);
-
-        //add random player
-//        System.out.println("size: " + currentTournament.playerScores.size());
-//        currentTournament.playerScores = new ArrayList<>(currentTournament.playerScores)
-//        {{
-//            add(new Tournament.PlayerScore(UUID.randomUUID(), "player" + currentTournament.playerScores.size(), 0));
-//        }};
-
 
         if (currentTournament.status == Tournament.Status.PREPARING && currentTournament.owner.equals(player.getUUID()))
         {
@@ -177,17 +167,18 @@ public class StandMenu extends AbstractContainerMenu
                 currentTournament.scoreSettings.mode = currentTournament.scoreSettings.mode.previous();
 
             //entry cost, 300 sets it to the held item when it's empty, 301 clears it
-            if (id == 300 && currentTournament.entryCost.isEmpty() && !player.getMainHandItem().isEmpty())
+            boolean canEditCost = !currentTournament.isEntryCostLocked();
+            if (id == 300 && canEditCost && currentTournament.entryCost.isEmpty() && !player.getMainHandItem().isEmpty())
             {
                 //plain item so it can be paid with any stack of it
                 currentTournament.entryCost = new ItemStack(player.getMainHandItem().getItem(), 1);
             }
 
-            if (id == 301)
+            if (id == 301 && canEditCost)
                 currentTournament.entryCost = ItemStack.EMPTY;
 
             //entry cost amount, 302 is +1, 303 is -1, 304 is +10, 305 is -10
-            if (id >= 302 && id <= 305 && !currentTournament.entryCost.isEmpty())
+            if (id >= 302 && id <= 305 && canEditCost && !currentTournament.entryCost.isEmpty())
             {
                 int change = switch (id)
                 {
@@ -205,22 +196,37 @@ public class StandMenu extends AbstractContainerMenu
             if (id == 290)
                 currentTournament.scoreSettings.perfectCatchDoubles = !currentTournament.scoreSettings.perfectCatchDoubles;
 
+            //gives up the stand, the next player to open it becomes the organizer
+            if (id == 310)
+            {
+                for (Tournament.PlayerScore playerScore : currentTournament.playerScores)
+                    if (playerScore.uuid.equals(player.getUUID()))
+                        TournamentHandler.refundEntry(player.level().getServer(), currentTournament, playerScore);
+
+                currentTournament.clearOwner();
+                sbe.sync();
+                ((ServerPlayer) player).closeContainer();
+                return true;
+            }
+
             //gold button owner + preparing status, the owner pays the entry cost when starting
             if (id == 67)
-                if (currentTournament.status.equals(Tournament.Status.PREPARING) && payOwnerEntry(player, currentTournament))
+            {
+                if (TournamentHandler.getTournamentForPlayer(player) != null)
+                    player.displayClientMessage(Component.translatable("gui.starcatcher.tournament.already_playing"), true);
+                else if (payOwnerEntry(player, currentTournament))
                     TournamentHandler.startTournament(player, currentTournament);
-
+            }
 
             sbe.sync();
             return true;
         }
 
-        //gold button owner and active
-        if (currentTournament.status.equals(Tournament.Status.ACTIVE) && id == 67 && currentTournament.owner.equals(player.getUUID()))
+        //cancel button owner and active
+        if (currentTournament.status.equals(Tournament.Status.ACTIVE) && id == 68 && currentTournament.owner.equals(player.getUUID()))
         {
             TournamentHandler.cancelTournament(player.level(), currentTournament);
-            sbe.setUuid(UUID.randomUUID());
-            sbe.tournament = null;
+            sbe.clearTournament();
             sbe.makeOrGetTournament(player);
             sbe.sync();
             return true;
@@ -237,13 +243,11 @@ public class StandMenu extends AbstractContainerMenu
             {
                 Tournament.PlayerScore newScore = new Tournament.PlayerScore(player.getUUID(), player.getName().getString(), 0);
 
-                if (TournamentHandler.getTournamentForPlayer(player) == null
-                        && player instanceof ServerPlayer sp && TournamentHandler.tryPayEntry(sp, currentTournament, newScore))
+                if (TournamentHandler.getTournamentForPlayer(player) != null)
+                    player.displayClientMessage(Component.translatable("gui.starcatcher.tournament.already_playing"), true);
+                else if (player instanceof ServerPlayer sp && TournamentHandler.tryPayEntry(sp, currentTournament, newScore))
                 {
-                    currentTournament.playerScores = new ArrayList<>(currentTournament.playerScores)
-                    {{
-                        add(newScore);
-                    }};
+                    currentTournament.addPlayer(newScore);
 
                     //joined after it started
                     if (currentTournament.status.equals(Tournament.Status.ACTIVE))
@@ -255,20 +259,11 @@ public class StandMenu extends AbstractContainerMenu
             {
                 TournamentHandler.refundEntry(player.level().getServer(), currentTournament, list.get(0));
 
-                currentTournament.playerScores = currentTournament.playerScores.stream()
-                        .filter(o -> !o.equals(list.get(0))).toList();
+                currentTournament.removePlayer(player.getUUID());
             }
 
             sbe.sync();
             return true;
-        }
-
-        //wipe a finished/canceled tournament
-        if (id == 53 && currentTournament.status.isDone())
-        {
-            sbe.setUuid(UUID.randomUUID());
-            sbe.tournament = null;
-            sbe.tournament = sbe.makeOrGetTournament(player);
         }
 
         sbe.sync();
@@ -276,59 +271,11 @@ public class StandMenu extends AbstractContainerMenu
     }
 
 
-    private static final int HOTBAR_SLOT_COUNT = 9;
-    private static final int PLAYER_INVENTORY_ROW_COUNT = 3;
-    private static final int PLAYER_INVENTORY_COLUMN_COUNT = 9;
-    private static final int PLAYER_INVENTORY_SLOT_COUNT = PLAYER_INVENTORY_COLUMN_COUNT * PLAYER_INVENTORY_ROW_COUNT;
-    private static final int VANILLA_SLOT_COUNT = HOTBAR_SLOT_COUNT + PLAYER_INVENTORY_SLOT_COUNT;
-    private static final int VANILLA_FIRST_SLOT_INDEX = 0;
-    private static final int TE_INVENTORY_FIRST_SLOT_INDEX = VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT;
-
-    // THIS YOU HAVE TO DEFINE!
-    private static final int TE_INVENTORY_SLOT_COUNT = 0;  // must be the number of slots you have!
-
-
-    public ItemStack quickMoveStack(Player playerIn, int pIndex)
+    //no slots
+    @Override
+    public ItemStack quickMoveStack(Player player, int index)
     {
-        Slot sourceSlot = slots.get(pIndex);
-        if (!sourceSlot.hasItem()) return ItemStack.EMPTY;  //EMPTY_ITEM
-        ItemStack sourceStack = sourceSlot.getItem();
-        ItemStack copyOfSourceStack = sourceStack.copy();
-
-        // Check if the slot clicked is one of the vanilla container slots
-        if (pIndex < VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT)
-        {
-            // This is a vanilla container slot so merge the resourceLocation into the tile inventory
-            if (!moveItemStackTo(
-                    sourceStack, TE_INVENTORY_FIRST_SLOT_INDEX, TE_INVENTORY_FIRST_SLOT_INDEX
-                            + TE_INVENTORY_SLOT_COUNT, false))
-            {
-                return ItemStack.EMPTY;  // EMPTY_ITEM
-            }
-        }
-        else if (pIndex < TE_INVENTORY_FIRST_SLOT_INDEX + TE_INVENTORY_SLOT_COUNT)
-        {
-            // This is a TE slot so merge the resourceLocation into the playerScores inventory
-            if (!moveItemStackTo(sourceStack, VANILLA_FIRST_SLOT_INDEX, VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT, false))
-            {
-                return ItemStack.EMPTY;
-            }
-        }
-        else
-        {
-            return ItemStack.EMPTY;
-        }
-        // If resourceLocation size == 0 (the entire resourceLocation was moved) set slot contents to null
-        if (sourceStack.getCount() == 0)
-        {
-            sourceSlot.set(ItemStack.EMPTY);
-        }
-        else
-        {
-            sourceSlot.setChanged();
-        }
-        sourceSlot.onTake(playerIn, sourceStack);
-        return copyOfSourceStack;
+        return ItemStack.EMPTY;
     }
 
     @Override

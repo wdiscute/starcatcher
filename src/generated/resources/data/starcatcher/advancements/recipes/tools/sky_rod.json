@@ -1,6 +1,18 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
+    "has_template_sky": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starcatcher:sky_skin_smithing_template"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_the_recipe": {
       "conditions": {
         "recipe": "starcatcher:sky_rod"
@@ -10,6 +22,7 @@
   },
   "requirements": [
     [
+      "has_template_sky",
       "has_the_recipe"
     ]
   ],

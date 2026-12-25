@@ -53,10 +53,10 @@
     {
       "type": "starcatcher:biome",
       "biomes": [
-        "#minecraft:is_end"
+        "#starcatcher:is_end"
       ],
       "blacklist": [
-        "minecraft:the_end"
+        "#starcatcher:is_end_main_island"
       ],
       "translation_override": "gui.guide.outer_end_islands"
     },
@@ -72,8 +72,7 @@
     "average_size_cm": 250.0,
     "average_weight_grams": 6000.0,
     "deviation_size_cm": 60.0,
-    "deviation_weight_grams": 2200.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 2200.0
   },
   "skips_minigame": false,
   "textures": {

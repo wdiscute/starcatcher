@@ -6,11 +6,15 @@ import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlock;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlock;
 import com.wdiscute.starcatcher.blocks.clam.ClamBlock;
 import com.wdiscute.starcatcher.blocks.clam.ConchBlock;
+import com.wdiscute.starcatcher.blocks.clam.PearlBlock;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlock;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlock;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateBlockItem;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlock;
 import com.wdiscute.starcatcher.blocks.stand.StandBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlock;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
+import com.wdiscute.starcatcher.morajai.MoraJaiBlock;
 import com.wdiscute.starcatcher.registry.items.HatItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -48,9 +52,15 @@ public interface SCBlocks
 
     DeferredBlock<Block> AQUARIUM = registerBlock("aquarium", AquariumBlock::new);
 
+    DeferredBlock<Block> FISH_CRATE = registerFishCrate("fish_crate", FishCrateBlock::new);
+
+    DeferredBlock<Block> MORA_JAI_BOX = BLOCKS.register("mora_jai_box", MoraJaiBlock::new);
+
     DeferredBlock<Block> CLAM = registerBlock("clam", ClamBlock::new);
 
-    DeferredBlock<Block> CONCH = registerBlock("conch", ConchBlock::new);
+    DeferredBlock<Block> CONCH = BLOCKS.register("conch", ConchBlock::new);
+
+    DeferredBlock<Block> PEARL_BLOCK = BLOCKS.register("pearl", PearlBlock::new);
 
     DeferredBlock<Block> FISH_OF_THE_DAY_CALENDAR = registerBlock("fish_of_the_day_calendar", () -> new CalendarBlock(BlockBehaviour.Properties.of()));
 
@@ -109,6 +119,13 @@ public interface SCBlocks
         return toReturn;
     }
 
+    private static <T extends Block> DeferredBlock<T> registerFishCrate(String name, Supplier<T> block)
+    {
+        DeferredBlock<T> toReturn = BLOCKS.register(name, block);
+        SCItems.ITEMS.register(name, () -> new FishCrateBlockItem(toReturn.get(), new Item.Properties()));
+        return toReturn;
+    }
+
     private static DeferredBlock<Block> registerPlaque(String name, Function<BlockBehaviour.Properties, Block> block)
     {
         DeferredBlock<Block> toReturn = FISH_PLAQUES.registerBlock(name, block);
@@ -147,4 +164,4 @@ public interface SCBlocks
         TACKLE_BOXES.register(eventBus);
         FISH_PLAQUES.register(eventBus);
     }
-}
+}

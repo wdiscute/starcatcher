@@ -11,6 +11,7 @@ import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -38,6 +39,7 @@ public class DGSCModifiers
 
                 new ExtraGoldenChanceModifier(0.01f, false, ""),
                 new ExtraGoldenChanceModifier(0.01f, true, ""),
+                new LuckAttributeModifier(0.1f, 50, ""),
 
                 new FishOfTheDayModifier(0.1f, 5, "")
         );
@@ -54,7 +56,8 @@ public class DGSCModifiers
     public static void addItemModifiers(DataMapProvider.Builder<List<Modifier>, Item> modifiers)
     {
         modifiers.add(SCItems.SLIMEY_BOBBER, List.of(
-                new BounceBackModifier("")
+                new BounceBackModifier(""),
+                new ReboundModifier("")
         ), false);
 
         modifiers.add(SCItems.CLEAR_BOBBER, List.of(
@@ -121,7 +124,7 @@ public class DGSCModifiers
 
         modifiers.add(SCItems.ECHOING_HOOK, List.of(
                 new NewCatchIncreaseModifier(15, ""),
-                new DeepDarkModifier("")
+                new DeepDarkModifier(10, 10, "")
         ), false);
 
         modifiers.add(SCItems.AMETHYST_HOOK, List.of(
@@ -146,7 +149,7 @@ public class DGSCModifiers
         ), false);
 
         modifiers.add(SCItems.SPLIT_HOOK, List.of(
-                new ExtraBaseCatchModifier(1, true, "")
+                new SplitSweetSpotsModifier(0.5f, "")
         ), false);
 
         modifiers.add(SCItems.VANILLA_BOBBER, List.of(
@@ -237,18 +240,14 @@ public class DGSCModifiers
                 new IgnoreWeatherRestrictionsModifier(1f, "")
         ), false);
 
-
-        //angler's hat (artifacts / reliquified artifacts compat)
-        //modifiers.add(ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("artifacts", "anglers_hat")),
-        //        List.of(
-        //                new AnglersHatModifier("")
-        //        ), false);
-
+        modifiers.add(SCItems.BLUE_HERRING, List.of(
+                new MoraJaiTreasureModifier(1, "")
+        ), false);
 
         //hats
         modifiers.add(SCBlocks.FISHERMAN_HAT_CYAN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustDecayRateModifier(0.6f, "")
+                        new FishingFrenzyModifier(20, 0.1f, 0.002f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PURPLE.asItem().builtInRegistryHolder(),
@@ -258,12 +257,12 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_MAGENTA.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustBaseHandleSpeedModifier(1.25f, "")
+                        new ComboModifier(0.05f, 0.1f, 10, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_PINK.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustPenaltyModifier(0.4f, "")
+                        new ForgiveFirstMissModifier("")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BLACK.asItem().builtInRegistryHolder(),
@@ -279,31 +278,23 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_GRAY.asItem().builtInRegistryHolder(),
                 List.of(
-                        new ExtraBaseCatchModifier(3, true, ""),
-                        new CancelGoldenModifier(""),
-                        new HideCatchModifier(1, ""),
-                        new AdjustPenaltyModifier(5, "")
+                        new ExtraCatchOnPerfectStreakModifier(10, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIGHT_GRAY.asItem().builtInRegistryHolder(),
                 List.of(
-                        new ExtraBaseCatchModifier(1, false, ""),
-                        new CancelGoldenModifier(""),
-                        new HideCatchModifier(1, "")
+                        new OneThatGotAwayModifier(0.25f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_GREEN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new RestrictedRaritiesModifier(List.of(Rarity.EPIC, Rarity.LEGENDARY), ""),
-                        new AdjustHPModifier(0.5f, ""),
-                        new ExtraExpBasedOnPerformanceModifier(""),
-                        new AdjustDecayRateModifier(1.5f, "")
+                        new FamiliarFishModifier(0.01f, 0.25f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIME.asItem().builtInRegistryHolder(),
                 List.of(
                         new ForceSelectFishFromEntryModifier(
-                                1,
+                                0.3f,
                                 Utils.rl("creeper"),
                                 "tooltip.modifier.starcatcher.add_creeper"
                         ),
@@ -313,12 +304,14 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_WHITE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new RollPercentileModifier(2, "")
+                        new BiggerFishOnHitsModifier(3, 5, ""),
+                        new ExtraExpBasedOnPerformanceModifier("")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BROWN.asItem().builtInRegistryHolder(),
                 List.of(
-                        new BoostThrowSpeedModifier(2.5f, "")
+                        new BoostThrowSpeedModifier(2.5f, ""),
+                        new TreasureOnDistanceModifier(0.005f, 0.4f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_YELLOW.asItem().builtInRegistryHolder(),
@@ -331,27 +324,23 @@ public class DGSCModifiers
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_RED.asItem().builtInRegistryHolder(),
                 List.of(
-                        new IgnoreDaytimeRestrictionsModifier(0.5f, ""),
-                        new FlipEveryHitModifier("")
+                        new HotSpotModifier(2, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_BLUE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new IgnoreWeatherRestrictionsModifier(0.5f, ""),
-                        new FlipEveryHitModifier(""),
-                        new AdjustBaseHandleSpeedModifier(0.75f, "")
+                        new StormChaserModifier(0.6f, 1, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_LIGHT_BLUE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AdjustLureTimeModifier(1.4f, 1.4f, 1.4f, ""),
-                        new AddBasicSweetSpotModifier(Difficulty.SweetSpot.DRIPSTONE, "tooltip.modifier.starcatcher.dripstone_bobber"),
-                        new FreezeOnMissModifier(40, 10, "")
+                        new FreezeFishOnMissModifier(100, ""),
+                        new AdjustPenaltyModifier(0.75f, "")
                 ), false);
 
         modifiers.add(SCBlocks.FISHERMAN_HAT_ORANGE.asItem().builtInRegistryHolder(),
                 List.of(
-                        new AddBasicSweetSpotModifier(Difficulty.SweetSpot.GLOWING, "tooltip.modifier.starcatcher.glowing_bobber")
+                        new LastStandModifier(0.2f, 2, "")
                 ), false);
     }
 
@@ -363,10 +352,10 @@ public class DGSCModifiers
                 new ExtraGoldenChanceModifier(0.1f, false, "")
         ), false);
 
-        //modifiers.add(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(MobEffects.LUCK),
-        //        List.of(
-        //                new AdjustBaseHandleSpeedModifier(1.25f, "")
-        //        ), false);
+        //conch's call
+        modifiers.add(SCEffects.CONCH_CALL, List.of(
+                new AdjustLureTimeModifier(0.9f, 0.9f, 1.1f, "")
+        ), false);
     }
 
     public static void addEnchantmentModifiers(DataMapProvider.Builder<List<Modifier>, Enchantment> modifiers)

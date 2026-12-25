@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.guide.NotificationLayer;
+import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -19,11 +20,12 @@ public class TournamentLayer implements LayeredDraw.Layer
 {
     public static Tournament tournament;
 
-    public static Tournament.PlayerScore firstPlace = null;
-    public static Tournament.PlayerScore secondPlace = null;
-    public static Tournament.PlayerScore thirdPlace = null;
+    //shown instead of the real one while the settings screen is open
+    public static Tournament example;
 
-    public static Tournament.PlayerScore playerScore = null;
+    //server clock minus this pc's clock
+    private static long serverTimeOffset = 0;
+
     public static ExpandedType expandedType = ExpandedType.BIG;
 
 
@@ -53,7 +55,18 @@ public class TournamentLayer implements LayeredDraw.Layer
         //f3 debug screen covers it
         if (Minecraft.getInstance().options.renderDebug) return;
 
-        if (tournament == null) return;
+        Tournament t = tournament;
+        ExpandedType type = expandedType;
+
+        //the example always shows, even when hidden
+        if (example != null)
+        {
+            t = example;
+            if (type == ExpandedType.HIDDEN)
+                type = ExpandedType.BIG;
+        }
+
+        if (t == null) return;
         if (Minecraft.getInstance().level == null) return;
         if (Minecraft.getInstance().player == null) return;
 
@@ -63,85 +76,73 @@ public class TournamentLayer implements LayeredDraw.Layer
         g.pose().translate(SCConfig.TOURNAMENT_X_OFFSET.get(), SCConfig.TOURNAMENT_Y_OFFSET.get(), 0);
         g.pose().scale(((float) (double)SCConfig.TOURNAMENT_SCALE.get()), ((float) (double) SCConfig.TOURNAMENT_SCALE.get()), 1);
 
-        //get fish for player position
+        //scores are already sorted by the server
+        List<Tournament.PlayerScore> scores = t.playerScores;
+
+        //own score and fish for the first/second/third place
+        Tournament.PlayerScore playerScore = null;
         ScreenUtils.Image fish = null;
-        if (firstPlace != null && firstPlace.uuid.equals(playerScore.uuid)) fish = FIRST_PLACE_FISH;
-        if (secondPlace != null && secondPlace.uuid.equals(playerScore.uuid)) fish = SECOND_PLACE_FISH;
-        if (thirdPlace != null && thirdPlace.uuid.equals(playerScore.uuid)) fish = THIRD_PLACE_FISH;
+        for (int i = 0; i < scores.size(); i++)
+        {
+            if (!scores.get(i).uuid.equals(Minecraft.getInstance().player.getUUID())) continue;
+
+            playerScore = scores.get(i);
+            if (i == 0)
+                fish = FIRST_PLACE_FISH;
+            if (i == 1)
+                fish = SECOND_PLACE_FISH;
+            if (i == 2)
+                fish = THIRD_PLACE_FISH;
+        }
 
         //if small
-        if (expandedType.equals(ExpandedType.SMALL))
+        if (type.equals(ExpandedType.SMALL))
         {
             BACKGROUND_TINY.render(g);
 
-            //progress fills the clock box from the left, behind the time
-            ScreenUtils.fill(g, 21, 35, (int) (26 * getProgress()), 8, SCColors.CLOCK_PROGRESS);
+            //bounds for the settings screen outline
+            SettingsScreen.TOURNAMENT.setBounds(g, 0, 28, 181, 61);
 
-            ScreenUtils.text(g, this.font, tournament.name, 58, 35, SCColors.GUIDE_TEXT_DARK, false);
+            //progress fills the clock box from the left, behind the time
+            ScreenUtils.fill(g, 21, 35, (int) (26 * getProgress(t)), 8, SCColors.CLOCK_PROGRESS);
+
+            ScreenUtils.text(g, this.font, t.name, 58, 35, SCColors.GUIDE_TEXT_DARK, false);
 
             if (playerScore != null)
-            {
-                ScreenUtils.text(g, this.font, font.plainSubstrByWidth(playerScore.name, 85), 48, 70, SCColors.WHITE, false);
-                ScreenUtils.centeredText(g, this.font, Component.literal(FORMAT.format(playerScore.score)),
-                        165, 70, SCColors.WHITE, false);
+                renderRow(g, t, playerScore, 70, 66);
 
-                //score and place changes
-                renderChanges(g, playerScore, 70, 66);
-            }
-
-            renderTimeLeft(g, 21, 35);
+            renderTimeLeft(g, t, 21, 35);
 
             //render fish icon for first/second/third place
             if (fish != null)
                 fish.render(g, 30, 72);
         }
         //if big
-        else if (expandedType.equals(ExpandedType.BIG))
+        else if (type.equals(ExpandedType.BIG))
         {
             //gauge goes under the overlay so the ring hides everything outside the dome
-            renderClockGauge(g);
+            renderClockGauge(g, t);
 
             BACKGROUND_EXPANDED.render(g);
 
-            ScreenUtils.text(g, this.font, tournament.name, 58, 16, SCColors.GUIDE_TEXT_DARK, false);
+            //bounds for the settings screen outline
+            SettingsScreen.TOURNAMENT.setBounds(g, 0, 1, 181, 152);
 
-            //render first place
-            if (firstPlace != null)
-                ScreenUtils.text(g, this.font, font.plainSubstrByWidth(firstPlace.name, 85), 48, 71, SCColors.WHITE, false);
-            if (firstPlace != null)
-                ScreenUtils.centeredText(g, this.font, Component.literal(FORMAT.format(firstPlace.score)),
-                        165, 71, SCColors.WHITE, false);
-            if (firstPlace != null)
-                renderChanges(g, firstPlace, 71, 66);
+            ScreenUtils.text(g, this.font, t.name, 58, 16, SCColors.GUIDE_TEXT_DARK, false);
 
-            //render second place
-            if (secondPlace != null)
-                ScreenUtils.text(g, this.font, font.plainSubstrByWidth(secondPlace.name, 85), 48, 92, SCColors.WHITE, false);
-            if (secondPlace != null)
-                ScreenUtils.centeredText(g, this.font, Component.literal(FORMAT.format(secondPlace.score)),
-                        165, 92, SCColors.WHITE, false);
-            if (secondPlace != null)
-                renderChanges(g, secondPlace, 92, 87);
-
-            //render third place
-            if (thirdPlace != null)
-                ScreenUtils.text(g, this.font, font.plainSubstrByWidth(thirdPlace.name, 85), 48, 113, SCColors.WHITE, false);
-            if (thirdPlace != null)
-                ScreenUtils.centeredText(g, this.font, Component.literal(FORMAT.format(thirdPlace.score)),
-                        165, 113, SCColors.WHITE, false);
-            if (thirdPlace != null)
-                renderChanges(g, thirdPlace, 113, 108);
+            //top 3
+            if (scores.size() > 0)
+                renderRow(g, t, scores.get(0), 71, 66);
+            if (scores.size() > 1)
+                renderRow(g, t, scores.get(1), 92, 87);
+            if (scores.size() > 2)
+                renderRow(g, t, scores.get(2), 113, 108);
 
             //render player score
             if (playerScore != null)
-                ScreenUtils.text(g, this.font, font.plainSubstrByWidth(playerScore.name, 85), 48, 141, SCColors.WHITE, false);
-            if (playerScore != null)
-                ScreenUtils.centeredText(g, this.font, Component.literal(FORMAT.format(playerScore.score)),
-                        165, 141, SCColors.WHITE, false);
-            if (playerScore != null)
-                renderChanges(g, playerScore, 141, 136);
+                renderRow(g, t, playerScore, 141, 136);
 
-            renderTimeLeft(g, 12, 31);
+            renderTimeLeft(g, t, 12, 31);
 
             //render fish icon for first/second/third place
             if (fish != null)
@@ -152,26 +153,29 @@ public class TournamentLayer implements LayeredDraw.Layer
     }
 
     //first to x is centered on where the time would be, it isn't always the same width
-    private void renderTimeLeft(GuiGraphics g, int x, int y)
+    private void renderTimeLeft(GuiGraphics g, Tournament t, int x, int y)
     {
-        if (tournament.endCondition == Tournament.EndCondition.SCORE)
-            ScreenUtils.centeredText(g, this.font, Component.literal(getDisplayTimeLeft()), x + font.width("00:00") / 2, y, -1, false);
+        if (t.endCondition == Tournament.EndCondition.SCORE)
+            ScreenUtils.centeredText(g, this.font, Component.literal(getDisplayTimeLeft(t)), x + font.width("00:00") / 2, y, -1, false);
         else
-            ScreenUtils.text(g, this.font, getDisplayTimeLeft(), x, y, -1, false);
+            ScreenUtils.text(g, this.font, getDisplayTimeLeft(t), x, y, -1, false);
     }
 
-    //full size arrow over the gap between the name and score planks, +X right after the score plank
-    private void renderChanges(GuiGraphics g, Tournament.PlayerScore ps, int y, int plankY)
+    //name, score, full size arrow over the gap between the planks and +X right after the score plank
+    private void renderRow(GuiGraphics g, Tournament t, Tournament.PlayerScore ps, int y, int plankY)
     {
-        TournamentScoreChanges.renderPlaceChange(g, tournament, ps.uuid, 138, plankY, false);
-        TournamentScoreChanges.renderScoreChange(g, font, tournament, ps.uuid, 183, y, false, SCColors.SCORE_UP, SCColors.SCORE_DOWN, true);
+        ScreenUtils.text(g, this.font, font.plainSubstrByWidth(ps.name, 85), 48, y, SCColors.WHITE, false);
+        ScreenUtils.centeredText(g, this.font, Component.literal(FORMAT.format(ps.score)), 165, y, SCColors.WHITE, false);
+
+        TournamentScoreChanges.renderPlaceChange(g, t, ps.uuid, 138, plankY, false);
+        TournamentScoreChanges.renderScoreChange(g, font, t, ps.uuid, 183, y, false, SCColors.SCORE_UP, SCColors.SCORE_DOWN, true);
     }
 
     //semicircle gauge in the clock dome, red behind the pointer and green ahead of it
-    private void renderClockGauge(GuiGraphics g)
+    private void renderClockGauge(GuiGraphics g, Tournament t)
     {
         //pointer starts on the left and sweeps to the right
-        double pointerAngle = Math.PI * (1 - getProgress());
+        double pointerAngle = Math.PI * (1 - getProgress(t));
 
         //pivot at the bottom middle of the dome
         double pivotX = 24.5;
@@ -205,35 +209,35 @@ public class TournamentLayer implements LayeredDraw.Layer
     }
 
     //0 to 1, time passed since it started or how close the leader is to the target score
-    public static float getProgress()
+    private static float getProgress(Tournament t)
     {
         float progress;
 
-        if (tournament.endCondition == Tournament.EndCondition.SCORE)
+        if (t.endCondition == Tournament.EndCondition.SCORE)
         {
             float bestScore = 0;
-            for (Tournament.PlayerScore ps : tournament.playerScores)
+            for (Tournament.PlayerScore ps : t.playerScores)
                 bestScore = Math.max(bestScore, ps.score);
 
-            progress = bestScore / tournament.targetScore;
+            progress = bestScore / t.targetScore;
         }
         else
         {
-            long elapsed = System.currentTimeMillis() - tournament.startTimeEpoch;
-            progress = (float) elapsed / (tournament.durationInTicks * 50);
+            long elapsed = getServerTime() - t.startTimeEpoch;
+            progress = (float) elapsed / (t.durationInTicks * 50);
         }
 
         return Mth.clamp(progress, 0, 1);
     }
 
-    public static String getDisplayTimeLeft()
+    private static String getDisplayTimeLeft(Tournament t)
     {
         //first to x score has no time limit, show the target instead
-        if (tournament.endCondition == Tournament.EndCondition.SCORE)
-            return Component.translatable("gui.starcatcher.tournament.first_to", tournament.targetScore).getString();
+        if (t.endCondition == Tournament.EndCondition.SCORE)
+            return Component.translatable("gui.starcatcher.tournament.first_to", t.targetScore).getString();
 
-        long endTime = tournament.startTimeEpoch + tournament.durationInTicks * 50;
-        long currentTime = System.currentTimeMillis();
+        long endTime = t.startTimeEpoch + t.durationInTicks * 50;
+        long currentTime = getServerTime();
         long remaining = endTime - currentTime;
 
         long ticksRemainingToCalculate = remaining / 1000;
@@ -267,48 +271,19 @@ public class TournamentLayer implements LayeredDraw.Layer
         return finalString;
     }
 
-    public static void onTournamentReceived(Tournament t)
+    public static long getServerTime()
     {
+        return System.currentTimeMillis() + serverTimeOffset;
+    }
+
+    public static void onTournamentReceived(Tournament t, long serverTimeMS)
+    {
+        serverTimeOffset = serverTimeMS - System.currentTimeMillis();
+
         //show the points gained next to the fish that was just caught
         float delta = TournamentScoreChanges.onTournamentReceived(t, Minecraft.getInstance().player.getUUID());
         if (delta > 0)
             NotificationLayer.showTournamentScore("+" + FORMAT.format(delta));
-
-        //assign with nulls so we can compare the score
-        firstPlace = new Tournament.PlayerScore(null, null, 0);
-        secondPlace = new Tournament.PlayerScore(null, null, 0);
-        thirdPlace = new Tournament.PlayerScore(null, null, 0);
-
-        //if tournament is active
-        //get first
-        for (Tournament.PlayerScore tps : t.playerScores)
-        {
-            if (tps.score > thirdPlace.score || thirdPlace.name == null)
-            {
-                thirdPlace = tps;
-            }
-
-            if (tps.score > secondPlace.score || secondPlace.name == null)
-            {
-                thirdPlace = secondPlace;
-                secondPlace = tps;
-            }
-
-            if (tps.score > firstPlace.score || firstPlace.name == null)
-            {
-                secondPlace = firstPlace;
-                firstPlace = tps;
-            }
-        }
-
-        //reset back to null
-        if (firstPlace.name == null) firstPlace = null;
-        if (secondPlace.name == null) secondPlace = null;
-        if (thirdPlace.name == null) thirdPlace = null;
-
-        //set player place name & score
-        Optional<Tournament.PlayerScore> optional = t.playerScores.stream().filter(p -> p.uuid.equals(Minecraft.getInstance().player.getUUID())).findFirst();
-        optional.ifPresentOrElse(playerScore -> TournamentLayer.playerScore = playerScore, () -> playerScore = new Tournament.PlayerScore(UUID.randomUUID(), "???", 0));
 
         tournament = t;
     }

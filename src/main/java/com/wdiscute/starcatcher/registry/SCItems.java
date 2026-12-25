@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.blocks.clam.ConchItem;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatItem;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.guide.FishingGuideItem;
@@ -8,18 +9,18 @@ import com.wdiscute.starcatcher.messageinabottle.letter.BottledLetterItem;
 import com.wdiscute.starcatcher.messageinabottle.letter.LetterItem;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageInABottleItem;
 import com.wdiscute.starcatcher.messageinabottle.message.MessageItem;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.items.*;
 import com.wdiscute.starcatcher.messageinabottle.*;
 import com.wdiscute.utils.item.BasicItem;
 import com.wdiscute.utils.item.FireResistantBasicItem;
 import com.wdiscute.utils.item.SingleStackBasicItem;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.data.loading.DatagenModLoader;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.DeferredRegister;
 import net.nikdo53.neobackports.registry.DeferredItem;
 import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
@@ -29,8 +30,7 @@ public interface SCItems
 
     static void registerExtraItems()
     {
-        if (ModList.get().isLoaded("create") || DatagenModLoader.isRunningDataGen())
-            CreateCompat.register();
+        CreateCompat.register();
     }
 
     DeferredRegisterTyped.Items ITEMS = DeferredRegisterTyped.createItems(Starcatcher.MOD_ID);
@@ -52,6 +52,7 @@ public interface SCItems
 
     DeferredItem<Item> SETTINGS = ITEMS.registerItem("settings", BasicItem::new);
     DeferredItem<Item> TREASURE = ITEMS.registerItem("treasure", BasicItem::new);
+    DeferredItem<Item> MORA_JAI_BOX = ITEMS.registerItem("mora_jai_box", MoraJaiItem::new);
 
     //tackle box boats
     DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.OAK_BOAT), Boat.Type.OAK));
@@ -108,7 +109,7 @@ public interface SCItems
     DeferredItem<Item> MURKWATER_BAIT = ITEMS.registerItem("murkwater_bait", BasicItem::new);
     DeferredItem<Item> LEGENDARY_BAIT = ITEMS.registerItem("legendary_bait", BasicItem::new);
     DeferredItem<Item> METEOROLOGICAL_BAIT = ITEMS.registerItem("meteorological_bait", BasicItem::new);
-    DeferredItem<Item> TARGETED_BAIT = ITEMS.registerItem("targeted_bait", BasicItem::new);
+    DeferredItem<Item> TARGETED_BAIT = ITEMS.registerItem("targeted_bait", TargetedBaitItem::new);
 
 
     //tackle templates
@@ -162,7 +163,8 @@ public interface SCItems
 
 
     DeferredItem<Item> FISH_BONES = ITEMS.registerItem("fish_bones", BasicItem::new);
-    DeferredItem<Item> PEARL = ITEMS.registerItem("pearl", BasicItem::new);
+    DeferredItem<Item> CONCH = ITEMS.register("conch", () -> new ConchItem(SCBlocks.CONCH.get(), new Item.Properties()));
+    DeferredItem<Item> PEARL = ITEMS.register("pearl", () -> new BlockItem(SCBlocks.PEARL_BLOCK.get(), new Item.Properties()));
 
     //
     //  ,---. ,--.         ,--.
@@ -410,9 +412,9 @@ public interface SCItems
     static DeferredItem<Item> registerNonBucketFish(String name, boolean fireResistant)
     {
         if (fireResistant)
-            return NON_BUCKETABLE_FISH_REGISTRY.register(name, () -> new FishItem(new Item.Properties().food(SCFoodProperties.BASIC_RAW_FISH).fireResistant()));
+            return NON_BUCKETABLE_FISH_REGISTRY.register(name, () -> new FishItem(new Item.Properties().fireResistant()));
         else
-            return NON_BUCKETABLE_FISH_REGISTRY.register(name, () -> new FishItem(new Item.Properties().food(SCFoodProperties.BASIC_RAW_FISH)));
+            return NON_BUCKETABLE_FISH_REGISTRY.register(name, () -> new FishItem(new Item.Properties()));
     }
 
     static void register(IEventBus modEventBus)

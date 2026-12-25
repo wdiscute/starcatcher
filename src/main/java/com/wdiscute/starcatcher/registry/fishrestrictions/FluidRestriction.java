@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.modifiers.catchmodifiers.NoGravityModifier;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +25,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class FluidRestriction extends AbstractFishRestriction
 {
@@ -64,12 +67,43 @@ public class FluidRestriction extends AbstractFishRestriction
         return SCFishRestrictions.FLUID;
     }
 
+    //fluid at the last position the tracker checked
+    private static ResourceLocation trackerFluid;
+    private static BlockPos trackerPos;
+    private static long trackerTime;
+
+    private static ResourceLocation getTrackerFluid(Level level, Entity entity)
+    {
+        //same position on the same tick
+        if (trackerFluid != null && trackerTime == level.getGameTime() && entity.blockPosition().equals(trackerPos))
+            return trackerFluid;
+
+        trackerPos = entity.blockPosition();
+        trackerTime = level.getGameTime();
+        trackerFluid = ResourceLocation.withDefaultNamespace("water");
+
+        Optional<BlockPos> closest = BlockPos.findClosestMatch(trackerPos, 5, 5, o -> !level.getFluidState(o).isEmpty());
+
+        //closest fluid within 5 blocks
+        if (closest.isPresent())
+            trackerFluid = BuiltInRegistries.FLUID.getKey(getSource(level.getFluidState(closest.get()).getType()));
+        //bobber floats in the air
+        else if (entity instanceof Player player && Modifier.getModifiers(player).stream().anyMatch(o -> o instanceof NoGravityModifier))
+            trackerFluid = ResourceLocation.withDefaultNamespace("empty");
+
+        return trackerFluid;
+    }
+
     @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        if (context.isGuide() || context.equals(Context.RADAR) || context.equals(Context.TRACKER))
+        if (context.isGuide() || context.equals(Context.RADAR))
         {
             return 0;
+        }
+        else if (context.equals(Context.TRACKER))
+        {
+            return fluids.contains(getTrackerFluid(level, entity)) ? 0 : -9999;
         }
         else
         {
@@ -132,6 +166,12 @@ public class FluidRestriction extends AbstractFishRestriction
     }
 
     @Override
+    public boolean hasBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return fluids.size() > 1;
+    }
+
+    @Override
     public List<Component> getBlacklist(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
         if(fluids.size() == 1) return List.of();
@@ -140,6 +180,11 @@ public class FluidRestriction extends AbstractFishRestriction
         fluids.forEach((rl) -> hover.add(Component.translatable("block." + rl.toLanguageKey())));
 
         return hover;
+    }
+
+    public boolean hasWaterOrLava()
+    {
+        return fluids.contains(ResourceLocation.withDefaultNamespace("water")) || fluids.contains(ResourceLocation.withDefaultNamespace("lava"));
     }
 
     private static Fluid getSource(Fluid fluid)

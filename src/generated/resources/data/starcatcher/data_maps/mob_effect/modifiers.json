@@ -9,6 +9,14 @@
         "type": "starcatcher:extra_golden_chance",
         "weight": 0.1
       }
+    ],
+    "starcatcher:conch_call": [
+      {
+        "type": "starcatcher:adjust_lure_time",
+        "chance_every_tick_multiplier": 1.1,
+        "max_ticks_multiplier": 0.9,
+        "min_ticks_multiplier": 0.9
+      }
     ]
   }
 }

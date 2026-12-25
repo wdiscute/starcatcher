@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCColors;
-import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -54,41 +53,14 @@ public class LuckRestriction extends AbstractFishRestriction
         if (context.equals(Context.RADAR)) return 0;
         if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
 
-        int luck;
+        int luck = 0;
 
-        //if fishing
-        if (entity instanceof FishingBobEntity fbe)
+        Player player = RarityCountRestriction.getPlayer(entity);
+        if (player != null)
         {
-            if (!fbe.player.getAttributes().hasAttribute(Attributes.LUCK))
-                luck = 0;
-            else
-            {
-                AttributeInstance attribute = fbe.player.getAttribute(Attributes.LUCK);
-                if (attribute == null)
-                    luck = 0;
-                else
-
-                    luck = (int) attribute.getValue();
-            }
-        }
-        else
-        {
-            //if guide
-            if (entity instanceof Player player)
-            {
-                if (!player.getAttributes().hasAttribute(Attributes.LUCK))
-                    luck = 0;
-                else
-                {
-                    AttributeInstance attribute = player.getAttribute(Attributes.LUCK);
-                    if (attribute == null)
-                        luck = 0;
-                    else
-                        luck = (int) attribute.getValue();
-                }
-            }
-            else
-                luck = 0;
+            AttributeInstance attribute = player.getAttribute(Attributes.LUCK);
+            if (attribute != null)
+                luck = (int) attribute.getValue();
         }
 
         if(luck >= luckRequirement) return 0;

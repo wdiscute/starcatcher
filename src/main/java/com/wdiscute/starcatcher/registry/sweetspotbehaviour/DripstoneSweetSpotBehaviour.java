@@ -1,55 +1,33 @@
 package com.wdiscute.starcatcher.registry.sweetspotbehaviour;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.registry.SCSounds;
-import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class DripstoneSweetSpotBehaviour extends NormalSweetSpotBehaviour
 {
-    static Map<ActiveSweetSpot, Integer> map = new HashMap<>();
-
-    @Override
-    public void onAdd(FishingMinigameScreen instance, ActiveSweetSpot ass)
-    {
-        super.onAdd(instance, ass);
-
-        //map cleanup just in case
-        List<ActiveSweetSpot> list = map.keySet().stream()
-                //filter for ass's not in active sweetspots currently
-                .filter(o -> instance.getActiveSweetSpots().stream().noneMatch(p -> p.equals(o))).toList();
-
-
-        //remove all of those from the map
-        list.forEach(o -> map.remove(o));
-    }
+    //falls towards the center after a miss
+    public boolean falling = false;
+    public int fallTicks = 0;
 
     @Override
     public void tick(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
         super.tick(instance, ass);
 
-        //if ass is in map, decrease time and remove at 0
-        if (map.containsKey(ass))
+        if (falling)
         {
-            Integer value = map.get(ass);
-            if (value == 10)
+            if (fallTicks == 10)
                 Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_DRIPSTONE_FALL.get(), 0.4f, 1.6f);
 
-            if (value > 20)
-            {
+            if (fallTicks > 20)
                 ass.removed = true;
-                return;
-            }
-            map.put(ass, value + 1);
+            else
+                fallTicks++;
         }
     }
 
@@ -60,9 +38,7 @@ public class DripstoneSweetSpotBehaviour extends NormalSweetSpotBehaviour
 
         ass.canHit = false;
 
-        //if map doesn't have ass, add it
-        if (!map.containsKey(ass))
-            map.put(ass, 0);
+        falling = true;
 
         Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_DRIPSTONE_MISS.get(), 1f, 1f);
     }
@@ -74,10 +50,9 @@ public class DripstoneSweetSpotBehaviour extends NormalSweetSpotBehaviour
 
         poseStack.pushPose();
 
-        if (map.containsKey(ass))
-            poseStack.translate(0, map.get(ass) + 1 * partialTick, 0);
+        if (falling)
+            poseStack.translate(0, fallTicks + partialTick, 0);
 
-        //offsets vertically by the value in the map so it falls towards the center
         ass.texture.render(guiGraphics, -48, -48);
 
         poseStack.popPose();

@@ -97,7 +97,14 @@
     },
     "starcatcher:pearl": {
       "base_value": 50,
-      "processors": []
+      "processors": [
+        {
+          "type": "starcatcher:fishes_processor",
+          "golden_multiplier": 10.0,
+          "percentile_increase": 1.0,
+          "fish_of_the_day_multiplier": 1.0
+        }
+      ]
     }
   }
 }

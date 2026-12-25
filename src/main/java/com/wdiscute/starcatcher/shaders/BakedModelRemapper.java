@@ -1,10 +1,12 @@
 package com.wdiscute.starcatcher.shaders;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import org.jetbrains.annotations.NotNull;
@@ -22,6 +24,8 @@ public class BakedModelRemapper
 
     public static BakedModel getOrCreate(BakedModel original)
     {
+        //already remapped
+        if (original instanceof RemappedBakedModel) return original;
         return REMAPPED_MODELS.computeIfAbsent(original, BakedModelRemapper::remapModel);
     }
 
@@ -96,6 +100,13 @@ public class BakedModelRemapper
         public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource rand)
         {
             return direction == null ? this.unculledFaces : this.culledFaces.get(direction);
+        }
+
+        //recolored texture
+        @Override
+        public @NotNull List<RenderType> getRenderTypes(@NotNull ItemStack stack, boolean fabulous)
+        {
+            return List.of(GoldRenderer.INSTANCE.getOrCreateItem(GoldRenderer.getSpriteLoc(this), fabulous).renderType);
         }
     }
 }

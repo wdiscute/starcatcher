@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.event;
 
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.aquarium.models.AquariumGroundModel;
@@ -9,6 +10,8 @@ import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateRenderer;
+import com.wdiscute.starcatcher.blocks.fishcrate.FishCrateScreen;
 import com.wdiscute.starcatcher.blocks.plaque.PlaqueBlockRenderer;
 import com.wdiscute.starcatcher.blocks.calendar.CalendarBlockRenderer;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxBlockItem;
@@ -18,7 +21,13 @@ import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatRenderer;
 import com.wdiscute.starcatcher.bobentity.FishingBobRenderer;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
+import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
+import com.wdiscute.starcatcher.configdisplay.BobberDisplay;
+import com.wdiscute.starcatcher.configdisplay.CaughtFishDisplay;
+import com.wdiscute.starcatcher.configdisplay.DifficultyDisplay;
+import com.wdiscute.starcatcher.configdisplay.GuideDisplay;
 import com.wdiscute.starcatcher.fishentity.FishRenderer;
 import com.wdiscute.starcatcher.fishentity.HeldFishLayer;
 import com.wdiscute.starcatcher.fishentity.SCArmPoses;
@@ -32,11 +41,13 @@ import com.wdiscute.starcatcher.blocks.aquarium.AquariumRenderer;
 import com.wdiscute.starcatcher.blocks.display.DisplayBlockRenderer;
 import com.wdiscute.starcatcher.blocks.display.DisplayBookModel;
 import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxScreen;
+import com.wdiscute.starcatcher.morajai.MoraJai;
+import com.wdiscute.starcatcher.morajai.MoraJaiRenderer;
+import com.wdiscute.starcatcher.particles.SparkleParticle;
 import com.wdiscute.starcatcher.registry.items.BucketTooltipRenderer;
 import com.wdiscute.starcatcher.registry.items.RodSlotTooltipRenderer;
 import com.wdiscute.starcatcher.registry.items.StarcaughtBucket;
 import com.wdiscute.starcatcher.particles.AquariumBubbleParticle;
-import com.wdiscute.starcatcher.particles.FishingBitingLavaParticles;
 import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.registry.*;
@@ -49,19 +60,26 @@ import com.wdiscute.starcatcher.sky.StarInfoLayer;
 import com.wdiscute.starcatcher.sky.StarSkyRenderer;
 import com.wdiscute.starcatcher.tournament.StandScreen;
 import com.wdiscute.starcatcher.tournament.TournamentLayer;
+import com.wdiscute.utils.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -69,6 +87,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.nikdo53.neobackports.event.RegisterMenuScreensEvent;
 import net.nikdo53.neobackports.registry.DeferredHolder;
+
+import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = Starcatcher.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class SCClientEvents
@@ -90,6 +110,8 @@ public class SCClientEvents
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_PLAQUE.get(), PlaqueBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.DISPLAY.get(), DisplayBlockRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.AQUARIUM.get(), AquariumRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.FISH_CRATE.get(), FishCrateRenderer::new);
+        event.registerBlockEntityRenderer(SCBlockEntities.MORA_JAI_BOX.get(), MoraJaiRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.TACKLE_BOX.get(), TackleBoxRenderer::new);
         event.registerBlockEntityRenderer(SCBlockEntities.FISH_OF_THE_DAY_CALENDAR.get(), CalendarBlockRenderer::new);
     }
@@ -100,6 +122,8 @@ public class SCClientEvents
         EntityRenderers.register(SCEntities.FISHING_BOB.get(), FishingBobRenderer::new);
         EntityRenderers.register(SCEntities.BROKEN_BOTTLE.get(), ThrownItemRenderer::new);
         EntityRenderers.register(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
+        EntityRenderers.register(SCEntities.THROWN_BAIT.get(), ThrownItemRenderer::new);
+        EntityRenderers.register(SCEntities.BAIT.get(), NoopRenderer::new);
         EntityRenderers.register(SCEntities.FISH.get(), FishRenderer::new);
         EntityRenderers.register(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
         EntityRenderers.register(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);
@@ -111,6 +135,15 @@ public class SCClientEvents
 
         if (PunchyCompat.isLoaded())
             event.enqueueWork(PunchyCompat::register);
+
+        //config screen previews
+        event.enqueueWork(() ->
+        {
+            new GuideDisplay();
+            new CaughtFishDisplay();
+            new BobberDisplay();
+            new DifficultyDisplay();
+        });
     }
 
     @SubscribeEvent
@@ -128,8 +161,21 @@ public class SCClientEvents
     {
         event.registerSpriteSet(SCParticles.VALLEY_NOTIFICATION.get(), FishingNotificationParticles.Provider::new);
         event.registerSpriteSet(SCParticles.FISHING_BITING.get(), FishingBitingParticles.Provider::new);
-        event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingLavaParticles.Provider::new);
+        event.registerSpriteSet(SCParticles.FISHING_BITING_LAVA.get(), FishingBitingParticles.Provider::new);
         event.registerSpriteSet(SCParticles.AQUARIUM_BUBBLE.get(), AquariumBubbleParticle.Provider::new);
+        event.registerSpriteSet(SCParticles.SPARKLE.get(), SparkleParticle.Provider::new);
+    }
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event)
+    {
+        event.register(MoraJaiRenderer.LID);
+    }
+
+    @SubscribeEvent
+    public static void registerItemColors(RegisterColorHandlersEvent.Item event)
+    {
+        event.register((stack, index) -> SCDataComponents.getOrDefault(stack, SCDataComponents.MORA_JAI, MoraJai.EXAMPLE).getTint(index), SCItems.MORA_JAI_BOX.get());
     }
 
     @SubscribeEvent
@@ -137,6 +183,7 @@ public class SCClientEvents
     {
         event.register(SCMenuTypes.STAND_MENU.get(), StandScreen::new);
         event.register(SCMenuTypes.TACKLE_BOX.get(), TackleBoxScreen::new);
+        event.register(SCMenuTypes.FISH_CRATE.get(), FishCrateScreen::new);
     }
 
     @SubscribeEvent
@@ -144,18 +191,17 @@ public class SCClientEvents
     {
         //tackle skins
         event.registerLayerDefinition(BaseModel.LAYER_LOCATION, BaseModel::createBodyLayer);
-        event.registerLayerDefinition(ClearModel.LAYER_LOCATION, ClearModel::createBodyLayer);
-        event.registerLayerDefinition(ColorfulModel.LAYER_LOCATION, ColorfulModel::createBodyLayer);
         event.registerLayerDefinition(FrogModel.LAYER_LOCATION, FrogModel::createBodyLayer);
         event.registerLayerDefinition(KimbeModel.LAYER_LOCATION, KimbeModel::createBodyLayer);
         event.registerLayerDefinition(KingModel.LAYER_LOCATION, KingModel::createBodyLayer);
-        event.registerLayerDefinition(PearlModel.LAYER_LOCATION, PearlModel::createBodyLayer);
-        event.registerLayerDefinition(ValleyModel.LAYER_LOCATION, ValleyModel::createBodyLayer);
-        event.registerLayerDefinition(SurvivorModel.LAYER_LOCATION, SurvivorModel::createBodyLayer);
         event.registerLayerDefinition(TackleBoxBoatModel.LAYER_LOCATION, TackleBoxBoatModel::createBodyLayer);
 
-        //tackle box
-        //event.registerLayerDefinition(TackleBoxRenderer.LAYER_LOCATION, TackleBoxRenderer::createBodyLayer);
+        //bobbers
+        event.registerLayerDefinition(BobberModel.LAYER_LOCATION, BobberModel::createBodyLayer);
+        event.registerLayerDefinition(LeafBobberModel.LAYER_LOCATION, LeafBobberModel::createBodyLayer);
+
+        //hooks
+        event.registerLayerDefinition(HookModel.LAYER_LOCATION, HookModel::createBodyLayer);
 
         //book model
         event.registerLayerDefinition(DisplayBookModel.LAYER_LOCATION, DisplayBookModel::createBodyLayer);

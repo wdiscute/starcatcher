@@ -3,14 +3,34 @@
   "catch_info": {
     "type": "extra",
     "item": {
-      "identifier": "starcatcher:slimed_skin_smithing_template"
+      "data_components_patch": {
+        "Count": 1,
+        "id": "starcatcher:mora_jai_box",
+        "tag": {
+          "starcatcher:mora_jai_treasure": [
+            {
+              "data_components_patch": {
+                "Count": 1,
+                "id": "starcatcher:slimed_skin_smithing_template"
+              },
+              "identifier": "starcatcher:slimed_skin_smithing_template"
+            }
+          ]
+        }
+      },
+      "identifier": "starcatcher:mora_jai_box"
     }
   },
   "difficulty": {
     "decay": 0.0,
     "hp": 100,
     "missPenalty": 0,
-    "modifiers": [],
+    "modifiers": [
+      {
+        "type": "starcatcher:fireflies",
+        "chance_per_tick": 0.06
+      }
+    ],
     "speed": 10,
     "sweetspots": [
       {
@@ -78,8 +98,7 @@
     "average_size_cm": 41.0,
     "average_weight_grams": 2001.0,
     "deviation_size_cm": 21.0,
-    "deviation_weight_grams": 701.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 701.0
   },
   "skips_minigame": false,
   "textures": {

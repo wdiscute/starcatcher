@@ -1,7 +1,6 @@
 package com.wdiscute.starcatcher.registry.items;
 
 import com.wdiscute.starcatcher.SCConfig;
-import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.utils.ScreenUtils;
@@ -26,7 +25,6 @@ public class BucketTooltipRenderer implements ClientTooltipComponent
         //caught fish info
         if (SCDataComponents.has(tooltip.fish(), SCDataComponents.CAUGHT_FISH_INFO))
         {
-            SizeAndWeight.Units units = SCConfig.UNIT.get();
             CaughtFishInfo cfi = SCDataComponents.get(tooltip.fish(), SCDataComponents.CAUGHT_FISH_INFO);
 
             if (cfi.golden())
@@ -37,8 +35,8 @@ public class BucketTooltipRenderer implements ClientTooltipComponent
                 text = element;
                 return;
             }
-            String size = units.getSizeAsString(cfi.size());
-            String weight = units.getWeightAsString(cfi.weight());
+            String size = SCConfig.SIZE_UNIT.get().getSizeAsString(cfi.size());
+            String weight = SCConfig.WEIGHT_UNIT.get().getWeightAsString(cfi.weight());
             String percentile = " (top " + (int) cfi.percentile() + "%)";
 
             MutableComponent element = Component.literal(size + " - " + weight).withStyle(Style.EMPTY.withColor(0x888888));
@@ -60,8 +58,7 @@ public class BucketTooltipRenderer implements ClientTooltipComponent
     {
         if (isEmpty()) return 0;
 
-        int ret = 16 + Math.round(text.getString().length() * 5.8f);
-        return hasProperties() ? ret : 16;
+        return hasProperties() ? 20 + font.width(text) : 16;
     }
 
     @Override

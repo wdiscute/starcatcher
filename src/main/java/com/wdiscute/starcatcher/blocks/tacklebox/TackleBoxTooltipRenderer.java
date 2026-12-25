@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.blocks.tacklebox;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.ScreenUtils;
@@ -60,11 +61,11 @@ public class TackleBoxTooltipRenderer implements ClientTooltipComponent
                 .findAny()
                 .orElse(ItemStack.EMPTY);
 
-        bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
-        bait = SCDataComponents.getOrDefault(rod, SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-        hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
+        bobber = FishApi.getBobber(rod);
+        bait = FishApi.getBait(rod);
+        hook = FishApi.getHook(rod);
 
-        rows = fishes.size() / 16 + 1;
+        rows = (fishes.size() + 15) / 16;
     }
 
     @Override
@@ -119,7 +120,7 @@ public class TackleBoxTooltipRenderer implements ClientTooltipComponent
             else
             {
                 ScreenUtils.item(g, bobber, x + 1 + 18, y + 1);
-                g.renderItemDecorations(font, bobber, x + 1 + 2, y + 1);
+                g.renderItemDecorations(font, bobber, x + 1 + 18, y + 1);
             }
 
             if (bait.isEmpty())

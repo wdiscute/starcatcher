@@ -175,6 +175,12 @@
       { "name": "minecraft:entity.slime.hurt", "type": "event" }
     ]
   },
+  "minigame_miss_forgiven": {
+    "subtitle": "sounds.starcatcher.minigame_miss_forgiven",
+    "sounds": [
+      { "name": "minecraft:item.shield.block", "type": "event" }
+    ]
+  },
   "minigame_handle_burn": {
     "subtitle": "sounds.starcatcher.minigame_handle_burn",
     "sounds": [
@@ -330,6 +336,44 @@
     "subtitle": "sounds.starcatcher.bottle_open",
     "sounds": [
       { "name": "minecraft:entity.player.attack.sweep", "type": "event" }
+    ]
+  },
+
+  "conch_horn": {
+    "subtitle": "sounds.starcatcher.conch_horn",
+    "sounds": [
+      { "name": "minecraft:item.goat_horn.sound.0", "type": "event", "pitch": 0.8 }
+    ]
+  },
+
+  "pearl_break": {
+    "subtitle": "sounds.starcatcher.pearl_break",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.break", "type": "event" }
+    ]
+  },
+  "pearl_step": {
+    "subtitle": "sounds.starcatcher.pearl_step",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.step", "type": "event" }
+    ]
+  },
+  "pearl_place": {
+    "subtitle": "sounds.starcatcher.pearl_place",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.place", "type": "event" }
+    ]
+  },
+  "pearl_hit": {
+    "subtitle": "sounds.starcatcher.pearl_hit",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.hit", "type": "event" }
+    ]
+  },
+  "pearl_fall": {
+    "subtitle": "sounds.starcatcher.pearl_fall",
+    "sounds": [
+      { "name": "minecraft:block.amethyst_block.fall", "type": "event" }
     ]
   }
 }

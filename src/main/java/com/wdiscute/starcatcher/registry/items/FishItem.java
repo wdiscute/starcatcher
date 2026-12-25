@@ -8,6 +8,7 @@ import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -55,6 +56,8 @@ public class FishItem extends Item
     @Override
     public InteractionResult useOn(UseOnContext context)
     {
+        if (context.getPlayer() == null) return InteractionResult.PASS;
+
         if (context.getPlayer().isCreative())
         {
             FishEntity fe = new FishEntity(SCEntities.FISH.get(), context.getLevel());
@@ -63,10 +66,7 @@ public class FishItem extends Item
 
             context.getLevel().addFreshEntity(fe);
 
-            ItemStack is = context.getPlayer().getItemInHand(context.getHand());
-            is.shrink(1);
-
-            context.getPlayer().setItemInHand(context.getHand(), is);
+            context.getPlayer().displayClientMessage(Component.translatable("item.starcatcher.fish.spawned_creative"), true);
             return InteractionResult.CONSUME;
         }
 

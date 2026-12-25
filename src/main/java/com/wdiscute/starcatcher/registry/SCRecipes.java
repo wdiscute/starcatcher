@@ -35,6 +35,12 @@ public interface SCRecipes
     Supplier<RecipeSerializer<StarcatcherRodShapelessRecipe>> ROD_SHAPELESS =
             REGISTRY.register("rod_shapeless", StarcatcherRodShapelessRecipe.Serializer::new);
 
+    Supplier<RecipeSerializer<WormRecipe>> WORM =
+            REGISTRY.register("worm", WormRecipe.Serializer::new);
+
+    Supplier<RecipeSerializer<WaterBottleRecipe>> WATER_BOTTLE =
+            REGISTRY.register("water_bottle", WaterBottleRecipe.Serializer::new);
+
     static void register(IEventBus eventBus)
     {
         REGISTRY.register(eventBus);

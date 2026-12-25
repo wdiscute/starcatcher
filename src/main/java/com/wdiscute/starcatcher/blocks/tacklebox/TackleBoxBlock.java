@@ -3,12 +3,10 @@ package com.wdiscute.starcatcher.blocks.tacklebox;
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.starcatcher.registry.SCBlockEntities;
 import com.wdiscute.starcatcher.registry.SCBlocks;
-import com.wdiscute.utils.Utils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -44,14 +42,12 @@ import net.nikdo53.neobackports.io.components.DataComponents;
 import net.nikdo53.neobackports.io.components.ItemContainerContents;
 import net.nikdo53.neobackports.registry.DeferredBlock;
 
-import javax.annotation.Nullable;
 import java.util.List;
+import javax.annotation.Nullable;
 
 public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterloggedBlock
 {
-    private static final Component UNKNOWN_CONTENTS = Component.translatable("container.starcatcher.tackle_box.unknownContents");
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    public static final ResourceLocation CONTENTS = Utils.rl("minecraft", "contents");
     @javax.annotation.Nullable
     private final DyeColor color;
 
@@ -119,11 +115,11 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
                     else
                         player.addItem(stack);
 
-                    level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    level.removeBlock(pos, false);
                 }
                 else
                 {
-                    player.openMenu(tbbe, pos);
+                    player.openMenu(tbbe, o -> o.writeNullable(tbbe.getColor(), FriendlyByteBuf::writeEnum));
                 }
             }
         }
@@ -154,36 +150,30 @@ public class TackleBoxBlock extends BaseEntityBlock implements SimpleWaterlogged
         BlockEntity blockentity = level.getBlockEntity(pos);
         if (blockentity instanceof TackleBoxBlockEntity tbbe)
         {
-            if(player.isCreative() && tbbe.container.isEmpty())
-                return;
-            ItemStack itemstack = getColoredItemStack(this.getColor());
-            //save tackle box data to stack
-            tbbe.saveToItem(itemstack);
-            ItemEntity itementity = new ItemEntity(level, (double) pos.getX() + (double) 0.5F, (double) pos.getY() + (double) 0.5F, (double) pos.getZ() + (double) 0.5F, itemstack);
-            itementity.setDefaultPickUpDelay();
-            level.addFreshEntity(itementity);
+            if (!level.isClientSide && player.isCreative() && !tbbe.container.isEmpty())
+            {
+                ItemStack itemstack = getColoredItemStack(this.getColor());
+                //save tackle box data to stack
+                tbbe.saveToItem(itemstack);
+                ItemEntity itementity = new ItemEntity(level, (double) pos.getX() + (double) 0.5F, (double) pos.getY() + (double) 0.5F, (double) pos.getZ() + (double) 0.5F, itemstack);
+                itementity.setDefaultPickUpDelay();
+                level.addFreshEntity(itementity);
+            }
         }
 
         super.playerWillDestroy(level, pos, state, player);
     }
 
+    //keeps the name and contents
     @Override
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params)
     {
-        BlockEntity blockentity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
-        if (blockentity instanceof TackleBoxBlockEntity tbbe)
-        {
-            params = params.withDynamicDrop(CONTENTS, (consumer) ->
-            {
-                for (int i = 0; i < tbbe.getContainerSize(); ++i)
-                {
-                    consumer.accept(tbbe.container.getItem(i));
-                }
-
-            });
-        }
-
-        return super.getDrops(state, params);
+        List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof TackleBoxBlockEntity tbbe)
+            for (ItemStack stack : drops)
+                if (stack.is(asItem()))
+                    tbbe.saveToItem(stack);
+        return drops;
     }
 
     @Override

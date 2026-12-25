@@ -1,8 +1,7 @@
 {
   "conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "create"
+      "type": "starcatcher:create_fish"
     }
   ],
   "parent": "starcatcher:root",

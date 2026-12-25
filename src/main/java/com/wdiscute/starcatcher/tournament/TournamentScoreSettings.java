@@ -2,7 +2,7 @@ package com.wdiscute.starcatcher.tournament;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.wdiscute.starcatcher.data.ExtraComposites;
+import com.wdiscute.utils.ExtraComposites;
 import net.nikdo53.neobackports.io.StreamCodec;
 import net.nikdo53.neobackports.io.utils.ByteBufCodecs;
 import net.minecraft.util.StringRepresentable;
@@ -67,7 +67,7 @@ public class TournamentScoreSettings
 
     public static TournamentScoreSettings empty()
     {
-        return new TournamentScoreSettings(Mode.COMPLEX, false, 0, 1, 2, 3, 4, 5, 1, 2);
+        return new TournamentScoreSettings(Mode.TOTAL_CATCHES, true, 0, 1, 2, 3, 4, 5, 1, 2);
     }
 
     //complex can have decimals, the other modes are counters

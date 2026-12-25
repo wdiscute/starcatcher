@@ -93,16 +93,16 @@ public class WeatherRestriction extends AbstractFishRestriction
         //fishes in area for guidebook ignores this restriction
         if (context.equals(Context.RADAR)) return 0;
         if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
-        if (context.equals(Context.TRACKER)) return weather.isCorrect.test(level) ? 0 : -9999;
 
-        //skip if any modifiers have skipsWeatherRestriction interface
-        if (context.equals(Context.FISHING) && entity instanceof FishingBobEntity bob && bob.player != null)
-        {
-            if (Modifier.getCatchModifiers(bob.player).stream().anyMatch(
-                    o -> o instanceof SkipsWeatherRestriction sp && sp.shouldSkipWeather(level)))
+        //tracker counts the fish if any modifier can skip this
+        if (context.equals(Context.TRACKER) && entity instanceof Player player)
+            if (Modifier.getModifiers(player).stream().anyMatch(o -> o instanceof SkipsWeatherRestriction))
                 return 0;
 
-            if (Modifier.getModifiers(bob.player).stream().anyMatch(
+        //skip if any modifiers have skipsWeatherRestriction interface
+        if (context.equals(Context.FISHING) && entity instanceof FishingBobEntity bob)
+        {
+            if (bob.modifiers.stream().anyMatch(
                     o -> o instanceof SkipsWeatherRestriction sp && sp.shouldSkipWeather(level)))
                 return 0;
         }
@@ -113,7 +113,7 @@ public class WeatherRestriction extends AbstractFishRestriction
     @Override
     public List<Component> getIndexHover(Level level, FishProperties fp, @NotNull Player player, Context context)
     {
-        if (adjustChance(0, level, fp, player, ItemStack.EMPTY, Context.GUIDE_FISHES_HOVER) >= 0)
+        if (adjustChance(0, level, fp, player, ItemStack.EMPTY, context) >= 0)
             return List.of(Component.translatable("gui.guide.hover.weather.correct").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_GREEN)));
         else
             return List.of(Component.translatable("gui.guide.hover.weather.incorrect").withStyle(Style.EMPTY.withColor(SCColors.GUIDE_RED)));

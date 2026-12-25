@@ -7,10 +7,8 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
 public class AdjustBaseHandleSpeedModifier extends AbstractMinigameModifier
@@ -19,7 +17,7 @@ public class AdjustBaseHandleSpeedModifier extends AbstractMinigameModifier
 
     public static final MapCodec<AdjustBaseHandleSpeedModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
-                    Codec.FLOAT.optionalFieldOf("multiplier", 0f).forGetter(o -> o.multiplier),
+                    Codec.FLOAT.optionalFieldOf("multiplier", 1f).forGetter(o -> o.multiplier),
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
                     ).apply(instance, AdjustBaseHandleSpeedModifier::new));
 

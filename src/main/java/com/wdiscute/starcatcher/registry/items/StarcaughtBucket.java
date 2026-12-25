@@ -14,6 +14,8 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
@@ -22,6 +24,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.nikdo53.neobackports.io.components.DataComponents;
@@ -61,10 +64,22 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
     private void spawn(ServerLevel serverLevel, ItemStack bucketedMobStack, BlockPos pos)
     {
         FishEntity fishEntity = this.entity.get().spawn(serverLevel, bucketedMobStack, null, pos, MobSpawnType.BUCKET, true, false);
+        if (fishEntity == null) return;
+
         if (SCDataComponents.has(bucketedMobStack, SCDataComponents.BUCKETED_FISH))
             fishEntity.setFish(getFish(bucketedMobStack));
         else
             fishEntity.setFish(SCItems.CERBERAY.toStack());
+
+        //health and such
+        fishEntity.loadFromBucketTag(bucketedMobStack.getOrCreateTag());
+        fishEntity.setFromBucket(true);
+    }
+
+    @Override
+    protected void playEmptySound(@Nullable Player player, LevelAccessor level, BlockPos pos)
+    {
+        level.playSound(player, pos, SoundEvents.BUCKET_EMPTY_FISH, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     private static ItemStack getFish(ItemStack bucket)
@@ -99,7 +114,7 @@ public class StarcaughtBucket extends BucketItem implements Tooltips.ItemTooltip
             if (sw != null)
             {
                 Rarity rarity = sw.golden() ? Rarity.GOLDEN : sw.rarity();
-                return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", rarity.wrapWithRarityMarkdown(baseName.getString()));
+                return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", Component.literal(rarity.wrapWithRarityMarkdownAsString(baseName.getString())));
             }
             else
                 return Component.translatable("tooltip.starcatcher.starcaught_bucket.name", baseName.getString());

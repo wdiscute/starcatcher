@@ -6,9 +6,13 @@ import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.tackles.*;
+import com.wdiscute.starcatcher.bobentity.tackles.bobbers.*;
+import com.wdiscute.starcatcher.bobentity.tackles.hooks.*;
 import com.wdiscute.starcatcher.compat.PunchyCompat;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
+import com.wdiscute.starcatcher.fishentity.SCArmPoses;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -18,6 +22,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -33,20 +38,56 @@ import static java.lang.Float.NaN;
 public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
 {
     public static final Map<ResourceLocation, EntityModel<FishEntity>> BOB_MODELS = new HashMap<>();
+    public static final Map<ResourceLocation, EntityModel<FishEntity>> BOBBER_MODELS = new HashMap<>();
+    public static final Map<ResourceLocation, EntityModel<FishEntity>> HOOK_MODELS = new HashMap<>();
 
     public static void createMap(EntityModelSet modelSet)
     {
         if (!BOB_MODELS.isEmpty()) return;
 
-        BOB_MODELS.put(Starcatcher.BASE, new BaseModel<>(modelSet.bakeLayer(BaseModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("clear"), new ClearModel<>(modelSet.bakeLayer(ClearModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("colorful"), new ColorfulModel<>(modelSet.bakeLayer(ColorfulModel.LAYER_LOCATION)));
+        //tackle skins, retextures of the base model
+        EntityModel<FishEntity> base = new BaseModel<>(modelSet.bakeLayer(BaseModel.LAYER_LOCATION));
+        BOB_MODELS.put(Starcatcher.BASE, base);
+        BOB_MODELS.put(Starcatcher.rl("clear"), base);
+        BOB_MODELS.put(Starcatcher.rl("colorful"), base);
+        BOB_MODELS.put(Starcatcher.rl("pearl"), base);
+        BOB_MODELS.put(Starcatcher.rl("valley"), base);
         BOB_MODELS.put(Starcatcher.rl("frog"), new FrogModel<>(modelSet.bakeLayer(FrogModel.LAYER_LOCATION)));
         BOB_MODELS.put(Starcatcher.rl("kimbe"), new KimbeModel<>(modelSet.bakeLayer(KimbeModel.LAYER_LOCATION)));
         BOB_MODELS.put(Starcatcher.rl("king"), new KingModel<>(modelSet.bakeLayer(KingModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("pearl"), new PearlModel<>(modelSet.bakeLayer(PearlModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("valley"), new ValleyModel<>(modelSet.bakeLayer(ValleyModel.LAYER_LOCATION)));
-        BOB_MODELS.put(Starcatcher.rl("survivor"), new SurvivorModel<>(modelSet.bakeLayer(SurvivorModel.LAYER_LOCATION)));
+
+        //bobbers, retextures of the base bobber
+        EntityModel<FishEntity> bobber = new BobberModel<>(modelSet.bakeLayer(BobberModel.LAYER_LOCATION));
+        BOBBER_MODELS.put(SCItems.BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.STEADY_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.CLEAR_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.DRIPSTONE_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.VANILLA_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.SLIMEY_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.GLOWING_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.GOLDEN_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.CLOUD_BOBBER.getId(), bobber);
+        BOBBER_MODELS.put(SCItems.LEAF_BOBBER.getId(), new LeafBobberModel<>(modelSet.bakeLayer(LeafBobberModel.LAYER_LOCATION)));
+
+        //hooks, retextures of the base hook
+        EntityModel<FishEntity> hook = new HookModel<>(modelSet.bakeLayer(HookModel.LAYER_LOCATION));
+        HOOK_MODELS.put(SCItems.HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.AMETHYST_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.SHINY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.GOLD_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.MOSSY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.STONE_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.SPLIT_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.HEAVY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.VANILLA_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.EXPOSED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.WEATHERED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.OXIDISED_COPPER_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.ECHOING_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.FROZEN_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.RUSTY_HOOK.getId(), hook);
+        HOOK_MODELS.put(SCItems.WOOD_HOOK.getId(), hook);
     }
 
     public FishingBobRenderer(EntityRendererProvider.Context context)
@@ -58,7 +99,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
     @Override
     public ResourceLocation getTextureLocation(FishingBobEntity fishingBobEntity)
     {
-        return Starcatcher.rl("textures/entity/fishing/base.png");
+        return Starcatcher.rl("textures/entity/tackle/base.png");
     }
 
     @Override
@@ -75,17 +116,26 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         //data attachment returns starcatcher:base if there's no attachment
         ResourceLocation tackleRl = SCDataAttachments.get(fishingBobEntity, SCDataAttachments.TACKLE_SKIN);
 
-        EntityModel<FishEntity> model = BOB_MODELS.getOrDefault(tackleRl, BOB_MODELS.get(Starcatcher.BASE));
-        VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(Utils.rl(tackleRl.getNamespace(),
-                "textures/entity/tackle/" + tackleRl.getPath() + ".png")));
-        model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        //base and survivor tackle skins, rod's bobber
+        if (tackleRl.equals(Starcatcher.BASE) || tackleRl.equals(Starcatcher.rl("survivor")))
+            renderTacklePart(BOBBER_MODELS, fishingBobEntity.bobber.toStack(), SCItems.BOBBER.getId(), "bobber", poseStack, buffer, packedLight);
+        //other tackle skins replace the bobber
+        else
+        {
+            EntityModel<FishEntity> model = BOB_MODELS.getOrDefault(tackleRl, BOB_MODELS.get(Starcatcher.BASE));
+            VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(Utils.rl(tackleRl.getNamespace(),
+                    "textures/entity/tackle/" + tackleRl.getPath() + ".png")));
+            model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
+        }
+
+        //rod's hook hanging under the bobber
+        renderTacklePart(HOOK_MODELS, fishingBobEntity.hook.toStack(), SCItems.HOOK.getId(), "hook", poseStack, buffer, packedLight);
         poseStack.popPose();
 
 
         //render fishing line from bobber to player
         if (fishingBobEntity.getOwner() instanceof Player player)
         {
-            poseStack.pushPose();
             float f = player.getAttackAnim(partialTicks);
             float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
             Vec3 vec3 = this.getPlayerHandPos(player, f1, partialTicks);
@@ -98,21 +148,30 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
 
             for (int j = 0; j <= 16; j++)
             {
-                stringVertex(0xff000000, f2, f3, f4, vertexconsumer1, posestack$pose1, fraction(j, 16), fraction(j + 1, 16));
+                stringVertex(f2, f3, f4, vertexconsumer1, posestack$pose1, fraction(j, 16), fraction(j + 1, 16));
             }
 
             //PLEASE FOR THE LOVE OF GOD DONT REMOVE THIS LINE JUST DONT PLEASE THIS TOOK TOO FUCKING LONG DONT YOU DARE TOUCH IT
             vertexconsumer1.vertex(NaN, NaN, NaN).color(0).normal(posestack$pose1.normal(), 0, 0, 0).endVertex();
 
-            poseStack.popPose();
             super.render(fishingBobEntity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         }
     }
 
-    private static void stringVertex(int color, float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction)
+    //bobber or hook model of the item, items without one use the default model
+    private static void renderTacklePart(Map<ResourceLocation, EntityModel<FishEntity>> models, ItemStack stack, ResourceLocation defaultRl, String folder, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
     {
-        if (color == 0xffff9999) color = -16777216;
+        ResourceLocation rl = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!models.containsKey(rl))
+            rl = defaultRl;
 
+        EntityModel<FishEntity> model = models.get(rl);
+        VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(Utils.rl(rl.getNamespace(), "textures/entity/tackle/" + folder + "/" + rl.getPath() + ".png")));
+        model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY);
+    }
+
+    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction)
+    {
         float f = x * stringFraction;
         float f1 = y * (stringFraction * stringFraction + stringFraction) * 0.5F + 0.25F;
         float f2 = z * stringFraction;
@@ -123,7 +182,7 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         f3 /= f6;
         f4 /= f6;
         f5 /= f6;
-        consumer.vertex(pose.pose(), f, f1, f2).color(color).normal(pose.normal(), f3, f4, f5).endVertex();
+        consumer.vertex(pose.pose(), f, f1, f2).color(0xff000000).normal(pose.normal(), f3, f4, f5).endVertex();
     }
 
     private static float fraction(int numerator, int denominator)
@@ -162,6 +221,10 @@ public class FishingBobRenderer extends EntityRenderer<FishingBobEntity>
         }
         else
         {
+            //rod tip from the two handed rod pose
+            Vec3 tip = SCArmPoses.ROD_TIPS.get(player.getUUID());
+            if (tip != null) return player.getPosition(partialTick).add(tip);
+
             float f = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
             double d0 = (double) Mth.sin(f);
             double d1 = (double) Mth.cos(f);

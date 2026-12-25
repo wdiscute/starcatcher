@@ -15,12 +15,8 @@ public class LittleJoysCompat
     public static boolean isOnFishingSpot(FishingBobEntity fbe)
     {
         if (fbe.level() instanceof ServerLevel sl)
-        {
-            return LittleJoysAPI
-                    .findFishingSpot(sl, fbe.blockPosition())
-                    .map(pos -> pos.distManhattan(fbe.blockPosition()) < 2)
-                    .orElse(false);
-        }
+            return LittleJoysAPI.findFishingSpot(sl, fbe.blockPosition()).isPresent();
+
         return false;
     }
 }

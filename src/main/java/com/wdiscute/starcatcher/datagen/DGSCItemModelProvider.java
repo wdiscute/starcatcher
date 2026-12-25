@@ -1,10 +1,14 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.Starcatcher;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.nikdo53.neobackports.registry.DeferredHolder;
 import net.nikdo53.neobackports.registry.DeferredItem;
@@ -24,15 +28,15 @@ public class DGSCItemModelProvider extends ItemModelProvider
     {
         //bucket fishes
         for (DeferredHolder<Item, Item> item : BUCKETABLE_FISHES_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //non bucket fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_BUCKETABLE_FISH_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //non fish fishes
         for (DeferredHolder<Item, ? extends Item> item : NON_FISH_FISH_REGISTRY.getEntries())
-            simpleFish((DeferredItem<? extends Item>) item);
+            simpleItem((DeferredItem<? extends Item>) item);
 
         //trash
         simpleItem(BOOT);
@@ -129,6 +133,12 @@ public class DGSCItemModelProvider extends ItemModelProvider
         //aquarium
         simpleBlockItem(AQUARIUM.get());
 
+        //fish crate
+        simpleBlockItem(FISH_CRATE.get());
+
+        //mora jai, with the tiles and gems
+        withExistingParent("mora_jai_box", modLoc("block/mora_jai_box_item"));
+
 
         //hats model, just parents to block
         simpleBlockItem(FISHERMAN_HAT_WHITE.get());
@@ -149,23 +159,23 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleBlockItem(FISHERMAN_HAT_GREEN.get());
 
         //tacklebox
-        simpleBlockItem(TACKLE_BOX.get());
-        simpleBlockItem(TACKLE_BOX_WHITE.get());
-        simpleBlockItem(TACKLE_BOX_LIME.get());
-        simpleBlockItem(TACKLE_BOX_ORANGE.get());
-        simpleBlockItem(TACKLE_BOX_RED.get());
-        simpleBlockItem(TACKLE_BOX_GRAY.get());
-        simpleBlockItem(TACKLE_BOX_LIGHT_GRAY.get());
-        simpleBlockItem(TACKLE_BOX_BLACK.get());
-        simpleBlockItem(TACKLE_BOX_BROWN.get());
-        simpleBlockItem(TACKLE_BOX_YELLOW.get());
-        simpleBlockItem(TACKLE_BOX_PINK.get());
-        simpleBlockItem(TACKLE_BOX_MAGENTA.get());
-        simpleBlockItem(TACKLE_BOX_PURPLE.get());
-        simpleBlockItem(TACKLE_BOX_BLUE.get());
-        simpleBlockItem(TACKLE_BOX_LIGHT_BLUE.get());
-        simpleBlockItem(TACKLE_BOX_CYAN.get());
-        simpleBlockItem(TACKLE_BOX_GREEN.get());
+        tackleBoxItem(TACKLE_BOX.get());
+        tackleBoxItem(TACKLE_BOX_WHITE.get());
+        tackleBoxItem(TACKLE_BOX_LIME.get());
+        tackleBoxItem(TACKLE_BOX_ORANGE.get());
+        tackleBoxItem(TACKLE_BOX_RED.get());
+        tackleBoxItem(TACKLE_BOX_GRAY.get());
+        tackleBoxItem(TACKLE_BOX_LIGHT_GRAY.get());
+        tackleBoxItem(TACKLE_BOX_BLACK.get());
+        tackleBoxItem(TACKLE_BOX_BROWN.get());
+        tackleBoxItem(TACKLE_BOX_YELLOW.get());
+        tackleBoxItem(TACKLE_BOX_PINK.get());
+        tackleBoxItem(TACKLE_BOX_MAGENTA.get());
+        tackleBoxItem(TACKLE_BOX_PURPLE.get());
+        tackleBoxItem(TACKLE_BOX_BLUE.get());
+        tackleBoxItem(TACKLE_BOX_LIGHT_BLUE.get());
+        tackleBoxItem(TACKLE_BOX_CYAN.get());
+        tackleBoxItem(TACKLE_BOX_GREEN.get());
 
         //tacklebox
         simpleBlockItem(OAK_FISH_PLAQUE.get());
@@ -187,8 +197,16 @@ public class DGSCItemModelProvider extends ItemModelProvider
         return withExistingParent(item.getId().getPath(), mcLoc("item/generated")).texture("layer0", modLoc("item/" + item.getId().getPath()));
     }
 
-    private ItemModelBuilder simpleFish(DeferredItem<? extends Item> item)
+    private void tackleBoxItem(Block block)
     {
-        return withExistingParent(item.getId().getPath(), Starcatcher.rl("item/fish")).texture("layer0", modLoc("item/" + item.getId().getPath()));
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+
+        //held in third person with the handle standing up
+        withExistingParent(name, modLoc("block/" + name))
+                .customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(getExistingFile(modLoc("block/" + name))))
+                .perspective(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, nested().parent(getExistingFile(modLoc("block/tackle_box_held"))).texture("0", modLoc("block/tackle_box/" + name)))
+                .perspective(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, nested().parent(getExistingFile(modLoc("block/tackle_box_held"))).texture("0", modLoc("block/tackle_box/" + name)))
+                .end();
     }
 }

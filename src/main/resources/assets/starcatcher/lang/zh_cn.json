@@ -44,8 +44,8 @@
   "stat.starcatcher.starcaught_fish_missed": "捕星者 - 错失的星捕鱼",
   "stat.starcatcher.starcaught_treasures": "捕星者 - 捕获的宝藏",
 
-  "stat.starcatcher.sticks_spent_fishing": "捕星者 - 钓鱼耗时",
-  "stat.starcatcher.sbait_used": "捕星者 - 消耗的鱼饵",
+  "stat.starcatcher.ticks_spent_fishing": "捕星者 - 钓鱼耗时",
+  "stat.starcatcher.bait_used": "捕星者 - 消耗的鱼饵",
 
   "stat.starcatcher.trash_caught": "捕星者 - 捕获的杂物",
   "stat.starcatcher.common_caught": "捕星者 - 捕获的普通鱼",
@@ -66,7 +66,6 @@
   "emi.starcatcher.entity_entry" : "此条目将必定生成一只%s",
 
   "emi.category.starcatcher.fishing" : "捕星者垂钓",
-  "emi.category.starcatcher.smithing" : "捕星者锻造",
 
   "emi.info.starcatcher.worms.0" : "蚯蚓作为鱼饵时会提供不同的钓鱼加成效果。",
   "emi.info.starcatcher.worms.1" : "可堆肥。",
@@ -100,17 +99,12 @@
   "starcatcher.tip.dimension" : "到处都能找到鱼，甚至下界和末地也有。",
   "starcatcher.tip.ice" : "冰系鱼会在你失误时冻住你的钓竿握柄！",
 
-  "tag.starcatcher.is_overworld" : "类主世界",
-  "tag.starcatcher.is_nether" : "类下界",
-  "tag.starcatcher.is_end" : "类末地",
-
   "tag.starcatcher.is_beach" : "沙滩群系",
   "tag.starcatcher.is_birch_forest" : "桦木森林群系",
   "tag.starcatcher.is_cherry_grove" : "樱花林群系",
   "tag.starcatcher.is_crimson_forest" : "绯红森林",
   "tag.starcatcher.is_warped_forest" : "诡异森林",
   "tag.starcatcher.is_cold_lake" : "寒带湖泊群系",
-  "tag.starcatcher.is_cold_ocean" : "冷水海洋群系",
   "tag.starcatcher.is_frozen_ocean" : "冰封海洋群系",
   "tag.starcatcher.is_cold_river" : "寒带河流群系",
   "tag.starcatcher.is_dark_forest" : "黑森林群系",
@@ -126,6 +120,23 @@
   "tag.starcatcher.is_warm_river" : "暖带河流群系",
   "tag.starcatcher.is_basalt_deltas" : "玄武岩三角洲",
   "tag.starcatcher.is_soul_sand_valley" : "灵魂沙峡谷",
+  "tag.starcatcher.is_cold_ocean" : "冷水海洋",
+  "tag.starcatcher.is_ice_spikes" : "冰刺之地",
+  "tag.starcatcher.is_normal_swamp" : "沼泽",
+  "tag.starcatcher.is_mangrove_swamp" : "红树林沼泽",
+  "tag.starcatcher.is_sunflower_plains" : "向日葵平原",
+  "tag.starcatcher.is_savanna" : "热带草原群系",
+  "tag.starcatcher.is_taiga" : "针叶林群系",
+  "tag.starcatcher.is_forest" : "森林群系",
+  "tag.starcatcher.is_flower_forest" : "繁花森林",
+  "tag.starcatcher.is_pale_garden" : "苍白之园",
+  "tag.starcatcher.is_jungle" : "丛林群系",
+  "tag.starcatcher.is_bamboo_jungle" : "竹林",
+  "tag.starcatcher.is_lush_caves" : "繁茂洞穴",
+  "tag.starcatcher.is_dripstone_caves" : "溶洞",
+  "tag.starcatcher.is_deep_dark" : "深暗之域",
+  "tag.starcatcher.is_end" : "末地群系",
+  "tag.starcatcher.is_end_main_island" : "末地",
 
   "tag.minecraft.is_badlands" : "恶地群系",
   "tag.minecraft.is_beach" : "沙滩群系",
@@ -134,7 +145,6 @@
   "tag.minecraft.is_forest" : "森林群系",
   "tag.minecraft.is_hill" : "山地群系",
   "tag.minecraft.is_jungle" : "丛林群系",
-  "tag.starcatcher.lush_and_jungle" : "丛林与繁茂洞穴",
   "tag.minecraft.is_mountain" : "山脉群系",
   "tag.minecraft.is_nether" : "下界群系",
   "tag.minecraft.is_ocean" : "所有海洋群系",
@@ -146,12 +156,10 @@
   "tag.starcatcher.baits" : "鱼饵",
   "tag.starcatcher.hooks" : "鱼钩",
   "tag.starcatcher.bobbers" : "浮漂",
-  "tag.starcatcher.equipments" : "钓鱼装备",
-  "tag.starcatcher.gadgets" : "钓鱼小工具",
   "tag.starcatcher.rods" : "捕星者钓竿",
   "tag.starcatcher.templates" : "钓竿模板",
   "tag.starcatcher.bucketable_fishes" : "可桶装的捕星者鱼类",
-  "tag.starcatcher.fishable" : "可垂钓",
+  "tag.starcatcher.storable_fishes" : "可储存的鱼类",
   "tag.starcatcher.starcaught_fishable" : "可星捕",
   "tag.starcatcher.starcaught_fishable_fish" : "可星捕鱼类",
   "tag.starcatcher.hats" : "帽子",
@@ -168,13 +176,9 @@
   "tag.starcatcher.epic_starcaught_fishes" : "史诗鱼类",
   "tag.starcatcher.legendary_starcaught_fishes" : "传说鱼类",
 
-  "tag.starcatcher.aquarium_guide_display" : "指南用水族馆交互内容",
-  "tag.starcatcher.placeable_in_display" : "可放置于展示方块中",
   "tag.starcatcher.placeable_in_tackle_box" : "可放入钓具箱",
-  "tag.starcatcher.placeable_in_tackle_box_fish_slot" : "可放入钓具箱鱼类专属槽位",
   "tag.starcatcher.tackle_boxes" : "钓具箱",
   "tag.starcatcher.tackle_skins" : "钓具外观",
-  "tag.starcatcher.trash" : "杂物",
   "tag.starcatcher.worms" : "蚯蚓",
 
   "tag.starcatcher.crabs" : "螃蟹",
@@ -193,7 +197,6 @@
 
   "sounds.starcatcher.biting" : "鱼咬钩的声音！",
   "sounds.starcatcher.cast" : "抛竿",
-  "sounds.starcatcher.failed" : "钓鱼小游戏失败",
   "sounds.starcatcher.missed" : "鱼游走了",
   "sounds.starcatcher.boop" : "钓鱼提示音",
   "sounds.starcatcher.reel" : "收竿",
@@ -239,7 +242,6 @@
   "starcatcher.configuration.enable_minigame" : "启用钓鱼小游戏",
   "starcatcher.configuration.enable_guide_help_pages" : "启用指南帮助页面",
   "starcatcher.configuration.enable_ftb_team_sharing" : "启用FTB团队共享",
-  "starcatcher.configuration.enable_seasons" : "启用季节模组兼容",
   "starcatcher.configuration.vanishing_rate_multiplier" : "全局消失速率倍率",
   "starcatcher.configuration.moving_speed_multiplier" : "全局移动速度倍率",
   "starcatcher.configuration.penalty_multiplier" : "全局惩罚倍率",
@@ -360,29 +362,11 @@
 
   "tooltip.modifier.starcatcher.freeze_on_miss": "未击中钓点时，钓竿握柄会短时间冻结",
 
-  "tooltip.modifier.starcatcher.spawn_frozen_sweetspots": "偶尔会出现一个冻结钓点",
-
-  "tooltip.modifier.starcatcher.spawn_tnt_sweetspots": "可能会出现爆炸钓点",
-
-  "tooltip.modifier.starcatcher.spawn_treasure_on_three_hits": "连续三次击中钓点会召唤一个宝箱",
-
-  "tooltip.modifier.starcatcher.slower_moving_sweetspots": "钓点的移动速度变慢",
-
   "tooltip.modifier.starcatcher.stop_decay_on_hit": "击中后短时间内阻止鱼游远",
-
-  "tooltip.modifier.starcatcher.harder_with_treasure_on_perfect": "钓获难度提升，但完美钓获可获得宝藏",
-
-  "tooltip.modifier.starcatcher.no_flip": "钓点被击中后不再翻转",
-
-  "tooltip.modifier.starcatcher.slower_vanishing": "消失型钓点的消失速度变慢",
 
   "tooltip.modifier.starcatcher.bigger_green_sweetspots": "绿色钓点会略微变大",
 
   "tooltip.modifier.starcatcher.add_leaves_spots": "随机出现树叶状钓点",
-
-  "tooltip.modifier.starcatcher.add_aqua_sweetspot": "额外增加一个水蓝色钓点",
-
-  "tooltip.modifier.starcatcher.add_three_aqua_sweetspot": "额外增加三个水蓝色钓点",
 
   "tooltip.modifier.starcatcher.flip_every_hit": "每次击中钓点都会触发翻转",
 
@@ -470,17 +454,12 @@
 
   "tooltip.modifier.starcatcher.force_fish_entity": "若有对应实体，将直接捕获活鱼",
 
-  "tooltip.modifier.starcatcher.guarantee_new_fish_always": "若有条件，必定有未发现的鱼咬钩",
-  "tooltip.modifier.starcatcher.guarantee_new_fish_half": "未发现的鱼更有可能咬钩",
-
   "tooltip.modifier.starcatcher.extra_base_catch": "钓获时额外获得 %s 条鱼",
-  "tooltip.modifier.starcatcher.extra_base_catch.1": "一",
 
   "tooltip.tackle.starcatcher.kimbe": "金贝",
   "tooltip.tackle.starcatcher.clear": "透明",
   "tooltip.tackle.starcatcher.colorful": "缤纷",
   "tooltip.tackle.starcatcher.pearl": "珍珠",
-  "tooltip.tackle.starcatcher.base": "简易",
   "tooltip.tackle.starcatcher.frog": "青蛙",
   "tooltip.tackle.starcatcher.king": "王者",
   "tooltip.tackle.starcatcher.valley": "山谷",
@@ -496,7 +475,6 @@
   "item.starcatcher.amethyst_hook": "紫水晶鱼钩",
   "item.starcatcher.stone_hook": "石鱼钩",
   "item.starcatcher.split_hook": "分叉鱼钩",
-  "item.starcatcher.stabilizing_hook": "稳定鱼钩",
   "item.starcatcher.heavy_hook": "重型鱼钩",
   "item.starcatcher.vanilla_hook": "原版风味鱼钩",
   "item.starcatcher.copper_hook": "铜鱼钩",
@@ -514,7 +492,6 @@
   "item.starcatcher.steady_bobber": "稳定浮漂",
   "item.starcatcher.leaf_bobber": "叶片浮漂",
   "item.starcatcher.clear_bobber": "透明浮漂",
-  "item.starcatcher.deep_dark_bobber": "深暗浮漂",
   "item.starcatcher.vanilla_bobber": "原版风味浮漂",
   "item.starcatcher.slimey_bobber": "黏滑浮漂",
   "item.starcatcher.glowing_bobber": "发光浮漂",
@@ -536,7 +513,6 @@
   "item.starcatcher.meteorological_bait": "气象鱼饵",
   "item.starcatcher.legendary_bait": "传说鱼饵",
 
-  "tooltip.starcatcher.templates": "装饰模板：",
   "tooltip.starcatcher.tackle": "钓具外观：",
 
   "item.starcatcher.kimbe_smithing_template": "金贝钓具锻造模板",
@@ -563,11 +539,8 @@
 
   "item.starcatcher.missingno": "？？？",
   "item.starcatcher.unknown_fish": "未知鱼类",
-  "tooltips.starcatcher.unknown_fish.0": "小游戏中用于隐藏钓获物品的模板鱼类",
 
-  "container.starcatcher.tackle_box.itemCount" : "%s ×%s",
   "container.starcatcher.tackle_box.unknownContents" : "%s ×%s",
-  "container.starcatcher.tackle_box.more" : "还有%s个其他物品……",
 
   "block.starcatcher.tackle_box" : "钓具箱",
   "block.starcatcher.tackle_box_white" : "白色钓具箱",
@@ -608,7 +581,6 @@
   "block.starcatcher.mangrove_fish_plaque" : "红树鱼匾",
 
   "block.starcatcher.aquarium" : "水族箱",
-  "block.starcatcher.aquarium.dead_fish" : "死鱼不能放进水族箱……",
 
   "block.starcatcher.fisherman_hat_black": "黑色渔夫帽",
   "block.starcatcher.fisherman_hat_blue": "蓝色渔夫帽",
@@ -631,24 +603,15 @@
   "tooltip.starcatcher.fish_radar.0": "便捷的雷达，以极具未来感的方式",
   "tooltip.starcatcher.fish_radar.1": "显示周边区域的鱼群。",
 
-  "item.starcatcher.pearl" : "珍珠",
   "tooltip.starcatcher.pearl.0" : "从蛤蜊中获得的美丽珍珠。",
 
   "item.starcatcher.fish_bones" : "鱼骨",
   "tooltip.starcatcher.fish_bones.0" : "一些鱼骨。它曾经",
   "tooltip.starcatcher.fish_bones.1" : "是一条快乐的小鱼。",
 
-  "item.starcatcher.waterlogged_satchel" : "浸水挎包",
-  "tooltip.starcatcher.waterlogged_satchel.0" : "藏有水下秘密的挎包，",
-  "tooltip.starcatcher.waterlogged_satchel.1" : "承载着水底的诸多故事。",
-
   "item.starcatcher.treasure" : "宝藏",
   "tooltip.starcatcher.treasure.0" : "技艺精湛的钓鱼佬钓获的闪亮宝藏。",
   "tooltip.starcatcher.treasure.1" : "里面会藏着什么呢？",
-
-  "item.starcatcher.scalding_treasure" : "灼热宝藏",
-  "tooltip.starcatcher.scalding_treasure.0" : "直接钓自下界灼热之地的宝藏。",
-  "tooltip.starcatcher.scalding_treasure.1" : "里面会有什么？",
 
   "block.starcatcher.trophy_copper" : "铜质奖杯",
   "block.starcatcher.trophy_iron" : "铁质奖杯",
@@ -678,7 +641,6 @@
   "gui.guide.seasons.spring_autumn" : "春季 & 秋季",
   "gui.guide.seasons.spring_winter" : "春季 & 冬季",
   "gui.guide.seasons.summer_autumn" : "夏季 & 秋季",
-  "gui.guide.seasons.summer_winter" : "夏季 & 冬季",
   "gui.guide.seasons.autumn_winter" : "秋季 & 冬季",
 
   "gui.guide.seasons.around_spring" : "春分前后",
@@ -743,26 +705,21 @@
   "gui.guide.units.metric" : "公制 (厘米 & 千克)",
   "gui.guide.units.imperial" : "英制 (英寸 & 磅)",
 
-  "gui.guide.units.cheeseburger" : "芝士汉堡",
   "gui.guide.units.cheeseburger.size" : "芝士汉堡",
   "gui.guide.units.cheeseburger.weight" : "芝士汉堡",
 
-  "gui.guide.units.developer" : "开发者",
   "gui.guide.units.developer.size" : "wds",
   "gui.guide.units.developer.weight" : "wds",
 
-  "gui.guide.units.banana" : "香蕉",
   "gui.guide.units.banana.size" : "香蕉",
   "gui.guide.units.banana.weight" : "香蕉",
 
-  "gui.guide.units.duck" : "普通鸭子",
   "gui.guide.units.duck.size" : "鸭子",
   "gui.guide.units.duck.weight" : "鸭子",
 
   "gui.guide.units.space_whale" : "太空鲸鱼",
   "gui.guide.units.scientific" : "科学计数法",
 
-  "gui.guide.not_caught_yet_fish_name" : "-------",
   "gui.guide.not_caught_fish_name" : "？？？",
   "gui.guide.caught" : "已捕获：",
   "gui.guide.not_caught" : "------",
@@ -782,9 +739,7 @@
   "gui.guide.entity" : "使用全能蚯蚓作为鱼饵时，可捕获活体！",
   "gui.guide.always_entity" : "这种鱼格外活跃！",
 
-  "gui.guide.fishing" : "垂钓须知：",
   "gui.guide.index.basics" : "基础操作",
-  "gui.guide.index.sweetspots" : "钓点类型",
   "gui.guide.index.treasures" : "宝藏系统",
   "gui.guide.index.upgrades" : "钓竿升级",
   "gui.guide.index.tackle_box" : "钓具箱与钓竿配件",
@@ -796,8 +751,6 @@
   "gui.guide.index.messages" : "信件与瓶中信",
   "gui.guide.index.selling_bin" : "出售渔获！",
   "gui.guide.index.aquarium" : "水族馆",
-  "gui.guide.index.display" : "展示系统",
-  "gui.guide.index.trophies_and_secrets" : "奖杯与秘密",
 
   "gui.guide.stats.fishes_caught" : "捕获鱼类",
   "gui.guide.stats.trash_caught" : "捕获杂物",
@@ -1176,42 +1129,42 @@
   "gui.guide.page.12.left.13" : "展示这本书和",
   "gui.guide.page.12.left.14" : "捕星者钓获的鱼！",
 
-  "gui.guide.page.12.right.title" : "书籍签名",
-  "gui.guide.page.12.right.0" : "",
-  "gui.guide.page.12.right.1" : "",
-  "gui.guide.page.12.right.2" : "",
-  "gui.guide.page.12.right.3" : "",
-  "gui.guide.page.12.right.4" : "",
-  "gui.guide.page.12.right.5" : "  展示书籍前，",
-  "gui.guide.page.12.right.6" : "务必先签名绑定收藏，",
-  "gui.guide.page.12.right.7" : "否则书籍会显示",
-  "gui.guide.page.12.right.8" : "查看者自己的收藏。",
-  "gui.guide.page.12.right.9" : "",
-  "gui.guide.page.12.right.10" : "",
-  "gui.guide.page.12.right.11" : "",
-  "gui.guide.page.12.right.12" : "",
-  "gui.guide.page.12.right.13" : "  在书籍开头签名，",
-  "gui.guide.page.12.right.14" : "就能与朋友分享！",
-  "gui.guide.page.12.right.15" : "",
-  "gui.guide.page.12.right.16" : "",
+  "gui.guide.page.14.right.title" : "书籍签名",
+  "gui.guide.page.14.right.0" : "",
+  "gui.guide.page.14.right.1" : "",
+  "gui.guide.page.14.right.2" : "",
+  "gui.guide.page.14.right.3" : "",
+  "gui.guide.page.14.right.4" : "",
+  "gui.guide.page.14.right.5" : "  展示书籍前，",
+  "gui.guide.page.14.right.6" : "务必先签名绑定收藏，",
+  "gui.guide.page.14.right.7" : "否则书籍会显示",
+  "gui.guide.page.14.right.8" : "查看者自己的收藏。",
+  "gui.guide.page.14.right.9" : "",
+  "gui.guide.page.14.right.10" : "",
+  "gui.guide.page.14.right.11" : "",
+  "gui.guide.page.14.right.12" : "",
+  "gui.guide.page.14.right.13" : "  在书籍开头签名，",
+  "gui.guide.page.14.right.14" : "就能与朋友分享！",
+  "gui.guide.page.14.right.15" : "",
+  "gui.guide.page.14.right.16" : "",
 
   "gui.guide.page.13.left.title" : "统计",
 
-  "gui.guide.page.13.right.title" : "奖杯",
-  "gui.guide.page.13.right.0" : "",
-  "gui.guide.page.13.right.1" : "",
-  "gui.guide.page.13.right.2" : "",
-  "gui.guide.page.13.right.3" : "",
-  "gui.guide.page.13.right.4" : "",
-  "gui.guide.page.13.right.5" : "  奖杯是钓鱼技巧",
-  "gui.guide.page.13.right.6" : "的证明，让他人",
-  "gui.guide.page.13.right.7" : "自愧不如。",
-  "gui.guide.page.13.right.8" : "",
-  "gui.guide.page.13.right.9" : "",
-  "gui.guide.page.13.right.10" : "",
-  "gui.guide.page.13.right.11" : "  满足所有条件后，",
-  "gui.guide.page.13.right.12" : "奖杯会立刻上钩。",
-  "gui.guide.page.13.right.13" : "",
+  "gui.guide.page.14.left.title" : "奖杯",
+  "gui.guide.page.14.left.0" : "",
+  "gui.guide.page.14.left.1" : "",
+  "gui.guide.page.14.left.2" : "",
+  "gui.guide.page.14.left.3" : "",
+  "gui.guide.page.14.left.4" : "",
+  "gui.guide.page.14.left.5" : "  奖杯是钓鱼技巧",
+  "gui.guide.page.14.left.6" : "的证明，让他人",
+  "gui.guide.page.14.left.7" : "自愧不如。",
+  "gui.guide.page.14.left.8" : "",
+  "gui.guide.page.14.left.9" : "",
+  "gui.guide.page.14.left.10" : "",
+  "gui.guide.page.14.left.11" : "  满足所有条件后，",
+  "gui.guide.page.14.left.12" : "奖杯会立刻上钩。",
+  "gui.guide.page.14.left.13" : "",
 
   "gui.guide.hover.dimension.correct" : "✅ 维度",
   "gui.guide.hover.dimension.incorrect" : "❌ 维度",
@@ -1235,24 +1188,15 @@
   "gui.guide.hover.caught_limit" : "捕获上限：%s",
 
   "gui.guide.dimension" : "维度：",
-  "gui.guide.dimension_tags" : "维度标签：",
-  "gui.guide.dimensions" : "维度：",
   "gui.guide.dimension.empty" : "[无维度]",
   "gui.guide.biome" : "生物群系：",
   "gui.guide.biome_tags" : "生物群系标签：",
-  "gui.guide.biomes" : "生物群系：",
   "gui.guide.biomes.empty" : "[无生物群系]",
   "gui.guide.blacklisted_biomes" : "禁用生物群系：",
   "gui.guide.blacklisted_biome_tags" : "禁用生物群系标签：",
-  "gui.guide.blacklisted_dimensions" : "禁用维度：",
   "gui.guide.bait.prefer" : "偏好：",
   "gui.guide.bait.require" : "需要：",
   "gui.guide.weather" : "天气：",
-  "gui.guide.raining" : "降雨",
-  "gui.guide.thundering" : "雷暴",
-  "gui.guide.clear_chance" : "晴天概率加成：%s",
-  "gui.guide.rain_chance" : "降雨概率加成：%s",
-  "gui.guide.thunder_chance" : "雷暴概率加成：%s",
   "gui.guide.daytime" : "时间：",
   "gui.guide.moon_phase" : "月相：",
   "gui.guide.luck" : "幸运：",
@@ -1264,7 +1208,6 @@
   "gui.guide.caught_limit" : "捕获上限：",
   "gui.guide.caught_limit.caught" : "已捕获",
   "gui.guide.caught_limit.not_caught" : "未捕获",
-  "gui.guide.rarity_count.caught" : "已捕获：",
   "gui.guide.fluid" : "流体：",
   "gui.guide.chance" : "%s 概率",
 
@@ -1284,9 +1227,7 @@
   "gui.guide.midnight" : "午夜",
   "gui.guide.below" : "低于 %s",
   "gui.guide.above" : "高于 %s",
-  "gui.guide.around" : "约 %s",
   "gui.guide.between" : "介于 %s 和 %s 之间",
-  "gui.guide.no_restriction" : "-------",
   "gui.guide.rarity_count.single" : "%s 条鱼",
   "gui.guide.bait_chance_added" : "鱼饵提供的概率加成：",
   "gui.guide.rarity_count.all" : "全部 %s 条鱼",
@@ -1362,7 +1303,7 @@
   "starcatcher.message.amethyst_hook.13" : "一条史诗鱼后，<scuncommon>资深钓鱼佬</scuncommon>",
   "starcatcher.message.amethyst_hook.14" : "就会赐你祝福，",
   "starcatcher.message.amethyst_hook.15" : "我的紫水晶鱼钩就会咬上你的鱼钩。",
-  "starcatcher.message.amethyst_hook.sender" : "Roguy",
+  "starcatcher.message.amethyst_hook.sender" : "Santiago",
 
   "starcatcher.message.lava_proof_1.0" : "",
   "starcatcher.message.lava_proof_1.1" : "“买瓶子！买瓶子！”",
@@ -1416,7 +1357,7 @@
   "starcatcher.message.hopeful.13" : "",
   "starcatcher.message.hopeful.14" : "",
   "starcatcher.message.hopeful.15" : "",
-  "starcatcher.message.hopeful.sender" : "Gauward",
+  "starcatcher.message.hopeful.sender" : "Ahab",
 
   "starcatcher.message.hopeless.0" : "",
   "starcatcher.message.hopeless.1" : "",
@@ -1425,7 +1366,7 @@
   "starcatcher.message.hopeless.4" : "",
   "starcatcher.message.hopeless.5" : "根本没有，根本就没有什么<scrare>海洋之心</scrare>，",
   "starcatcher.message.hopeless.6" : "那些混蛋骗了我。我再也回不去了。",
-  "starcatcher.message.hopeless.7" : "小吉米会永远认为他的爸爸为了",
+  "starcatcher.message.hopeless.7" : "小伊瓦尔会永远认为他的爸爸为了",
   "starcatcher.message.hopeless.8" : "一个万能的幻想之物而",
   "starcatcher.message.hopeless.9" : "离开了他。",
   "starcatcher.message.hopeless.10" : "",
@@ -1434,7 +1375,7 @@
   "starcatcher.message.hopeless.13" : "呼吸？难以置信。",
   "starcatcher.message.hopeless.14" : "",
   "starcatcher.message.hopeless.15" : "",
-  "starcatcher.message.hopeless.sender" : "Gauward",
+  "starcatcher.message.hopeless.sender" : "Ahab",
 
   "starcatcher.message.true_blue.0"  : "   有物被置入，",
   "starcatcher.message.true_blue.1"  : "   或被取出，或被检视。",
@@ -1514,11 +1455,6 @@
   "tooltip.starcatcher.broken_bottle.0" : "曾经完整的瓶子的残骸。",
   "tooltip.starcatcher.broken_bottle.1" : "有些东西再也回不到从前了",
 
-  "item.starcatcher.secret_note" : "秘密纸条",
-  "tooltip.starcatcher.secret_note.0" : "一张几乎被时间遗忘的旧秘密纸条。",
-  "tooltip.starcatcher.secret_note.1" : "里面只写着",
-  "tooltip.starcatcher.secret_note.2" : "逝者的想法。",
-
   "item.starcatcher.settings" : "设置",
 
   "item.starcatcher.starcaught_fish" : "星捕鱼",
@@ -1533,7 +1469,6 @@
   "tooltip.starcatcher.starcaught_bucket.name" : "%s的桶",
 
   "item.starcatcher.starcaught_lava_bucket" : "捕星熔岩桶",
-  "tooltip.starcatcher.starcaught_lava_bucket.name" : "%s的桶",
 
   "tooltip.starcatcher.starcaught_bucket.creative.0" : "[创造模式专用]此桶将固定生成一条刻耳柏洛魟。要获得其他的[桶装某鱼]，你必须用铁桶作鱼饵将其钓上来。",
   "tooltip.starcatcher.starcaught_bucket.creative.1" : "如果想召唤鱼类实体，可以在创造模式下手持该鱼类物品右键点击地面。",
@@ -1830,10 +1765,6 @@
   "item.starcatcher.sea_bass" : "海鲈鱼",
   "tooltip.starcatcher.sea_bass.0" : "一种海鲈鱼！",
   "tooltip.starcatcher.sea_bass.1" : "不，等等——至少是C+！",
-
-  "item.starcatcher.waterlogged_bottle" : "浸水的瓶子",
-  "tooltip.starcatcher.waterlogged_bottle.0" : "一个很久以前被扔进海里的瓶子。",
-  "tooltip.starcatcher.waterlogged_bottle.1" : "不管曾经装过什么，现在早已空空如也。",
 
   "item.starcatcher.bigeye_tuna" : "大眼金枪鱼",
   "tooltip.starcatcher.bigeye_tuna.0" : "一种因其大眼睛而闻名的又大又重的鱼。",

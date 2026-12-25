@@ -1,38 +1,55 @@
 package com.wdiscute.starcatcher.event;
 
 import com.wdiscute.sellingbin.event.SBevents;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.data.network.*;
 import com.wdiscute.starcatcher.data.network.tournament.CBActiveTournamentUpdatePayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBClearTournamentPayload;
 import com.wdiscute.starcatcher.data.network.tournament.CBTournamentAnnouncementPayload;
-import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentsListPayload;
+import com.wdiscute.starcatcher.data.network.tournament.CBFinishedTournamentPayload;
+import com.wdiscute.starcatcher.data.network.tournament.SBRequestFinishedTournamentPayload;
+import com.wdiscute.starcatcher.data.network.tournament.SBStandRemovePlayerPayload;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fishentity.FishEntity;
+import com.wdiscute.starcatcher.messageinabottle.BrokenBottleEntity;
+import com.wdiscute.starcatcher.messageinabottle.letter.BottledLetterEntity;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.trigger.FishCaughtTrigger;
 import com.wdiscute.starcatcher.trigger.TournamentFinishedTrigger;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
+import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -70,6 +87,50 @@ public class SCModEvents
                         StrictNBTIngredient.of(PotionUtils.setPotion(new ItemStack(item), SCPotions.ANGLERS_MIGHT.get())),
                         Ingredient.of(Items.REDSTONE),
                         PotionUtils.setPotion(new ItemStack(item), SCPotions.LONG_ANGLERS_MIGHT.get()));
+
+            //same as vanilla fish buckets
+            DispenserBlock.registerBehavior(SCItems.STARCAUGHT_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET));
+            DispenserBlock.registerBehavior(SCItems.STARCAUGHT_LAVA_BUCKET, DispenserBlock.DISPENSER_REGISTRY.get(Items.COD_BUCKET));
+
+            //thrown like splash potions
+            DispenserBlock.registerBehavior(SCItems.BROKEN_BOTTLE, new AbstractProjectileDispenseBehavior()
+            {
+                @Override
+                protected Projectile getProjectile(Level level, Position pos, ItemStack stack)
+                {
+                    BrokenBottleEntity bottleEntity = new BrokenBottleEntity(level, pos.x(), pos.y(), pos.z());
+                    bottleEntity.setItem(stack);
+                    return bottleEntity;
+                }
+            });
+            DispenserBlock.registerBehavior(SCItems.BOTTLED_LETTER, new AbstractProjectileDispenseBehavior()
+            {
+                @Override
+                protected Projectile getProjectile(Level level, Position pos, ItemStack stack)
+                {
+                    BottledLetterEntity bottleEntity = new BottledLetterEntity(level, pos.x(), pos.y(), pos.z());
+                    bottleEntity.setItem(stack);
+                    return bottleEntity;
+                }
+            });
+
+            //bone meal drops worms on farmland, vanilla behaviour on everything else
+            DispenseItemBehavior boneMeal = DispenserBlock.DISPENSER_REGISTRY.get(Items.BONE_MEAL);
+            DispenserBlock.registerBehavior(Items.BONE_MEAL, (source, stack) ->
+            {
+                if (!stack.is(SCTags.HAS_FARMLAND_INTERACTION)) return boneMeal.dispense(source, stack);
+                if (!SCConfig.ENABLE_BONE_MEAL_ON_FARMLAND_FOR_WORMS.get()) return boneMeal.dispense(source, stack);
+
+                Direction facing = source.getBlockState().getValue(DispenserBlock.FACING);
+                if (!BonemealInteractionEntry.dropRandom(source.getLevel(), source.getPos().relative(facing))) return boneMeal.dispense(source, stack);
+
+                stack.shrink(1);
+
+                //dispense sound and smoke
+                source.getLevel().levelEvent(1000, source.getPos(), 0);
+                source.getLevel().levelEvent(2000, source.getPos(), facing.get3DDataValue());
+                return stack;
+            });
         });
     }
 
@@ -192,6 +253,12 @@ public class SCModEvents
                 CBFishingStartedPayload::handle
         );
 
+        registrar.playToClient(
+                CBEnableDebugPayload.TYPE,
+                CBEnableDebugPayload.STREAM_CODEC,
+                CBEnableDebugPayload::handle
+        );
+
         registrar.playToServer(
                 SBFishingCompletedPayload.TYPE,
                 SBFishingCompletedPayload.STREAM_CODEC,
@@ -214,6 +281,18 @@ public class SCModEvents
                 SBStandTournamentNameChangePayload.TYPE,
                 SBStandTournamentNameChangePayload.STREAM_CODEC,
                 SBStandTournamentNameChangePayload::handle
+        );
+
+        registrar.playToServer(
+                SBStandRemovePlayerPayload.TYPE,
+                SBStandRemovePlayerPayload.STREAM_CODEC,
+                SBStandRemovePlayerPayload::handle
+        );
+
+        registrar.playToServer(
+                SBRequestFinishedTournamentPayload.TYPE,
+                SBRequestFinishedTournamentPayload.STREAM_CODEC,
+                SBRequestFinishedTournamentPayload::handle
         );
 
         registrar.playToClient(
@@ -253,9 +332,9 @@ public class SCModEvents
         );
 
         registrar.playToClient(
-                CBFinishedTournamentsListPayload.TYPE,
-                CBFinishedTournamentsListPayload.STREAM_CODEC,
-                CBFinishedTournamentsListPayload::handle
+                CBFinishedTournamentPayload.TYPE,
+                CBFinishedTournamentPayload.STREAM_CODEC,
+                CBFinishedTournamentPayload::handle
         );
 
         registrar.playToServer(
@@ -287,6 +366,36 @@ public class SCModEvents
                 CBPlayerStructuresPayload.STREAM_CODEC,
                 CBPlayerStructuresPayload::handle
         );
+
+        registrar.playToServer(
+                SBGuideOpenedPayload.TYPE,
+                SBGuideOpenedPayload.STREAM_CODEC,
+                SBGuideOpenedPayload::handle
+        );
+
+        registrar.playToClient(
+                CBLeaderboardPayload.TYPE,
+                CBLeaderboardPayload.STREAM_CODEC,
+                CBLeaderboardPayload::handle
+        );
+
+        registrar.playToClient(
+                CBFishCrateContentsPayload.TYPE,
+                CBFishCrateContentsPayload.STREAM_CODEC,
+                CBFishCrateContentsPayload::handle
+        );
+
+        registrar.playToClient(
+                CBFishCrateChangePayload.TYPE,
+                CBFishCrateChangePayload.STREAM_CODEC,
+                CBFishCrateChangePayload::handle
+        );
+
+        registrar.playToServer(
+                SBFishCrateClickPayload.TYPE,
+                SBFishCrateClickPayload.STREAM_CODEC,
+                SBFishCrateClickPayload::handle
+        );
     }
 
     @SubscribeEvent
@@ -299,5 +408,18 @@ public class SCModEvents
     public static void entityAttributes(EntityAttributeCreationEvent event)
     {
         event.put(SCEntities.FISH.get(), FishEntity.createAttributes().build());
+    }
+
+    @SubscribeEvent
+    public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event)
+    {
+        //water or lava, only when natural spawning is enabled
+        event.register(
+                SCEntities.FISH.get(),
+                SpawnPlacements.Type.create("STARCATCHER_FISH", (level, bp, type) -> level.getFluidState(bp).is(FluidTags.WATER) || level.getFluidState(bp).is(FluidTags.LAVA)),
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, spawnType, bp, random) -> SCConfig.ENABLE_NATURAL_SPAWNING.get(),
+                SpawnPlacementRegisterEvent.Operation.REPLACE
+        );
     }
 }

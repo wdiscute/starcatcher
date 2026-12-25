@@ -15,6 +15,10 @@
     "missPenalty": 10,
     "modifiers": [
       {
+        "type": "starcatcher:mycelium_particles",
+        "chance_per_tick": 0.02
+      },
+      {
         "type": "starcatcher:mycelium",
         "max_mycelium": 6,
         "removed_per_leg": 1
@@ -143,8 +147,7 @@
     "average_size_cm": 60.0,
     "average_weight_grams": 3000.0,
     "deviation_size_cm": 40.0,
-    "deviation_weight_grams": 1500.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 1500.0
   },
   "skips_minigame": false,
   "textures": {

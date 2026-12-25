@@ -106,6 +106,16 @@
       "translation_override": "fluid.starcatcher.lava"
     },
     {
+      "type": "starcatcher:daytime_restriction",
+      "ranges": [
+        {
+          "max": 24000,
+          "min": 12700
+        }
+      ],
+      "translation_override": "gui.guide.night"
+    },
+    {
       "type": "starcatcher:caught_limit",
       "limit": 1
     },
@@ -124,8 +134,7 @@
     "average_size_cm": 41.0,
     "average_weight_grams": 2001.0,
     "deviation_size_cm": 21.0,
-    "deviation_weight_grams": 701.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 701.0
   },
   "skips_minigame": false,
   "textures": {

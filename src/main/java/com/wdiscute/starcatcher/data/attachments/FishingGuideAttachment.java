@@ -18,26 +18,29 @@ public class FishingGuideAttachment
     public Map<ResourceLocation, FishCaughtCounter> fishesCaught;
     public boolean receivedGuide;
     public boolean fishedRod;
+    public boolean cheated;
 
-    public FishingGuideAttachment(Map<ResourceLocation, FishCaughtCounter> fishesCaught, boolean receivedGuide, boolean fishedRod)
+    public FishingGuideAttachment(Map<ResourceLocation, FishCaughtCounter> fishesCaught, boolean receivedGuide, boolean fishedRod, boolean cheated)
     {
         this.fishesCaught = new HashMap<>(fishesCaught); //guarantees the map is mutable
         this.receivedGuide = receivedGuide;
         this.fishedRod = fishedRod;
+        this.cheated = cheated;
     }
 
     public static FishingGuideAttachment createDefault()
     {
         return new FishingGuideAttachment(
                 new HashMap<>(),
-                false, false);
+                false, false, false);
     }
 
     public static final Codec<FishingGuideAttachment> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.unboundedMap(ResourceLocation.CODEC, FishCaughtCounter.CODEC).fieldOf("fishes_caught").forGetter(data -> data.fishesCaught),
                     Codec.BOOL.optionalFieldOf("received_guide", false).forGetter(data -> data.receivedGuide),
-                    Codec.BOOL.optionalFieldOf("fished_rod", false).forGetter(data -> data.fishedRod)
+                    Codec.BOOL.optionalFieldOf("fished_rod", false).forGetter(data -> data.fishedRod),
+                    Codec.BOOL.optionalFieldOf("cheated", false).forGetter(data -> data.cheated)
             ).apply(instance, FishingGuideAttachment::new)
     );
 
@@ -45,6 +48,7 @@ public class FishingGuideAttachment
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.RESOURCE_LOCATION, FishCaughtCounter.STREAM_CODEC), data -> data.fishesCaught,
             ByteBufCodecs.BOOL, data -> data.receivedGuide,
             ByteBufCodecs.BOOL, data -> data.fishedRod,
+            ByteBufCodecs.BOOL, data -> data.cheated,
             FishingGuideAttachment::new
     );
 
@@ -85,6 +89,18 @@ public class FishingGuideAttachment
         fishingGuideAttachment.receivedGuide = receivedGuide;
         sync(player);
         SCDataAttachments.set(player, SCDataAttachments.FISHING_GUIDE, fishingGuideAttachment);
+    }
+
+    public static boolean getCheated(Player player)
+    {
+        return get(player).cheated;
+    }
+
+    //used a command that gives catches or makes fishing easier
+    public static void setCheated(Player player, boolean cheated)
+    {
+        get(player).cheated = cheated;
+        sync(player);
     }
 
     public static FishingGuideAttachment get(Entity holder)

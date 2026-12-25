@@ -1,12 +1,14 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "starcatcher:water_bottle",
   "category": "misc",
   "ingredients": [
     {
       "item": "starcatcher:dried_seaweed"
     },
     {
-      "item": "minecraft:potion"
+      "type": "forge:partial_nbt",
+      "item": "minecraft:potion",
+      "nbt": "{Potion:\"minecraft:water\"}"
     }
   ],
   "result": {

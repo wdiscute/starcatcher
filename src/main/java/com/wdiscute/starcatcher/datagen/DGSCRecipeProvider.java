@@ -15,9 +15,12 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.common.crafting.PartialNBTIngredient;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -702,6 +705,17 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_glass", has(Items.GLASS))
                 .save(output);
 
+        //fish crate
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCBlocks.FISH_CRATE)
+                .define('N', Items.IRON_NUGGET)
+                .define('P', ItemTags.PLANKS)
+                .define('F', SCTags.STARCAUGHT_FISHABLE)
+                .pattern("N N")
+                .pattern("PFP")
+                .pattern("PPP")
+                .unlockedBy("has_fish", has(SCTags.STARCAUGHT_FISHABLE))
+                .save(output);
+
         //bonemeal from clam
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.BONE_MEAL, 4)
                 .requires(SCBlocks.CLAM)
@@ -948,7 +962,7 @@ public class DGSCRecipeProvider extends RecipeProvider
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE, 2)
                 .define('T', SCItems.ICEBORN_SKIN_SMITHING_TEMPLATE)
                 .define('D', Items.DIAMOND)
-                .define('C', Items.PACKED_ICE)
+                .define('C', SCItems.AURORA)
                 .pattern("DTD")
                 .pattern("DCD")
                 .pattern("DDD")
@@ -1227,7 +1241,7 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .save(output);
 
         //worm > almighty
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ALMIGHTY_WORM, 1)
+        WormRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.WORM)
                 .requires(SCItems.WORM)
                 .requires(SCItems.WORM)
@@ -1236,12 +1250,12 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .save(output);
 
         //almighty > seeking
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.SEEKING_WORM, 1)
+        WormRecipeBuilder.shapeless(RecipeCategory.MISC, SCItems.SEEKING_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
                 .requires(SCItems.ALMIGHTY_WORM)
-                .unlockedBy("has_almighty_worm", has(SCItems.WORM))
+                .unlockedBy("has_almighty_worm", has(SCItems.ALMIGHTY_WORM))
                 .save(output);
 
         //fish recipes
@@ -1260,9 +1274,9 @@ public class DGSCRecipeProvider extends RecipeProvider
                 .unlockedBy("has_obsidian_crab", has(SCItems.OBSIDIAN_CRAB))
                 .save(output, Starcatcher.rl("obsidian_from_obsidian_crab"));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.SEAGRASS, 1)
+        WaterBottleRecipeBuilder.shapeless(RecipeCategory.MISC, Items.SEAGRASS)
                 .requires(SCItems.DRIED_SEAWEED)
-                .requires(Items.POTION)
+                .requires(PartialNBTIngredient.of(Items.POTION, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER).getTag()))
                 .unlockedBy("has_dried_seaweed", has(SCItems.DRIED_SEAWEED))
                 .save(output, Starcatcher.rl("seagrass_from_dried_seaweed"));
 

@@ -4,10 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.data.ExtraComposites;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.*;
 import com.wdiscute.starcatcher.registry.sweetspotbehaviour.SCSweetSpotsBehaviour;
+import com.wdiscute.utils.ExtraComposites;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -57,9 +57,7 @@ public record Difficulty(
 
     public Difficulty vanishing()
     {
-        List<SweetSpot> sss = new ArrayList<>();
-        sweetSpots.forEach(s -> sss.add(s.vanishing(0.1f)));
-        return new Difficulty(hp, speed, penalty, decay, modifiers, sss);
+        return vanishing(0.1f);
     }
 
     public Difficulty vanishing(float vanishingRate)
@@ -85,9 +83,7 @@ public record Difficulty(
 
     public Difficulty moving()
     {
-        List<SweetSpot> sss = new ArrayList<>();
-        sweetSpots.forEach(s -> sss.add(s.moving(1)));
-        return new Difficulty(hp, speed, penalty, decay, modifiers, sss);
+        return moving(1);
     }
 
 
@@ -126,7 +122,7 @@ public record Difficulty(
 
     public static Difficulty EASY_DEEP_DARK = new Difficulty(
             200, 7, 5, 1,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK, SweetSpot.GLOWING, SweetSpot.GLOWING
     );
 
@@ -173,7 +169,7 @@ public record Difficulty(
 
     public static Difficulty MEDIUM_DEEP_DARK = new Difficulty(
             300, 10, 15, 0.7f,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK, SweetSpot.GLOWING
     );
 
@@ -227,7 +223,7 @@ public record Difficulty(
 
     public static Difficulty HARD_DEEP_DARK = new Difficulty(
             500, 11, 20, 1,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK);
 
     public static Difficulty HARD_STONE = new Difficulty(
@@ -242,7 +238,7 @@ public record Difficulty(
 
     public static Difficulty HARD_FROZEN = new Difficulty(
             100, 11, 20, 1,
-            List.of(new FreezeOnMissModifier(140, 10, "")),
+            List.of(new FreezeOnMissModifier(80, 10, "")),
             SweetSpot.FROZEN, SweetSpot.THIN);
 
     public static Difficulty HARD_MIRAGE = new Difficulty(
@@ -390,7 +386,7 @@ public record Difficulty(
 
     public static Difficulty WARD = new Difficulty(
             1000, 10, 20, 1f,
-            List.of(new DeepDarkModifier("")),
+            List.of(new DeepDarkModifier(40, 0, "")),
             SweetSpot.SCULK, SweetSpot.SCULK
     );
 
@@ -399,7 +395,7 @@ public record Difficulty(
             List.of());
 
     public static Difficulty CERBERAY = new Difficulty(
-            500, 14, 10, 1.5f,
+            500, 14, 15, 1.5f,
             List.of(
                     new Nikdo53Modifier(2, "")
             ),
@@ -407,7 +403,7 @@ public record Difficulty(
     );
 
     public static Difficulty CLOUDFIN = new Difficulty(
-            5000, 10, -10, 1,
+            2500, 10, -10, 1,
             List.of(
                     new PullDownModifier(""),
                     new DisableHitSoundsModifier(""),
@@ -422,7 +418,7 @@ public record Difficulty(
             List.of(
                     new BurnOnMissModifier(40, 10, 10, ""),
                     new Nikdo53Modifier(1, ""),
-                    new DeepDarkModifier(""),
+                    new DeepDarkModifier(40, 0, ""),
                     new MyceliumModifier(6, 1, ""),
                     new SpawnSweetSpotsModifier(100, 0.3f, SweetSpot.MIRAGE_NORMAL, false, ""),
                     new AddLeavesSweetspotsModifier(0.025f, "")
@@ -482,48 +478,53 @@ public record Difficulty(
         }
 
 
-        private static final ScreenUtils.Image RL_NORMAL = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/normal.png"), 96, 96);
-        private static final ScreenUtils.Image RL_NORMAL_STEADY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/normal_steady.png"), 96, 96);
-        private static final ScreenUtils.Image RL_THIN = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/thin.png"), 96, 96);
-        private static final ScreenUtils.Image RL_THIN_STEADY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/thin_steady.png"), 96, 96);
-        private static final ScreenUtils.Image RL_FREEZE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/frozen.png"), 96, 96);
-        private static final ScreenUtils.Image RL_TREASURE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/treasure.png"), 96, 96);
-        private static final ScreenUtils.Image RL_RED_MUSHROOM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/red_mushroom.png"), 96, 96);
-        private static final ScreenUtils.Image RL_BROWN_MUSHROOM = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/brown_mushroom.png"), 96, 96);
-        private static final ScreenUtils.Image RL_WITHER = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/wither.png"), 96, 96);
-        private static final ScreenUtils.Image RL_SCULK = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/sculk.png"), 96, 96);
-        private static final ScreenUtils.Image RL_WITHER_BIG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/wither_big.png"), 96, 96);
-        private static final ScreenUtils.Image RL_CREEPER = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/creeper.png"), 96, 96);
-        private static final ScreenUtils.Image RL_TNT = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/tnt.png"), 96, 96);
-        private static final ScreenUtils.Image RL_STONE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/stone.png"), 96, 96);
-        private static final ScreenUtils.Image RL_DEEPSLATE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/deepslate.png"), 96, 96);
-        private static final ScreenUtils.Image RL_DRIPSTONE = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/dripstone.png"), 96, 96);
-        private static final ScreenUtils.Image RL_GLOWING = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/glowing.png"), 96, 96);
-        private static final ScreenUtils.Image RL_LEAF = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/leaf.png"), 96, 96);
-        private static final ScreenUtils.Image RL_CLOUD_1 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/cloud_1.png"), 96, 96);
-        private static final ScreenUtils.Image RL_CLOUD_2 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/cloud_2.png"), 96, 96);
-        private static final ScreenUtils.Image RL_CLOUD_3 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/cloud_3.png"), 96, 96);
-        private static final ScreenUtils.Image RL_CLOUD_4 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/cloud_4.png"), 96, 96);
+        private static ScreenUtils.Image spot(String name)
+        {
+            return new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/" + name + ".png"), 96, 96);
+        }
 
-        private static final ScreenUtils.Image RL_NETHER_CRAB_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/nether_crab_claw.png"), 96, 96);
-        private static final ScreenUtils.Image RL_NETHER_CRAB_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/nether_crab_leg.png"), 96, 96);
+        private static final ScreenUtils.Image RL_NORMAL = spot("normal");
+        private static final ScreenUtils.Image RL_NORMAL_STEADY = spot("normal_steady");
+        private static final ScreenUtils.Image RL_THIN = spot("thin");
+        private static final ScreenUtils.Image RL_THIN_STEADY = spot("thin_steady");
+        private static final ScreenUtils.Image RL_FREEZE = spot("frozen");
+        private static final ScreenUtils.Image RL_TREASURE = spot("treasure");
+        private static final ScreenUtils.Image RL_RED_MUSHROOM = spot("red_mushroom");
+        private static final ScreenUtils.Image RL_BROWN_MUSHROOM = spot("brown_mushroom");
+        private static final ScreenUtils.Image RL_WITHER = spot("wither");
+        private static final ScreenUtils.Image RL_SCULK = spot("sculk");
+        private static final ScreenUtils.Image RL_WITHER_BIG = spot("wither_big");
+        private static final ScreenUtils.Image RL_CREEPER = spot("creeper");
+        private static final ScreenUtils.Image RL_TNT = spot("tnt");
+        private static final ScreenUtils.Image RL_STONE = spot("stone");
+        private static final ScreenUtils.Image RL_DEEPSLATE = spot("deepslate");
+        private static final ScreenUtils.Image RL_DRIPSTONE = spot("dripstone");
+        private static final ScreenUtils.Image RL_GLOWING = spot("glowing");
+        private static final ScreenUtils.Image RL_LEAF = spot("leaf");
+        private static final ScreenUtils.Image RL_CLOUD_1 = spot("cloud_1");
+        private static final ScreenUtils.Image RL_CLOUD_2 = spot("cloud_2");
+        private static final ScreenUtils.Image RL_CLOUD_3 = spot("cloud_3");
+        private static final ScreenUtils.Image RL_CLOUD_4 = spot("cloud_4");
 
-        private static final ScreenUtils.Image RL_END_CRAB_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/end_crab_leg.png"), 96, 96);
-        private static final ScreenUtils.Image RL_END_CRAB_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/end_crab_claw.png"), 96, 96);
+        private static final ScreenUtils.Image RL_NETHER_CRAB_CLAW = spot("nether_crab_claw");
+        private static final ScreenUtils.Image RL_NETHER_CRAB_LEG = spot("nether_crab_leg");
 
-        private static final ScreenUtils.Image RL_PURE_STRAIN_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/pure_strain_leg.png"), 96, 96);
-        private static final ScreenUtils.Image RL_PURE_STRAIN_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/pure_strain_claw.png"), 96, 96);
+        private static final ScreenUtils.Image RL_END_CRAB_LEG = spot("end_crab_leg");
+        private static final ScreenUtils.Image RL_END_CRAB_CLAW = spot("end_crab_claw");
 
-        private static final ScreenUtils.Image RL_DEEPSLATE_CRAB_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/deepslate_crab_leg.png"), 96, 96);
-        private static final ScreenUtils.Image RL_DEEPSLATE_CRAB_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/deepslate_crab_claw.png"), 96, 96);
+        private static final ScreenUtils.Image RL_PURE_STRAIN_LEG = spot("pure_strain_leg");
+        private static final ScreenUtils.Image RL_PURE_STRAIN_CLAW = spot("pure_strain_claw");
 
-        private static final ScreenUtils.Image RL_OBSIDIAN_CRAB_LEG = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/obsidian_crab_leg.png"), 96, 96);
-        private static final ScreenUtils.Image RL_OBSIDIAN_CRAB_CLAW = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/obsidian_crab_claw.png"), 96, 96);
+        private static final ScreenUtils.Image RL_DEEPSLATE_CRAB_LEG = spot("deepslate_crab_leg");
+        private static final ScreenUtils.Image RL_DEEPSLATE_CRAB_CLAW = spot("deepslate_crab_claw");
 
-        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_1 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/king_of_the_frost_1.png"), 96, 96);
-        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_2 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/king_of_the_frost_2.png"), 96, 96);
-        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_3 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/king_of_the_frost_3.png"), 96, 96);
-        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_4 = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/spots/king_of_the_frost_4.png"), 96, 96);
+        private static final ScreenUtils.Image RL_OBSIDIAN_CRAB_LEG = spot("obsidian_crab_leg");
+        private static final ScreenUtils.Image RL_OBSIDIAN_CRAB_CLAW = spot("obsidian_crab_claw");
+
+        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_1 = spot("king_of_the_frost_1");
+        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_2 = spot("king_of_the_frost_2");
+        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_3 = spot("king_of_the_frost_3");
+        private static final ScreenUtils.Image RL_KING_OF_THE_FROST_4 = spot("king_of_the_frost_4");
 
 
         public SweetSpot flip()
@@ -594,6 +595,14 @@ public record Difficulty(
                 20,
                 SCColors.GREEN
         );
+
+        public static SweetSpot SPLIT = new SweetSpot(
+                SCSweetSpotsBehaviour.SPLIT,
+                RL_THIN,
+                15,
+                10,
+                SCColors.GREEN
+        ).vanishing(0.0125f).moving(10);
 
         public static SweetSpot KING_OF_THE_FROST = new SweetSpot(
                 SCSweetSpotsBehaviour.NORMAL,

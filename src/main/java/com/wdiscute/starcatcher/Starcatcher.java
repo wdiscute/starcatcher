@@ -17,6 +17,8 @@ import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.sellingbin.SCProcessors;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.tooltips.SCLegendary;
+import com.wdiscute.starcatcher.tooltips.SCPlayer;
+import com.wdiscute.starcatcher.tooltips.SCShine;
 import com.wdiscute.starcatcher.tooltips.SCTooltipGradient;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
@@ -101,7 +103,8 @@ public class Starcatcher
         SCFishRestrictions.register(modEventBus);
         SCTackleSkins.register(modEventBus);
         SCProcessors.register(modEventBus);
-        //SCLootModifiers.register(modEventBus);
+        SCLootModifiers.register(modEventBus);
+        SCConditions.register(modEventBus);
         SCStats.register(modEventBus);
         SCAttributes.register(modEventBus);
         SCEffects.register(modEventBus);
@@ -116,6 +119,8 @@ public class Starcatcher
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SCConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SCConfig.SPEC_SERVER);
+        modContainer.registerConfig(ModConfig.Type.COMMON, SCConfig.SPEC_COMMON);
+        Utils.registerConfigScreen(SCColors.CONFIG_ACCENT);
 
         //register mod-specific fishes
         SCItems.registerExtraItems();

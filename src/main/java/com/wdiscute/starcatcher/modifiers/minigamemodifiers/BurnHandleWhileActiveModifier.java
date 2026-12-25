@@ -1,15 +1,11 @@
 package com.wdiscute.starcatcher.modifiers.minigamemodifiers;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.registry.SCSounds;
 import com.wdiscute.utils.ScreenUtils;
 import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
 
 public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
 {
@@ -17,8 +13,8 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
             Utils.rl("textures/block/fire_1.png"), 16, 512
     );
 
-    private final int rampTime;
-    private final float extraSpeed;
+    private int rampTime;
+    private float extraSpeed;
 
     public BurnHandleWhileActiveModifier(int length, int rampTime, float extraSpeed)
     {
@@ -33,7 +29,7 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
     {
         super.renderForeground(instance, guiGraphics, partialTick, width, height);
 
-        float alpha = 1 - (instance.handleBaseSpeed - instance.handleSpeed / 2) / (instance.handleSpeed - instance.handleSpeed / 2);
+        float alpha = getAlpha(partialTick);
 
         long animationTime = System.currentTimeMillis() % 2000;
         int offset = (int) (animationTime * 33 / 2000);
@@ -50,13 +46,15 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
     public void onAdd(FishingMinigameScreen instance)
     {
         super.onAdd(instance);
-        onMiss(instance);
+        restart();
     }
 
     @Override
     public void tick(FishingMinigameScreen instance)
     {
         super.tick(instance);
+        tickAlpha(rampTime);
+
         float currentSpeed = instance.handleSpeed;
 
         float increaseValueEveryTick = Math.abs(extraSpeed) / rampTime;
@@ -79,8 +77,24 @@ public class BurnHandleWhileActiveModifier extends AbstractTimedModifier
         }
     }
 
+    //start over when burned again, keeps the strongest burn
     @Override
-    public void onMiss(FishingMinigameScreen instance)
+    public boolean onModifierAdded(FishingMinigameScreen instance, AbstractMinigameModifier mod)
+    {
+        if (!(mod instanceof BurnHandleWhileActiveModifier burn)) return false;
+
+        if (Math.abs(burn.extraSpeed) > Math.abs(extraSpeed))
+        {
+            length = burn.length;
+            rampTime = burn.rampTime;
+            extraSpeed = burn.extraSpeed;
+        }
+
+        restart();
+        return true;
+    }
+
+    public void restart()
     {
         tickCount = 0;
         Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_HANDLE_BURN.get(), 0.9f, 1f);

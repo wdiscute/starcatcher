@@ -204,6 +204,31 @@ public class DGSCAdvancementProvider extends ForgeAdvancementProvider
                     .addCriterion("message_in_a_bottle", InventoryChangeTrigger.TriggerInstance.hasItems(SCItems.MESSAGE_IN_A_BOTTLE.get()))
                     .save(consumer, Starcatcher.rl("obtain_message_in_a_bottle"), efh);
 
+            //obtain mora jai box
+            Advancement obtainMoraJaiBox = Advancement.Builder.advancement()
+                    .parent(root)
+                    .display(SCItems.MORA_JAI_BOX.get(), title("obtain_mora_jai_box"), description("obtain_mora_jai_box"),
+                            null, FrameType.TASK, true, true, false)
+                    .addCriterion("mora_jai_box", InventoryChangeTrigger.TriggerInstance.hasItems(SCItems.MORA_JAI_BOX.get()))
+                    .save(consumer, Starcatcher.rl("obtain_mora_jai_box"), efh);
+
+            //open mora jai box
+            //impossible criterion, awarded from MoraJaiBlock#awardOpened to every player within 32 blocks
+            Advancement openMoraJaiBox = Advancement.Builder.advancement()
+                    .parent(obtainMoraJaiBox)
+                    .display(SCItems.MORA_JAI_BOX.get(), title("open_mora_jai_box"), description("open_mora_jai_box"),
+                            null, FrameType.GOAL, true, true, false)
+                    .addCriterion("open_mora_jai_box", new ImpossibleTrigger.TriggerInstance())
+                    .save(consumer, Starcatcher.rl("open_mora_jai_box"), efh);
+
+            //open hard mora jai box
+            Advancement.Builder.advancement()
+                    .parent(openMoraJaiBox)
+                    .display(SCItems.MORA_JAI_BOX.get(), title("open_hard_mora_jai_box"), description("open_hard_mora_jai_box"),
+                            null, FrameType.CHALLENGE, true, true, false)
+                    .addCriterion("open_hard_mora_jai_box", new ImpossibleTrigger.TriggerInstance())
+                    .save(consumer, Starcatcher.rl("open_hard_mora_jai_box"), efh);
+
             //catch living fish
             Advancement catchLivingFish = Advancement.Builder.advancement()
                     .parent(root)

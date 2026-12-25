@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.IrisCompat;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCDataEntries;
@@ -47,6 +48,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
 {
     public static final ResourceLocation WHITE = Starcatcher.rl("textures/sky/white.png");
     private static final RenderType RENDER_TYPE = RenderType.entityTranslucent(WHITE);
+
+    //I, wd, wrote 100% of this class.
+    //I suddenly decided I actually love writing complex render math and make a bunch of single use psf variables
 
     //everything is drawn this far from the camera, sizes below are in blocks at this distance
     //and shrink with it when the render distance is too short (so fog doesn't eat the stars)
@@ -110,6 +114,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         LocalPlayer player = mc.player;
         if (level == null || player == null) return;
 
+        //skip the shadow pass of shader packs
+        if (IrisCompat.isLoaded() && IrisCompat.isRenderingShadowPass()) return;
+
         //spyglass fade, night and rain
         float skyAlpha = entity.getFade(partialTick)
                 * Math.min(1, level.getStarBrightness(partialTick) * 2)
@@ -121,7 +128,7 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         float timeOfDay = smoothTimeOfDay(level, partialTick);
         int moonPhase = level.getMoonPhase();
         Map<ResourceLocation, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
-        Registry<FishProperties> registry = level.registryAccess().registryOrThrow(Starcatcher.FISH_REGISTRY_KEY);
+        Registry<FishProperties> registry = FishApi.getRegistry(level);
         Map<ResourceKey<FishProperties>, StarData> dataMap = registry.getDataMap(SCDataMaps.STAR);
         ResourceLocation fishOfTheDay = FishOfTheDay.getClientFish();
 
@@ -148,6 +155,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             star.dir = StarSky.toWorld(data.angle(), data.height(), timeOfDay);
             star.pos = new Vector3f(star.dir).mul(distance);
             star.visibility = StarSky.horizonFade(star.dir) * skyAlpha;
+            if (star.visibility > 0)
+                star.visibility *= StarTerrain.getVisibility(fish, star.dir, distance, partialTick);
             star.fishOfTheDay = fish.equals(fishOfTheDay);
             star.radius = STAR_RADIUS * scale * data.size() * (star.fishOfTheDay ? FISH_OF_THE_DAY_SIZE : caught ? 1 : UNCAUGHT_SIZE);
             star.caught = caught;
@@ -163,9 +172,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
         Camera camera = entityRenderDispatcher.camera;
         Vec3 cam = camera.getPosition();
         ps.translate(
-                cam.x - Mth.lerp(partialTick, entity.xo, entity.getX()),
-                cam.y - Mth.lerp(partialTick, entity.yo, entity.getY()),
-                cam.z - Mth.lerp(partialTick, entity.zo, entity.getZ()));
+                cam.x - Mth.lerp(partialTick, entity.xOld, entity.getX()),
+                cam.y - Mth.lerp(partialTick, entity.yOld, entity.getY()),
+                cam.z - Mth.lerp(partialTick, entity.zOld, entity.getZ()));
 
         PoseStack.Pose pose = ps.last();
         VertexConsumer vc = buffers.getBuffer(RENDER_TYPE);
@@ -180,7 +189,12 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             Star b = starsByFish.get(line.second());
             if (a == null || b == null) continue;
 
-            float alpha = Math.min(1, Math.min(a.visibility, b.visibility) * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
+            //hides with its stars or with the middle of the line
+            float visibility = Math.min(a.visibility, b.visibility);
+            if (visibility > 0)
+                visibility *= StarTerrain.getVisibility(line, new Vector3f(a.dir).add(b.dir).normalize(), distance, partialTick);
+
+            float alpha = Math.min(1, visibility * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
             if (alpha < 0.01f) continue;
 
             line(vc, pose, a, b, LINE_GAP * scale, LINE_HALF_WIDTH * scale, FastColorNeo.ARGB32.color((int) (alpha * 255), 0xFFFFFF));
@@ -224,11 +238,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             Star picked = pickStar(stars, new Vector3f(camera.getLookVector()));
             if (picked != null && picked.fp != null && !blocked(level, player, cam, picked.dir, distance))
                 StarInfoLayer.show(picked.fp, picked.fish, picked.data.constellation().filter(o -> !incomplete.contains(o)));
-        }
 
-        //names of completed constellations, in the middle of their stars, only while scoping
-        if (player.isScoping())
-        {
+            //names of completed constellations, in the middle of their stars
             Map<ResourceLocation, Vector3f> centers = new HashMap<>();
             for (Star star : stars)
             {
@@ -241,6 +252,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity>
             {
                 Vector3f dir = entry.getValue().normalize();
                 float visibility = StarSky.horizonFade(dir) * skyAlpha;
+                if (visibility > 0)
+                    visibility *= StarTerrain.getVisibility(entry.getKey().withPrefix("constellation/"), dir, distance, partialTick);
                 Component name = Component.translatable(entry.getKey().toLanguageKey("constellation"));
                 text(ps, font, buffers, name, new Vector3f(dir).mul(distance), scale, visibility);
             }

@@ -55,7 +55,7 @@ public class StarcatcherEmiSmithingRecipe implements EmiRecipe
     @Override
     public List<EmiIngredient> getInputs()
     {
-        return List.of(template, input);
+        return List.of(template, input, material);
     }
 
     @Override

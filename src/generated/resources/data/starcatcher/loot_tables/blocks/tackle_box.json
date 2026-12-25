@@ -1,4 +1,16 @@
 {
   "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "starcatcher:tackle_box"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
   "random_sequence": "starcatcher:blocks/tackle_box"
 }

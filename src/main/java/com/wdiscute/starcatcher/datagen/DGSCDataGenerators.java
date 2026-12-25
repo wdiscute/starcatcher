@@ -59,7 +59,7 @@ public class DGSCDataGenerators
         gen.addProvider(event.includeServer(), new DGSCAdvancementProvider(output, lookupProvider, existingFileHelper));
 
         //loot modifiers
-        //gen.addProvider(event.includeServer(), new DGSCLootModifiers(output));
+        gen.addProvider(event.includeServer(), new DGSCLootModifiers(output));
 
         //biome tags
         gen.addProvider(event.includeServer(), new DGSCBiomeTagsProvider(output, lookupProvider, existingFileHelper));
@@ -69,7 +69,10 @@ public class DGSCDataGenerators
 
         //loot table
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Collections.emptySet(),
-                List.of(new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK))));
+                List.of(
+                        new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
+                )));
 
         //recipes
         gen.addProvider(event.includeServer(), new DGSCRecipeProvider(output));

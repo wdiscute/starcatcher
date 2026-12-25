@@ -5,9 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "starcatcher.mixins.refmap.json",
   "mixins": [
-    "DispenserWormBehaviourMixin",
-    "FishingRodItemMixin",
-    "LecternReturnMixin"
+    "FishingRodItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -15,7 +13,8 @@
   "client": [
     "GetNameMixin",
     "HumanoidModelMixin",
+    "ItemInHandLayerMixin",
     "ItemRendererMixin",
-    "RenderTypeHelperMixin"
+    "PlayerRendererMixin"
   ]
 }

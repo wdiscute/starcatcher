@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,11 +28,6 @@ public class PullDownModifier extends AbstractMinigameModifier
         return true;
     }
 
-    @Override
-    public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
-    {
-        return super.onHit(instance, ass);
-    }
     @Override
     public void renderForeground(FishingMinigameScreen instance, GuiGraphics guiGraphics, float partialTick, int width, int height)
     {

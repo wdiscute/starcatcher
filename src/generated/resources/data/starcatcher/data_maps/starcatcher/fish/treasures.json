@@ -8,7 +8,16 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure"
+          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "weight": 95
+        }
+      ],
+      "stacks": [
+        {
+          "stack": {
+            "identifier": "starcatcher:mora_jai_box"
+          },
+          "weight": 5
         }
       ]
     },
@@ -20,7 +29,16 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure"
+          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "weight": 95
+        }
+      ],
+      "stacks": [
+        {
+          "stack": {
+            "identifier": "starcatcher:mora_jai_box"
+          },
+          "weight": 5
         }
       ]
     },
@@ -32,7 +50,16 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure"
+          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "weight": 95
+        }
+      ],
+      "stacks": [
+        {
+          "stack": {
+            "identifier": "starcatcher:mora_jai_box"
+          },
+          "weight": 5
         }
       ]
     },
@@ -44,7 +71,16 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure"
+          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "weight": 95
+        }
+      ],
+      "stacks": [
+        {
+          "stack": {
+            "identifier": "starcatcher:mora_jai_box"
+          },
+          "weight": 5
         }
       ]
     },
@@ -56,7 +92,16 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure"
+          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "weight": 95
+        }
+      ],
+      "stacks": [
+        {
+          "stack": {
+            "identifier": "starcatcher:mora_jai_box"
+          },
+          "weight": 5
         }
       ]
     },
@@ -66,9 +111,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:iceborn_skin_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:iceborn_skin_smithing_template"
+                    },
+                    "identifier": "starcatcher:iceborn_skin_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:iceborn_skin_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -79,9 +135,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:azure_crystal_skin_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:azure_crystal_skin_smithing_template"
+                    },
+                    "identifier": "starcatcher:azure_crystal_skin_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:azure_crystal_skin_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -92,9 +159,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:clear_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:clear_smithing_template"
+                    },
+                    "identifier": "starcatcher:clear_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:clear_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -105,9 +183,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:king_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:king_smithing_template"
+                    },
+                    "identifier": "starcatcher:king_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:king_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -118,9 +207,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:sky_skin_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:sky_skin_smithing_template"
+                    },
+                    "identifier": "starcatcher:sky_skin_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:sky_skin_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -131,9 +231,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:sharktooth_skin_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:sharktooth_skin_smithing_template"
+                    },
+                    "identifier": "starcatcher:sharktooth_skin_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:sharktooth_skin_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -144,9 +255,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:lush_glowberry_skin_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:lush_glowberry_skin_smithing_template"
+                    },
+                    "identifier": "starcatcher:lush_glowberry_skin_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:lush_glowberry_skin_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -157,9 +279,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:colorful_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:colorful_smithing_template"
+                    },
+                    "identifier": "starcatcher:colorful_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:colorful_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
@@ -170,9 +303,20 @@
           "stack": {
             "data_components_patch": {
               "Count": 1,
-              "id": "starcatcher:kimbe_smithing_template"
+              "id": "starcatcher:mora_jai_box",
+              "tag": {
+                "starcatcher:mora_jai_treasure": [
+                  {
+                    "data_components_patch": {
+                      "Count": 1,
+                      "id": "starcatcher:kimbe_smithing_template"
+                    },
+                    "identifier": "starcatcher:kimbe_smithing_template"
+                  }
+                ]
+              }
             },
-            "identifier": "starcatcher:kimbe_smithing_template"
+            "identifier": "starcatcher:mora_jai_box"
           }
         }
       ]
