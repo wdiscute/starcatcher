@@ -12,6 +12,8 @@ public class HatItem extends BlockItem
     {
         super(block, p
                 .stacksTo(1)
+                //same as leather
+                .enchantable(15)
                 .component(
                         DataComponents.EQUIPPABLE,
                         Equippable

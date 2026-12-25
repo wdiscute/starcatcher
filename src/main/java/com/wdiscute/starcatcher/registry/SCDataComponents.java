@@ -7,12 +7,14 @@ import com.wdiscute.starcatcher.data.SignedGuide;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.modifiers.Modifier;
+import com.wdiscute.starcatcher.morajai.MoraJai;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -67,7 +69,7 @@ public interface SCDataComponents
     //modifiers
     DeferredHolder<DataComponentType<?>, DataComponentType<List<Modifier>>> MODIFIERS = register(
             "modifiers",
-            builder -> builder.persistent(Modifier.CODEC.listOf()));
+            builder -> builder.persistent(Modifier.LENIENT_LIST_CODEC));
 
     DeferredHolder<DataComponentType<?>, DataComponentType<AbstractTackleSkin>> TACKLE_SKIN = register(
             "tackle_skin",
@@ -89,6 +91,21 @@ public interface SCDataComponents
     DeferredHolder<DataComponentType<?>, DataComponentType<DyeColor>> TACKLE_BOX_COLOR = register(
             "tackle_box_color",
             builder -> builder.persistent(DyeColor.CODEC));
+
+    //fish crate
+    DeferredHolder<DataComponentType<?>, DataComponentType<List<MaybeStack>>> FISH_CRATE_FISHES = register(
+            "fish_crate_fishes",
+            builder -> builder.persistent(MaybeStack.CODEC.listOf())
+                    .networkSynchronized(MaybeStack.STREAM_CODEC.apply(ByteBufCodecs.list())));
+
+    //mora jai
+    DeferredHolder<DataComponentType<?>, DataComponentType<MoraJai>> MORA_JAI = register(
+            "mora_jai",
+            builder -> builder.persistent(MoraJai.CODEC));
+
+    DeferredHolder<DataComponentType<?>, DataComponentType<List<MaybeStack>>> MORA_JAI_TREASURE = register(
+            "mora_jai_treasure",
+            builder -> builder.persistent(MaybeStack.CODEC.listOf()));
 
     static <T> void set(ItemStack stack, Supplier<DataComponentType<T>> component, T data)
     {

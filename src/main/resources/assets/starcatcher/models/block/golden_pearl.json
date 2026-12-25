@@ -1,0 +1,7 @@
+{
+  "parent": "starcatcher:block/pearl",
+  "textures": {
+    "1": "starcatcher:block/golden_pearl",
+    "particle": "starcatcher:block/golden_pearl"
+  }
+}

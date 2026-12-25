@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starcatcher:block/mora_jai_box"
+    },
+    "facing=east": {
+      "model": "starcatcher:block/mora_jai_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starcatcher:block/mora_jai_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starcatcher:block/mora_jai_box",
+      "y": 270
+    }
+  }
+}

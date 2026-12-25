@@ -3,23 +3,28 @@ package com.wdiscute.starcatcher.datagen;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.registry.SCBlocks;
+import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
+import com.wdiscute.starcatcher.fish.FishApi;
+import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.registry.SCDataAttachments;
+import com.wdiscute.utils.Utils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.Item;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
+import net.neoforged.neoforge.common.loot.AddTableLootModifier;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class DGSCLootModifiers extends GlobalLootModifierProvider
@@ -34,39 +39,55 @@ public class DGSCLootModifiers extends GlobalLootModifierProvider
     {
         //thank you kaupen my goat 🐐
         this.add("fishing_hat_from_shipwrecks",
-                new AddItemModifier(new LootItemCondition[]{
-                        new LootTableIdCondition.Builder(BuiltInLootTables.SHIPWRECK_MAP.identifier()).build(),
-                        LootItemRandomChanceCondition.randomChance(0.1f).build()
-                }, SCBlocks.HATS.getEntries().stream().map(o -> o.get().asItem()).toList(), 1
+                new AddTableLootModifier(new LootItemCondition[]{
+                        new LootTableIdCondition.Builder(BuiltInLootTables.SHIPWRECK_MAP.identifier()).build()
+                }, 1, DGSCChestLootTableProvider.SHIPWRECK_HATS
+                ));
+
+        //angler's hat extra catches (reliquified artifacts)
+        this.add("anglers_hat_copies_catch",
+                new CopyCatchModifier(new LootItemCondition[]{
+                        new LootTableIdCondition.Builder(BuiltInLootTables.FISHING.identifier()).build()
+                }, 1, Utils.rl("artifacts", "anglers_hat")
                 ));
     }
 
-    public static class AddItemModifier extends LootModifier
+    public static class CopyCatchModifier extends LootModifier
     {
-        public static final MapCodec<AddItemModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
+        public static final MapCodec<CopyCatchModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
                 LootModifier.codecStart(inst).and(
-                                BuiltInRegistries.ITEM.byNameCodec().listOf().fieldOf("items").forGetter(e -> e.items))
-                        .apply(inst, (conditionsIn, priority, items) -> new AddItemModifier(conditionsIn, items, priority)));
-        private final List<Item> items;
+                        Identifier.CODEC.fieldOf("tool").forGetter(o -> o.tool)).apply(inst, CopyCatchModifier::new));
+        private final Identifier tool;
 
-        public AddItemModifier(LootItemCondition[] conditionsIn, List<Item> items, int priority)
+        public CopyCatchModifier(LootItemCondition[] conditionsIn, int priority, Identifier tool)
         {
             super(conditionsIn, priority);
-            this.items = items;
+            this.tool = tool;
         }
 
         @Override
         protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext lootContext)
         {
-            for (LootItemCondition condition : this.conditions)
-            {
-                if (!condition.test(lootContext))
-                {
-                    return generatedLoot;
-                }
-            }
-            generatedLoot.add(items.get(lootContext.getRandom().nextInt(items.size())).getDefaultInstance());
-            return generatedLoot;
+            if (!(lootContext.getOptionalParameter(LootContextParams.TOOL) instanceof ItemStack stack)) return generatedLoot;
+            if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(tool)) return generatedLoot;
+
+            //not fishing with a starcatcher rod
+            if (!(lootContext.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player player)) return generatedLoot;
+            if (!(lootContext.getLevel().getEntity(SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB).getUuid()) instanceof FishingBobEntity fbe)) return generatedLoot;
+
+            FishProperties fp = fbe.fpToFish;
+            if (fp == null) return generatedLoot;
+
+            //no copies of trophies, secrets and extras
+            if (!FishApi.isFish(fp)) return new ObjectArrayList<>();
+            if (!fp.hasGuideEntry()) return new ObjectArrayList<>();
+
+            //no copies of fished entities
+            if (fp.catchInfo().alwaysSpawnEntity()) return new ObjectArrayList<>();
+            if (fbe.modifiers.stream().anyMatch(o -> o.forceSpawnEntity(fbe))) return new ObjectArrayList<>();
+
+            float percentile = lootContext.getRandom().nextFloat() * 100;
+            return ObjectArrayList.of(FishApi.makeItemStackNonBucket(fbe, fp, percentile, false, player, false));
         }
 
         @Override

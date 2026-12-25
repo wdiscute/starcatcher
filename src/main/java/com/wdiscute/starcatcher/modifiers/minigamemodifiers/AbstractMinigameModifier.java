@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
 
@@ -41,11 +42,19 @@ public abstract class AbstractMinigameModifier implements Modifier
         this.translationOverride = translationOverride;
     }
 
-    public boolean removed = false;
-
     public void onAdd(FishingMinigameScreen instance)
     {
-        removed = false;
+    }
+
+    /**
+     * Runs on every active modifier when another one is about to be added.
+     * Use it to refresh or merge with the new modifier
+     *
+     * @return whether the new modifier was taken in, it doesn't get added
+     */
+    public boolean onModifierAdded(FishingMinigameScreen instance, AbstractMinigameModifier mod)
+    {
+        return false;
     }
 
     /**
@@ -67,7 +76,7 @@ public abstract class AbstractMinigameModifier implements Modifier
     /**
      * Runs right before the sweetSpotBehaviour hit
      *
-     * @return whether the hit should be cancelled
+     * @return whether the hit should be cancelled, the spot is skipped and it's a miss if no other spot is hit
      */
     public boolean onHit(FishingMinigameScreen instance, ActiveSweetSpot ass)
     {
@@ -76,6 +85,34 @@ public abstract class AbstractMinigameModifier implements Modifier
 
     public void onMiss(FishingMinigameScreen instance)
     {
+    }
+
+    /**
+     * Changes the size of the hitbox of a spot, in degrees.
+     * Spots that can't be hit still can't be hit
+     */
+    public int modifyHitbox(FishingMinigameScreen instance, ActiveSweetSpot ass, int size)
+    {
+        return size;
+    }
+
+    /**
+     * Changes the progress given by a hit, only runs for spots with a positive reward.
+     * Treasure spots don't give progress, so it doesn't run for them
+     */
+    public float modifyReward(FishingMinigameScreen instance, ActiveSweetSpot ass, float reward)
+    {
+        return reward;
+    }
+
+    /**
+     * Runs on a miss, before anything else happens
+     *
+     * @return whether the miss should be ignored, onMiss doesn't run and there's no penalty
+     */
+    public boolean forgiveMiss(FishingMinigameScreen instance)
+    {
+        return false;
     }
 
     public void tick(FishingMinigameScreen instance)
@@ -100,6 +137,13 @@ public abstract class AbstractMinigameModifier implements Modifier
     }
 
     public void renderForeground(FishingMinigameScreen instance, GuiGraphicsExtractor guiGraphics, float partialTick, int width, int height)
+    {
+    }
+
+    /**
+     * Ignores the minigame scale and offset configs, so it lines up with the edges of the screen
+     */
+    public void renderScreenOverlay(FishingMinigameScreen instance, GuiGraphicsExtractor guiGraphics, float partialTick, int width, int height)
     {
     }
 
@@ -160,5 +204,27 @@ public abstract class AbstractMinigameModifier implements Modifier
     public boolean canHitSpot(FishingMinigameScreen fishingMinigameScreen, ActiveSweetSpot ass)
     {
         return true;
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (this == o) return true;
+        if (!(o instanceof Modifier m)) return false;
+
+        Tag tag = Modifier.encode(this);
+        if (tag == null) return false;
+
+        //same encoded data
+        return tag.equals(Modifier.encode(m));
+    }
+
+    @Override
+    public int hashCode()
+    {
+        Tag tag = Modifier.encode(this);
+        if (tag == null) return System.identityHashCode(this);
+
+        return tag.hashCode();
     }
 }

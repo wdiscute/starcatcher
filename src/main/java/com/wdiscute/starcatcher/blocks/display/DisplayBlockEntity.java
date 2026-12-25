@@ -153,10 +153,6 @@ public class DisplayBlockEntity extends BlockEntity
             popItem(level, pos);
 
         super.preRemoveSideEffects(pos, state);
-
-        if (state.getValue(DisplayBlock.POWERED))
-            level.updateNeighborsAt(pos.below(), state.getBlock());
-
     }
 
     private void popItem(Level level, BlockPos pos)

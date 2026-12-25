@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fishentity.FishEntityRenderState;
@@ -16,11 +17,13 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEntity, DisplayBlockRenderState>
 {
     private final DisplayBookModel bookModel;
-    public static final SpriteId BOOK_TEXTURE = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchantment/enchanting_table_book");
+    public static final Identifier BOOK_TEXTURE = Starcatcher.rl("textures/entity/book.png");
     private final SpriteGetter sprites;
 
     public DisplayBlockRenderer(BlockEntityRendererProvider.Context context)
@@ -106,10 +109,10 @@ public class DisplayBlockRenderer implements BlockEntityRenderer<DisplayBlockEnt
             float f5 = Mth.frac(f3 + 0.75F) * 1.6F - 0.3F;
             float f6 = Mth.lerp(state.partialTick, state.oOpen, openPartial);
 
-            State bookState = State.forAnimation(ticks, Mth.clamp(f4, 0.0F, 1.0F), Mth.clamp(f5, 0.0F, 1.0F), f6);
+            DisplayBookModel.State bookState = DisplayBookModel.State.forAnimation(ticks, Mth.clamp(f4, 0.0F, 1.0F), Mth.clamp(f5, 0.0F, 1.0F), f6);
             submitNodeCollector.submitModel(
-                    this.bookModel, bookState, poseStack, state.lightCoords,
-                    OverlayTexture.NO_OVERLAY, -1, BOOK_TEXTURE, this.sprites, 0, state.breakProgress
+                    this.bookModel, bookState, poseStack, RenderTypes.entityCutout(BOOK_TEXTURE), state.lightCoords,
+                    OverlayTexture.NO_OVERLAY, 0, state.breakProgress
             );
 
             poseStack.popPose();

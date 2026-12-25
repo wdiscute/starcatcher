@@ -1,29 +1,23 @@
 package com.wdiscute.starcatcher.fishentity.fishmodels;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fishentity.FishEntityRenderState;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 
-public class SunflowerCarp extends EntityModel<FishEntityRenderState>
+public class SunflowerCarp extends SwimmingFishModel
 {
     private static final String NAME = "sunflower_carp";
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-    private final ModelPart fish;
 
     public SunflowerCarp(ModelPart root)
     {
         super(root);
         this.fish = root.getChild("fish");
-    }
-
-    public static Identifier getTexture()
-    {
-        return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
+        this.tail = fish.getChild("fin3");
+        fins.add(fish.getChild("body").getChild("rfin"));
+        oppositeFins.add(fish.getChild("body").getChild("lfin"));
     }
 
     public static LayerDefinition createBodyLayer() {

@@ -1,31 +1,22 @@
 package com.wdiscute.starcatcher.fishentity.fishmodels;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fishentity.FishEntityRenderState;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 
-public class BigeyeTuna extends EntityModel<FishEntityRenderState>
+public class BigeyeTuna extends SwimmingFishModel
 {
 	private static final String NAME = "bigeye_tuna";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-	private final ModelPart fish;
 
 
 	public BigeyeTuna(ModelPart root) {
 		super(root);
 		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin6");
 	}
-
-	public static Identifier getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

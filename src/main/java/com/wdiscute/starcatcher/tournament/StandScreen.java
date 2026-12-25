@@ -3,6 +3,8 @@ package com.wdiscute.starcatcher.tournament;
 import com.wdiscute.libtooltips.Tooltips;
 import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.data.network.tournament.SBRequestFinishedTournamentPayload;
+import com.wdiscute.starcatcher.data.network.tournament.SBStandRemovePlayerPayload;
 import com.wdiscute.starcatcher.data.network.tournament.SBStandTournamentNameChangePayload;
 import com.wdiscute.starcatcher.guide.TapAnimation;
 import com.wdiscute.starcatcher.registry.SCSounds;
@@ -12,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -31,15 +33,22 @@ import java.util.*;
 
 public class StandScreen extends AbstractContainerScreen<StandMenu>
 {
+    //the one on screen, can be a past tournament
     public Tournament currentTournament;
-    public Tournament tournamentCached;
-    public static List<Tournament> finishedTournaments;
+    //last one received from the stand
+    public Tournament standTournament;
+
+    //past tournament of the current page, requested from the server
+    public Tournament finishedTournament;
+    public int finishedCount;
 
     public boolean viewingPastTournament;
     public int tournamentPage;
 
     private EditBox nameEditBox;
-    private boolean nameWasFocused;
+
+    //cancel needs a second click
+    private long cancelClickedMS = 0;
 
     private final TapAnimation medalTap = new TapAnimation();
 
@@ -76,7 +85,6 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     protected void init()
     {
         super.init();
-        currentTournament = menu.sbe.tournament;
         uiX = (width - 420) / 2;
         uiY = (height - 260) / 2;
         subInit();
@@ -84,13 +92,22 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
 
     protected void subInit()
     {
+        //keep the name that was being typed when the window is resized
+        String typed = "";
+        if (nameEditBox != null)
+        {
+            sendName();
+            typed = nameEditBox.getValue();
+        }
+
         nameEditBox = new EditBox(this.font, uiX + 53, uiY + 36, 210, 12, Component.empty());
         nameEditBox.setCanLoseFocus(true);
         nameEditBox.setTextColor(SCColors.GUIDE_TEXT_DARK);
         nameEditBox.setBordered(false);
         nameEditBox.setMaxLength(20);
         nameEditBox.setTextShadow(false);
-        nameEditBox.setEditable(false);
+        nameEditBox.setValue(typed);
+        nameEditBox.setEditable(canRename());
         addWidget(this.nameEditBox);
     }
 
@@ -106,7 +123,79 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
 
     private boolean canEditEntryCost()
     {
-        return isOwner && !viewingPastTournament && currentTournament != null && currentTournament.status == Tournament.Status.PREPARING;
+        return canEdit() && !currentTournament.isEntryCostLocked();
+    }
+
+    //owner changing the settings before it starts
+    private boolean canEdit()
+    {
+        if (currentTournament == null) return false;
+        if (viewingPastTournament) return false;
+        return isOwner && currentTournament.status == Tournament.Status.PREPARING;
+    }
+
+    private boolean canRename()
+    {
+        if (currentTournament == null) return false;
+        if (viewingPastTournament) return false;
+        return isOwner && !currentTournament.status.isDone();
+    }
+
+    //already in a different active tournament
+    private boolean isPlayingAnother()
+    {
+        if (TournamentLayer.tournament == null) return false;
+        return !TournamentLayer.tournament.tournamentUUID.equals(currentTournament.tournamentUUID);
+    }
+
+    private static boolean isOverGoldButton(double x, double y)
+    {
+        return x > 79 && x < 163 && y > 192 && y < 208;
+    }
+
+    //red x after the organizer's name
+    private boolean isOverGiveUp(double x, double y)
+    {
+        return canEdit() && x > 116 && x < 126 && y > 54 && y < 64;
+    }
+
+    //player whose red x is under the mouse, null if none
+    private Tournament.PlayerScore getPlayerToRemoveAt(double x, double y)
+    {
+        if (!canEdit()) return null;
+        if (x <= 206 || x >= 217) return null;
+
+        for (int i = playerListPage * 8; i < Math.min(currentTournament.playerScores.size(), playerListPage * 8 + 8); i++)
+        {
+            Tournament.PlayerScore playerScore = currentTournament.playerScores.get(i);
+            int rowY = 57 + i * 12 - playerListPage * 8 * 12;
+            if (y >= rowY - 1 && y < rowY + 9 && !playerScore.uuid.equals(currentTournament.owner)) return playerScore;
+        }
+
+        return null;
+    }
+
+    private void requestFinishedTournament()
+    {
+        ClientPacketDistributor.sendToServer(new SBRequestFinishedTournamentPayload(tournamentPage));
+    }
+
+    public static void onFinishedTournamentReceived(int index, int total, Tournament tournament)
+    {
+        if (!(Minecraft.getInstance().gui.screen() instanceof StandScreen ss)) return;
+
+        ss.finishedCount = total;
+
+        //page changed before the answer arrived
+        if (index != ss.tournamentPage) return;
+        ss.finishedTournament = tournament;
+    }
+
+    private static String formatDate(long epoch)
+    {
+        return Instant.ofEpochMilli(epoch)
+                .atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm:ss"));
     }
 
     private void renderEntryCostSlot(GuiGraphicsExtractor g, double x, double y, List<Component> tooltips)
@@ -148,6 +237,8 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                 tooltips.add(translatable("gui.starcatcher.tournament.entry_cost.clear").withColor(SCColors.TOOLTIP_GRAY));
             }
         }
+        else if (canEdit())
+            tooltips.add(translatable("gui.starcatcher.tournament.entry_cost.locked").withColor(SCColors.TOOLTIP_GRAY));
     }
 
     //Cost: 1x Diamond, the item part is green if the player can afford it and red if not
@@ -175,15 +266,26 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         return has >= cost.getCount();
     }
 
-    private void onFocusNameEditBox()
+    //sends the typed name, an empty one goes back to the current name
+    private void sendName()
     {
-        nameEditBox.setValue(currentTournament.name);
+        if (!canRename()) return;
+
+        if (nameEditBox.getValue().isBlank())
+        {
+            nameEditBox.setValue(currentTournament.name);
+            return;
+        }
+
+        if (nameEditBox.getValue().equals(currentTournament.name)) return;
+        ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
     }
 
-    private void onUnfocusNameEditBox()
+    private void updateNameEditBox()
     {
-        //send packet
-        ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
+        nameEditBox.setEditable(canRename());
+        if (!canRename() || !nameEditBox.isFocused())
+            nameEditBox.setValue(currentTournament.name);
     }
 
     @Override
@@ -195,40 +297,37 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         BACKGROUND.render(g, uiX, uiY);
 
         //update every frame for when server sends a new tournament
-        if (currentTournament != menu.sbe.tournament) onTournamentReceived();
+        if (standTournament != menu.sbe.tournament) onTournamentReceived();
         if (currentTournament == null) return;
 
         double x = mouseX - uiX;
         double y = mouseY - uiY;
         List<Component> tooltips = new ArrayList<>();
 
-        //handle Name editbox focusing
-        if (nameWasFocused != nameEditBox.isFocused())
-        {
-            if (nameEditBox.isFocused())
-                onFocusNameEditBox();
-            else
-                onUnfocusNameEditBox();
-        }
-
-        nameWasFocused = nameEditBox.isFocused();
-
         //render tournament name
-        if (currentTournament.status.equals(Tournament.Status.FINISHED)) nameEditBox.setValue(currentTournament.name);
         nameEditBox.extractRenderState(g, mouseX, mouseY, partialTick);
 
 
         //organizer
-        ScreenUtils.scrollingText(g, this.font, Component.literal(currentTournament.ownerName),
+        Component organizer = Component.literal(currentTournament.ownerName);
+        if (!currentTournament.hasOwner())
+            organizer = translatable("gui.starcatcher.tournament.no_organizer");
+        ScreenUtils.scrollingText(g, this.font, organizer,
                 uiX + 55, uiX + 116, uiY + 56, SCColors.GUIDE_TEXT_DARK, false);
 
-        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.organizer"), uiX + 55, uiY + 68, 0xff9c897c, false);
+        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.organizer"), uiX + 55, uiY + 68, SCColors.GUIDE_TEXT_LIGHT, false);
+
+        //give up the stand
+        if (canEdit())
+            renderCross(g, uiX + 119, uiY + 57, isOverGiveUp(x, y));
+        if (isOverGiveUp(x, y))
+            tooltips.add(translatable("gui.starcatcher.tournament.give_up"));
 
         //status
         ScreenUtils.text(g, this.font, translatable(currentTournament.status.getSerializedName()), uiX + 130, uiY + 56, SCColors.GUIDE_TEXT_DARK, false);
-        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.status"), uiX + 130, uiY + 68, 0xff9c897c, false);
+        ScreenUtils.text(g, this.font, translatable("gui.starcatcher.tournament.status"), uiX + 130, uiY + 68, SCColors.GUIDE_TEXT_LIGHT, false);
 
-        boolean editing = isOwner && currentTournament.status.equals(Tournament.Status.PREPARING);
+        boolean editing = canEdit();
         Tournament.EndCondition endCondition = currentTournament.endCondition;
 
         //end condition value, duration or target score
@@ -258,13 +357,13 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         else
         {
             ScreenUtils.text(g, this.font, translatable(endCondition.getTranslationKey()),
-                    uiX + 55, uiY + 100, 0xff9c897c, false);
+                    uiX + 55, uiY + 100, SCColors.GUIDE_TEXT_LIGHT, false);
         }
 
         //duration hover
         if (endCondition == Tournament.EndCondition.TIME && x > 52 && x < 116 && y > 85 && y < 97)
         {
-            tooltips.add(Component.literal(currentTournament.durationInTicks + " ticks"));
+            tooltips.add(Component.translatable("gui.starcatcher.tournament.duration.ticks", currentTournament.durationInTicks));
 
             MutableComponent durationComp = Component.literal(String.format("%.2f ", (float) currentTournament.durationInTicks / 24000));
             if (currentTournament.durationInTicks % 24000 == 0)
@@ -276,9 +375,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         if (x > 52 && x < 120 && y > 97 && y < 109)
             tooltips.add(translatable(endCondition.getTranslationKey() + ".description"));
 
-        String startDate = Instant.ofEpochMilli(currentTournament.startTimeEpoch)
-                .atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm:ss"));
+        String startDate = formatDate(currentTournament.startTimeEpoch);
 
         //start date
         if (currentTournament.startTimeEpoch != 0)
@@ -416,120 +513,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                 g.text(this.font, lines.get(i), uiX + 56, uiY + descriptionY + i * 10, SCColors.GUIDE_TEXT, false);
         }
 
-        //sign up button
-        boolean isHovering = x > 79 && x < 163 && y > 192 && y < 208;
-        //if owner
-        if (isOwner)
-        {
-            if (currentTournament.status.equals(Tournament.Status.PREPARING))
-            {
-                if (mouseDown)
-                    BUTTON_PRESSED.render(g, uiX + 80, uiY + 193);
-                else
-                    BUTTON.render(g, uiX + 80, uiY + 193);
-
-                MutableComponent comp = translatable("gui.starcatcher.tournament.button.start");
-                if (isHovering)
-                {
-                    //the owner pays when starting
-                    addEntryCostTooltip(tooltips);
-
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 196, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 198, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 119, uiX + 82, uiX + 159, uiY + 197, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 121, uiX + 84, uiX + 161, uiY + 197, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 197, SCColors.GUIDE_TEXT_DARK, false);
-
-                    ScreenUtils.outline(g, uiX + 79, uiY + 192, 85, 17, SCColors.WHITE);
-                }
-                else
-                    ScreenUtils.centeredScrollingText(g, this.font, comp,
-                            uiX + 120, uiX + 83, uiX + 160, uiY + 197, SCColors.GUIDE_TEXT_DARK, false
-                    );
-            }
-
-            if (currentTournament.status.equals(Tournament.Status.ACTIVE))
-            {
-                if (mouseDown)
-                    BUTTON_PRESSED.render(g, uiX + 80, uiY + 193);
-                else
-                    BUTTON.render(g, uiX + 80, uiY + 193);
-
-                MutableComponent comp = translatable("gui.starcatcher.tournament.button.cancel");
-                if (isHovering)
-                {
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 196, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 198, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 119, uiX + 82, uiX + 159, uiY + 197, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 121, uiX + 84, uiX + 161, uiY + 197, SCColors.WHITE, false);
-                    ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 197, SCColors.GUIDE_TEXT_DARK, false);
-
-                    ScreenUtils.outline(g, uiX + 79, uiY + 192, 85, 17, SCColors.WHITE);
-                }
-                else
-                    ScreenUtils.centeredScrollingText(g, this.font, comp,
-                            uiX + 120, uiX + 83, uiX + 160, uiY + 197, SCColors.GUIDE_TEXT_DARK, false
-                    );
-            }
-
-        }
-        //if not owner
-        else
-        {
-            if (!viewingPastTournament)
-            {
-                boolean isSignedUp = currentTournament.isPlayerSignedUp(Minecraft.getInstance().player);
-
-                //can sign up / unsign while preparing, and still sign up after it started
-                boolean canClick = currentTournament.status.equals(Tournament.Status.PREPARING)
-                        || (currentTournament.status.equals(Tournament.Status.ACTIVE) && !isSignedUp);
-
-                //render button
-                if (canClick)
-                {
-                    if (mouseDown)
-                        BUTTON_PRESSED.render(g, uiX + 80, uiY + 193);
-                    else
-                        BUTTON.render(g, uiX + 80, uiY + 193);
-                }
-                else
-                    BUTTON_DISABLED.render(g, uiX + 80, uiY + 193);
-
-                //if is signed up
-                if (isSignedUp)
-                {
-                    //if hovering button
-                    if (x > 79 && x < 163 && y > 192 && y < 208 && canClick)
-                    {
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"), uiX + 121, uiY + 197, SCColors.WHITE, false);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"), uiX + 119, uiY + 197, SCColors.WHITE, false);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"), uiX + 120, uiY + 196, SCColors.WHITE, false);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"), uiX + 120, uiY + 198, SCColors.WHITE, false);
-                        ScreenUtils.outline(g,uiX + 79, uiY + 192, 85, 17, SCColors.WHITE);
-                    }
-
-                    ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.unsign"),
-                            uiX + 120, uiY + 197, SCColors.GUIDE_TEXT_DARK, false);
-                }
-                //if not signed up
-                else
-                {
-                    //if hovering button
-                    if (x > 79 && x < 163 && y > 192 && y < 208 && canClick)
-                    {
-                        addEntryCostTooltip(tooltips);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 121, uiY + 197, SCColors.WHITE, false);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 119, uiY + 197, SCColors.WHITE, false);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 120, uiY + 196, SCColors.WHITE, false);
-                        ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"), uiX + 120, uiY + 198, SCColors.WHITE, false);
-                        ScreenUtils.outline(g, uiX + 79, uiY + 192, 85, 17, SCColors.WHITE);
-                    }
-
-                    ScreenUtils.centeredText(g, this.font, translatable("gui.starcatcher.tournament.button.sign_up"),
-                            uiX + 120, uiY + 197, SCColors.GUIDE_TEXT_DARK, false);
-                }
-            }
-        }
+        renderGoldButton(g, x, y, tooltips);
 
         //entry cost
         renderEntryCostSlot(g, x, y, tooltips);
@@ -539,6 +523,9 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         ScreenUtils.text(g, this.font, currentTournament.status.equals(Tournament.Status.PREPARING) ?
                         translatable("gui.starcatcher.tournament.signed_up") : translatable("gui.starcatcher.tournament.scores"),
                 uiX + 220, uiY + 45, SCColors.GUIDE_TEXT, false);
+
+        //page can be gone after players leave
+        playerListPage = Math.min(playerListPage, Math.max(currentTournament.playerScores.size() - 1, 0) / 8);
 
         //render names with offset based on page selected
         for (int i = playerListPage * 8; i < Math.min(currentTournament.playerScores.size(), playerListPage * 8 + 8); i++)
@@ -552,6 +539,21 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             int rowY = uiY + 57 + i * 12 - playerListPage * 8 * 12;
             TournamentScoreChanges.renderPlaceChange(g, currentTournament, uuid, uiX + 207, rowY + 2, true);
             TournamentScoreChanges.renderScoreChange(g, this.font, currentTournament, uuid, uiX + 313, rowY, true, SCColors.GUIDE_GREEN, SCColors.GUIDE_RED, false);
+        }
+
+        //red x to remove signed up players, not on the owner
+        if (editing)
+        {
+            Tournament.PlayerScore toRemove = getPlayerToRemoveAt(x, y);
+            for (int i = playerListPage * 8; i < Math.min(currentTournament.playerScores.size(), playerListPage * 8 + 8); i++)
+            {
+                Tournament.PlayerScore playerScore = currentTournament.playerScores.get(i);
+                if (!playerScore.uuid.equals(currentTournament.owner))
+                    renderCross(g, uiX + 209, uiY + 58 + i * 12 - playerListPage * 8 * 12, playerScore == toRemove);
+            }
+
+            if (toRemove != null)
+                tooltips.add(Component.translatable("gui.starcatcher.tournament.remove_player", toRemove.name));
         }
 
         //render scores
@@ -593,26 +595,22 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             if (x > 164 && x < 188 && y > 193 && y < 208)
             {
                 INDEX_ARROW_HIGHLIGHT.render(g, uiX + 164, uiY + 193);
-                tooltips.add(Component.literal("Back To Current Tournament"));
+                tooltips.add(translatable("gui.starcatcher.tournament.button.back"));
             }
             else
                 INDEX_ARROW.render(g, uiX + 164, uiY + 193);
         }
 
-        if (!finishedTournaments.isEmpty())
+        if (finishedTournament != null)
         {
             //click to view
             if (x > 214 && x < 347 && y > 184 && y < 196)
             {
-                tooltips.add(Component.literal("Click To View"));
+                tooltips.add(translatable("gui.starcatcher.tournament.click_to_view"));
                 tooltips.add(Component.literal(""));
-                tooltips.add(Component.literal(finishedTournaments.get(tournamentPage).name));
-                tooltips.add(Component.literal("By: " + finishedTournaments.get(tournamentPage).ownerName));
-
-                String startDatePreviousTournament = Instant.ofEpochMilli(finishedTournaments.get(tournamentPage).startTimeEpoch)
-                        .atZone(ZoneId.systemDefault())
-                        .format(DateTimeFormatter.ofPattern("MMMM d, yyyy HH:mm:ss"));
-                tooltips.add(Component.literal(startDatePreviousTournament));
+                tooltips.add(Component.literal(finishedTournament.name));
+                tooltips.add(Component.translatable("gui.starcatcher.tournament.by", finishedTournament.ownerName));
+                tooltips.add(Component.literal(formatDate(finishedTournament.startTimeEpoch)));
             }
 
             //previous arrow
@@ -625,7 +623,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             }
 
             //next arrow
-            if (finishedTournaments.size() > tournamentPage + 1)
+            if (finishedCount > tournamentPage + 1)
             {
                 if (x > 330 && x < 347 && y > 196 && y < 208)
                     RIGHT_ARROW_HIGHLIGHT.render(g, uiX + 333, uiY + 198);
@@ -634,7 +632,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             }
 
             //previous tournament name
-            ScreenUtils.text(g, this.font, Component.literal(finishedTournaments.get(tournamentPage).name),
+            ScreenUtils.text(g, this.font, Component.literal(finishedTournament.name),
                     uiX + 220, uiY + 187, SCColors.GUIDE_TEXT_DARK, false);
         }
 
@@ -643,6 +641,98 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         //render tooltip
         ScreenUtils.Tooltip.set(tooltips);
         ScreenUtils.Tooltip.render(g, this.font, mouseX, mouseY);
+    }
+
+    //start, cancel, sign up or withdraw
+    private void renderGoldButton(GuiGraphicsExtractor g, double x, double y, List<Component> tooltips)
+    {
+        if (viewingPastTournament) return;
+        if (currentTournament.status.isDone()) return;
+
+        boolean isActive = currentTournament.status == Tournament.Status.ACTIVE;
+        boolean isSignedUp = currentTournament.isPlayerSignedUp(Minecraft.getInstance().player);
+
+        String key = "gui.starcatcher.tournament.button.sign_up";
+        if (isSignedUp)
+            key = "gui.starcatcher.tournament.button.unsign";
+        if (isOwner)
+            key = "gui.starcatcher.tournament.button.start";
+        if (isOwner && isActive)
+            key = "gui.starcatcher.tournament.button.cancel";
+        if (isOwner && isActive && isConfirmingCancel())
+            key = "gui.starcatcher.tournament.button.cancel.confirm";
+
+        boolean canClick = canClickGoldButton();
+        if (!canClick)
+            BUTTON_DISABLED.render(g, uiX + 80, uiY + 193);
+        else if (mouseDown)
+            BUTTON_PRESSED.render(g, uiX + 80, uiY + 193);
+        else
+            BUTTON.render(g, uiX + 80, uiY + 193);
+
+        MutableComponent comp = translatable(key);
+        if (isOverGoldButton(x, y))
+        {
+            boolean willPay = !isSignedUp || (isOwner && !isActive);
+            if (willPay && isPlayingAnother())
+                tooltips.add(translatable("gui.starcatcher.tournament.already_playing"));
+            else if (willPay)
+                addEntryCostTooltip(tooltips);
+
+            //white outline
+            if (canClick)
+            {
+                ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 196, SCColors.WHITE, false);
+                ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 198, SCColors.WHITE, false);
+                ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 119, uiX + 82, uiX + 159, uiY + 197, SCColors.WHITE, false);
+                ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 121, uiX + 84, uiX + 161, uiY + 197, SCColors.WHITE, false);
+                ScreenUtils.outline(g, uiX + 79, uiY + 192, 85, 17, SCColors.WHITE);
+            }
+        }
+
+        ScreenUtils.centeredScrollingText(g, this.font, comp, uiX + 120, uiX + 83, uiX + 160, uiY + 197, SCColors.GUIDE_TEXT_DARK, false);
+    }
+
+    private boolean canClickGoldButton()
+    {
+        if (currentTournament == null) return false;
+        if (viewingPastTournament) return false;
+        if (currentTournament.status.isDone()) return false;
+
+        boolean isActive = currentTournament.status == Tournament.Status.ACTIVE;
+
+        //cancel, or start when not playing somewhere else
+        if (isOwner) return isActive || !isPlayingAnother();
+
+        //withdraw, only before it starts
+        if (currentTournament.isPlayerSignedUp(Minecraft.getInstance().player)) return !isActive;
+
+        //sign up, also after it started
+        return !isPlayingAnother();
+    }
+
+    private boolean isConfirmingCancel()
+    {
+        return System.currentTimeMillis() - cancelClickedMS < 3000;
+    }
+
+    private void clickGoldButton()
+    {
+        if (!isOwner || currentTournament.status != Tournament.Status.ACTIVE)
+        {
+            minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 67);
+            return;
+        }
+
+        //first click on cancel asks to confirm
+        if (!isConfirmingCancel())
+        {
+            cancelClickedMS = System.currentTimeMillis();
+            return;
+        }
+
+        cancelClickedMS = 0;
+        minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 68);
     }
 
     @Override
@@ -654,25 +744,23 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
 
     public void onTournamentReceived()
     {
+        boolean sameTournament = standTournament != null && menu.sbe.tournament != null
+                && standTournament.tournamentUUID.equals(menu.sbe.tournament.tournamentUUID);
+        standTournament = menu.sbe.tournament;
+        if (standTournament == null) return;
+
         //compare with the last update for the +X and place animations
-        if (menu.sbe.tournament != null)
-            TournamentScoreChanges.onTournamentReceived(menu.sbe.tournament, Minecraft.getInstance().player.getUUID());
+        TournamentScoreChanges.onTournamentReceived(standTournament, Minecraft.getInstance().player.getUUID());
+        isOwner = standTournament.owner.equals(Minecraft.getInstance().player.getUUID());
 
-        if (!viewingPastTournament)
-        {
-            currentTournament = menu.sbe.tournament;
-            isOwner = this.currentTournament.owner.equals(Minecraft.getInstance().player.getUUID());
-            nameEditBox.setEditable(isOwner);
-            if (!isOwner || !nameEditBox.isFocused())
-            {
-                nameEditBox.setValue(currentTournament.name);
-            }
-        }
-        else
-        {
-            tournamentCached = menu.sbe.tournament;
-        }
+        //refresh the previous tournaments when opening the screen and when one ends
+        if (!sameTournament || standTournament.status.isDone())
+            requestFinishedTournament();
 
+        if (viewingPastTournament) return;
+
+        currentTournament = standTournament;
+        updateNameEditBox();
     }
 
     @Override
@@ -680,9 +768,6 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     {
         double x = mouseX - uiX;
         double y = mouseY - uiY;
-
-        //System.out.println(x);
-        //System.out.println(y);
 
         //entry cost amount, scrolling up increases, shift does x10
         if (canEditEntryCost() && isOverEntryCost(x, y))
@@ -694,7 +779,7 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
             return true;
         }
 
-        if (isOwner)
+        if (canEdit())
         {
             //end condition value decrease, shift does x10
             if (x > 53 && x < 117 && y > 85 && y < 97 && scrollY < -0.5f)
@@ -758,12 +843,13 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         {
             double x = event.x() - uiX;
             double y = event.y() - uiY;
+            boolean wasDown = mouseDown;
             mouseDown = false;
 
             //gold button click
-            if (x > 79 && x < 163 && y > 192 && y < 208)
+            if (wasDown && isOverGoldButton(x, y) && canClickGoldButton())
             {
-                minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 67);
+                clickGoldButton();
                 return true;
             }
         }
@@ -779,6 +865,13 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         assert minecraft != null;
         assert minecraft.gameMode != null;
 
+        //nothing received yet
+        if (currentTournament == null) return super.mouseClicked(event, doubleClick);
+
+        //every click finishes typing the name, super focuses it again when clicking it
+        sendName();
+        setFocused(null);
+
         //entry cost slot, left click sets it to the held item when empty and right click makes it free
         if (canEditEntryCost() && isOverEntryCost(x, y))
         {
@@ -789,30 +882,60 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
                 minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 301);
             return true;
         }
-        if (event.button() != 0)
-            super.mouseClicked(event, doubleClick);
 
-        //System.out.println("clicked relative x: " + x);
-        //System.out.println("clicked relative y: " + y);
+        //complex settings, click increases, right click decreases, shift does x10
+        int setting = getComplexSettingAt(x, y);
+        if (setting != 0 && canEdit() && (button == 0 || button == 1))
+        {
+            int id = setting;
+            if (button == 1)
+                id += 1;
+            if (Utils.hasShiftDown())
+                id += 2;
+            minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
+            return true;
+        }
+
+        //everything else is left click only
+        if (button != 0) return super.mouseClicked(event, doubleClick);
 
         //gold button click
-        if (x > 79 && x < 163 && y > 192 && y < 208)
+        if (isOverGoldButton(x, y))
         {
             mouseDown = true;
+            return true;
+        }
+
+        //give up the stand
+        if (isOverGiveUp(x, y))
+        {
+            minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 310);
+            return true;
+        }
+
+        //remove a signed up player
+        Tournament.PlayerScore toRemove = getPlayerToRemoveAt(x, y);
+        if (toRemove != null)
+        {
+            ClientPacketDistributor.sendToServer(new SBStandRemovePlayerPayload(toRemove.uuid));
+            return true;
         }
 
         //index button
         if (x > 164 && x < 188 && y > 193 && y < 208 && viewingPastTournament)
         {
             viewingPastTournament = false;
-            currentTournament = tournamentCached;
-            nameEditBox.setValue(currentTournament.name);
+            currentTournament = standTournament;
+            playerListPage = 0;
+            updateNameEditBox();
+            return true;
         }
 
         //previous tournaments next arrow
-        if (finishedTournaments.size() > tournamentPage + 1 && x > 330 && x < 347 && y > 196 && y < 208)
+        if (finishedCount > tournamentPage + 1 && x > 330 && x < 347 && y > 196 && y < 208)
         {
             tournamentPage++;
+            requestFinishedTournament();
             return true;
         }
 
@@ -820,13 +943,18 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         if (tournamentPage > 0 && x > 215 && x < 230 && y > 196 && y < 208)
         {
             tournamentPage--;
+            requestFinishedTournament();
             return true;
         }
 
-        if (tournamentPage < finishedTournaments.size() && x > 214 && x < 347 && y > 184 && y < 196)
+        //view the past tournament
+        if (finishedTournament != null && x > 214 && x < 347 && y > 184 && y < 196)
         {
-            currentTournament = finishedTournaments.get(tournamentPage);
+            currentTournament = finishedTournament;
             viewingPastTournament = true;
+            playerListPage = 0;
+            updateNameEditBox();
+            return true;
         }
 
         //player list page previous
@@ -854,69 +982,53 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         }
 
         //end condition value decrease, shift does x10
-        if (x > 50 && x < 60 && y > 86 && y < 96 && isOwner)
+        if (x > 50 && x < 60 && y > 86 && y < 96 && canEdit())
         {
             decreaseEndValue();
             return true;
         }
 
         //end condition value increase, shift does x10
-        if (x > 109 && x < 119 && y > 86 && y < 96 && isOwner)
+        if (x > 109 && x < 119 && y > 86 && y < 96 && canEdit())
         {
             increaseEndValue();
             return true;
         }
 
         //end condition, only two so both arrows do the same
-        if (x > 50 && x < 60 && y > 98 && y < 108 && isOwner)
+        if (x > 50 && x < 60 && y > 98 && y < 108 && canEdit())
         {
             minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 100);
             return true;
         }
 
-        if (x > 109 && x < 119 && y > 98 && y < 108 && isOwner)
+        if (x > 109 && x < 119 && y > 98 && y < 108 && canEdit())
         {
             minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 100);
-            return true;
-        }
-
-        //complex settings, click increases, right click decreases, shift does x10
-        int setting = getComplexSettingAt(x, y);
-        if (setting != 0 && isOwner && (button == 0 || button == 1))
-        {
-            int id = setting;
-            if (button == 1)
-                id += 1;
-            if (Utils.hasShiftDown())
-                id += 2;
-            minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, id);
             return true;
         }
 
         //perfect catches count double
-        if (currentTournament.scoreSettings.mode == TournamentScoreSettings.Mode.TOTAL_CATCHES && x > 54 && x < 187 && y > 124 && y < 134 && isOwner)
+        if (currentTournament.scoreSettings.mode == TournamentScoreSettings.Mode.TOTAL_CATCHES && x > 54 && x < 187 && y > 124 && y < 134 && canEdit())
         {
             minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 290);
             return true;
         }
 
         //scoring mode previous
-        if (x > 50 && x < 62 && y > 112 && y < 122 && isOwner)
+        if (x > 50 && x < 62 && y > 112 && y < 122 && canEdit())
         {
             minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 281);
             return true;
         }
 
         //scoring mode next
-        if (x > 177 && x < 189 && y > 112 && y < 122 && isOwner)
+        if (x > 177 && x < 189 && y > 112 && y < 122 && canEdit())
         {
             minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, 280);
             return true;
         }
 
-        //unfocus through the screen, unfocusing only the editbox leaves the screen thinking it's still focused
-        //and super won't focus it again when clicking it, so typing stops working
-        setFocused(null);
         return super.mouseClicked(event, doubleClick);
     }
 
@@ -962,6 +1074,20 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
         ScreenUtils.fill(g, x + 5, y + 1, 1, 1, SCColors.GUIDE_TEXT_DARK);
     }
 
+    //small red x
+    private void renderCross(GuiGraphicsExtractor g, int x, int y, boolean highlighted)
+    {
+        int color = SCColors.GUIDE_RED;
+        if (highlighted)
+            color = SCColors.WHITE;
+
+        for (int i = 0; i < 5; i++)
+        {
+            ScreenUtils.fill(g, x + i, y + i, 1, 1, color);
+            ScreenUtils.fill(g, x + 4 - i, y + i, 1, 1, color);
+        }
+    }
+
     //duration or target score, shift does x10
     private void decreaseEndValue()
     {
@@ -995,45 +1121,38 @@ public class StandScreen extends AbstractContainerScreen<StandMenu>
     }
 
     @Override
-    public boolean charTyped(CharacterEvent event)
-    {
-        boolean b = super.charTyped(event);
-
-        //only when the char went into the name
-        if (b && nameEditBox.isFocused())
-            ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
-        return b;
-    }
-
-    @Override
     public boolean keyPressed(KeyEvent event)
     {
-        if (event.key() == 256)
+        if (event.key() == GLFW.GLFW_KEY_ESCAPE)
         {
-            this.minecraft.player.closeContainer();
+            onClose();
+            return true;
         }
 
-        boolean editbox = this.nameEditBox.keyPressed(event) || this.nameEditBox.canConsumeInput();
+        //enter finishes typing the name
+        if (nameEditBox.isFocused() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER))
+        {
+            sendName();
+            setFocused(null);
+            return true;
+        }
 
-        if (editbox)
-            ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
-        return editbox || super.keyPressed(event);
+        if (nameEditBox.keyPressed(event)) return true;
+        if (nameEditBox.canConsumeInput()) return true;
+        return super.keyPressed(event);
     }
 
     @Override
     public void onClose()
     {
+        //sent before the menu closes
+        sendName();
         super.onClose();
-
-        //the editbox shows the past tournament's name while viewing one
-        if (isOwner && !viewingPastTournament && !nameEditBox.getValue().isEmpty())
-            ClientPacketDistributor.sendToServer(new SBStandTournamentNameChangePayload(currentTournament.tournamentUUID, nameEditBox.getValue()));
     }
 
     public StandScreen(StandMenu menu, Inventory playerInventory, Component title)
     {
         super(menu, playerInventory, title);
-        currentTournament = menu.sbe.tournament;
     }
 
     public MutableComponent translatable(String key)

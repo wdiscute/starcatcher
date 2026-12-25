@@ -51,6 +51,7 @@ public interface SCSounds
     Supplier<SoundEvent> MINIGAME_LEAF_APPEAR = registerSoundEvent("minigame_leaf_appear");
     Supplier<SoundEvent> MINIGAME_MUSHROOM_HIT = registerSoundEvent("minigame_mushroom_hit");
     Supplier<SoundEvent> MINIGAME_BOUNCE_BACK = registerSoundEvent("minigame_bounce_back");
+    Supplier<SoundEvent> MINIGAME_MISS_FORGIVEN = registerSoundEvent("minigame_miss_forgiven");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN = registerSoundEvent("minigame_handle_burn");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN_SHOOT = registerSoundEvent("minigame_handle_burn_shoot");
     Supplier<SoundEvent> MINIGAME_HANDLE_BURN_EXTINGUISH = registerSoundEvent("minigame_handle_burn_extinguish");
@@ -86,6 +87,16 @@ public interface SCSounds
     Supplier<SoundEvent> BOTTLE_THROW_WHOOSH = registerSoundEvent("bottle_throw_whoosh");
     Supplier<SoundEvent> BOTTLE_SHATTER = registerSoundEvent("bottle_shatter");
     Supplier<SoundEvent> BOTTLE_OPEN = registerSoundEvent("bottle_open");
+
+    //conch horn
+    Supplier<SoundEvent> CONCH_HORN = registerSoundEvent("conch_horn");
+
+    //pearl block
+    Supplier<SoundEvent> PEARL_BREAK = registerSoundEvent("pearl_break");
+    Supplier<SoundEvent> PEARL_STEP = registerSoundEvent("pearl_step");
+    Supplier<SoundEvent> PEARL_PLACE = registerSoundEvent("pearl_place");
+    Supplier<SoundEvent> PEARL_HIT = registerSoundEvent("pearl_hit");
+    Supplier<SoundEvent> PEARL_FALL = registerSoundEvent("pearl_fall");
 
     private static Supplier<SoundEvent> registerSoundEvent(String name) {
         Identifier id = Starcatcher.rl(name);

@@ -5,6 +5,9 @@ import net.minecraft.world.item.ItemStack;
 
 public class FishEntityRenderState extends LivingEntityRenderState
 {
+    public float swimTime = 0;
+    public boolean flopping = false;
+    public boolean lyingOnSide = false;
     ItemStack fishStack;
 
 }

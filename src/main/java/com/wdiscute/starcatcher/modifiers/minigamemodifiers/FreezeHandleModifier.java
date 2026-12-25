@@ -18,7 +18,7 @@ public class FreezeHandleModifier extends AbstractTimedModifier
     public void renderForeground(FishingMinigameScreen instance, GuiGraphicsExtractor g, float partialTick, int width, int height)
     {
         super.renderForeground(instance, g, partialTick, width, height);
-        float alpha = 1 - (instance.handleSpeed - instance.handleBaseSpeed / 2) / (instance.handleBaseSpeed - instance.handleBaseSpeed / 2);
+        float alpha = getAlpha(partialTick);
         ScreenUtils.setColorF(alpha, 1, 1,1);
         FROZEN.render(g, width / 2 - 16, height / 2 - 16);
     }
@@ -41,7 +41,10 @@ public class FreezeHandleModifier extends AbstractTimedModifier
         super.onAdd(instance);
         //cancel if any modifiers with the CancelFrozenEffect interface are active
         if (instance.getModifiers().stream().anyMatch(o -> o instanceof CancelFrozenEffect))
+        {
             removed = true;
+            return;
+        }
         onMiss(instance);
     }
 
@@ -49,6 +52,7 @@ public class FreezeHandleModifier extends AbstractTimedModifier
     public void tick(FishingMinigameScreen instance)
     {
         super.tick(instance);
+        tickAlpha(rampTime);
 
         float currentSpeed = instance.handleSpeed;
 
@@ -62,7 +66,7 @@ public class FreezeHandleModifier extends AbstractTimedModifier
 
         if (tickCount >= length - rampTime)
         {
-            float newHandleSpeed = currentSpeed + instance.currentRotation * decreaseTime;
+            float newHandleSpeed = currentSpeed + decreaseTime;
             instance.handleSpeed = Math.min(instance.handleBaseSpeed, newHandleSpeed);
         }
 

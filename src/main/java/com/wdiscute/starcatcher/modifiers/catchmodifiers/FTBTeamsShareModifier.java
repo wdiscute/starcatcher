@@ -7,6 +7,7 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.resources.Identifier;
@@ -47,13 +48,13 @@ public class FTBTeamsShareModifier extends AbstractCatchModifier
     //unlocks the entry for every online teammate, doesn't share stats, time, size or weight
     @Override
     public void onFishCaught(FishingBobEntity fbe, ServerPlayer player, FishProperties fp, @Nullable Identifier rl,
-                             int time, float percentile, boolean perfectCatch, boolean golden)
+                             int time, float percentile, boolean perfectCatch, boolean golden, int hits)
     {
         //checked here so the config can be changed without a reload
         //if (!SCConfig.ENABLE_FTB_TEAM_SHARING.get()) return;
 
         //if rl is null, get it from fp from registry
-        //Identifier loc = rl == null ? player.level().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY).getKeyOrNull(fp) : rl;
+        //Identifier loc = rl == null ? FishApi.getKey(player.level(), fp) : rl;
         //if (loc == null) return;
 
         //ftb teams not on 26.2 yet

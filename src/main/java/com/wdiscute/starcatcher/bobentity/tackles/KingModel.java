@@ -7,7 +7,6 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 
 public class KingModel extends EntityModel<FishingBobRenderState>
 {
@@ -18,11 +17,6 @@ public class KingModel extends EntityModel<FishingBobRenderState>
     {
         super(root);
         this.root = root.getChild("root");
-    }
-
-    public static Identifier getTexture()
-    {
-        return Starcatcher.rl("textures/entity/tackle/king.png");
     }
 
     public static LayerDefinition createBodyLayer()

@@ -20,8 +20,6 @@ public class TeleportModifier extends AbstractMinigameModifier
 {
     public static final ScreenUtils.Image OVERLAY = new ScreenUtils.Image(Starcatcher.rl("textures/gui/minigame/modifiers/teleport.png"), 96, 96);
 
-    private float kimbePosition = Utils.r.nextInt(359);
-
     public static final MapCodec<TeleportModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Codec.STRING.optionalFieldOf("translation_override", "").forGetter(o -> o.translationOverride)
@@ -33,14 +31,26 @@ public class TeleportModifier extends AbstractMinigameModifier
     }
 
     @Override
+    public void onAdd(FishingMinigameScreen instance)
+    {
+        super.onAdd(instance);
+        instance.modifierData.put(getIdentifier(), (float) Utils.r.nextInt(359));
+    }
+
+    //only one at a time
+    @Override
+    public boolean onModifierAdded(FishingMinigameScreen instance, AbstractMinigameModifier mod)
+    {
+        return mod instanceof TeleportModifier;
+    }
+
+    @Override
     public void tick(FishingMinigameScreen instance)
     {
         instance.getModifiers().forEach(o ->
         {
-            if (o instanceof KimbeMarkerModifier k)
-            {
-                k.removed = true;
-            }
+            if (o instanceof KimbeMarkerModifier)
+                instance.removeModifier(o);
         });
     }
 
@@ -49,8 +59,8 @@ public class TeleportModifier extends AbstractMinigameModifier
     {
         Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_TELEPORT.get(), 0.6f, 1f);
         instance.addParticles(instance.handlePos, 20, 0xff7935de);
-        instance.handlePos = kimbePosition;
-        kimbePosition = ass.pos;
+        instance.handlePos = (float) instance.modifierData.get(getIdentifier());
+        instance.modifierData.put(getIdentifier(), ass.pos);
         return super.onHit(instance, ass);
     }
 
@@ -86,7 +96,7 @@ public class TeleportModifier extends AbstractMinigameModifier
     {
         super.renderBackground(instance, guiGraphics, partialTick, width, height);
 
-        int layers = (int) instance.modifierData.getOrDefault(Starcatcher.rl("multi_layer_modifier"), 0);
+        int layers = (int) instance.modifierData.getOrDefault(Starcatcher.rl("multi_layer"), 0);
 
         float increase = layers * 0.22f + 1;
 
@@ -103,10 +113,10 @@ public class TeleportModifier extends AbstractMinigameModifier
     public void renderForeground(FishingMinigameScreen instance, GuiGraphicsExtractor guiGraphics, float partialTick, int width, int height)
     {
         super.renderForeground(instance, guiGraphics, partialTick, width, height);
-        renderKimbeMarker(guiGraphics, width, height);
+        renderKimbeMarker(guiGraphics, (float) instance.modifierData.get(getIdentifier()), width, height);
     }
 
-    public void renderKimbeMarker(GuiGraphicsExtractor g, int width, int height)
+    public void renderKimbeMarker(GuiGraphicsExtractor g, float kimbePosition, int width, int height)
     {
         Matrix3x2fStack poseStack = g.pose();
         poseStack.pushMatrix();
@@ -138,6 +148,6 @@ public class TeleportModifier extends AbstractMinigameModifier
     @Override
     public String toString()
     {
-        return "[TeleportModifier@" + Integer.toHexString(hashCode()) + "] (kimbePosition: " + kimbePosition + ")";
+        return "[TeleportModifier@" + Integer.toHexString(hashCode()) + "]";
     }
 }

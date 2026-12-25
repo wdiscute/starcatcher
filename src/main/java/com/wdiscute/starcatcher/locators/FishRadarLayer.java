@@ -6,7 +6,6 @@ import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
-import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestriction;
 import com.wdiscute.starcatcher.fish.FishProperties;
@@ -40,6 +39,8 @@ public class FishRadarLayer implements GuiLayer
     int imageHeight = 160;
 
     long lastRefreshMS = 0;
+    long lastCuriosCheckMS = 0;
+    boolean cachedInCurios = false;
 
     Player player;
     ClientLevel level;
@@ -53,8 +54,10 @@ public class FishRadarLayer implements GuiLayer
 
         lastRefreshMS = System.currentTimeMillis();
 
-        for (FishProperties fp : player.level().registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY))
-            if (fp.hasGuideEntry() && fp.calculateChance(player, player.level(), player.getMainHandItem(), AbstractFishRestriction.Context.RADAR) > 0)
+        ItemStack rod = FishApi.getHeldRod(player);
+
+        for (FishProperties fp : FishApi.getAvailableFPs(player, rod, AbstractFishRestriction.Context.RADAR))
+            if (fp.hasGuideEntry())
                 fpsInArea.add(fp);
 
         fishesCaught.clear();
@@ -100,7 +103,15 @@ public class FishRadarLayer implements GuiLayer
         //if any of the curios has the tag
         if (!shouldShow)
             if (CuriosCompat.isLoaded())
-                shouldShow = CuriosCompat.getItems(player).stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER));
+            {
+                //check curios every half a second
+                if (System.currentTimeMillis() > lastCuriosCheckMS + 500)
+                {
+                    lastCuriosCheckMS = System.currentTimeMillis();
+                    cachedInCurios = CuriosCompat.getItems(player).stream().anyMatch(o -> o.is(SCTags.HAS_RADAR_LAYER));
+                }
+                shouldShow = cachedInCurios;
+            }
 
         //smoothly moves ui in and out of screen
         if (!shouldShow)
@@ -118,7 +129,7 @@ public class FishRadarLayer implements GuiLayer
 
         g.pose().pushMatrix();
         g.pose().scale(((float) SCConfig.RADAR_SCALE.getAsDouble()), ((float) SCConfig.RADAR_SCALE.getAsDouble()));
-        g.pose().translate(((float)SCConfig.RADAR_X_OFFSET.getAsDouble()), (float) SCConfig.RADAR_Y_OFFSET.getAsDouble());
+        g.pose().translate(((float)SCConfig.RADAR_X_OFFSET.get()), (float) SCConfig.RADAR_Y_OFFSET.get());
 
         g.pose().translate(-offScreen, 0);
 
@@ -129,6 +140,9 @@ public class FishRadarLayer implements GuiLayer
 
         for (int i = 0; i < rows; i++)
             EXTRA_ROW.render(g, uiX, uiY + i * 18 + 66);
+
+        //bounds for the settings screen outline
+        SettingsScreen.RADAR.setBounds(g, uiX, uiY, 101, 70 + rows * 18);
 
         int animationFrame = ((int) (System.currentTimeMillis() / 100 % 32 + 1));
         new ScreenUtils.Image(
@@ -142,14 +156,12 @@ public class FishRadarLayer implements GuiLayer
 
         for (int i = 0; i < fpsInArea.size(); i++)
         {
-            ItemStack is = new ItemStack(SCItems.MISSINGNO.get());
+            ItemStack is = fpsInArea.get(i).catchInfo().fish().toStack();
 
             if (fishesCaught.contains(fpsInArea.get(i)))
-                is = fpsInArea.get(i).catchInfo().fish().toStack();
-
-            ScreenUtils.item(g, is,
-                    uiX + 9 + i * 18 % 90,
-                    uiY + 48 + i / 5 * 18);
+                ScreenUtils.item(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18);
+            else
+                ScreenUtils.itemSilhouette(g, is, uiX + 9 + i * 18 % 90, uiY + 48 + i / 5 * 18, 1, SCConfig.GUIDE_SILHOUETTE.get());
         }
 
         g.pose().popMatrix();

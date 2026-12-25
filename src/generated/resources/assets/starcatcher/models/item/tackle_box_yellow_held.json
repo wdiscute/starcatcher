@@ -1,0 +1,6 @@
+{
+  "parent": "starcatcher:block/tackle_box_held",
+  "textures": {
+    "0": "starcatcher:block/tackle_box/tackle_box_yellow"
+  }
+}

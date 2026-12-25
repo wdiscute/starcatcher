@@ -67,7 +67,10 @@ public class DGSCDataGenerators
 
         //loot table
         gen.addProvider(true, new LootTableProvider(output, Collections.emptySet(),
-                List.of(new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK)), lookupProvider));
+                List.of(
+                        new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
+                ), lookupProvider));
 
         //recipes
         event.getGenerator().addProvider(true, new DGSCRecipeProvider.Runner(output, lookupProvider));

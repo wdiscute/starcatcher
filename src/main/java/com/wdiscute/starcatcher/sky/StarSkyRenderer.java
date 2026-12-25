@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.IrisCompat;
 import com.wdiscute.starcatcher.data.FishCaughtCounter;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.SCDataEntries;
@@ -49,6 +50,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
 {
     public static final Identifier WHITE = Starcatcher.rl("textures/sky/white.png");
     private static final RenderType RENDER_TYPE = RenderTypes.entityTranslucent(WHITE);
+
+    //I, wd, wrote 100% of this class.
+    //I suddenly decided I actually love writing complex render math and make a bunch of single use psf variables
 
     //everything is drawn this far from the camera, sizes below are in blocks at this distance
     //and shrink with it when the render distance is too short (so fog doesn't eat the stars)
@@ -126,6 +130,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
         LocalPlayer player = mc.player;
         if (level == null || player == null) return;
 
+        //skip the shadow pass of shader packs
+        if (IrisCompat.isLoaded() && IrisCompat.isRenderingShadowPass()) return;
+
         //26+ moved the sky to environment attributes, star brightness already includes rain
         Camera camera = mc.gameRenderer.mainCamera();
         float starBrightness = camera.attributeProbe().getValue(EnvironmentAttributes.STAR_BRIGHTNESS, partialTick);
@@ -139,7 +146,7 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
         float distance = Math.min(DISTANCE, mc.options.getEffectiveRenderDistance() * 16 * 0.7f);
         float scale = distance / DISTANCE;
         Map<Identifier, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
-        Registry<FishProperties> registry = level.registryAccess().lookupOrThrow(Starcatcher.FISH_REGISTRY_KEY);
+        Registry<FishProperties> registry = FishApi.getRegistry(level);
         Map<ResourceKey<FishProperties>, StarData> dataMap = registry.getDataMap(SCDataMaps.STAR);
         Identifier fishOfTheDay = FishOfTheDay.getClientFish();
 
@@ -166,6 +173,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
             star.dir = StarSky.toWorld(data.angle(), data.height(), timeOfDay);
             star.pos = new Vector3f(star.dir).mul(distance);
             star.visibility = StarSky.horizonFade(star.dir) * skyAlpha;
+            if (star.visibility > 0)
+                star.visibility *= StarTerrain.getVisibility(fish, star.dir, distance, partialTick);
             star.fishOfTheDay = fish.equals(fishOfTheDay);
             star.radius = STAR_RADIUS * scale * data.size() * (star.fishOfTheDay ? FISH_OF_THE_DAY_SIZE : caught ? 1 : UNCAUGHT_SIZE);
             star.caught = caught;
@@ -189,7 +198,12 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
             Star b = starsByFish.get(line.second());
             if (a == null || b == null) continue;
 
-            float alpha = Math.min(1, Math.min(a.visibility, b.visibility) * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
+            //hides with its stars or with the middle of the line
+            float visibility = Math.min(a.visibility, b.visibility);
+            if (visibility > 0)
+                visibility *= StarTerrain.getVisibility(line, new Vector3f(a.dir).add(b.dir).normalize(), distance, partialTick);
+
+            float alpha = Math.min(1, visibility * (a.caught && b.caught ? LINE_ALPHA : LINE_FAINT_ALPHA) * brightness);
             if (alpha < 0.01f) continue;
 
             StarSkyRenderState.StarLine starLine = line(a, b, LINE_GAP * scale, LINE_HALF_WIDTH * scale, ARGB.color((int) (alpha * 255), 0xFFFFFF));
@@ -230,11 +244,8 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
             Star picked = pickStar(stars, new Vector3f(camera.forwardVector()));
             if (picked != null && picked.fp != null && !blocked(level, player, cam, picked.dir, distance))
                 StarInfoLayer.show(picked.fp, picked.fish, picked.data.constellation().filter(o -> !incomplete.contains(o)));
-        }
 
-        //names of completed constellations, in the middle of their stars, only while scoping
-        if (player.isScoping())
-        {
+            //names of completed constellations, in the middle of their stars
             Map<Identifier, Vector3f> centers = new HashMap<>();
             for (Star star : stars)
             {
@@ -247,8 +258,9 @@ public class StarSkyRenderer extends EntityRenderer<StarSkyEntity, StarSkyRender
             {
                 Vector3f dir = entry.getValue().normalize();
                 float visibility = StarSky.horizonFade(dir) * skyAlpha;
+                if (visibility > 0)
+                    visibility *= StarTerrain.getVisibility(entry.getKey().withPrefix("constellation/"), dir, distance, partialTick);
                 if (visibility < LABEL_MIN_VISIBILITY) continue;
-
                 Component name = Component.translatable(entry.getKey().toLanguageKey("constellation"));
                 state.labels.add(new StarSkyRenderState.StarLabel(name, new Vector3f(dir).mul(distance), ARGB.color((int) (visibility * 255), 0xFFFFFF)));
             }

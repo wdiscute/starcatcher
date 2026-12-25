@@ -86,7 +86,17 @@
           "count": 15,
           "count_type": "total",
           "rarity": "rare"
+        },
+        {
+          "count": 145,
+          "count_type": "total"
         }
+      ]
+    },
+    {
+      "type": "starcatcher:caught_fish",
+      "fishes": [
+        "starcatcher:message/hopeful"
       ]
     }
   ],
@@ -94,8 +104,7 @@
     "average_size_cm": 41.0,
     "average_weight_grams": 2001.0,
     "deviation_size_cm": 21.0,
-    "deviation_weight_grams": 701.0,
-    "golden_chance": 0.02
+    "deviation_weight_grams": 701.0
   },
   "skips_minigame": false,
   "textures": {

@@ -1,5 +1,7 @@
 {
   "values": [
-    "#starcatcher:starcaught_fishable_fish"
+    "#starcatcher:starcaught_fishable_fish",
+    "starcatcher:starcaught_fish",
+    "starcatcher:cooked_starcaught_fish"
   ]
 }

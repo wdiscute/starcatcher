@@ -1,32 +1,23 @@
 package com.wdiscute.starcatcher.fishentity.fishmodels;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fishentity.FishEntityRenderState;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
-public class WinteryPike<T extends Entity> extends EntityModel<FishEntityRenderState>
+public class WinteryPike<T extends Entity> extends SwimmingFishModel
 {
 	private static final String NAME = "wintery_pike";
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Starcatcher.rl(NAME), "main");
-	private final ModelPart fish;
 
 
 	public WinteryPike(ModelPart root) {
 		super(root);
 		this.fish = root.getChild("fish");
+		this.tail = fish.getChild("fin5");
 	}
-
-	public static Identifier getTexture()
-	{
-		return Starcatcher.rl("textures/entity/fishes/" + NAME + ".png");
-	}
-
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

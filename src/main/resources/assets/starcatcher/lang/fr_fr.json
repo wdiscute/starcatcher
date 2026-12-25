@@ -40,8 +40,8 @@
   "stat.starcatcher.starcaught_fish_missed": "Starcatcher – poissons ratés",
   "stat.starcatcher.starcaught_treasures": "Starcatcher – trésors pêchés",
 
-  "stat.starcatcher.sticks_spent_fishing": "Starcatcher – ticks passés à pêcher",
-  "stat.starcatcher.sbait_used": "Starcatcher – appâts consommés",
+  "stat.starcatcher.ticks_spent_fishing": "Starcatcher – ticks passés à pêcher",
+  "stat.starcatcher.bait_used": "Starcatcher – appâts consommés",
 
   "stat.starcatcher.trash_caught": "Starcatcher – déchets pêchés",
   "stat.starcatcher.common_caught": "Starcatcher – poissons communs pêchés",
@@ -62,7 +62,6 @@
   "emi.starcatcher.entity_entry" : "Cette entrée fera toujours apparaître un %s",
 
   "emi.category.starcatcher.fishing" : "Pêche de Starcatcher",
-  "emi.category.starcatcher.smithing" : "Forge de Starcatcher",
 
   "emi.info.starcatcher.worms.0" : "Les vers modifient les paramètres de pêche lorsqu’ils sont utilisés comme appâts.",
   "emi.info.starcatcher.worms.1" : "Compostable.",
@@ -98,17 +97,12 @@
 
 
 
-  "tag.starcatcher.is_overworld" : "Similaire à la Surface",
-  "tag.starcatcher.is_nether" : "Similaire au Nether",
-  "tag.starcatcher.is_end" : "Similaire à l’End",
-
   "tag.starcatcher.is_beach" : "Plages",
   "tag.starcatcher.is_birch_forest" : "Forêts de bouleaux",
   "tag.starcatcher.is_cherry_grove" : "Bosquets de cerisiers",
   "tag.starcatcher.is_crimson_forest" : "Forêt carmin",
   "tag.starcatcher.is_warped_forest" : "Forêt biscornue",
   "tag.starcatcher.is_cold_lake" : "Lacs froids",
-  "tag.starcatcher.is_cold_ocean" : "Océans froids",
   "tag.starcatcher.is_frozen_ocean" : "Océans gelés",
   "tag.starcatcher.is_cold_river" : "Rivières froides",
   "tag.starcatcher.is_dark_forest" : "Forêts sombres",
@@ -124,6 +118,23 @@
   "tag.starcatcher.is_warm_river" : "Rivières chaudes",
   "tag.starcatcher.is_basalt_deltas" : "Deltas de basalte",
   "tag.starcatcher.is_soul_sand_valley" : "Vallées des sables des âmes",
+  "tag.starcatcher.is_cold_ocean" : "Océan froid",
+  "tag.starcatcher.is_ice_spikes" : "Stalagmites de glace",
+  "tag.starcatcher.is_normal_swamp" : "Marais",
+  "tag.starcatcher.is_mangrove_swamp" : "Marais à mangroves",
+  "tag.starcatcher.is_sunflower_plains" : "Plaines de tournesols",
+  "tag.starcatcher.is_savanna" : "Savanes",
+  "tag.starcatcher.is_taiga" : "Taïgas",
+  "tag.starcatcher.is_forest" : "Forêts",
+  "tag.starcatcher.is_flower_forest" : "Forêt fleurie",
+  "tag.starcatcher.is_pale_garden" : "Jardin pâle",
+  "tag.starcatcher.is_jungle" : "Jungles",
+  "tag.starcatcher.is_bamboo_jungle" : "Jungle de bambous",
+  "tag.starcatcher.is_lush_caves" : "Cavernes luxuriantes",
+  "tag.starcatcher.is_dripstone_caves" : "Cavernes de spéléothèmes",
+  "tag.starcatcher.is_deep_dark" : "Abîmes",
+  "tag.starcatcher.is_end" : "Biomes de l’End",
+  "tag.starcatcher.is_end_main_island" : "L'End",
 
   "tag.minecraft.is_badlands" : "Badlands",
   "tag.minecraft.is_beach" : "Plages",
@@ -132,7 +143,6 @@
   "tag.minecraft.is_forest" : "Forêts",
   "tag.minecraft.is_hill" : "Collines",
   "tag.minecraft.is_jungle" : "Jungles",
-  "tag.starcatcher.lush_and_jungle" : "Jungles et grottes luxuriantes",
   "tag.minecraft.is_mountain" : "Montagnes",
   "tag.minecraft.is_nether" : "Biomes du Nether",
   "tag.minecraft.is_ocean" : "Tous les océans",
@@ -144,12 +154,10 @@
   "tag.starcatcher.baits" : "Appâts de pêche",
   "tag.starcatcher.hooks" : "Hameçons de pêche",
   "tag.starcatcher.bobbers" : "Flotteurs de pêche",
-  "tag.starcatcher.equipments" : "Équipement de pêche",
-  "tag.starcatcher.gadgets" : "Gadgets de pêche",
   "tag.starcatcher.rods" : "Cannes à pêche Starcatcher",
   "tag.starcatcher.templates" : "Modèles de cannes à pêche",
   "tag.starcatcher.bucketable_fishes" : "Poissons Starcatcher pouvant être mis en seau",
-  "tag.starcatcher.fishable" : "Pêchable",
+  "tag.starcatcher.storable_fishes" : "Poissons stockables",
   "tag.starcatcher.starcaught_fishable" : "Poissons pouvant être pêchés à la ligne",
   "tag.starcatcher.starcaught_fishable_fish" : "Poissons pêchables",
   "tag.starcatcher.hats" : "Chapeaux",
@@ -167,13 +175,9 @@
   "tag.starcatcher.legendary_starcaught_fishes" : "Poissons légendaires",
 
 
-  "tag.starcatcher.aquarium_guide_display" : "Interactions avec l’aquarium pour le guide",
-  "tag.starcatcher.placeable_in_display" : "Peut être placé dans le bloc d’exposition",
   "tag.starcatcher.placeable_in_tackle_box" : "Peut être placé dans une boîte à pêche",
-  "tag.starcatcher.placeable_in_tackle_box_fish_slot" : "Peut être placé dans l’emplacement à poissons d’une boîte à pêche",
   "tag.starcatcher.tackle_boxes" : "Boîtes à pêche",
   "tag.starcatcher.tackle_skins" : "Apparences des boîtes à pêche",
-  "tag.starcatcher.trash" : "Déchets",
   "tag.starcatcher.worms" : "Vers",
 
   "tag.starcatcher.crabs" : "Crabes",
@@ -193,7 +197,6 @@
 
   "sounds.starcatcher.biting" : "Bruits de poissons qui mordent !",
   "sounds.starcatcher.cast" : "Lancer de canne à pêche",
-  "sounds.starcatcher.failed" : "Échec du mini-jeu de pêche",
   "sounds.starcatcher.missed" : "Le poisson s’est échappé",
   "sounds.starcatcher.boop" : "Petit son de pêche",
   "sounds.starcatcher.reel" : "Canne à pêche ramenée",
@@ -240,7 +243,6 @@
   "starcatcher.configuration.enable_minigame" : "Activer le mini-jeu de pêche",
   "starcatcher.configuration.enable_guide_help_pages" : "Activer les pages d’aide du guide",
   "starcatcher.configuration.enable_ftb_team_sharing" : "Activer le partage avec les équipes FTB",
-  "starcatcher.configuration.enable_seasons" : "Activer la compatibilité avec les saisons",
   "starcatcher.configuration.vanishing_rate_multiplier" : "Multiplicateur global du taux de disparition",
   "starcatcher.configuration.moving_speed_multiplier" : "Multiplicateur global de la vitesse de déplacement",
   "starcatcher.configuration.penalty_multiplier" : "Multiplicateur global de pénalité",
@@ -373,29 +375,11 @@
 
   "tooltip.modifier.starcatcher.freeze_on_miss": "Rater une zone idéale gèlera le manche de votre canne pendant un court instant",
 
-  "tooltip.modifier.starcatcher.spawn_frozen_sweetspots": "Une zone idéale gelée peut apparaître de temps en temps",
-
-  "tooltip.modifier.starcatcher.spawn_tnt_sweetspots": "Des zones idéales explosives peuvent apparaître",
-
-  "tooltip.modifier.starcatcher.spawn_treasure_on_three_hits": "Toucher correctement 3 zones idéales d’affilée fera apparaître un coffre au trésor",
-
-  "tooltip.modifier.starcatcher.slower_moving_sweetspots": "Ralentit le déplacement des zones idéales",
-
   "tooltip.modifier.starcatcher.stop_decay_on_hit": "Empêche le poisson de s’échapper pendant un court instant après une touche",
-
-  "tooltip.modifier.starcatcher.harder_with_treasure_on_perfect": "La prise sera plus difficile que d’habitude, mais une prise parfaite rapportera un trésor",
-
-  "tooltip.modifier.starcatcher.no_flip": "Les zones idéales ne changeront plus de côté lorsqu’elles sont touchées",
-
-  "tooltip.modifier.starcatcher.slower_vanishing": "Les zones idéales qui disparaissent mettront plus de temps à s’effacer",
 
   "tooltip.modifier.starcatcher.bigger_green_sweetspots": "Les zones idéales vertes seront légèrement plus grandes",
 
   "tooltip.modifier.starcatcher.add_leaves_spots": "Des zones idéales en forme de feuille apparaîtront au hasard",
-
-  "tooltip.modifier.starcatcher.add_aqua_sweetspot": "Une zone idéale turquoise supplémentaire est ajoutée",
-
-  "tooltip.modifier.starcatcher.add_three_aqua_sweetspot": "Trois zones idéales turquoise supplémentaires sont ajoutées",
 
   "tooltip.modifier.starcatcher.flip_every_hit": "Change de côté à chaque fois que vous touchez une zone idéale",
 
@@ -484,17 +468,12 @@
 
   "tooltip.modifier.starcatcher.force_fish_entity": "Si possible, vous pêcherez le poisson vivant à la place",
 
-  "tooltip.modifier.starcatcher.guarantee_new_fish_always": "Si possible, un poisson non découvert mordra",
-  "tooltip.modifier.starcatcher.guarantee_new_fish_half": "Un poisson non découvert a plus de chances de mordre",
-
   "tooltip.modifier.starcatcher.extra_base_catch": "%s poisson(s) supplémentaire(s) accompagnera/accompagneront votre prise",
-  "tooltip.modifier.starcatcher.extra_base_catch.1": "Un",
 
   "tooltip.tackle.starcatcher.kimbe": "Kimbe",
   "tooltip.tackle.starcatcher.clear": "Transparent",
   "tooltip.tackle.starcatcher.colorful": "Coloré",
   "tooltip.tackle.starcatcher.pearl": "Nacre",
-  "tooltip.tackle.starcatcher.base": "Simple",
   "tooltip.tackle.starcatcher.frog": "Grenouille",
   "tooltip.tackle.starcatcher.king": "Roi",
   "tooltip.tackle.starcatcher.valley": "Vallée",
@@ -511,7 +490,6 @@
   "item.starcatcher.amethyst_hook": "Hameçon en améthyste",
   "item.starcatcher.stone_hook": "Hameçon en pierre",
   "item.starcatcher.split_hook": "Hameçon fendu",
-  "item.starcatcher.stabilizing_hook": "Hameçon stabilisateur",
   "item.starcatcher.heavy_hook": "Hameçon lourd",
   "item.starcatcher.vanilla_hook": "Hameçon classique",
   "item.starcatcher.copper_hook": "Hameçon en cuivre",
@@ -531,7 +509,6 @@
   "item.starcatcher.steady_bobber": "Flotteur stable",
   "item.starcatcher.leaf_bobber": "Flotteur feuillu",
   "item.starcatcher.clear_bobber": "Flotteur transparent",
-  "item.starcatcher.deep_dark_bobber": "Flotteur des abîmes insondables",
   "item.starcatcher.vanilla_bobber": "Flotteur classique",
   "item.starcatcher.slimey_bobber": "Flotteur visqueux",
   "item.starcatcher.glowing_bobber": "Flotteur lumineux",
@@ -557,7 +534,6 @@
   "item.starcatcher.legendary_bait": "Appât légendaire",
 
 
-  "tooltip.starcatcher.templates": "Modèle cosmétique :",
   "tooltip.starcatcher.tackle": "Apparence de boîte à pêche :",
 
   "item.starcatcher.kimbe_smithing_template": "Modèle de forge pour boîte à pêche Kimbe",
@@ -586,15 +562,12 @@
 
   "item.starcatcher.missingno": "???",
   "item.starcatcher.unknown_fish": "Poisson inconnu",
-  "tooltips.starcatcher.unknown_fish.0": "poisson modèle utilisé dans le mini-jeu pour les entrées qui masquent l’objet pêché",
 
 
 
 
 
-  "container.starcatcher.tackle_box.itemCount" : "%s x%s",
   "container.starcatcher.tackle_box.unknownContents" : "%s x%s",
-  "container.starcatcher.tackle_box.more" : "et %s de plus...",
 
   "block.starcatcher.tackle_box" : "Boîte à pêche",
   "block.starcatcher.tackle_box_white" : "Boîte à pêche blanche",
@@ -657,24 +630,15 @@
   "tooltip.starcatcher.fish_radar.0": "Un radar pratique qui affiche les poissons",
   "tooltip.starcatcher.fish_radar.1": "des environs d’une manière résolument futuriste.",
 
-  "item.starcatcher.pearl" : "Perle",
   "tooltip.starcatcher.pearl.0" : "Une magnifique perle obtenue sur une palourde.",
 
   "item.starcatcher.fish_bones" : "Arêtes de poisson",
   "tooltip.starcatcher.fish_bones.0" : "Quelques arêtes de poisson. Tout ce",
   "tooltip.starcatcher.fish_bones.1" : "qui reste d’un poisson autrefois heureux.",
 
-  "item.starcatcher.waterlogged_satchel" : "Sacoche détrempée",
-  "tooltip.starcatcher.waterlogged_satchel.0" : "Une sacoche qui renferme bien des secrets",
-  "tooltip.starcatcher.waterlogged_satchel.1" : "venus des profondeurs aquatiques.",
-
   "item.starcatcher.treasure" : "Trésor",
   "tooltip.starcatcher.treasure.0" : "Un trésor étincelant, pêché par un pêcheur chevronné.",
   "tooltip.starcatcher.treasure.1" : "Que peut-il bien cacher ?",
-
-  "item.starcatcher.scalding_treasure" : "Trésor brûlant",
-  "tooltip.starcatcher.scalding_treasure.0" : "Un trésor pêché directement dans les terres brûlantes",
-  "tooltip.starcatcher.scalding_treasure.1" : "du Nether. Que renferme-t-il ?",
 
   "block.starcatcher.trophy_copper" : "Trophée en cuivre",
   "block.starcatcher.trophy_iron" : "Trophée en fer",
@@ -704,7 +668,6 @@
   "gui.guide.seasons.spring_autumn" : "Printemps et automne",
   "gui.guide.seasons.spring_winter" : "Printemps et hiver",
   "gui.guide.seasons.summer_autumn" : "Été et automne",
-  "gui.guide.seasons.summer_winter" : "Été et hiver",
   "gui.guide.seasons.autumn_winter" : "Automne et hiver",
 
   "gui.guide.seasons.around_spring" : "Autour du printemps",
@@ -770,19 +733,15 @@
   "gui.guide.units.metric" : "Métrique (cm et kg)",
   "gui.guide.units.imperial" : "Impérial (po et lb)",
 
-  "gui.guide.units.cheeseburger" : "Cheeseburger",
   "gui.guide.units.cheeseburger.size" : "Cheeseburgers de haut",
   "gui.guide.units.cheeseburger.weight" : "Cheeseburgers de lourd",
 
-  "gui.guide.units.developer" : "Développeur",
   "gui.guide.units.developer.size" : "wds de haut",
   "gui.guide.units.developer.weight" : "wds de lourd",
 
-  "gui.guide.units.banana" : "Banane",
   "gui.guide.units.banana.size" : "Bananes de haut",
   "gui.guide.units.banana.weight" : "Bananes de lourd",
 
-  "gui.guide.units.duck" : "Canard moyen",
   "gui.guide.units.duck.size" : "Canards de haut",
   "gui.guide.units.duck.weight" : "Canards de lourd",
 
@@ -792,7 +751,6 @@
 
 
 
-  "gui.guide.not_caught_yet_fish_name" : "-------",
   "gui.guide.not_caught_fish_name" : "???",
   "gui.guide.caught" : "Capturés :",
   "gui.guide.not_caught" : "------",
@@ -812,9 +770,7 @@
   "gui.guide.entity" : "Peut être attrapé vivant en utilisant un ver tout-puissant comme appât !",
   "gui.guide.always_entity" : "Ce poisson est plus vif que d’habitude !",
 
-  "gui.guide.fishing" : "Tout savoir sur la pêche :",
   "gui.guide.index.basics" : "Les bases",
-  "gui.guide.index.sweetspots" : "Types de zones idéales",
   "gui.guide.index.treasures" : "Trésors",
   "gui.guide.index.upgrades" : "Améliorations",
   "gui.guide.index.tackle_box" : "Boîtes à pêche et accessoires de canne",
@@ -826,8 +782,6 @@
   "gui.guide.index.messages" : "Messages en bouteille et secrets",
   "gui.guide.index.selling_bin" : "Vendre vos poissons !",
   "gui.guide.index.aquarium" : "Aquariums",
-  "gui.guide.index.display" : "Exposition et dédicaces",
-  "gui.guide.index.trophies_and_secrets" : "Trophées et secrets",
 
 
 
@@ -1225,45 +1179,45 @@
   "gui.guide.page.12.left.14" : "ainsi que les poissons pêchés !",
 
 
-  "gui.guide.page.12.right.title" : "Dédicace du livre",
-  "gui.guide.page.12.right.0" : "",
-  "gui.guide.page.12.right.1" : "",
-  "gui.guide.page.12.right.2" : "",
-  "gui.guide.page.12.right.3" : "",
-  "gui.guide.page.12.right.4" : "",
-  "gui.guide.page.12.right.5" : "  Avant d’exposer votre livre,",
-  "gui.guide.page.12.right.6" : "signez-le pour associer votre",
-  "gui.guide.page.12.right.7" : "collection au livre ! Sinon,",
-  "gui.guide.page.12.right.8" : "le livre montrera au joueur",
-  "gui.guide.page.12.right.9" : "sa propre collection",
-  "gui.guide.page.12.right.10" : "à la place de la vôtre.",
-  "gui.guide.page.12.right.11" : "  Allez simplement au début",
-  "gui.guide.page.12.right.12" : "",
-  "gui.guide.page.12.right.13" : "du livre pour le signer,",
-  "gui.guide.page.12.right.14" : "et vous pourrez le partager",
-  "gui.guide.page.12.right.15" : "avec vos amis !",
-  "gui.guide.page.12.right.16" : "Statistiques",
+  "gui.guide.page.14.right.title" : "Dédicace du livre",
+  "gui.guide.page.14.right.0" : "",
+  "gui.guide.page.14.right.1" : "",
+  "gui.guide.page.14.right.2" : "",
+  "gui.guide.page.14.right.3" : "",
+  "gui.guide.page.14.right.4" : "",
+  "gui.guide.page.14.right.5" : "  Avant d’exposer votre livre,",
+  "gui.guide.page.14.right.6" : "signez-le pour associer votre",
+  "gui.guide.page.14.right.7" : "collection au livre ! Sinon,",
+  "gui.guide.page.14.right.8" : "le livre montrera au joueur",
+  "gui.guide.page.14.right.9" : "sa propre collection",
+  "gui.guide.page.14.right.10" : "à la place de la vôtre.",
+  "gui.guide.page.14.right.11" : "  Allez simplement au début",
+  "gui.guide.page.14.right.12" : "",
+  "gui.guide.page.14.right.13" : "du livre pour le signer,",
+  "gui.guide.page.14.right.14" : "et vous pourrez le partager",
+  "gui.guide.page.14.right.15" : "avec vos amis !",
+  "gui.guide.page.14.right.16" : "Statistiques",
 
 
 
 
   "gui.guide.page.13.left.title" : "Trophées",
 
-  "gui.guide.page.13.right.title" : "  Les trophées témoignent",
-  "gui.guide.page.13.right.0" : "",
-  "gui.guide.page.13.right.1" : "",
-  "gui.guide.page.13.right.2" : "",
-  "gui.guide.page.13.right.3" : "",
-  "gui.guide.page.13.right.4" : "",
-  "gui.guide.page.13.right.5" : "du talent de pêcheur de chacun",
-  "gui.guide.page.13.right.6" : "et ne manqueront pas de faire",
-  "gui.guide.page.13.right.7" : "rougir les autres, qui n’ont",
-  "gui.guide.page.13.right.8" : "aucun trophée à leur actif.",
-  "gui.guide.page.13.right.9" : "  Les trophées mordront",
-  "gui.guide.page.13.right.10" : "",
-  "gui.guide.page.13.right.11" : "instantanément à votre hameçon",
-  "gui.guide.page.13.right.12" : "dès que toutes les conditions",
-  "gui.guide.page.13.right.13" : "seront réunies.",
+  "gui.guide.page.14.left.title" : "  Les trophées témoignent",
+  "gui.guide.page.14.left.0" : "",
+  "gui.guide.page.14.left.1" : "",
+  "gui.guide.page.14.left.2" : "",
+  "gui.guide.page.14.left.3" : "",
+  "gui.guide.page.14.left.4" : "",
+  "gui.guide.page.14.left.5" : "du talent de pêcheur de chacun",
+  "gui.guide.page.14.left.6" : "et ne manqueront pas de faire",
+  "gui.guide.page.14.left.7" : "rougir les autres, qui n’ont",
+  "gui.guide.page.14.left.8" : "aucun trophée à leur actif.",
+  "gui.guide.page.14.left.9" : "  Les trophées mordront",
+  "gui.guide.page.14.left.10" : "",
+  "gui.guide.page.14.left.11" : "instantanément à votre hameçon",
+  "gui.guide.page.14.left.12" : "dès que toutes les conditions",
+  "gui.guide.page.14.left.13" : "seront réunies.",
 
   "gui.guide.hover.dimension.correct" : "✅ Dimension",
   "gui.guide.hover.dimension.incorrect" : "❌ Dimension",
@@ -1287,24 +1241,15 @@
   "gui.guide.hover.caught_limit" : "Limite de prises : %s",
 
   "gui.guide.dimension" : "Dimension : ",
-  "gui.guide.dimension_tags" : "Étiquettes de dimension : ",
-  "gui.guide.dimensions" : "Dimensions : ",
   "gui.guide.dimension.empty" : "[Aucune dimension]",
   "gui.guide.biome" : "Biome : ",
   "gui.guide.biome_tags" : "Étiquettes de biome : ",
-  "gui.guide.biomes" : "Biomes : ",
   "gui.guide.biomes.empty" : "[Aucun biome]",
   "gui.guide.blacklisted_biomes" : "Biomes interdits : ",
   "gui.guide.blacklisted_biome_tags" : "Étiquettes de biome interdites : ",
-  "gui.guide.blacklisted_dimensions" : "Dimensions interdites : ",
   "gui.guide.bait.prefer" : "Préfère : ",
   "gui.guide.bait.require" : "Nécessite : ",
   "gui.guide.weather" : "Météo : ",
-  "gui.guide.raining" : "Pluie",
-  "gui.guide.thundering" : "Orage",
-  "gui.guide.clear_chance" : "Chance ajoutée par temps dégagé : %s",
-  "gui.guide.rain_chance" : "Chance ajoutée par temps pluvieux : %s",
-  "gui.guide.thunder_chance" : "Chance ajoutée par l’orage : %s",
   "gui.guide.daytime" : "Heure de la journée : ",
   "gui.guide.moon_phase" : "Phase lunaire : ",
   "gui.guide.luck" : "Chance : ",
@@ -1316,7 +1261,6 @@
   "gui.guide.caught_limit" : "Limite de prises : ",
   "gui.guide.caught_limit.caught" : "Déjà pêché",
   "gui.guide.caught_limit.not_caught" : "Pas encore pêché",
-  "gui.guide.rarity_count.caught" : "Capturés : ",
   "gui.guide.fluid" : "Liquide : ",
   "gui.guide.chance" : "%s de chances",
 
@@ -1336,9 +1280,7 @@
   "gui.guide.midnight" : "Minuit",
   "gui.guide.below" : "En dessous de %s",
   "gui.guide.above" : "Au-dessus de %s",
-  "gui.guide.around" : "Autour de %s",
   "gui.guide.between" : "Entre %s et %s",
-  "gui.guide.no_restriction" : "-------",
   "gui.guide.rarity_count.single" : "%s poisson(s)",
   "gui.guide.bait_chance_added" : "Chance ajoutée par l’appât :",
   "gui.guide.rarity_count.all" : "Les %s poissons",
@@ -1418,7 +1360,7 @@
   "starcatcher.message.amethyst_hook.13" : "un poisson épique, les <scuncommon>Pêcheurs d’antan</scuncommon>",
   "starcatcher.message.amethyst_hook.14" : "vous accorderont leur bénédiction et",
   "starcatcher.message.amethyst_hook.15" : "mon hameçon en améthyste mordra à votre hameçon.",
-  "starcatcher.message.amethyst_hook.sender" : "Roguy",
+  "starcatcher.message.amethyst_hook.sender" : "Santiago",
 
   "starcatcher.message.lava_proof_1.0" : "",
   "starcatcher.message.lava_proof_1.1" : "« Achetez mes bouteilles ! Achetez mes bouteilles ! »",
@@ -1472,7 +1414,7 @@
   "starcatcher.message.hopeful.13" : "",
   "starcatcher.message.hopeful.14" : "",
   "starcatcher.message.hopeful.15" : "",
-  "starcatcher.message.hopeful.sender" : "Gauward",
+  "starcatcher.message.hopeful.sender" : "Achab",
 
   "starcatcher.message.hopeless.0" : "",
   "starcatcher.message.hopeless.1" : "",
@@ -1481,7 +1423,7 @@
   "starcatcher.message.hopeless.4" : "",
   "starcatcher.message.hopeless.5" : "C’est sans espoir. Il n’existe pas de <scrare>Cœur de la</scrare>",
   "starcatcher.message.hopeless.6" : "<scrare>Mer</scrare>. Ces salauds m’ont menti. Je",
-  "starcatcher.message.hopeless.7" : "ne rentrerai jamais chez moi. Le petit Jimmy",
+  "starcatcher.message.hopeless.7" : "ne rentrerai jamais chez moi. Le petit Ivar",
   "starcatcher.message.hopeless.8" : "pensera toujours que son père est parti chercher",
   "starcatcher.message.hopeless.9" : "un objet tout-puissant imaginaire.",
   "starcatcher.message.hopeless.10" : "",
@@ -1490,7 +1432,7 @@
   "starcatcher.message.hopeless.13" : "permettre de respirer sous l’eau ? Incroyable.",
   "starcatcher.message.hopeless.14" : "",
   "starcatcher.message.hopeless.15" : "",
-  "starcatcher.message.hopeless.sender" : "Gauward",
+  "starcatcher.message.hopeless.sender" : "Achab",
 
   "starcatcher.message.true_blue.0"  : "   Quelque chose est inséré,",
   "starcatcher.message.true_blue.1"  : "   ou retiré, ou examiné.",
@@ -1553,11 +1495,6 @@
   "tooltip.starcatcher.broken_bottle.0" : "Une bouteille cassée qui se souvient du temps où elle ne l’était pas.",
   "tooltip.starcatcher.broken_bottle.1" : "Certaines choses ne redeviennent jamais comme avant.",
 
-  "item.starcatcher.secret_note" : "Note secrète",
-  "tooltip.starcatcher.secret_note.0" : "Une vieille note secrète presque oubliée avec le temps.",
-  "tooltip.starcatcher.secret_note.1" : "Elle ne contient que les pensées",
-  "tooltip.starcatcher.secret_note.2" : "de personnes qui ne sont probablement plus parmi nous.",
-
   "item.starcatcher.settings" : "Paramètres",
 
   "item.starcatcher.starcaught_fish" : "Poisson pêché",
@@ -1572,7 +1509,6 @@
   "tooltip.starcatcher.starcaught_bucket.name" : "Seau de %s",
 
   "item.starcatcher.starcaught_lava_bucket" : "Seau de poisson pêché dans la lave",
-  "tooltip.starcatcher.starcaught_lava_bucket.name" : "Seau de %s",
 
   "tooltip.starcatcher.starcaught_bucket.creative.0" : "[MODE CRÉATIF] Ce seau fera toujours apparaître un CERBERAY. Pour obtenir le « Seau de X » correspondant, vous devez le pêcher normalement en utilisant un seau comme appât.",
   "tooltip.starcatcher.starcaught_bucket.creative.1" : "Pour invoquer l’entité poisson, faites un clic droit sur le sol avec l’objet poisson en mode Créatif.",
@@ -1961,10 +1897,6 @@
   "item.starcatcher.sea_bass" : "Bar",
   "tooltip.starcatcher.sea_bass.0" : "Un bar !",
   "tooltip.starcatcher.sea_bass.1" : "Non, attendez : il vaut au moins un C+ !",
-
-  "item.starcatcher.waterlogged_bottle" : "Bouteille détrempée",
-  "tooltip.starcatcher.waterlogged_bottle.0" : "Une bouteille jetée dans l’océan il y a bien des lunes.",
-  "tooltip.starcatcher.waterlogged_bottle.1" : "Quel que soit son ancien contenu, il a disparu depuis longtemps.",
 
   "item.starcatcher.bigeye_tuna" : "Thon obèse",
   "tooltip.starcatcher.bigeye_tuna.0" : "Un gros poisson lourd, célèbre pour son grand œil.",

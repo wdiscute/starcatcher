@@ -5,12 +5,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
-import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
 
-import java.util.List;
 
 public class SkipMinigameModifier extends AbstractCatchModifier
 {
@@ -24,12 +21,11 @@ public class SkipMinigameModifier extends AbstractCatchModifier
         super(translationOverride);
     }
 
+    //10% chance of treasure when skipping
     @Override
-    public List<ItemStack> addToFishedItems(FishingBobEntity fbe, FishProperties fp, int time, boolean perfectCatch, int hits, boolean completedTreasure)
+    public boolean forceAwardTreasure(FishingBobEntity fbe, int time, boolean completedTreasure, boolean perfectCatch, int hits)
     {
-        if (fbe.level().getRandom().nextFloat() < 0.1f)
-            return List.of(fbe.treasure);
-        return super.addToFishedItems(fbe, fp, time, perfectCatch, hits, completedTreasure);
+        return forceSkipMinigame(fbe) && fbe.level().getRandom().nextFloat() < 0.1f;
     }
 
     @Override

@@ -5,10 +5,12 @@ import com.wdiscute.starcatcher.*;
 import com.wdiscute.starcatcher.data.network.CBFishingStartedPayload;
 import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.fish.Rarity;
+import com.wdiscute.starcatcher.guide.SettingsScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.Nikdo53Modifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.data.network.SBFishingCompletedPayload;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractInstancedMinigameModifier;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.starcatcher.fish.FishProperties;
@@ -69,6 +71,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public int gracePeriod = Integer.MAX_VALUE;
 
+    //true after the first hit input
+    public boolean started = false;
+
     public float handleSpeed;
     public float handleBaseSpeed;
 
@@ -92,6 +97,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     public final Map<Identifier, Object> modifierData = new HashMap<>();
 
     List<HitFakeParticle> hitParticles = new ArrayList<>();
+    List<AmbientFakeParticle> ambientParticles = new ArrayList<>();
 
 
     // Nikdo53 fields, these are mine don't steal them
@@ -104,10 +110,11 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     protected final List<ActiveSweetSpot> spotsToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
 
     //only one result is sent per minigame, closing after a win doesn't send a fail
-    protected boolean resultSent = false;
+    public boolean resultSent = false;
 
     protected final List<AbstractMinigameModifier> modifiers = new ArrayList<>();
     protected final List<AbstractMinigameModifier> modifiersToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
+    protected final List<AbstractMinigameModifier> modifiersToRemove = new ArrayList<>();
 
     public FishingMinigameScreen(FishProperties fp, ItemStack treasureStack, List<AbstractMinigameModifier> extraModifiers, AbstractTackleSkin tackleSkin)
     {
@@ -183,16 +190,13 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public void addModifier(AbstractMinigameModifier mod)
     {
-        if (!mod.removed) this.modifiersToAdd.add(mod);
+        this.modifiersToAdd.add(mod);
     }
 
-    public void addUniqueModifier(AbstractMinigameModifier mod)
+    //removed on the next tick
+    public void removeModifier(AbstractMinigameModifier mod)
     {
-        //only adds if there's not a modifier of the same class already present
-        if (modifiers.stream().noneMatch(m -> m.getClass() == mod.getClass()))
-        {
-            if (!mod.removed) this.modifiersToAdd.add(mod);
-        }
+        this.modifiersToRemove.add(mod);
     }
 
     public void addSweetSpot(ActiveSweetSpot ass)
@@ -225,12 +229,14 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTickNeo)
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float frameDelta)
     {
         if (renderBlur)
-            super.extractBackground(g, mouseX, mouseY, partialTickNeo);
+            super.extractBackground(g, mouseX, mouseY, frameDelta);
 
-        final float partialTick = PartialTickHelper.INSTANCE.getPartialTicks(minecraft.level);
+        //progress between the last tick and the next, 0 to 1 (frameDelta is ticks since the last frame)
+        //porting: 1.20.1 is minecraft.getFrameTime(), 26.x is minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)
+        final float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 
         Matrix3x2fStack poseStack = g.pose();
         partial = partialTick;
@@ -238,7 +244,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         poseStack.pushMatrix();
         poseStack.translate(width >> 1, height >> 1);
 
-        poseStack.translate((float) SCConfig.MINIGAME_X_OFFSET.getAsDouble(), (float) SCConfig.MINIGAME_Y_OFFSET.getAsDouble());
+        poseStack.translate((float) SCConfig.MINIGAME_X_OFFSET.get(), (float) SCConfig.MINIGAME_Y_OFFSET.get());
 
         poseStack.scale(((float) SCConfig.MINIGAME_RENDER_SCALE.getAsDouble()), ((float) SCConfig.MINIGAME_RENDER_SCALE.getAsDouble()));
 
@@ -251,6 +257,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         int centerX = width / 2;
         int centerY = height / 2;
+
+        //bounds for the settings screen outline
+        SettingsScreen.MINIGAME.setBounds(g, centerX - 150, centerY - 58, 182, 114);
 
         boolean shouldDarken = modifiers.stream().anyMatch(o -> o.shouldDarkenWheel(this));
 
@@ -277,14 +286,14 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         //render spacebar keybind name
         ScreenUtils.centeredText(g, font, SCKeymappings.MINIGAME_HIT.getKey().getDisplayName(),
                 centerX, centerY + 42 + (modifiers.stream().anyMatch(Nikdo53Modifier.class::isInstance) ? 10 : 0) + (isHoldingKey ? 2 : 0),
-                0xff546170, false);
+                SCColors.MINIGAME_KEY_TEXT, false);
 
         //render all sweet spots
         activeSweetSpots.forEach(ass -> renderSweetSpot(ass, g, partialTick, poseStack));
 
         //render wheel second layer
         if (shouldDarken)
-            ScreenUtils.setColorF(0.5f, 0.5f, 0.5f, 1);
+            ScreenUtils.setColorF(1, 0.5f, 0.5f, 0.5f);
         wheels.render(g, centerX - 32, centerY - 32, 64, 0, 64, 64);
 
         //render handle
@@ -302,7 +311,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         rod.render(g, centerX - 118, centerY - 116 + (flip ? 130 : 0),
                 16, 0, 96, 112);
 
-        progressSmooth += ((progress - progressSmooth) / 6) * partialTickNeo;
+        progressSmooth += ((progress - progressSmooth) / 6) * frameDelta;
 
         float yoffset = progressSmooth == 0 ? 0 : (progressSmooth / (float) hp * 77);
 
@@ -331,6 +340,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         //render sweet spots foreground
         activeSweetSpots.forEach(ass -> ass.behaviour.renderForeground(g, partialTick, width, height, this, ass));
 
+        //render ambient particles
+        ambientParticles.forEach(o -> o.render(g, partialTick, width, height));
+
         //render modifiers foreground
         modifiers.forEach(modifier -> modifier.renderForeground(this, g, partialTick, width, height));
 
@@ -339,22 +351,25 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         poseStack.popMatrix();
 
+        //render modifiers screen overlay
+        modifiers.forEach(modifier -> modifier.renderScreenOverlay(this, g, partialTick, width, height));
+
         if (SCConfig.DEBUG_MINIGAME.get())
         {
             int yOffsetMod = 10;
             ScreenUtils.text(g, font,
-                    "minigame modifiers: " + modifiers.size(), 10, yOffsetMod, 0xffffff00);
+                    "minigame modifiers: " + modifiers.size(), 10, yOffsetMod, SCColors.YELLOW);
 
             for (AbstractMinigameModifier modifier : modifiers)
             {
                 yOffsetMod = yOffsetMod + 10;
                 ScreenUtils.text(g, font,
-                        modifier.toString(), 10, yOffsetMod, 0xffffffff);
+                        modifier.toString(), 10, yOffsetMod, SCColors.WHITE);
             }
 
             int yOffsetASS = 10;
             ScreenUtils.text(g, font,
-                    "active sweet-spots: " + activeSweetSpots.size(), width / 2 + 90, yOffsetASS, 0xffffff00);
+                    "active sweet-spots: " + activeSweetSpots.size(), width / 2 + 90, yOffsetASS, SCColors.YELLOW);
 
             for (ActiveSweetSpot ass : activeSweetSpots)
             {
@@ -364,61 +379,61 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                                 ass.texture.id().getPath().contains("/")
                                         ? ass.texture.id().getPath().substring(ass.texture.id().getPath().lastIndexOf('/') + 1)
                                         : ass.texture.id().getPath()
-                        ), width / 2 + 90, yOffsetASS, 0xffffffff);
+                        ), width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
                 ScreenUtils.text(g, font,
-                        "rew: " + ass.reward + " / van: " + ass.vanishingRate + " / mov: " + ass.movingRate + " / pos: " + ass.pos, width / 2 + 90, yOffsetASS, 0xffffffff);
+                        "rew: " + ass.reward + " / van: " + ass.vanishingRate + " / mov: " + ass.movingRate + " / pos: " + ass.pos, width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
                 ScreenUtils.text(g, font,
-                        "col: " + ass.particleColor + " / thick:" + ass.thickness + " / alpha: " + ass.alpha, width / 2 + 90, yOffsetASS, 0xffffffff);
+                        "col: " + ass.particleColor + " / thick:" + ass.thickness + " / alpha: " + ass.alpha, width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
                 ScreenUtils.text(g, font,
                         "behaviour: " + (
                                 ass.behaviour.toString().contains(".")
                                         ? ass.behaviour.toString().substring(ass.behaviour.toString().lastIndexOf('.') + 1)
                                         : ass.behaviour.toString()
-                        ), width / 2 + 90, yOffsetASS, 0xffffffff);
+                        ), width / 2 + 90, yOffsetASS, SCColors.WHITE);
                 yOffsetASS += 10;
             }
 
             //fish
             ScreenUtils.text(g, font,
-                    "fish: ", width / 2 - 100, height / 2 + 80, 0xffffff00);
+                    "fish: ", width / 2 - 100, height / 2 + 80, SCColors.YELLOW);
             ScreenUtils.text(g, font,
-                    "item: " + itemBeingFished, width / 2 - 100, height / 2 + 90, 0xffffffff);
+                    "item: " + itemBeingFished, width / 2 - 100, height / 2 + 90, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "progress: " + progress + "/" + hp, width / 2 - 100, height / 2 + 100, 0xffffffff);
+                    "progress: " + progress + "/" + hp, width / 2 - 100, height / 2 + 100, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "rarity: " + rarity, width / 2 - 100, height / 2 + 110, 0xffffffff);
+                    "rarity: " + rarity, width / 2 - 100, height / 2 + 110, SCColors.WHITE);
 
             //treasure
             ScreenUtils.text(g, font,
-                    "treasure: " + (treasureActive ? "active" : "not active"), width / 2 - 100, height / 2 + 130, 0xffffff00);
+                    "treasure: " + (treasureActive ? "active" : "not active"), width / 2 - 100, height / 2 + 130, SCColors.YELLOW);
             ScreenUtils.text(g, font,
-                    "item: " + treasureIS.toString(), width / 2 - 100, height / 2 + 140, 0xffffffff);
+                    "item: " + treasureIS.toString(), width / 2 - 100, height / 2 + 140, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "progress: " + treasureProgress + "/100", width / 2 - 100, height / 2 + 150, 0xffffffff);
+                    "progress: " + treasureProgress + "/100", width / 2 - 100, height / 2 + 150, SCColors.WHITE);
 
             ScreenUtils.text(g, font,
-                    "fp: ", 10, height - 100, 0xffffff00);
+                    "fp: ", 10, height - 100, SCColors.YELLOW);
             ScreenUtils.text(g, font,
-                    "penalty: " + penalty, 10, height - 90, 0xffffffff);
+                    "penalty: " + penalty, 10, height - 90, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "handle speed: " + handleSpeed, 10, height - 80, 0xffffffff);
+                    "handle speed: " + handleSpeed, 10, height - 80, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "handle pos: " + handlePos, 10, height - 70, 0xffffffff);
+                    "handle pos: " + handlePos, 10, height - 70, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "decay: " + decay, 10, height - 60, 0xffffffff);
+                    "decay: " + decay, 10, height - 60, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "perfect catch: " + perfectCatch, 10, height - 50, 0xffffffff);
+                    "perfect catch: " + perfectCatch, 10, height - 50, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "cons. hits: " + consecutiveHits, 10, height - 40, 0xffffffff);
+                    "cons. hits: " + consecutiveHits, 10, height - 40, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "particles: " + hitParticles.size(), 10, height - 30, 0xffffffff);
+                    "particles: " + hitParticles.size(), 10, height - 30, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "grace: " + gracePeriod, 10, height - 20, 0xffffffff);
+                    "grace: " + gracePeriod, 10, height - 20, SCColors.WHITE);
             ScreenUtils.text(g, font,
-                    "tick: " + tickCount, 10, height - 10, 0xffffffff);
+                    "tick: " + tickCount, 10, height - 10, SCColors.WHITE);
         }
     }
 
@@ -460,16 +475,16 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                 32, 0,
                 32, 96);
 
-        //render treasure on top of bar
-        ScreenUtils.item(g, treasureIS,
-                centerX - 163,
-                centerY - barSize + 16);
-
         //outline when treasure complete
         if (treasureProgress > 99)
             treasure.render(g, centerX - 16 - 155, centerY - 48,
                     0, 0,
                     32, 96);
+
+        //render treasure on top of bar
+        ScreenUtils.item(g, treasureIS,
+                centerX - 163,
+                centerY - barSize + 16);
 
     }
 
@@ -580,6 +595,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public void inputPressed()
     {
+        started = true;
         if (gracePeriod > 0) gracePeriod = 0;
 
         Minecraft.getInstance().player.swing(handToSwing, true);
@@ -595,11 +611,15 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         for (ActiveSweetSpot ass : activeSweetSpots.reversed())
         {
             //if can hit spot
-            if (ass.canHit && doDegreesOverlapWithLeeway(getHandlePosPrecise(), ass.pos, ass.thickness / 2)
+            if (ass.canHit && doDegreesOverlapWithLeeway(getHandlePosPrecise(), ass.pos, getHitbox(ass) / 2)
                 && modifiers.stream().allMatch(o -> o.canHitSpot(this, ass)))
             {
-                //trigger modifiers on-hit, cancel if any returns true
-                modifiers.forEach(o -> o.onHit(this, ass));
+                //trigger modifiers on-hit, skip this spot if any returns true
+                if (modifiers.stream().anyMatch(o -> o.onHit(this, ass))) continue;
+
+                //add the spot's own modifiers, unless already active
+                for (AbstractMinigameModifier mod : ass.modifiers)
+                    if (!modifiers.contains(mod)) addModifier(mod);
 
                 consecutiveHits++;
                 hitSomething = true;
@@ -611,7 +631,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         }
 
 
-        if (!hitSomething)
+        //miss, unless any modifier forgives it
+        if (!hitSomething && modifiers.stream().noneMatch(o -> o.forgiveMiss(this)))
         {
             this.modifiers.forEach(o -> o.onMiss(this));
 
@@ -627,6 +648,29 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         }
     }
 
+    //size of the spot's hitbox in degrees
+    public int getHitbox(ActiveSweetSpot ass)
+    {
+        int size = ass.thickness;
+
+        for (AbstractMinigameModifier mod : modifiers)
+            size = mod.modifyHitbox(this, ass, size);
+
+        return size;
+    }
+
+    //gives the progress of the spot that was hit
+    public void addReward(ActiveSweetSpot ass)
+    {
+        float reward = ass.reward;
+
+        if (reward > 0)
+            for (AbstractMinigameModifier mod : modifiers)
+                reward = mod.modifyReward(this, ass, reward);
+
+        progress += reward;
+    }
+
     public float getHandlePosPrecise()
     {
         float handlePosPrecise = (handlePos + ((handleSpeed * partial) * currentRotation));
@@ -637,9 +681,15 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public static boolean doDegreesOverlapWithLeeway(float degrees1, float degrees2, int leeway)
     {
-        boolean b = Math.abs(degrees2 - degrees1) < (float) leeway;
-        boolean b2 = Math.abs(degrees2 - degrees1) > 360 - ((float) leeway);
-        return b || b2;
+        //shortest way around the wheel
+        float distance = Math.abs(degrees2 - degrees1) % 360;
+        if (distance > 180) distance = 360 - distance;
+        return distance < leeway;
+    }
+
+    public boolean shouldPlayHitSound()
+    {
+        return SCConfig.ENABLE_HIT_SOUNDS.get() && modifiers.stream().noneMatch(o -> o.skipHitSound(this));
     }
 
     @Override
@@ -664,16 +714,26 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         });
 
         //remove modifiers marked for removal
-        modifiers.removeIf(m ->
-        {
-            if (m.removed) m.onRemove(this);
-            return m.removed;
-        });
+        for (AbstractMinigameModifier mod : modifiers)
+            if (mod instanceof AbstractInstancedMinigameModifier aimm && aimm.removed) removeModifier(mod);
 
-        //add queued modifiers
-        modifiers.addAll(modifiersToAdd);
-        modifiersToAdd.forEach(o -> o.onAdd(this));
+        for (AbstractMinigameModifier mod : modifiersToRemove)
+            if (modifiers.remove(mod)) mod.onRemove(this);
+        modifiersToRemove.clear();
+
+        //add queued modifiers, unless an active one takes it in
+        List<AbstractMinigameModifier> queued = new ArrayList<>(modifiersToAdd);
+        List<AbstractMinigameModifier> added = new ArrayList<>();
         modifiersToAdd.clear();
+        for (AbstractMinigameModifier mod : queued)
+        {
+            if (modifiers.stream().noneMatch(o -> o.onModifierAdded(this, mod)))
+            {
+                modifiers.add(mod);
+                added.add(mod);
+            }
+        }
+        added.forEach(o -> o.onAdd(this));
 
         //add queued sweetspots
         activeSweetSpots.addAll(spotsToAdd);
@@ -712,7 +772,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             if (progressSmooth > hp)
             {
                 //if completed treasure minigame, or is a perfect catch with the mossy hook
-                boolean awardTreasure = treasureProgress > 100 || modifiers.stream().anyMatch(o -> o.forceAwardTreasure(this));
+                boolean awardTreasure = treasureProgress >= 100 || modifiers.stream().anyMatch(o -> o.forceAwardTreasure(this));
 
                 tackleSkin.onSuccessfulMinigame(Minecraft.getInstance().player);
 
@@ -722,6 +782,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         }
 
         hitParticles.removeIf(HitFakeParticle::tick);
+        ambientParticles.removeIf(AmbientFakeParticle::tick);
     }
 
     @Override
@@ -731,6 +792,21 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
         this.minecraft.gui.popScreenLayer();
+    }
+
+    //another screen replaced the minigame, counts as a fail
+    @Override
+    public void removed()
+    {
+        super.removed();
+
+        if (isSettingsScreen()) return;
+
+        //disconnected
+        if (minecraft.getConnection() == null) return;
+        if (!minecraft.getConnection().getConnection().isConnected()) return;
+
+        sendResult(new SBFishingCompletedPayload(false, tickCount, false, false, consecutiveHits));
     }
 
     protected void sendResult(SBFishingCompletedPayload payload)
@@ -753,6 +829,11 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                             color
                     ));
         }
+    }
+
+    public void addAmbientParticle(AmbientFakeParticle particle)
+    {
+        ambientParticles.add(particle);
     }
 
     public boolean isHoldingInput()
@@ -789,13 +870,17 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     public static void fromPayload(CBFishingStartedPayload data, IPayloadContext context)
     {
         //get tackle skin from the rod the minigame was started with, backup of default from registry
-        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(data.rod().toStack(), SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.getValue(Starcatcher.rl("base")));
+        AbstractTackleSkin tackleSkin = SCDataComponents.getOrDefault(data.rod().toStack(), SCDataComponents.TACKLE_SKIN, Starcatcher.TACKLE_SKIN_REGISTRY.getValue(SCDataEntries.DEFAULT_TACKLE_SKIN.get()));
 
         //only minigame modifiers do anything in the minigame screen
         List<AbstractMinigameModifier> extraModifiers = data.modifiers().stream()
                 .filter(o -> o instanceof AbstractMinigameModifier)
                 .map(o -> (AbstractMinigameModifier) o)
                 .toList();
+
+        //the old minigame was already canceled by the server
+        if (Minecraft.getInstance().gui.screen() instanceof FishingMinigameScreen fms)
+            fms.resultSent = true;
 
         //start minigame
         Minecraft.getInstance().setScreenAndShow(new FishingMinigameScreen(data.fp(), data.treasure().toStack(), extraModifiers, tackleSkin));

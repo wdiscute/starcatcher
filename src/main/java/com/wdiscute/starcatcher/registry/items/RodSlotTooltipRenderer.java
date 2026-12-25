@@ -1,8 +1,7 @@
 package com.wdiscute.starcatcher.registry.items;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.registry.SCDataComponents;
-import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,9 +24,9 @@ public class RodSlotTooltipRenderer implements ClientTooltipComponent
     public RodSlotTooltipRenderer(StarcatcherFishingRodItem.RodSlotTooltip tooltip)
     {
         ItemStack rod = tooltip.rod();
-        bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY).toStack();
-        bait = SCDataComponents.getOrDefault(tooltip.rod(), SCDataComponents.BAIT, MaybeStack.EMPTY).toStack();
-        hook = SCDataComponents.getOrDefault(tooltip.rod(), SCDataComponents.HOOK, MaybeStack.EMPTY).toStack();
+        bobber = FishApi.getBobber(rod);
+        bait = FishApi.getBait(tooltip.rod());
+        hook = FishApi.getHook(tooltip.rod());
     }
 
     @Override

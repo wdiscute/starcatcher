@@ -1,0 +1,151 @@
+package com.wdiscute.starcatcher.blocks.fishcrate;
+
+import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.SCConfig;
+import com.wdiscute.starcatcher.SCTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class FishCrateBlock extends BaseEntityBlock
+{
+    private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), Block.box(2, 2, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
+
+    @Override
+    public MapCodec<FishCrateBlock> codec()
+    {
+        return null;
+    }
+
+    public FishCrateBlock(Properties p)
+    {
+        super(p
+                .mapColor(MapColor.WOOD)
+                .strength(2.0F)
+                .sound(SoundType.WOOD)
+                .ignitedByLava()
+                .noOcclusion()
+        );
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    {
+        return SHAPE;
+    }
+
+    //clicking the inside counts too
+    @Override
+    protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos)
+    {
+        return Shapes.block();
+    }
+
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType)
+    {
+        return false;
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state)
+    {
+        return RenderShape.MODEL;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
+        return new FishCrateBlockEntity(pos, state);
+    }
+
+    //stores the fish in hand, opens the menu if the crate is full
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    {
+        if (!stack.is(SCTags.STORABLE_FISHES)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+
+        if (level.getBlockEntity(pos) instanceof FishCrateBlockEntity fcbe)
+        {
+            int added = fcbe.addFish(stack);
+            if (added > 0)
+            {
+                stack.shrink(added);
+                level.playSound(null, pos, SoundEvents.TROPICAL_FISH_FLOP, SoundSource.BLOCKS, 1.0F, 1.0F);
+                return InteractionResult.SUCCESS;
+            }
+        }
+
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
+    {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof FishCrateBlockEntity fcbe)
+            player.openMenu(fcbe);
+
+        return InteractionResult.SUCCESS;
+    }
+
+    //drops the crate in creative when it has fish
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
+    {
+        if (!level.isClientSide() && player.isCreative() && level.getBlockEntity(pos) instanceof FishCrateBlockEntity fcbe && !fcbe.isEmpty())
+        {
+            ItemStack stack = new ItemStack(this);
+            stack.applyComponents(fcbe.collectComponents());
+            ItemEntity itementity = new ItemEntity(level, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, stack);
+            itementity.setDefaultPickUpDelay();
+            level.addFreshEntity(itementity);
+        }
+
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston)
+    {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state)
+    {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
+    {
+        if (level.getBlockEntity(pos) instanceof FishCrateBlockEntity fcbe && !fcbe.isEmpty())
+            return Math.min(15, 1 + fcbe.storage.count() * 14 / SCConfig.MAX_FISH_CRATE_STORAGE.get());
+
+        return 0;
+    }
+}

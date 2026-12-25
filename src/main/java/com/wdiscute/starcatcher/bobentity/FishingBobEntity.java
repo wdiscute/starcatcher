@@ -2,7 +2,6 @@ package com.wdiscute.starcatcher.bobentity;
 
 import com.mojang.datafixers.util.Pair;
 import com.wdiscute.starcatcher.SCConfig;
-import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.MinigameResult;
@@ -10,9 +9,12 @@ import com.wdiscute.starcatcher.modifiers.Modifier;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
+import com.wdiscute.starcatcher.modifiers.minigamemodifiers.AbstractMinigameModifier;
 import com.wdiscute.starcatcher.registry.tackleskin.AbstractTackleSkin;
 import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.Utils;
+import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -26,6 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.BlockHitResult;
@@ -39,6 +42,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,7 +51,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FishingBobEntity extends Projectile
+public class FishingBobEntity extends Projectile implements SyncedSavedDataEntity
 {
     public static final EntityDataAccessor<Integer> HOOKED_ENTITY = SynchedEntityData.defineId(FishingBobEntity.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Boolean> BITING = SynchedEntityData.defineId(FishingBobEntity.class, EntityDataSerializers.BOOLEAN);
@@ -56,6 +61,8 @@ public class FishingBobEntity extends Projectile
     public Player player;
     public ItemStack rod = ItemStack.EMPTY;
     public AbstractTackleSkin tackleSkin;
+    public MaybeStack bobber = MaybeStack.EMPTY;
+    public MaybeStack hook = MaybeStack.EMPTY;
     public final List<AbstractCatchModifier> modifiers;
 
     //picked when reeling in
@@ -101,7 +108,7 @@ public class FishingBobEntity extends Projectile
         HOOKED_IN_ENTITY
     }
 
-    //client, and when loaded from disk
+    //client
     public FishingBobEntity(EntityType<? extends FishingBobEntity> entityType, Level level)
     {
         super(entityType, level);
@@ -125,12 +132,17 @@ public class FishingBobEntity extends Projectile
         noGravity = modifiers.stream().anyMatch(o -> o.noGravity(this));
         entityData.set(VOID, noGravity);
 
+        //rod's bobber and hook for rendering
+        bobber = SCDataComponents.getOrDefault(rod, SCDataComponents.BOBBER, MaybeStack.EMPTY);
+        hook = SCDataComponents.getOrDefault(rod, SCDataComponents.HOOK, MaybeStack.EMPTY);
+
         survivesLava = SCDataComponents.getOrDefault(rod, SCDataComponents.NETHERITE_UPGRADE, false) || modifiers.stream().anyMatch(o -> o.survivesLava(this));
 
         //modify rod chances
         minTicksToFish = SCConfig.BASE_MIN_TICKS_TO_FISH.getAsInt();
         maxTicksToFish = SCConfig.BASE_MAX_TICKS_TO_FISH.getAsInt();
-        chanceToFishEachTick = (float) SCConfig.BASE_CHANCE_TO_FISH.getAsDouble();
+        //% per second to chance per tick
+        chanceToFishEachTick = (float) (1 - Math.pow(1 - SCConfig.BASE_CHANCE_TO_FISH.getAsDouble() / 100, 0.05));
 
         for (AbstractCatchModifier acm : modifiers)
         {
@@ -148,8 +160,7 @@ public class FishingBobEntity extends Projectile
         throwFrom(player);
 
         //link player to this bobber
-        if (!level.isClientSide())
-            SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB).setUuid(player, this.uuid);
+        SCDataAttachments.get(player, SCDataAttachments.FISHING_BOB).setUuid(player, this.uuid);
     }
 
     //positions the bobber at the player's eyes and throws it where they look (same as vanilla FishingHook)
@@ -220,8 +231,12 @@ public class FishingBobEntity extends Projectile
         boolean shouldHideCatch = SCConfig.HIDE_CATCHES.get() || modifiers.stream().anyMatch(o -> o.shouldHideCatch(this));
         FishProperties fpToShow = shouldHideCatch ? fpToFish.withCatchInfo(fpToFish.catchInfo().withFish(new MaybeStack(SCItems.UNKNOWN_FISH))) : fpToFish;
 
+        //minigame modifiers added by catch modifiers
+        List<AbstractMinigameModifier> extraModifiers = new ArrayList<>();
+        modifiers.forEach(o -> extraModifiers.addAll(o.addToMinigame(this)));
+
         //start minigame, the result comes back to this bobber
-        FishApi.startMinigame(sp, fpToShow, rod, treasure, List.of(), o -> FishApi.finishFishing(this, sp, o));
+        FishApi.startMinigame(sp, fpToShow, rod, treasure, extraModifiers, o -> FishApi.finishFishing(this, sp, o));
         return true;
     }
 
@@ -235,11 +250,11 @@ public class FishingBobEntity extends Projectile
 
             //unlink from player
             SCDataAttachments.remove(player, SCDataAttachments.FISHING_BOB);
-
-            //bobber removed while its minigame is open, drop the callback so the result is ignored
-            if (currentState == FishHookState.FISHING) FishApi.cancelMinigame(sp);
         }
         super.kill(level);
+
+        //bobber removed while its minigame is open, drop the callback so the result is ignored
+        if (currentState == FishHookState.FISHING && player instanceof ServerPlayer sp) FishApi.cancelMinigame(sp);
     }
 
     //reels the bobber back in when nothing is biting, pulling a hooked entity towards the player like vanilla
@@ -272,6 +287,22 @@ public class FishingBobEntity extends Projectile
         super.handleEntityEvent(id);
     }
 
+    //only takes the rotation from the server, position is simulated on the client
+    InterpolationHandler interpolation = new InterpolationHandler(this)
+    {
+        @Override
+        public void interpolateTo(Vec3 position, float yRot, float xRot)
+        {
+            setRot(yRot, xRot);
+        }
+    };
+
+    @Override
+    public InterpolationHandler getInterpolation()
+    {
+        return interpolation;
+    }
+
     private void setHookedEntity(@Nullable Entity entity)
     {
         hookedIn = entity;
@@ -285,7 +316,7 @@ public class FishingBobEntity extends Projectile
         syncedRandom.setSeed(getUUID().getLeastSignificantBits() ^ level().getGameTime());
         super.tick();
 
-        //only passed in on the server when cast, the client and bobbers loaded from disk get it from the attachment
+        //only passed in on the server when cast, the client gets it from the attachment
         if (tackleSkin == null)
             tackleSkin = Starcatcher.TACKLE_SKIN_REGISTRY.getValue(SCDataAttachments.get(this, SCDataAttachments.TACKLE_SKIN));
 
@@ -413,7 +444,7 @@ public class FishingBobEntity extends Projectile
         //if any modifier wants to stop fishing
         if (modifiers.stream().anyMatch(o -> o.shouldStopFishing(this))) return true;
 
-        boolean holdingRod = player.getMainHandItem().is(SCTags.RODS) || player.getOffhandItem().is(SCTags.RODS);
+        boolean holdingRod = !FishApi.getHeldRod(player).isEmpty();
 
         return player.isRemoved() || !player.isAlive() || !holdingRod || distanceToSqr(player) > 7024;
     }
@@ -592,6 +623,21 @@ public class FishingBobEntity extends Projectile
     public boolean shouldRender(double x, double y, double z)
     {
         return true;
+    }
+
+    //only the bobber and hook are synced
+    @Override
+    public void writeSyncedSavedData(ValueOutput output)
+    {
+        ValueHelper.store("bobber", MaybeStack.CODEC, bobber, output);
+        ValueHelper.store("hook", MaybeStack.CODEC, hook, output);
+    }
+
+    @Override
+    public void readSyncedSavedData(ValueInput input)
+    {
+        bobber = ValueHelper.read("bobber", MaybeStack.CODEC, input).orElse(MaybeStack.EMPTY);
+        hook = ValueHelper.read("hook", MaybeStack.CODEC, input).orElse(MaybeStack.EMPTY);
     }
 
     @Override

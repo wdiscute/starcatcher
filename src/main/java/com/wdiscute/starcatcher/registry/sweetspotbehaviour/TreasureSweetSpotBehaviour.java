@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher.registry.sweetspotbehaviour;
 
-import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.registry.SCSounds;
@@ -23,7 +22,7 @@ public class TreasureSweetSpotBehaviour extends AbstractSweetSpotBehaviour
         if (instance.treasureProgress < 100)
             ass.pos = instance.getRandomFreePosition(ass.thickness);
         //play sound
-        if (SCConfig.ENABLE_HIT_SOUNDS.get())
+        if (instance.shouldPlayHitSound())
             Minecraft.getInstance().player.playSound(SCSounds.MINIGAME_TREASURE_HIT.get(), 0.4f, 1f);
     }
 

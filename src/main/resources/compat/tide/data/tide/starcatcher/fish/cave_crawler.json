@@ -56,9 +56,9 @@
       "type": "starcatcher:biome",
       "biomes": [],
       "blacklist": [
-        "minecraft:dripstone_caves",
-        "minecraft:lush_caves",
-        "minecraft:deep_dark"
+        "#starcatcher:is_dripstone_caves",
+        "#starcatcher:is_lush_caves",
+        "#starcatcher:is_deep_dark"
       ],
       "translation_override": "gui.guide.caves"
     },
