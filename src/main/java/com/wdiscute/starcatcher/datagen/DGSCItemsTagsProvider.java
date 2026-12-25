@@ -161,10 +161,6 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
                 .add(Items.WITHER_SKELETON_SKULL)
                 .add(Items.BUCKET)
 
-                .addOptional(rl("fishofthieves", "earthworms"))
-                .addOptional(rl("fishofthieves", "grubs"))
-                .addOptional(rl("fishofthieves", "leeches"))
-
                 .addOptional(rl("alexsmobs", "maggot"))
                 .addOptional(rl("alexsmobs", "mosquito_larva"))
                 .addOptional(rl("alexsmobs", "mysterious_worm"))
@@ -192,7 +188,6 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
 
         //hooks tag
         HOOKS_REGISTRY.getEntries().forEach(o -> tag(SCTags.HOOKS).add(o.get()));
-        tag(SCTags.HOOKS).addOptional(rl("tide", "void_fishing_hook"));
 
         //bobbers tag
         BOBBERS_REGISTRY.getEntries().forEach(o -> tag(SCTags.BOBBERS).add(o.get()));

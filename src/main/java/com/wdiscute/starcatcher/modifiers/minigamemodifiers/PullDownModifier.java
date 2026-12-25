@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
 import com.wdiscute.starcatcher.modifiers.Modifier;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
 public class PullDownModifier extends AbstractMinigameModifier
@@ -26,13 +25,6 @@ public class PullDownModifier extends AbstractMinigameModifier
     public boolean flipRodAndProgressDisplay(FishingMinigameScreen instance)
     {
         return true;
-    }
-
-    @Override
-    public void renderForeground(FishingMinigameScreen instance, GuiGraphics guiGraphics, float partialTick, int width, int height)
-    {
-        super.renderForeground(instance, guiGraphics, partialTick, width, height);
-        //todo render clouds
     }
 
     @Override

@@ -17,18 +17,6 @@
     "minecraft:wither_skeleton_skull",
     "minecraft:bucket",
     {
-      "id": "fishofthieves:earthworms",
-      "required": false
-    },
-    {
-      "id": "fishofthieves:grubs",
-      "required": false
-    },
-    {
-      "id": "fishofthieves:leeches",
-      "required": false
-    },
-    {
       "id": "alexsmobs:maggot",
       "required": false
     },

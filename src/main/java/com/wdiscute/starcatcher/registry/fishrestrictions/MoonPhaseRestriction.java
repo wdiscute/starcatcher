@@ -86,10 +86,18 @@ public class MoonPhaseRestriction extends AbstractFishRestriction
     }
 
     @Override
+    public boolean isSkipped(Level level, @NotNull Entity entity, Context context)
+    {
+        if (context.equals(Context.RADAR)) return true;
+        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return true;
+
+        return false;
+    }
+
+    @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
-        if (context.equals(Context.RADAR)) return 0;
-        if (context.equals(Context.GUIDE_FISHES_IN_AREA)) return 0;
+        if (isSkipped(level, entity, context)) return 0;
 
         if (allowedPhases.stream().anyMatch(o -> o.phase == level.getMoonPhase()))
             return 0;

@@ -826,6 +826,24 @@ public class DGTrophies
             );
         }
 
+        //67
+        {
+            ItemStack stack = SCItems.MESSAGE_IN_A_BOTTLE.toStack();
+            SCDataComponents.set(stack, SCDataComponents.MESSAGE, Message.BuiltIn.SIXTY_SEVEN);
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/67"),
+                    PresetRestrictions.empty(context)
+                            .addRestriction(new PositionRestriction(67, 67, 67, 67, ""))
+                            //anywhere inside block 67
+                            .addRestriction(new ElevationRestriction(67, 68, ""))
+                            .withFish(stack)
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .message()
+            );
+        }
+
         //
         //  ,-----.                               ,--.
         // '  .-.  '   ,--.,--.  ,---.   ,---.  ,-'  '-.

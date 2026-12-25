@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.compat.emi;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.guide.FishingGuideScreen;
 import com.wdiscute.starcatcher.guide.IsolatedFPScreen;
@@ -26,6 +27,9 @@ public class StarcatcherShowInGuideEmiWidget extends Widget
     @Override
     public boolean mouseClicked(int mouseX, int mouseY, int button)
     {
+        //left click only
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(mouseX, mouseY, button);
+
         if(mouseX > x && mouseX < x + 19 && mouseY > y && mouseY < y + 19)
         {
             //open in the guide if possible, otherwise the isolated page

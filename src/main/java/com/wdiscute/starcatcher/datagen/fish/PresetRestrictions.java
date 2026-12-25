@@ -28,6 +28,16 @@ public class PresetRestrictions
                 ;
     }
 
+    public static FishProperties surfaceWater(BootstapContext<FishProperties> context, BiomeRestriction biomes)
+    {
+        return FishProperties.empty()
+                .addRestriction(DimensionRestriction.OVERWORLD)
+                .addRestriction(biomes)
+                .addRestriction(ElevationRestriction.ABOVE_FIFTY)
+                .addRestriction(FluidRestriction.WATER)
+                ;
+    }
+
     public static FishProperties lake(BootstapContext<FishProperties> context)
     {
         return FishProperties.empty()

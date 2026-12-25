@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.registry.fishrestrictions;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.network.chat.Component;
@@ -57,6 +58,13 @@ public class AdvancementRestriction extends AbstractFishRestriction
             return 0;
         else
             return -9999;
+    }
+
+    //same color done or not
+    @Override
+    public int getColor(Level level, FishProperties fp, @NotNull Player player, Context context)
+    {
+        return SCColors.GUIDE_TEXT_DARK;
     }
 
     @Override

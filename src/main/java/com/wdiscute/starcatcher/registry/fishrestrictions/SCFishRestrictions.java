@@ -48,7 +48,6 @@ public interface SCFishRestrictions
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> DAYTIME_RESTRICTION =
             registerFishRestriction("daytime_restriction", () -> new DaytimeRestriction(List.of(), ""));
 
-    //todo add fishes with this
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> DAYTIME_BIAS =
             registerFishRestriction("daytime_bias", DaytimeBias::new);
 
@@ -82,15 +81,22 @@ public interface SCFishRestrictions
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> ADVANCEMENT =
             registerFishRestriction("advancement", () -> new AdvancementRestriction(Starcatcher.rl("root"), ""));
 
-    static DeferredHolder<AbstractFishRestriction, AbstractFishRestriction>
-    registerFishRestriction(String name, Supplier<AbstractFishRestriction> sup)
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> POSITION_RESTRICTION =
+            registerFishRestriction("position_restriction", PositionRestriction::new);
+
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> ANY_OF =
+            registerFishRestriction("any_of", () -> new AnyOfRestriction(List.of(), ""));
+
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> NONE_OF =
+            registerFishRestriction("none_of", () -> new NoneOfRestriction(List.of(), ""));
+
+    static DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> registerFishRestriction(String name, Supplier<AbstractFishRestriction> sup)
     {
         return REGISTRY.register(name, sup);
     }
 
     static void register(IEventBus eventBus)
     {
-        //TFCCompat.registerOptionals();
         REGISTRY.register(eventBus);
     }
 }

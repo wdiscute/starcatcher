@@ -16,9 +16,11 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraftforge.event.AnvilUpdateEvent;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import com.wdiscute.starcatcher.data.attachments.FishingGuideAttachment;
 import com.wdiscute.starcatcher.data.network.*;
 import com.wdiscute.starcatcher.fish.FishOfTheDay;
+import com.wdiscute.starcatcher.morajai.MoraJaiLoot;
 import com.wdiscute.starcatcher.tournament.TournamentHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +43,7 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.nikdo53.neobackports.io.networking.PacketDistributorNeo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -106,6 +109,14 @@ public class SCEvents
                 bobber.level().addFreshEntity(rodFished);
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onDatapackSync(OnDatapackSyncEvent event)
+    {
+        //mora jai box loot for jei and emi
+        CBMoraJaiLootPayload payload = new CBMoraJaiLootPayload(MoraJaiLoot.getAll(event.getPlayerList().getServer()));
+        event.getPlayers().forEach(o -> PacketDistributorNeo.sendToPlayer(o, payload));
     }
 
     @SubscribeEvent

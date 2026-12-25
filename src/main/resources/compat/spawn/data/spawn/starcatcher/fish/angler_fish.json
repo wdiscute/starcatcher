@@ -1,0 +1,112 @@
+{
+  "base_chance": 10,
+  "catch_info": {
+    "entity": "spawn:angler_fish",
+    "fish_bucket": {
+      "identifier": "spawn:angler_fish_bucket"
+    },
+    "item": {
+      "identifier": "spawn:angler_fish"
+    }
+  },
+  "difficulty": {
+    "decay": 1.0,
+    "hp": 200,
+    "missPenalty": 20,
+    "modifiers": [
+      {
+        "type": "starcatcher:falling_snow",
+        "chance_per_tick": 0.2
+      },
+      {
+        "type": "starcatcher:freeze_on_miss",
+        "length": 80,
+        "rampTime": 10
+      }
+    ],
+    "speed": 11,
+    "sweetspots": [
+      {
+        "color_as_int": -5383962,
+        "hitbox_size_in_pixels": 33,
+        "is_flip": false,
+        "moving_rate": 0.0,
+        "reward": 15,
+        "sweetspot_type": "starcatcher:freeze",
+        "texture_path": "starcatcher:textures/gui/minigame/spots/frozen.png",
+        "vanishing_rate": 0.1
+      },
+      {
+        "color_as_int": -15732736,
+        "hitbox_size_in_pixels": 15,
+        "is_flip": false,
+        "moving_rate": 0.0,
+        "reward": 20,
+        "sweetspot_type": "starcatcher:normal",
+        "texture_path": "starcatcher:textures/gui/minigame/spots/thin.png",
+        "vanishing_rate": 0.1
+      }
+    ]
+  },
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spawn"
+    }
+  ],
+  "has_guide_entry": true,
+  "rarity": "epic",
+  "restrictions": [
+    {
+      "type": "starcatcher:dimension",
+      "dimension_entry": "overworld",
+      "translation_override": "dimension.minecraft.overworld"
+    },
+    {
+      "type": "starcatcher:biome",
+      "biomes": [
+        "minecraft:deep_cold_ocean",
+        "minecraft:deep_frozen_ocean"
+      ],
+      "blacklist": []
+    },
+    {
+      "type": "starcatcher:elevation_restriction",
+      "max_y": 2147483647,
+      "min_y": 50,
+      "translation_override": "gui.guide.elevation.surface"
+    },
+    {
+      "type": "starcatcher:daytime_restriction",
+      "ranges": [
+        {
+          "max": 24000,
+          "min": 12700
+        }
+      ],
+      "translation_override": "gui.guide.night"
+    },
+    {
+      "type": "starcatcher:fluid",
+      "fluids": [
+        "minecraft:water"
+      ],
+      "translation_override": "fluid.starcatcher.water"
+    }
+  ],
+  "size_and_weight": {
+    "average_size_cm": 80.0,
+    "average_weight_grams": 12000.0,
+    "deviation_size_cm": 40.0,
+    "deviation_weight_grams": 7000.0
+  },
+  "skips_minigame": false,
+  "textures": {
+    "buttons": "starcatcher:textures/gui/minigame/buttons.png",
+    "handle": "starcatcher:textures/gui/minigame/handle.png",
+    "rod": "starcatcher:textures/gui/minigame/rod.png",
+    "tank": "starcatcher:textures/gui/minigame/tanks/icy.png",
+    "treasure": "starcatcher:textures/gui/minigame/treasure.png",
+    "wheels": "starcatcher:textures/gui/minigame/wheels.png"
+  }
+}

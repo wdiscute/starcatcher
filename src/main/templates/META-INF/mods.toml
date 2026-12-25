@@ -11,6 +11,7 @@ modId="starcatcher"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://cloudywd.dev/mods/starcatcher/"
+updateJSONURL="https://cloudywd.dev/mods/starcatcher/updates.json"
 logoFile = "icon.png"
 authors="${mod_authors}" #optional
 description='''A fishing mod with lots of fishes to collect!

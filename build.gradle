@@ -88,8 +88,8 @@ dependencies {
     //jarJar(implementation("maven.modrinth:tiny-multiblock-lib:forge-1.20.1-4.0.0"))
 
     //NeoBackports
-    jarJar(modImplementation("net.nikdo53:NeoBackports:1.4.3"))
-    interfaceInjectionData("net.nikdo53:NeoBackports:1.4.3")
+    jarJar(modImplementation("net.nikdo53:NeoBackports:1.5.0"))
+    interfaceInjectionData("net.nikdo53:NeoBackports:1.5.0")
 
     //FTS
     //jarJar(modImplementation("maven.modrinth:fancytabsections:5.0-FORGE-1.20.1"))
@@ -142,6 +142,24 @@ dependencies {
 
     //balm
     modRuntimeOnly("maven.modrinth:balm:7.3.44+forge-1.20.1")
+
+    //tide (needs cloth config)
+    modRuntimeOnly "maven.modrinth:tide:umdDq2ok"
+    modRuntimeOnly "maven.modrinth:cloth-config:XDxq18VI"
+
+    //nether depths upgrade (needs geckolib)
+    modRuntimeOnly "maven.modrinth:nether-depths-upgrade:BFX1CDJ6"
+    modRuntimeOnly "maven.modrinth:geckolib:l8N3pwg6"
+
+    //aquaculture
+    modRuntimeOnly "maven.modrinth:aquaculture:wNiFoROs"
+
+    //unusual fish (needs geckolib)
+    modRuntimeOnly "maven.modrinth:unusual-fish:N7oGJCeA"
+
+    //fish of thieves (needs yacl)
+    modRuntimeOnly "maven.modrinth:fish-of-thieves:Zlzlby0n"
+    modRuntimeOnly "maven.modrinth:yacl:sCWgXDYQ"
 
     //oculus, iris' forge port with the same api
     modCompileOnly("maven.modrinth:oculus:1.20.1-1.8.0")

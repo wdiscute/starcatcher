@@ -60,6 +60,16 @@ public class ChancePercentageRestriction extends AbstractFishRestriction
     }
 
     @Override
+    public boolean isSkipped(Level level, @NotNull Entity entity, Context context)
+    {
+        if (context.equals(Context.COMMAND)) return false;
+        if (context.equals(Context.FISHING)) return false;
+        if (context.equals(Context.FISH_ENTITY)) return false;
+
+        return true;
+    }
+
+    @Override
     public int adjustChance(int currentChance, Level level, FishProperties fp, @NotNull Entity entity, ItemStack rod, Context context)
     {
         if (context.equals(Context.COMMAND)) return Utils.r.nextFloat() > chance ? -9999 : 0;

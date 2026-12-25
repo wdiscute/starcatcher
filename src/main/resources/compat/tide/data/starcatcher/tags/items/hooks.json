@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "tide:void_hook",
+      "required": false
+    },
+    {
+      "id": "tide:lavaproof_hook",
+      "required": false
+    },
+    {
+      "id": "tide:twilight_hook",
+      "required": false
+    }
+  ]
+}

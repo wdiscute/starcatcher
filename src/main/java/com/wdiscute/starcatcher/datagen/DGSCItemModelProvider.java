@@ -64,7 +64,6 @@ public class DGSCItemModelProvider extends ItemModelProvider
         simpleItem(BOTTLED_LETTER);
 
         simpleItem(MESSAGE_IN_A_BOTTLE);
-        //simpleItem(MESSAGE);
 
         simpleItem(BROKEN_BOTTLE);
 

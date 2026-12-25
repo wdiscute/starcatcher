@@ -52,6 +52,7 @@ import com.wdiscute.starcatcher.particles.FishingBitingParticles;
 import com.wdiscute.starcatcher.particles.FishingNotificationParticles;
 import com.wdiscute.starcatcher.registry.*;
 import com.wdiscute.starcatcher.compat.CreateCompat;
+import com.wdiscute.starcatcher.compat.TreasureTooltipRenderer;
 import com.wdiscute.starcatcher.compat.curios.CuriosEvents;
 import com.wdiscute.starcatcher.registry.items.StarcatcherFishingRodItem;
 import com.wdiscute.starcatcher.shaders.BakedModelRemapper;
@@ -63,7 +64,6 @@ import com.wdiscute.starcatcher.tournament.TournamentLayer;
 import com.wdiscute.utils.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -117,17 +117,21 @@ public class SCClientEvents
     }
 
     @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event)
+    {
+        event.registerEntityRenderer(SCEntities.FISHING_BOB.get(), FishingBobRenderer::new);
+        event.registerEntityRenderer(SCEntities.BROKEN_BOTTLE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(SCEntities.THROWN_BAIT.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(SCEntities.BAIT.get(), NoopRenderer::new);
+        event.registerEntityRenderer(SCEntities.FISH.get(), FishRenderer::new);
+        event.registerEntityRenderer(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
+        event.registerEntityRenderer(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event)
     {
-        EntityRenderers.register(SCEntities.FISHING_BOB.get(), FishingBobRenderer::new);
-        EntityRenderers.register(SCEntities.BROKEN_BOTTLE.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(SCEntities.BOTTLED_LETTER.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(SCEntities.THROWN_BAIT.get(), ThrownItemRenderer::new);
-        EntityRenderers.register(SCEntities.BAIT.get(), NoopRenderer::new);
-        EntityRenderers.register(SCEntities.FISH.get(), FishRenderer::new);
-        EntityRenderers.register(SCEntities.TACKLE_BOX_BOAT_ENTITY.get(), TackleBoxBoatRenderer::new);
-        EntityRenderers.register(SCEntities.STAR_SKY.get(), StarSkyRenderer::new);
-
         event.enqueueWork(SCItemProperties::addCustomItemProperties);
 
         if (ModList.get().isLoaded("curios"))
@@ -388,5 +392,6 @@ public class SCClientEvents
         event.register(StarcaughtBucket.BucketTooltip.class, BucketTooltipRenderer::new);
         event.register(StarcatcherFishingRodItem.RodSlotTooltip.class, RodSlotTooltipRenderer::new);
         event.register(TackleBoxBlockItem.TackleBoxTooltip.class, TackleBoxTooltipRenderer::new);
+        event.register(TreasureTooltipRenderer.TreasureTooltip.class, TreasureTooltipRenderer::new);
     }
 }

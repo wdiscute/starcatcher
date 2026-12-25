@@ -6,12 +6,11 @@ import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import net.minecraft.data.worldgen.BootstapContext;
+import com.wdiscute.starcatcher.registry.fishrestrictions.DaytimeRestriction;
 import org.jetbrains.annotations.Nullable;
 
 public class DGCrittersAndCompanionsFishes
 {
-
-
     public static void bootstrap(@Nullable BootstapContext<FishProperties> context)
     {
 
@@ -23,22 +22,16 @@ public class DGCrittersAndCompanionsFishes
         // `-----' `--'    `--'   `--'     `--'    `----' `--'    `----'       `--`--' `--''--'  `---'       `-----'  `---'  `--`--`--' |  |-'   `--`--' `--''--' `--'  `---'  `--''--' `----'
         //                                                                                                                              `--'
 
-
-        FishRegistration.register(context,
-                PresetRestrictions.beach(context)
-                        .withFish("crittersandcompanions", "clam")
-                        .withSkipsMinigame(),
-                "crittersandcompanions"
-        );
-
+        //rivers
         FishRegistration.register(context,
                 PresetRestrictions.river(context)
                         .withFish("crittersandcompanions", "koi_fish")
                         .withBucketedFish("crittersandcompanions", "koi_fish_bucket")
                         .withEntityToSpawn("crittersandcompanions", "koi_fish")
                         .withSizeAndWeight(60, 20, 3000, 2000)
+                        .withRarity(Rarity.UNCOMMON)
                         .withDifficulty(Difficulty.MEDIUM)
-                        .withRarity(Rarity.COMMON),
+                        .withDaytimeRestriction(DaytimeRestriction.DAY),
                 "crittersandcompanions"
         );
     }

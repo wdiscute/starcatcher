@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -163,10 +164,19 @@ public class MoraJaiBlock extends HorizontalDirectionalBlock implements EntityBl
                 .withLuck(player.getLuck())
                 .create(LootContextParamSets.CHEST);
 
-        return level.getServer().getLootData().getLootTable(lootTable)
-                .getRandomItems(params).stream()
-                .map(MaybeStack::new)
-                .toList();
+        LootTable table = level.getServer().getLootData().getLootTable(lootTable);
+
+        //rerolls if other mods removed everything
+        for (int i = 0; i < 100; i++)
+        {
+            List<MaybeStack> items = table.getRandomItems(params).stream()
+                    .filter(o -> !o.isEmpty())
+                    .map(MaybeStack::new)
+                    .toList();
+            if (!items.isEmpty()) return items;
+        }
+
+        return List.of();
     }
 
     //adds letters inside the box to the guide
