@@ -4,16 +4,16 @@ loaderVersion="[2,]" #mandatory
 
 license="${mod_license}"
 
-issueTrackerURL="https://discord.gg/WsuFsGSegD" #optional
+issueTrackerURL="https://github.com/wdiscute/starcatcher/issues" #optional
 
 [[mods]] #mandatory
 enumExtensions = "META-INF/enumextensions.json"
 modId="starcatcher"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="http://curseforge.com/minecraft/mc-mods/starcatcher"
+displayURL="https://cloudywd.dev/mods/starcatcher/"
 logoFile = "icon.png"
-mod_authors="${mod_authors}" #optional
+authors="${mod_authors}" #optional
 description='''A fishing mod with lots of fishes to collect!
 
 Credits:
@@ -77,7 +77,7 @@ referralUrl="https://modrinth.com/mod/libtooltips"
 [[dependencies.starcatcher]]
 modId="selling_bin"
 type="required"
-versionRange="[2.0,)"
+versionRange="[2.2,)"
 ordering="AFTER"
 side="BOTH"
 referralUrl="https://modrinth.com/mod/wds-selling-bin"
@@ -85,7 +85,7 @@ referralUrl="https://modrinth.com/mod/wds-selling-bin"
 [[dependencies.starcatcher]]
 modId="fancytabsections"
 type="required"
-versionRange="[6.2.1,)"
+versionRange="[7.0,)"
 ordering="AFTER"
 side="BOTH"
 referralUrl="https://modrinth.com/mod/fancytabsections"
