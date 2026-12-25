@@ -1763,9 +1763,10 @@ public class FishingGuideScreen extends Screen
         if (fcc != null && fcc.hasGuideNotification() && !fpsSeen.contains(FishApi.getKey(level, fp)))
             ScreenUtils.outline(guiGraphics, xOffset - 1, yOffset - 1, 18, 18, SCColors.GUIDE_NOTIFICATION);
 
-        //render tooltip
+        //render outline and tooltip
         if (hovering)
         {
+            ScreenUtils.outline(guiGraphics, xOffset - 2, yOffset - 2, 20, 20, SCColors.WHITE);
             ScreenUtils.Tooltip.set(getCachedTooltipForHoverEntry(fp, fcc));
             ScreenUtils.Tooltip.add(1, translatable("gui.guide.rarity." + fp.rarity().getSerializedName()));
             ScreenUtils.Tooltip.add(translatable("gui.guide.click").withStyle(ChatFormatting.DARK_GRAY));

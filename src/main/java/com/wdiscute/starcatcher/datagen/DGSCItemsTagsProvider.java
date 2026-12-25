@@ -165,10 +165,6 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
                 .add(rk(Items.WITHER_SKELETON_SKULL))
                 .addTag(Tags.Items.BUCKETS_EMPTY)
 
-                .addOptional(rk(rl("fishofthieves", "earthworms")))
-                .addOptional(rk(rl("fishofthieves", "grubs")))
-                .addOptional(rk(rl("fishofthieves", "leeches")))
-
                 .addOptional(rk(rl("alexsmobs", "maggot")))
                 .addOptional(rk(rl("alexsmobs", "mosquito_larva")))
                 .addOptional(rk(rl("alexsmobs", "mysterious_worm")))
@@ -196,7 +192,6 @@ public class DGSCItemsTagsProvider extends KeyTagProvider<Item>
 
         //hooks tag
         HOOKS_REGISTRY.getEntries().forEach(o -> tag(SCTags.HOOKS).add(rk(o.get())));
-        tag(SCTags.HOOKS).addOptional(rk(rl("tide", "void_fishing_hook")));
 
         //bobbers tag
         BOBBERS_REGISTRY.getEntries().forEach(o -> tag(SCTags.BOBBERS).add(rk(o.get())));

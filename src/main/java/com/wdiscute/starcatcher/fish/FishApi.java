@@ -33,6 +33,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityProcessor;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -736,7 +737,23 @@ public class FishApi
         //non starcatcher bucketed fish
         ItemStack baseFish = fp.catchInfo().fish().toStack();
         if (!baseFish.is(SCTags.BUCKETABLE_FISHES))
-            return fp.catchInfo().bucketedFish().toStack();
+        {
+            ItemStack bucketedFish = fp.catchInfo().bucketedFish().toStack();
+            Entity entity = createEntity(fp, fbe.level());
+
+            //save the random variant to the bucket
+            if (entity instanceof Mob mob && entity instanceof Bucketable bucketable && !(entity instanceof FishEntity))
+            {
+                mob.setPos(fbe.position());
+
+                if (fp.catchInfo().entityNbt().isEmpty() && fbe.level() instanceof ServerLevel sl)
+                    EventHooks.finalizeMobSpawn(mob, sl, sl.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.EVENT, null);
+
+                bucketable.saveToBucketTag(bucketedFish);
+            }
+
+            return bucketedFish;
+        }
 
         //starcatcher bucketed fish
         ItemStack bucket = StarcaughtBucket.getBucketForStack(baseFish).getDefaultInstance();
