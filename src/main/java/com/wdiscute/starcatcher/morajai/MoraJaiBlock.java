@@ -161,10 +161,19 @@ public class MoraJaiBlock extends HorizontalDirectionalBlock implements EntityBl
                 .withLuck(player.getLuck())
                 .create(LootContextParamSets.CHEST);
 
-        return level.getServer().reloadableRegistries().getLootTable(lootTable)
-                .getRandomItems(params).stream()
-                .map(MaybeStack::new)
-                .toList();
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(lootTable);
+
+        //rerolls if other mods removed everything
+        for (int i = 0; i < 100; i++)
+        {
+            List<MaybeStack> items = table.getRandomItems(params).stream()
+                    .filter(o -> !o.isEmpty())
+                    .map(MaybeStack::new)
+                    .toList();
+            if (!items.isEmpty()) return items;
+        }
+
+        return List.of();
     }
 
     //adds letters inside the box to the guide
