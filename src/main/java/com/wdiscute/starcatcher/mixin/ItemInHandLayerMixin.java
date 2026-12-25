@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher.mixin;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wdiscute.starcatcher.SCConfig;
@@ -76,6 +77,9 @@ public class ItemInHandLayerMixin
 
         //top right pixel of the rod sprite
         Vector3f tip = ps.last().pose().transformPosition(new Vector3f(14.5f / 16, 15.5f / 16, 0.5f));
+
+        //undo the camera rotation
+        tip.mul(RenderSystem.getInverseViewRotationMatrix());
 
         //camera relative to player relative
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
