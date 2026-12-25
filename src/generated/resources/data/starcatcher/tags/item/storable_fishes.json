@@ -2,6 +2,170 @@
   "values": [
     "#c:foods/raw_fish",
     {
+      "id": "aquaculture:arapaima",
+      "required": false
+    },
+    {
+      "id": "aquaculture:atlantic_cod",
+      "required": false
+    },
+    {
+      "id": "aquaculture:atlantic_halibut",
+      "required": false
+    },
+    {
+      "id": "aquaculture:atlantic_herring",
+      "required": false
+    },
+    {
+      "id": "aquaculture:bayad",
+      "required": false
+    },
+    {
+      "id": "aquaculture:blackfish",
+      "required": false
+    },
+    {
+      "id": "aquaculture:bluegill",
+      "required": false
+    },
+    {
+      "id": "aquaculture:boulti",
+      "required": false
+    },
+    {
+      "id": "aquaculture:brown_shrooma",
+      "required": false
+    },
+    {
+      "id": "aquaculture:brown_trout",
+      "required": false
+    },
+    {
+      "id": "aquaculture:capitaine",
+      "required": false
+    },
+    {
+      "id": "aquaculture:carp",
+      "required": false
+    },
+    {
+      "id": "aquaculture:catfish",
+      "required": false
+    },
+    {
+      "id": "aquaculture:gar",
+      "required": false
+    },
+    {
+      "id": "aquaculture:jellyfish",
+      "required": false
+    },
+    {
+      "id": "aquaculture:minnow",
+      "required": false
+    },
+    {
+      "id": "aquaculture:muskellunge",
+      "required": false
+    },
+    {
+      "id": "aquaculture:pacific_halibut",
+      "required": false
+    },
+    {
+      "id": "aquaculture:perch",
+      "required": false
+    },
+    {
+      "id": "aquaculture:pink_salmon",
+      "required": false
+    },
+    {
+      "id": "aquaculture:piranha",
+      "required": false
+    },
+    {
+      "id": "aquaculture:pollock",
+      "required": false
+    },
+    {
+      "id": "aquaculture:rainbow_trout",
+      "required": false
+    },
+    {
+      "id": "aquaculture:red_grouper",
+      "required": false
+    },
+    {
+      "id": "aquaculture:red_shrooma",
+      "required": false
+    },
+    {
+      "id": "aquaculture:smallmouth_bass",
+      "required": false
+    },
+    {
+      "id": "aquaculture:synodontis",
+      "required": false
+    },
+    {
+      "id": "aquaculture:tambaqui",
+      "required": false
+    },
+    {
+      "id": "aquaculture:tuna",
+      "required": false
+    },
+    {
+      "id": "crittersandcompanions:koi_fish",
+      "required": false
+    },
+    {
+      "id": "environmental:koi",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:ancientscale",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:battlegill",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:devilfish",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:islehopper",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:plentifin",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:pondie",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:splashtail",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:stormfish",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:wildsplash",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:wrecker",
+      "required": false
+    },
+    {
       "id": "minecraft:cod",
       "required": false
     },
@@ -15,6 +179,62 @@
     },
     {
       "id": "minecraft:tropical_fish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:blazefish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:bonefish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:eyeball_fish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:fortress_grouper",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:glowdine",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:lava_pufferfish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:magmacubefish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:obsidianfish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:searing_cod",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:soulsucker",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:wither_bonefish",
+      "required": false
+    },
+    {
+      "id": "spawn:angler_fish",
+      "required": false
+    },
+    {
+      "id": "spawn:bluefish",
+      "required": false
+    },
+    {
+      "id": "spawn:herring",
       "required": false
     },
     {
@@ -963,6 +1183,94 @@
     },
     {
       "id": "tide:yellow_perch",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_aero_mono",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_amber_goby",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_bark_angelfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_beaked_herring",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_blind_sailfin",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_circus_fish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_copperflame_anthias",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_demon_herring",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_drooping_gourami",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_duality_damselfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_eyelash",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_forkfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_frosty_fin",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_hatchetfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_picklefish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_sailor_barb",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_sneep_snorp",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_spindlefish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_triple_twirl_pleco",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:lionfish",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:perch",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:pike",
       "required": false
     }
   ]

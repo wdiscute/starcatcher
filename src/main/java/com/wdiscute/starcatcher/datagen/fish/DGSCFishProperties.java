@@ -43,20 +43,14 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
                         "create",
 
                         "tide",
-                        "aquaculture",
-                        "fishofthieves",
                         "netherdepthsupgrade",
-                        "environmental",
-                        "miners_delight",
-                        "crittersandcompanions",
-                        "hybrid_aquatic",
-
-                        "alexscaves",
-                        "collectorsreap",
-                        "sullysmod",
+                        "aquaculture",
+                        "unusualfishmod",
+                        "fishofthieves",
                         "upgrade_aquatic",
                         "spawn",
-                        "unusualfishmod"
+                        "crittersandcompanions",
+                        "environmental"
                 )
         );
     }
@@ -90,23 +84,14 @@ public class DGSCFishProperties extends DatapackBuiltinEntriesProvider
 
         //compat
         DGTideFishes.bootstrap(context);
-        //DGAquacultureFishes.bootstrap(context);
-        //DGFishOfThievesFishes.bootstrap(context);
-        //DGNetherDepthsUpgradeFishes.bootstrap(context);
-        //DGEnvironmentalFishes.bootstrap(context);
-        //DGMinersDelightFishes.bootstrap(context);
-        //DGCrittersAndCompanionsFishes.bootstrap(context);
-        //DGHybridAquaticFishes.bootstrap(context);
-        //todo dont forget to add to the list of ids
-        //DGEternalStarlightFishes.bootstrap(context);
-
-        //DGAlexsCavesFishes.bootstrap(context);
-        //DGCollectorsReapFishes.bootstrap(context);
-        //DGSullysModFishes.bootstrap(context);
-        //DGBetterEndFishes.bootstrap(context);
-        //DGUpgradeAquaticFishes.bootstrap(context);
-        //DGSpawnFishes.bootstrap(context);
-        //DGUnusualFishFishes.bootstrap(context);
+        DGNetherDepthsUpgradeFishes.bootstrap(context);
+        DGAquacultureFishes.bootstrap(context);
+        DGUnusualFishFishes.bootstrap(context);
+        DGFishOfThievesFishes.bootstrap(context);
+        DGUpgradeAquaticFishes.bootstrap(context);
+        DGSpawnFishes.bootstrap(context);
+        DGCrittersAndCompanionsFishes.bootstrap(context);
+        DGEnvironmentalFishes.bootstrap(context);
 
         //conditions pass doesnt add anything, dont touch the lists the real bootstrap is filling
         if (context == null)

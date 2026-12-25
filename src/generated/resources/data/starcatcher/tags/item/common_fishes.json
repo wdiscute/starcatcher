@@ -1,11 +1,63 @@
 {
   "values": [
     {
+      "id": "aquaculture:atlantic_herring",
+      "required": false
+    },
+    {
+      "id": "aquaculture:blackfish",
+      "required": false
+    },
+    {
+      "id": "aquaculture:bluegill",
+      "required": false
+    },
+    {
+      "id": "aquaculture:brown_shrooma",
+      "required": false
+    },
+    {
+      "id": "aquaculture:minnow",
+      "required": false
+    },
+    {
+      "id": "aquaculture:perch",
+      "required": false
+    },
+    {
+      "id": "aquaculture:piranha",
+      "required": false
+    },
+    {
+      "id": "aquaculture:red_shrooma",
+      "required": false
+    },
+    {
+      "id": "aquaculture:synodontis",
+      "required": false
+    },
+    {
+      "id": "environmental:koi",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:plentifin",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:splashtail",
+      "required": false
+    },
+    {
       "id": "minecraft:cod",
       "required": false
     },
     {
       "id": "minecraft:salmon",
+      "required": false
+    },
+    {
+      "id": "spawn:herring",
       "required": false
     },
     {
@@ -230,6 +282,42 @@
     },
     {
       "id": "tide:yellow_perch",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_aero_mono",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_bark_angelfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_copperflame_anthias",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_demon_herring",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_eyelash",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_frosty_fin",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_hatchetfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_sailor_barb",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_sneep_snorp",
       "required": false
     }
   ]

@@ -94,7 +94,6 @@ dependencies {
     jarJar(implementation("net.nikdo53:tiny-multiblock-lib-neoforge-1.21.1:4.0.1"))
 
     //fancy tab sections
-    //jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-1.21.1"))
     jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-1.21.1"))
 
 
@@ -130,8 +129,38 @@ dependencies {
     runtimeOnly "maven.modrinth:BpwWFOVM:swTb6NU9"
 
     //kotlin for forge
-    //compileOnly "maven.modrinth:BpwWFOVM:swTb6NU9"
     runtimeOnly "maven.modrinth:ordsPcFz:9ZlVvei8"
+
+    //tide (needs cloth config)
+    runtimeOnly "maven.modrinth:tide:1ki6UyqV"
+    runtimeOnly "maven.modrinth:cloth-config:hKRoaPL6"
+
+    //nether depths upgrade (needs geckolib)
+    runtimeOnly "maven.modrinth:nether-depths-upgrade:3.3"
+    runtimeOnly "maven.modrinth:geckolib:Grwn5rUB"
+
+    //aquaculture
+    runtimeOnly "maven.modrinth:aquaculture:2.7.22"
+
+    //unusual fish (needs geckolib)
+    runtimeOnly "maven.modrinth:unusual-fish:1.21.1-1.1.13"
+
+    //fish of thieves (needs yacl)
+    runtimeOnly "maven.modrinth:fish-of-thieves:SyVZaR4t"
+    runtimeOnly "maven.modrinth:yacl:7TVdVtxF"
+
+    //upgrade aquatic and environmental (need blueprint)
+    runtimeOnly "maven.modrinth:upgrade-aquatic:WSny7eTA"
+    runtimeOnly "maven.modrinth:environmental:erkBd8nf"
+    runtimeOnly "maven.modrinth:blueprint:mXKFxfXV"
+
+    //spawn (needs teal lib)
+    runtimeOnly "maven.modrinth:spawn-mod:OgmUYgeL"
+    runtimeOnly "maven.modrinth:teallib:lZTBRemW"
+
+    //critters and companions (needs geckolib, yacl and architectury)
+    runtimeOnly "maven.modrinth:critters-and-companions:zEJAY7PW"
+    runtimeOnly "maven.modrinth:architectury-api:xGfBrBzj"
 
     //vanilla backport
     compileOnly "maven.modrinth:vanillabackport:mGS7BxD4"
@@ -150,14 +179,6 @@ dependencies {
     //TerraFirmaCraft
     compileOnly "maven.modrinth:terrafirmacraft:zM6ZmilV"
     //runtimeOnly "maven.modrinth:terrafirmacraft:zM6ZmilV"
-
-    //distant horizons
-    //compileOnly files(".compatmods/DistantHorizons-2.3.6-b-1.21.1-fabric-neoforge.jar")
-    //runtimeOnly files(".compatmods/DistantHorizons-2.3.6-b-1.21.1-fabric-neoforge.jar")
-
-    //runtimeOnly "curse.maven:ftb-teams-404468:9434081"
-    //runtimeOnly "curse.maven:ftb-library-404465:10116940"
-    //runtimeOnly "maven.modrinth:architectury-api:xGfBrBzj"
 
     //quality foods compat
     compileOnly("maven.modrinth:quality-food:2PuYwet3")

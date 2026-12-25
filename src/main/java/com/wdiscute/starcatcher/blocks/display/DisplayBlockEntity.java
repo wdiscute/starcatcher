@@ -72,7 +72,6 @@ public class DisplayBlockEntity extends BlockEntity
             }
         }
         else
-            //enchantingTable.tRot += 0.02F;
             enchantingTable.open -= 0.1F;
 
         while (enchantingTable.rot >= (float) Math.PI)

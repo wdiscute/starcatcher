@@ -1,7 +1,51 @@
 {
   "values": [
     {
+      "id": "aquaculture:arapaima",
+      "required": false
+    },
+    {
+      "id": "aquaculture:capitaine",
+      "required": false
+    },
+    {
+      "id": "aquaculture:catfish",
+      "required": false
+    },
+    {
+      "id": "aquaculture:tuna",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:battlegill",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:devilfish",
+      "required": false
+    },
+    {
       "id": "minecraft:creeper_head",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:fortress_grouper",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:lava_pufferfish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:soulsucker",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:wither_bonefish",
+      "required": false
+    },
+    {
+      "id": "spawn:angler_fish",
       "required": false
     },
     {
@@ -186,6 +230,18 @@
     },
     {
       "id": "tide:windbass",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_duality_damselfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_picklefish",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:lionfish",
       "required": false
     }
   ]

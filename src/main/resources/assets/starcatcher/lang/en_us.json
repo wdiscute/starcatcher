@@ -27,6 +27,13 @@
   "structure.minecraft.village_savanna": "Savanna Villages",
   "structure.minecraft.village_taiga": "Taiga Villages",
   "structure.minecraft.village_snowy": "Snowy Villages",
+  "structure.minecraft.fortress": "Nether Fortresses",
+  "structure.minecraft.shipwreck": "Shipwrecks",
+  "structure.minecraft.ruined_portal_ocean": "Ocean Ruined Portals",
+  "structure.minecraft.pillager_outpost": "Pillager Outposts",
+  "structure.minecraft.ocean_ruin_cold": "Cold Ocean Ruins",
+  "structure.minecraft.ocean_ruin_warm": "Warm Ocean Ruins",
+  "structure.netherdepthsupgrade.nether_fortress_piece": "Sunken Nether Fortresses",
 
 
   "advancements.starcatcher.root.title": "Starcatcher",
@@ -259,6 +266,17 @@
   "tag.starcatcher.is_warm_river" : "Warm Rivers",
   "tag.starcatcher.is_basalt_deltas" : "Basalt Deltas",
   "tag.starcatcher.is_soul_sand_valley" : "Soul Sand Valleys",
+  "tag.netherdepthsupgrade.is_eyeball_fish_biome" : "Crimson Forest",
+  "tag.netherdepthsupgrade.is_fortress_grouper_biome" : "Nether Fortress Biomes",
+  "tag.netherdepthsupgrade.is_glowdine_biome" : "Glowdine Biomes",
+  "tag.netherdepthsupgrade.is_lava_pufferfish_biome" : "Nether Forests",
+  "tag.netherdepthsupgrade.is_magmacubefish_biome" : "Basalt Deltas",
+  "tag.netherdepthsupgrade.is_obsidianfish_biome" : "Basalt Deltas",
+  "tag.netherdepthsupgrade.is_soulsucker_biome" : "Soul Sand Valleys",
+  "tag.netherdepthsupgrade.is_wither_bonefish_biome" : "Wither Bonefish Biomes",
+  "tag.c.is_desert" : "Deserts",
+  "tag.c.is_hot" : "Hot Biomes",
+  "tag.c.is_snowy" : "Snowy Biomes",
   "tag.starcatcher.is_cold_ocean" : "Cold Oceans",
   "tag.starcatcher.is_ice_spikes" : "Ice Spikes",
   "tag.starcatcher.is_normal_swamp" : "Swamp",
@@ -1862,6 +1880,7 @@
   "gui.guide.hover" : "[hover]",
 
   "gui.guide.caves" : "Caves",
+  "gui.guide.inland" : "Inland",
 
   "gui.guide.outer_end_islands" : "Outer End Islands",
 

@@ -123,6 +123,86 @@ public class SCEvents
                 Pack.Position.BOTTOM
         );
 
+        //nether depths upgrade
+        event.addPackFinders(
+                Starcatcher.rl("compat/netherdepthsupgrade"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Nether Depths Upgrade Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //aquaculture
+        event.addPackFinders(
+                Starcatcher.rl("compat/aquaculture"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Aquaculture Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //unusual fish
+        event.addPackFinders(
+                Starcatcher.rl("compat/unusualfishmod"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Unusual Fish Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //fish of thieves
+        event.addPackFinders(
+                Starcatcher.rl("compat/fishofthieves"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Fish of Thieves Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //upgrade aquatic
+        event.addPackFinders(
+                Starcatcher.rl("compat/upgrade_aquatic"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Upgrade Aquatic Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //spawn
+        event.addPackFinders(
+                Starcatcher.rl("compat/spawn"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Spawn Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //critters and companions
+        event.addPackFinders(
+                Starcatcher.rl("compat/crittersandcompanions"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Critters and Companions Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
+        //environmental
+        event.addPackFinders(
+                Starcatcher.rl("compat/environmental"),
+                PackType.SERVER_DATA,
+                Component.literal("Starcatcher - Environmental Compat"),
+                packSource,
+                false,
+                Pack.Position.BOTTOM
+        );
+
         //vanilla backport, on top so it overrides pale pinfish to the pale garden
         if (ModList.get().isLoaded("vanillabackport"))
             event.addPackFinders(

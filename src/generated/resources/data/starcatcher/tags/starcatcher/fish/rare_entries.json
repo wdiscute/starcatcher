@@ -1,7 +1,47 @@
 {
   "values": [
     {
+      "id": "aquaculture:atlantic_cod",
+      "required": false
+    },
+    {
+      "id": "aquaculture:atlantic_halibut",
+      "required": false
+    },
+    {
+      "id": "aquaculture:muskellunge",
+      "required": false
+    },
+    {
+      "id": "aquaculture:pacific_halibut",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:islehopper",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:stormfish",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:wildsplash",
+      "required": false
+    },
+    {
+      "id": "fishofthieves:wrecker",
+      "required": false
+    },
+    {
       "id": "minecraft:tropical_fish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:eyeball_fish",
+      "required": false
+    },
+    {
+      "id": "netherdepthsupgrade:glowdine",
       "required": false
     },
     {
@@ -222,6 +262,30 @@
     },
     {
       "id": "tide:witherfin",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_blind_sailfin",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_circus_fish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_forkfish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_spindlefish",
+      "required": false
+    },
+    {
+      "id": "unusualfishmod:raw_triple_twirl_pleco",
+      "required": false
+    },
+    {
+      "id": "upgrade_aquatic:pike",
       "required": false
     }
   ]

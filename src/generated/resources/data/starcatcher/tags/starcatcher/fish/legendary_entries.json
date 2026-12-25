@@ -5,6 +5,10 @@
       "required": false
     },
     {
+      "id": "netherdepthsupgrade:blazefish",
+      "required": false
+    },
+    {
       "id": "starcatcher:aurora",
       "required": false
     },
