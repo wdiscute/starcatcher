@@ -9,6 +9,7 @@ import com.wdiscute.starcatcher.blocks.tacklebox.TackleBoxWorldlyContainerHelper
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCEntities;
 import com.wdiscute.starcatcher.registry.SCItems;
+import com.wdiscute.utils.StringRepresentableAutoForEnums;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -32,9 +33,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Locale;
+import java.util.function.Supplier;
 
 public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScreen, TackleBoxWorldlyContainerHelper, MenuProvider
 {
@@ -68,6 +72,55 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
             TackleBoxBoatEntity.this.stopOpen(player);
         }
     };
+
+    public enum Type implements StringRepresentableAutoForEnums
+    {
+        OAK(Boat.Type.OAK, SCItems.OAK_TACKLE_BOX_BOAT, false),
+        SPRUCE(Boat.Type.SPRUCE, SCItems.SPRUCE_TACKLE_BOX_BOAT, false),
+        BIRCH(Boat.Type.BIRCH, SCItems.BIRCH_TACKLE_BOX_BOAT, false),
+        JUNGLE(Boat.Type.JUNGLE, SCItems.JUNGLE_TACKLE_BOX_BOAT, false),
+        ACACIA(Boat.Type.ACACIA, SCItems.ACACIA_TACKLE_BOX_BOAT, false),
+        CHERRY(Boat.Type.CHERRY, SCItems.CHERRY_TACKLE_BOX_BOAT, false),
+        DARK_OAK(Boat.Type.DARK_OAK, SCItems.DARK_OAK_TACKLE_BOX_BOAT, false),
+        MANGROVE(Boat.Type.MANGROVE, SCItems.MANGROVE_TACKLE_BOX_BOAT, false),
+        BAMBOO(Boat.Type.BAMBOO, SCItems.BAMBOO_TACKLE_BOX_BOAT, true);
+
+        public final Boat.Type boatType;
+        final Supplier<Item> supplier;
+        final boolean isRaft;
+
+        Type(Boat.Type boatType, Supplier<Item> supplier, boolean isRaft)
+        {
+            this.boatType = boatType;
+            this.supplier = supplier;
+            this.isRaft = isRaft;
+        }
+
+        static Type byBoatType(Boat.Type boatType)
+        {
+            for (Type value : values())
+            {
+                if (value.boatType == boatType)
+                    return value;
+            }
+            return OAK;
+        }
+
+        public boolean isRaft()
+        {
+            return isRaft;
+        }
+
+        public String getName()
+        {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        public Block getPlanks()
+        {
+            return boatType.getPlanks();
+        }
+    }
 
     public TackleBoxBoatEntity(EntityType<? extends Boat> entityType, Level level)
     {
@@ -226,18 +279,13 @@ public class TackleBoxBoatEntity extends Boat implements HasCustomInventoryScree
     @Override
     public Item getDropItem()
     {
-        return switch (this.getVariant())
-        {
-            case SPRUCE -> SCItems.SPRUCE_TACKLE_BOX_BOAT.get();
-            case BIRCH -> SCItems.BIRCH_TACKLE_BOX_BOAT.get();
-            case JUNGLE -> SCItems.JUNGLE_TACKLE_BOX_BOAT.get();
-            case ACACIA -> SCItems.ACACIA_TACKLE_BOX_BOAT.get();
-            case CHERRY -> SCItems.CHERRY_TACKLE_BOX_BOAT.get();
-            case DARK_OAK -> SCItems.DARK_OAK_TACKLE_BOX_BOAT.get();
-            case MANGROVE -> SCItems.MANGROVE_TACKLE_BOX_BOAT.get();
-            case BAMBOO -> SCItems.BAMBOO_TACKLE_BOX_BOAT.get();
-            default -> SCItems.OAK_TACKLE_BOX_BOAT.get();
-        };
+        return getBoatType().supplier.get();
+    }
+
+    //wood type from the vanilla boat variant
+    public Type getBoatType()
+    {
+        return Type.byBoatType(getVariant());
     }
 
     @Override

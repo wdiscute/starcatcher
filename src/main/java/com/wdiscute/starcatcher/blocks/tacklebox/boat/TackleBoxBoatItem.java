@@ -30,9 +30,9 @@ import java.util.function.Predicate;
 public class TackleBoxBoatItem extends Item
 {
     private static final Predicate<Entity> ENTITY_PREDICATE = EntitySelector.NO_SPECTATORS.and(Entity::isPickable);
-    Boat.Type type;
+    TackleBoxBoatEntity.Type type;
 
-    public TackleBoxBoatItem(Item.Properties properties, Boat.Type type)
+    public TackleBoxBoatItem(Item.Properties properties, TackleBoxBoatEntity.Type type)
     {
         super(properties.stacksTo(1));
         this.type = type;
@@ -62,7 +62,7 @@ public class TackleBoxBoatItem extends Item
             if (hitresult.getType() == HitResult.Type.BLOCK)
             {
                 TackleBoxBoatEntity boat = this.getBoat(level, hitresult, stack, player);
-                boat.setVariant(this.type);
+                boat.setVariant(this.type.boatType);
 
                 //set color
                 DyeColor color = SCDataComponents.getOrDefault(stack, SCDataComponents.TACKLE_BOX_COLOR, DyeColor.CYAN);

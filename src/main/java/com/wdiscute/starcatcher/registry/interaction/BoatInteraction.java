@@ -2,12 +2,12 @@ package com.wdiscute.starcatcher.registry.interaction;
 
 import com.wdiscute.starcatcher.blocks.aquarium.AquariumBlockEntity;
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -23,9 +23,9 @@ public class BoatInteraction extends AbstractInteraction
     public static final double SUNK_Y = 0.05d;
     public static final double FLOATING_Y = 0.75d;
 
-    private final Boat.Type boatType;
+    private final TackleBoxBoatEntity.Type boatType;
 
-    public BoatInteraction(Boat.Type boatType)
+    public BoatInteraction(TackleBoxBoatEntity.Type boatType)
     {
         this.boatType = boatType;
     }
@@ -36,7 +36,7 @@ public class BoatInteraction extends AbstractInteraction
         return placed.offset().y < (SUNK_Y + FLOATING_Y) / 2;
     }
 
-    public Boat.Type getBoatType()
+    public TackleBoxBoatEntity.Type getBoatType()
     {
         return boatType;
     }

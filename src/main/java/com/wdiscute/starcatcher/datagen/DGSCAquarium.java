@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.datagen;
 
 import com.wdiscute.starcatcher.blocks.aquarium.Decoration;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
 import com.wdiscute.starcatcher.registry.SCBlocks;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.interaction.AbstractInteraction;
@@ -9,7 +10,6 @@ import com.wdiscute.starcatcher.registry.interaction.SCAquariumInteractions;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -82,26 +82,26 @@ public class DGSCAquarium
         decoration.add(Items.BLUE_ICE.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.SQUIDWARDS_HOUSE.get(), new Vec3(0, 0.05d, 0), Vec3.ZERO), false);
 
         //boats
-        boat(decoration, Items.OAK_BOAT, Boat.Type.OAK);
-        boat(decoration, Items.SPRUCE_BOAT, Boat.Type.SPRUCE);
-        boat(decoration, Items.BIRCH_BOAT, Boat.Type.BIRCH);
-        boat(decoration, Items.JUNGLE_BOAT, Boat.Type.JUNGLE);
-        boat(decoration, Items.ACACIA_BOAT, Boat.Type.ACACIA);
-        boat(decoration, Items.CHERRY_BOAT, Boat.Type.CHERRY);
-        boat(decoration, Items.DARK_OAK_BOAT, Boat.Type.DARK_OAK);
-        boat(decoration, Items.MANGROVE_BOAT, Boat.Type.MANGROVE);
-        boat(decoration, Items.BAMBOO_RAFT, Boat.Type.BAMBOO);
+        boat(decoration, Items.OAK_BOAT, TackleBoxBoatEntity.Type.OAK);
+        boat(decoration, Items.SPRUCE_BOAT, TackleBoxBoatEntity.Type.SPRUCE);
+        boat(decoration, Items.BIRCH_BOAT, TackleBoxBoatEntity.Type.BIRCH);
+        boat(decoration, Items.JUNGLE_BOAT, TackleBoxBoatEntity.Type.JUNGLE);
+        boat(decoration, Items.ACACIA_BOAT, TackleBoxBoatEntity.Type.ACACIA);
+        boat(decoration, Items.CHERRY_BOAT, TackleBoxBoatEntity.Type.CHERRY);
+        boat(decoration, Items.DARK_OAK_BOAT, TackleBoxBoatEntity.Type.DARK_OAK);
+        boat(decoration, Items.MANGROVE_BOAT, TackleBoxBoatEntity.Type.MANGROVE);
+        boat(decoration, Items.BAMBOO_RAFT, TackleBoxBoatEntity.Type.BAMBOO);
 
         //tackle box boats
-        tackleBoxBoat(decoration, SCItems.OAK_TACKLE_BOX_BOAT.get(), Boat.Type.OAK);
-        tackleBoxBoat(decoration, SCItems.SPRUCE_TACKLE_BOX_BOAT.get(), Boat.Type.SPRUCE);
-        tackleBoxBoat(decoration, SCItems.BIRCH_TACKLE_BOX_BOAT.get(), Boat.Type.BIRCH);
-        tackleBoxBoat(decoration, SCItems.JUNGLE_TACKLE_BOX_BOAT.get(), Boat.Type.JUNGLE);
-        tackleBoxBoat(decoration, SCItems.ACACIA_TACKLE_BOX_BOAT.get(), Boat.Type.ACACIA);
-        tackleBoxBoat(decoration, SCItems.CHERRY_TACKLE_BOX_BOAT.get(), Boat.Type.CHERRY);
-        tackleBoxBoat(decoration, SCItems.DARK_OAK_TACKLE_BOX_BOAT.get(), Boat.Type.DARK_OAK);
-        tackleBoxBoat(decoration, SCItems.MANGROVE_TACKLE_BOX_BOAT.get(), Boat.Type.MANGROVE);
-        tackleBoxBoat(decoration, SCItems.BAMBOO_TACKLE_BOX_BOAT.get(), Boat.Type.BAMBOO);
+        tackleBoxBoat(decoration, SCItems.OAK_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.OAK);
+        tackleBoxBoat(decoration, SCItems.SPRUCE_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.SPRUCE);
+        tackleBoxBoat(decoration, SCItems.BIRCH_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.BIRCH);
+        tackleBoxBoat(decoration, SCItems.JUNGLE_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.JUNGLE);
+        tackleBoxBoat(decoration, SCItems.ACACIA_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.ACACIA);
+        tackleBoxBoat(decoration, SCItems.CHERRY_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.CHERRY);
+        tackleBoxBoat(decoration, SCItems.DARK_OAK_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.DARK_OAK);
+        tackleBoxBoat(decoration, SCItems.MANGROVE_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.MANGROVE);
+        tackleBoxBoat(decoration, SCItems.BAMBOO_TACKLE_BOX_BOAT.get(), TackleBoxBoatEntity.Type.BAMBOO);
 
         //uniques
         decoration.add(Items.KELP.builtInRegistryHolder(), new Decoration(SCAquariumInteractions.KELP.get(), Vec3.ZERO, new Vec3(0.3d, 0, 0.3d)), false);
@@ -164,12 +164,12 @@ public class DGSCAquarium
         ground.add(Items.ANCIENT_DEBRIS.builtInRegistryHolder(), tex("ancient_debris_side"), false);
     }
 
-    private static void boat(DataMapProvider.Builder<Decoration, Item> builder, Item item, Boat.Type type)
+    private static void boat(DataMapProvider.Builder<Decoration, Item> builder, Item item, TackleBoxBoatEntity.Type type)
     {
         boat(builder, item, SCAquariumInteractions.BOATS.get(type).get());
     }
 
-    private static void tackleBoxBoat(DataMapProvider.Builder<Decoration, Item> builder, Item item, Boat.Type type)
+    private static void tackleBoxBoat(DataMapProvider.Builder<Decoration, Item> builder, Item item, TackleBoxBoatEntity.Type type)
     {
         boat(builder, item, SCAquariumInteractions.TACKLE_BOX_BOATS.get(type).get());
     }
