@@ -79,7 +79,7 @@ repositories {
 
 dependencies {
     //wdUtils
-    jarJar(implementation("com.wdiscute:wdUtils:4.0-NEOFORGE-26.2"))
+    jarJar(implementation("com.wdiscute:wdUtils:4.1-NEOFORGE-26.2"))
 
     //FTS
     jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.2"))
