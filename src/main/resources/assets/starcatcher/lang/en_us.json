@@ -983,6 +983,8 @@
 
   "tooltip.modifier.starcatcher.new_catch_increase.shift" : "Increases the base chance of every uncaught fish by an extra %s",
   "tooltip.modifier.starcatcher.new_catch_increase" : "Increases the likelihood of a new catch biting",
+  "tooltip.modifier.starcatcher.new_golden_increase.shift" : "Increases the base chance of every fish you haven't caught golden by an extra %s",
+  "tooltip.modifier.starcatcher.new_golden_increase" : "Fish you haven't caught golden yet are more likely to bite",
 
   "tooltip.modifier.starcatcher.cancel_golden" : "You can no longer catch golden fishes",
 

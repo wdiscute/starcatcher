@@ -145,7 +145,7 @@
             },
             {
               "function": "minecraft:set_nbt",
-              "tag": "{\"starcatcher:caught_fish_info\":{rarity:\"golden\"},\"starcatcher:modifiers\":[{type:\"starcatcher:extra_golden_chance\",weight:0.1f}]}"
+              "tag": "{\"starcatcher:caught_fish_info\":{rarity:\"golden\"},\"starcatcher:modifiers\":[{type:\"starcatcher:extra_golden_chance\",weight:0.1f},{increase:5,type:\"starcatcher:new_golden_increase\"}]}"
             }
           ],
           "name": "starcatcher:almighty_worm",

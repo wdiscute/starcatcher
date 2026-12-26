@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.ExtraGoldenChanceModifier;
+import com.wdiscute.starcatcher.modifiers.catchmodifiers.NewGoldenIncreaseModifier;
 import com.wdiscute.starcatcher.morajai.MoraJai;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -127,7 +128,7 @@ public class DGSCChestLootTableProvider implements LootTableSubProvider
     {
         ItemStack stack = new ItemStack(worm);
         SCDataComponents.set(stack, SCDataComponents.CAUGHT_FISH_INFO, CaughtFishInfo.GOLDEN);
-        SCDataComponents.set(stack, SCDataComponents.MODIFIERS, List.of(new ExtraGoldenChanceModifier(0.1f, false, "")));
+        SCDataComponents.set(stack, SCDataComponents.MODIFIERS, List.of(new ExtraGoldenChanceModifier(0.1f, false, ""), new NewGoldenIncreaseModifier(5, "")));
 
         return LootItem.lootTableItem(worm).setWeight(8)
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
