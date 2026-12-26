@@ -77,7 +77,6 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         //fish that can be crafted into targeted bait
         tag(SCTags.HAS_TARGETED_BAIT)
                 .addTag(SCTags.STARCAUGHT_FISHABLE)
-                .add(Items.COD, Items.SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH)
         ;
 
         //modded fishes for tackle box
@@ -93,6 +92,10 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
             {
                 //fishable for tackle box
                 tag(SCTags.STORABLE_FISHES).addOptional(key);
+
+                //vanilla and compat fish that can be crafted into targeted bait
+                if (!key.getNamespace().equals("starcatcher"))
+                    tag(SCTags.HAS_TARGETED_BAIT).addOptional(key);
 
                 switch (fp.rarity())
                 {
