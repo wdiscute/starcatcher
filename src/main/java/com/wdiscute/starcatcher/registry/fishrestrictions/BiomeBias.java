@@ -111,7 +111,7 @@ public class BiomeBias extends AbstractFishRestriction
 
         list.add(Component.translatable("gui.guide.extra_chance", extraChance));
         list.add(Component.empty());
-        list.addAll(BiomeRestriction.getBiomesHover(level, biomes));
+        list.addAll(BiomeRestriction.getBiomesHover(level, biomes, List.of()));
 
         return list;
     }
