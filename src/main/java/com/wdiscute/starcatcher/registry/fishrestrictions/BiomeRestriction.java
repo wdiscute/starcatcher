@@ -27,7 +27,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class BiomeRestriction extends AbstractFishRestriction
 {
@@ -160,12 +159,17 @@ public class BiomeRestriction extends AbstractFishRestriction
     {
         if (!this.hover.isEmpty()) return List.of(Tooltips.resolveTagsToComponentFromTranslationKey(this.hover));
 
-        return getBiomesHover(level, biomes);
+        return getBiomesHover(level, biomes, blacklist);
     }
 
-    //list of tags and list of biomes, including the ones from the tags
-    static List<Component> getBiomesHover(Level level, List<EntryOrTag<Biome>> entries)
+    //list of tags and list of biomes, including the ones from the tags, without repeated or blacklisted biomes
+    static List<Component> getBiomesHover(Level level, List<EntryOrTag<Biome>> entries, List<EntryOrTag<Biome>> blacklist)
     {
+        Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
+        List<ResourceKey<Biome>> blacklisted = new ArrayList<>();
+        EntryOrTag.getHolders(blacklist, registry).forEach(o -> blacklisted.add(o.getKey()));
+
+        List<ResourceKey<Biome>> keys = new ArrayList<>();
         List<Component> list = new ArrayList<>();
 
         List<Component> tags = new ArrayList<>();
@@ -180,17 +184,16 @@ public class BiomeRestriction extends AbstractFishRestriction
             {
                 tags.add(Tooltips.resolveTagsToComponentFromTranslationKey(tag.getTranslation("biome")));
 
-                //adds all biomes from tag into biomes list
-                Optional<HolderSet.Named<Biome>> optional = level.registryAccess().registryOrThrow(Registries.BIOME).getTag(tag.tag());
-                optional.ifPresent(holders ->
-                        holders.forEach(o ->
-                                biomes.add(Tooltips.resolveTagsToComponentFromTranslationKey("biome." + o.getRegisteredName().replace(":", ".")))));
-
+                //adds all biomes from tag into keys list
+                tag.getHolders(registry).forEach(o -> keys.add(o.getKey()));
             }
 
             if (eot instanceof EntryOrTag.Entry<Biome> entry)
-                biomes.add(Tooltips.resolveTagsToComponentFromTranslationKey(entry.getTranslation("biome")));
+                keys.add(entry.key());
         }
+
+        keys.stream().distinct().filter(o -> !blacklisted.contains(o)).forEach(o ->
+                biomes.add(Tooltips.resolveTagsToComponentFromTranslationKey("biome." + o.location().toLanguageKey())));
 
         if (tags.size() > 1)
             list.addAll(tags);
