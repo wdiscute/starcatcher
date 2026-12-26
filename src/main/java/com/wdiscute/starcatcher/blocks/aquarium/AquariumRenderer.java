@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineLargeModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineMediumModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.NavalMineSmallModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.PatricksHouseModel;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
 import com.wdiscute.starcatcher.registry.interaction.NavalMineInteraction;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SpongebobsHouseModel;
 import com.wdiscute.starcatcher.blocks.aquarium.models.SquidwardsHouseModel;
@@ -94,7 +95,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
     }
 
     final Map<AbstractInteraction, AquariumDecorationModel> decorationModels = new HashMap<>();
-    final Map<Boat.Type, ListModel<Boat>> boatModels = new EnumMap<>(Boat.Type.class);
+    final Map<TackleBoxBoatEntity.Type, ListModel<Boat>> boatModels = new EnumMap<>(TackleBoxBoatEntity.Type.class);
     final TackleBoxBoatModel tackleBoxModel;
     final AquariumDecorationModel[] navalMineModels = new AquariumDecorationModel[3];
     //chest with the lid open, openness is normally animated by the lid controller
@@ -128,18 +129,16 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
 
         this.tackleBoxModel = new TackleBoxBoatModel(context.bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
 
-        //vanilla boats only
-        for (Boat.Type type : new Boat.Type[]{
-                Boat.Type.OAK, Boat.Type.SPRUCE, Boat.Type.BIRCH, Boat.Type.JUNGLE, Boat.Type.ACACIA,
-                Boat.Type.CHERRY, Boat.Type.DARK_OAK, Boat.Type.MANGROVE, Boat.Type.BAMBOO})
+        //vanilla boats
+        for (TackleBoxBoatEntity.Type type : TackleBoxBoatEntity.Type.values())
         {
-            ModelPart part = context.bakeLayer(ModelLayers.createBoatModelName(type));
+            ModelPart part = context.bakeLayer(ModelLayers.createBoatModelName(type.boatType));
 
             //no paddles in the aquarium
             part.getChild("left_paddle").visible = false;
             part.getChild("right_paddle").visible = false;
 
-            boatModels.put(type, type == Boat.Type.BAMBOO ? new RaftModel(part) : new BoatModel(part));
+            boatModels.put(type, type.isRaft() ? new RaftModel(part) : new BoatModel(part));
         }
     }
 
@@ -318,7 +317,7 @@ public class AquariumRenderer implements BlockEntityRenderer<AquariumBlockEntity
                     poseStack.mulPose(Axis.YP.rotationDegrees(270f));
                     poseStack.translate(0f, -1.32f, 0.5f);
 
-                    if (boat.getBoatType() == Boat.Type.BAMBOO)
+                    if (boat.getBoatType().isRaft())
                         poseStack.translate(0f, -0.31f, 0f);
 
                     //closed lid

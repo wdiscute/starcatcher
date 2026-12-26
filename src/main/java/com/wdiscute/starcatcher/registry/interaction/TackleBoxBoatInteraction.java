@@ -1,6 +1,6 @@
 package com.wdiscute.starcatcher.registry.interaction;
 
-import net.minecraft.world.entity.vehicle.Boat;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
 
 public class TackleBoxBoatInteraction extends BoatInteraction
 {
@@ -10,7 +10,7 @@ public class TackleBoxBoatInteraction extends BoatInteraction
         return "tackle_box_boat";
     }
 
-    public TackleBoxBoatInteraction(Boat.Type boatType)
+    public TackleBoxBoatInteraction(TackleBoxBoatEntity.Type boatType)
     {
         super(boatType);
     }

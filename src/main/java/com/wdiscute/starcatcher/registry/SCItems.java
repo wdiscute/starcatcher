@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.registry;
 
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.blocks.clam.ConchItem;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
 import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatItem;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.guide.FishingGuideItem;
@@ -15,7 +16,6 @@ import com.wdiscute.starcatcher.messageinabottle.*;
 import com.wdiscute.utils.item.BasicItem;
 import com.wdiscute.utils.item.FireResistantBasicItem;
 import com.wdiscute.utils.item.SingleStackBasicItem;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -55,15 +55,15 @@ public interface SCItems
     DeferredItem<Item> MORA_JAI_BOX = ITEMS.registerItem("mora_jai_box", MoraJaiItem::new);
 
     //tackle box boats
-    DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.OAK_BOAT), Boat.Type.OAK));
-    DeferredItem<Item> SPRUCE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("spruce_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.SPRUCE_BOAT), Boat.Type.SPRUCE));
-    DeferredItem<Item> BIRCH_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("birch_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.BIRCH_BOAT), Boat.Type.BIRCH));
-    DeferredItem<Item> JUNGLE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("jungle_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.JUNGLE_BOAT), Boat.Type.JUNGLE));
-    DeferredItem<Item> ACACIA_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("acacia_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.ACACIA_BOAT), Boat.Type.ACACIA));
-    DeferredItem<Item> CHERRY_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("cherry_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.CHERRY_BOAT), Boat.Type.CHERRY));
-    DeferredItem<Item> DARK_OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("dark_oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.DARK_OAK_BOAT), Boat.Type.DARK_OAK));
-    DeferredItem<Item> MANGROVE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("mangrove_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.MANGROVE_BOAT), Boat.Type.MANGROVE));
-    DeferredItem<Item> BAMBOO_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("bamboo_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.BAMBOO_RAFT), Boat.Type.BAMBOO));
+    DeferredItem<Item> OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.OAK_BOAT), TackleBoxBoatEntity.Type.OAK));
+    DeferredItem<Item> SPRUCE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("spruce_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.SPRUCE_BOAT), TackleBoxBoatEntity.Type.SPRUCE));
+    DeferredItem<Item> BIRCH_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("birch_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.BIRCH_BOAT), TackleBoxBoatEntity.Type.BIRCH));
+    DeferredItem<Item> JUNGLE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("jungle_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.JUNGLE_BOAT), TackleBoxBoatEntity.Type.JUNGLE));
+    DeferredItem<Item> ACACIA_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("acacia_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.ACACIA_BOAT), TackleBoxBoatEntity.Type.ACACIA));
+    DeferredItem<Item> CHERRY_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("cherry_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.CHERRY_BOAT), TackleBoxBoatEntity.Type.CHERRY));
+    DeferredItem<Item> DARK_OAK_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("dark_oak_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.DARK_OAK_BOAT), TackleBoxBoatEntity.Type.DARK_OAK));
+    DeferredItem<Item> MANGROVE_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("mangrove_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.MANGROVE_BOAT), TackleBoxBoatEntity.Type.MANGROVE));
+    DeferredItem<Item> BAMBOO_TACKLE_BOX_BOAT = TACKLE_BOX_BOAT_REGISTRY.registerItem("bamboo_tackle_box_boat", (p) -> new TackleBoxBoatItem(p.craftRemainder(Items.BAMBOO_RAFT), TackleBoxBoatEntity.Type.BAMBOO));
 
     //hooks
     DeferredItem<Item> HOOK = HOOKS_REGISTRY.registerItem("hook", SingleStackBasicItem::new);

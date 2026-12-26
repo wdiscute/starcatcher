@@ -26,33 +26,22 @@ import java.util.stream.Stream;
 public class TackleBoxBoatRenderer extends EntityRenderer<TackleBoxBoatEntity>
 {
     TackleBoxBoatModel boxModel;
-    private final Map<Boat.Type, Pair<ResourceLocation, ListModel<Boat>>> boatResources;
+    private final Map<TackleBoxBoatEntity.Type, Pair<ResourceLocation, ListModel<Boat>>> boatResources;
 
     public TackleBoxBoatRenderer(EntityRendererProvider.Context context)
     {
         super(context);
         boxModel = new TackleBoxBoatModel(context.getModelSet().bakeLayer(TackleBoxBoatModel.LAYER_LOCATION));
         this.shadowRadius = 0.8F;
-        this.boatResources = Stream.of(Boat.Type.values())
+        this.boatResources = Stream.of(TackleBoxBoatEntity.Type.values())
                 .collect(
                         ImmutableMap.toImmutableMap(
                                 type -> type,
-                                type ->
-                                {
-                                    ResourceLocation rl = ResourceLocation.tryParse(type.getName());
-                                    if (rl == null)
-                                        throw new RuntimeException("Starcatcher couldn't parse boat type " + rl);
-                                    else
-                                        rl = rl.withPrefix("textures/entity/boat/").withSuffix(".png");
-
-
-                                    return Pair.of(rl,
-                                            type.equals(Boat.Type.BAMBOO) ? new RaftModel(context.bakeLayer(ModelLayers.createBoatModelName(type)))
-                                                    : new BoatModel(context.bakeLayer(ModelLayers.createBoatModelName(type))));
-
-
-                                })
-
+                                type -> Pair.of(Utils.rl(type.getName()).withPrefix("textures/entity/boat/").withSuffix(".png"),
+                                        type.isRaft() ? new RaftModel(context.bakeLayer(ModelLayers.createBoatModelName(type.boatType)))
+                                                : new BoatModel(context.bakeLayer(ModelLayers.createBoatModelName(type.boatType)))
+                                )
+                        )
                 );
     }
 
@@ -89,7 +78,7 @@ public class TackleBoxBoatRenderer extends EntityRenderer<TackleBoxBoatEntity>
         poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
         poseStack.translate(0, -1.32, 0.5);
 
-        if(entity.getVariant().equals(Boat.Type.BAMBOO))
+        if(entity.getBoatType().isRaft())
             poseStack.translate(0, -0.31, 0);
 
         boxModel.setupAnim(entity, partialTicks, 0.0F, entity.tickCount + partialTicks, 0.0F, 0.0F);
@@ -108,8 +97,8 @@ public class TackleBoxBoatRenderer extends EntityRenderer<TackleBoxBoatEntity>
         return Starcatcher.rl("textures/entity/tackle_box_boat/tackle_box_" + DyeColor.byId(entity.getEntityData().get(TackleBoxBoatEntity.BOX_COLOR)) + ".png");
     }
 
-    public Pair<ResourceLocation, ListModel<Boat>> getModelWithLocation(Boat boat)
+    public Pair<ResourceLocation, ListModel<Boat>> getModelWithLocation(TackleBoxBoatEntity boat)
     {
-        return this.boatResources.get(boat.getVariant());
+        return this.boatResources.get(boat.getBoatType());
     }
 }

@@ -1,7 +1,7 @@
 package com.wdiscute.starcatcher.registry.interaction;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import net.minecraft.world.entity.vehicle.Boat;
+import com.wdiscute.starcatcher.blocks.tacklebox.boat.TackleBoxBoatEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.nikdo53.neobackports.registry.DeferredHolder;
@@ -31,32 +31,24 @@ public interface SCAquariumInteractions
     DeferredHolder<AbstractInteraction, AbstractInteraction> NAVAL_MINE = register("naval_mine", NavalMineInteraction::new);
 
     //boats
-    Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> BOATS = registerBoats();
+    Map<TackleBoxBoatEntity.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> BOATS = registerBoats();
 
     //tackle box boats
-    Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> TACKLE_BOX_BOATS = registerTackleBoxBoats();
+    Map<TackleBoxBoatEntity.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> TACKLE_BOX_BOATS = registerTackleBoxBoats();
 
-    static Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> registerTackleBoxBoats()
+    static Map<TackleBoxBoatEntity.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> registerTackleBoxBoats()
     {
-        Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(Boat.Type.class);
-        for (Boat.Type type : Boat.Type.values())
-        {
-            //skip modded boat types (e.g. nomansland:maple)
-            if (type.getName().contains(":")) continue;
+        Map<TackleBoxBoatEntity.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(TackleBoxBoatEntity.Type.class);
+        for (TackleBoxBoatEntity.Type type : TackleBoxBoatEntity.Type.values())
             boats.put(type, register(type.getName() + "_tackle_box_boat", () -> new TackleBoxBoatInteraction(type)));
-        }
         return boats;
     }
 
-    static Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> registerBoats()
+    static Map<TackleBoxBoatEntity.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> registerBoats()
     {
-        Map<Boat.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(Boat.Type.class);
-        for (Boat.Type type : Boat.Type.values())
-        {
-            //skip modded boat types (e.g. nomansland:maple)
-            if (type.getName().contains(":")) continue;
+        Map<TackleBoxBoatEntity.Type, DeferredHolder<AbstractInteraction, AbstractInteraction>> boats = new EnumMap<>(TackleBoxBoatEntity.Type.class);
+        for (TackleBoxBoatEntity.Type type : TackleBoxBoatEntity.Type.values())
             boats.put(type, register(type.getName() + "_boat", () -> new BoatInteraction(type)));
-        }
         return boats;
     }
 
