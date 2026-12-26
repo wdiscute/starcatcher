@@ -206,6 +206,7 @@ public interface Modifier
         Modifier.MODIFIERS.put(Starcatcher.rl("trigger_skip_minigame"), TriggersSkipMinigameModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("skip_minigame_if_trigger_found"), SkipMinigameIfTriggerFoundModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("new_catch_increase"), NewCatchIncreaseModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("new_golden_increase"), NewGoldenIncreaseModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("force_fish_entity"), ForceFishEntityModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("extra_base_catch"), ExtraBaseCatchModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("extra_exp_based_on_performance"), ExtraExpBasedOnPerformanceModifier.CODEC);
