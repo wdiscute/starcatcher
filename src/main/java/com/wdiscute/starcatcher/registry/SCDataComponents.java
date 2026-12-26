@@ -114,6 +114,7 @@ public interface SCDataComponents
     @Nullable
     static <T> T get(ItemStack stack, Supplier<DataComponentType<T>> component)
     {
+        if (!has(stack, component)) return null;
         return stack.get(component.get());
     }
 
@@ -130,6 +131,7 @@ public interface SCDataComponents
     @Nonnull
     static <T> T getOrDefault(ItemStack stack, Supplier<DataComponentType<T>> component, T defaultValue)
     {
+        if (!has(stack, component)) return defaultValue;
         return stack.getOrDefault(component, defaultValue);
     }
 

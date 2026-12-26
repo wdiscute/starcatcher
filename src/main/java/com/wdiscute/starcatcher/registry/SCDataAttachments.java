@@ -116,6 +116,7 @@ public interface SCDataAttachments
             "modifiers", () ->
                     AttachmentType.builder(MODIFIERS_CAP, List::of)
                             .serialize(Modifier.LENIENT_LIST_CODEC)
+                            .canAttachTo(AdvancedCapabilityType.PLAYER)
                             .sync(ByteBufCodecs.fromCodec(Modifier.CODEC).apply(ByteBufCodecs.list()))
                             .copyOnDeath()
                             .build()

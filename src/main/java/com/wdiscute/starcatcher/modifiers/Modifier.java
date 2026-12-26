@@ -56,7 +56,7 @@ public interface Modifier
 
     static void addModifierToItem(ItemStack stack, Modifier modifier)
     {
-        List<Modifier> modifiers = new ArrayList<>(stack.getOrDefault(SCDataComponents.MODIFIERS, List.of()));
+        List<Modifier> modifiers = new ArrayList<>(SCDataComponents.getOrDefault(stack, SCDataComponents.MODIFIERS, List.of()));
 
         modifiers.add(modifier);
 
