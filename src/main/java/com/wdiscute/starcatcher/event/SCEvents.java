@@ -458,8 +458,7 @@ public class SCEvents
     public static void addDatapackRegistry(DataPackRegistryEvent.NewRegistry event)
     {
         event.dataPackRegistry(
-                Starcatcher.FISH_REGISTRY_KEY, FishProperties.CODEC, FishProperties.CODEC,
-                builder -> builder.maxId(512));
+                Starcatcher.FISH_REGISTRY_KEY, FishProperties.CODEC, FishProperties.CODEC);
     }
 
     @SubscribeEvent
