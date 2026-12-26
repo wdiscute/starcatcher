@@ -2346,7 +2346,7 @@ public class FishingGuideScreen extends Screen
             {
                 List<Component> hover = restriction.getHover(level, fp, Minecraft.getInstance().player, AbstractFishRestriction.Context.GUIDE_ENTRY);
                 if (!hover.isEmpty())
-                    ScreenUtils.Tooltip.set(hover);
+                    ScreenUtils.Tooltip.setScrollable(hover, 12);
             }
 
             //if blacklist then render [!]
@@ -2354,7 +2354,7 @@ public class FishingGuideScreen extends Screen
             {
                 ScreenUtils.text(g, font, "[!]", x + 129, yOffset, SCColors.GUIDE_RED, false);
                 if (hoveringBlacklist)
-                    ScreenUtils.Tooltip.set(restriction.getBlacklist(level, fp, Minecraft.getInstance().player, AbstractFishRestriction.Context.GUIDE_ENTRY));
+                    ScreenUtils.Tooltip.setScrollable(restriction.getBlacklist(level, fp, Minecraft.getInstance().player, AbstractFishRestriction.Context.GUIDE_ENTRY), 12);
             }
 
             yOffset += 12;
