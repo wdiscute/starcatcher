@@ -33,6 +33,10 @@
             {
               "type": "starcatcher:extra_golden_chance",
               "weight": 0.1
+            },
+            {
+              "type": "starcatcher:new_golden_increase",
+              "increase": 5
             }
           ]
         },
@@ -52,6 +56,10 @@
             {
               "type": "starcatcher:extra_golden_chance",
               "weight": 0.1
+            },
+            {
+              "type": "starcatcher:new_golden_increase",
+              "increase": 5
             }
           ]
         },
@@ -71,6 +79,10 @@
             {
               "type": "starcatcher:extra_golden_chance",
               "weight": 0.1
+            },
+            {
+              "type": "starcatcher:new_golden_increase",
+              "increase": 5
             }
           ]
         },
@@ -111,6 +123,10 @@
             {
               "type": "starcatcher:extra_golden_chance",
               "weight": 0.1
+            },
+            {
+              "type": "starcatcher:new_golden_increase",
+              "increase": 5
             }
           ]
         },
@@ -130,6 +146,10 @@
             {
               "type": "starcatcher:extra_golden_chance",
               "weight": 0.1
+            },
+            {
+              "type": "starcatcher:new_golden_increase",
+              "increase": 5
             }
           ]
         },
@@ -149,6 +169,10 @@
             {
               "type": "starcatcher:extra_golden_chance",
               "weight": 0.1
+            },
+            {
+              "type": "starcatcher:new_golden_increase",
+              "increase": 5
             }
           ]
         },
