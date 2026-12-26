@@ -85,7 +85,7 @@ dependencies {
     jarJar(implementation("maven.modrinth:libtooltips:4.0-NEOFORGE-1.21.1"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:4.0-NEOFORGE-1.21.1"))
+    jarJar(implementation("com.wdiscute:wdUtils:4.1-NEOFORGE-1.21.1"))
 
     //selling bin
     jarJar(implementation("maven.modrinth:wds-selling-bin:2.2-NEOFORGE-1.21.1"))
