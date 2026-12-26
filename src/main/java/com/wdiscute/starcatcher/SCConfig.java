@@ -4,6 +4,7 @@ import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fish.SizeAndWeight;
 import com.wdiscute.starcatcher.guide.Sort;
 import com.wdiscute.utils.ConfigColor;
+import com.wdiscute.utils.ConfigOptIn;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public interface SCConfig
@@ -11,13 +12,13 @@ public interface SCConfig
     ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
 
     //minigame
-    ModConfigSpec.DoubleValue HIT_DELAY = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue HIT_DELAY = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Minigame timing and debug info")
             .translation("starcatcher.configuration.minigame")
             .push("minigame")
             .comment("Shifts when minigame hits are registered, to make up for input or display delay")
             .translation("starcatcher.configuration.hit_delay")
-            .defineInRange("hit_delay", 0.0d, -20, 20);
+            .defineInRange("hit_delay", 0.0d, -20, 20), "starcatcher.configuration.unit.ticks");
 
     ModConfigSpec.BooleanValue DEBUG_MINIGAME = BUILDER_CLIENT
             .comment("Shows a bunch of extra text info during the minigame for debugging")
@@ -47,14 +48,14 @@ public interface SCConfig
 
 
     //overlays
-    ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = BUILDER_CLIENT
+    ModConfigSpec.IntValue OVERLAY_UPDATE_FREQUENCY = ConfigOptIn.unit(BUILDER_CLIENT
             .pop()
             .comment("Overlays shown outside the minigame")
             .translation("starcatcher.configuration.overlays")
             .push("overlays")
             .comment("How many MS to wait before refreshing starcatcher's ui overlays (not in minigame)")
             .translation("starcatcher.configuration.overlay_update_frequency")
-            .defineInRange("overlay_update_frequency", 1000, 100, Integer.MAX_VALUE);
+            .defineInRange("overlay_update_frequency", 1000, 100, Integer.MAX_VALUE), "ms");
 
     ModConfigSpec.BooleanValue SHOW_CAUGHT_FISH_OVERLAY = BUILDER_CLIENT
             .comment("Shows the caught fish, its size, weight and percentile above the hotbar after catching a fish")
@@ -66,10 +67,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.constellations_require_spyglass")
             .define("constellations_require_spyglass", true);
 
-    ModConfigSpec.IntValue STAR_TERRAIN_CHECK_DELAY = BUILDER_CLIENT
+    ModConfigSpec.IntValue STAR_TERRAIN_CHECK_DELAY = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("How many ticks between checks for terrain in front of each constellation star, lower hides them faster but costs more performance")
             .translation("starcatcher.configuration.star_terrain_check_delay")
-            .defineInRange("star_terrain_check_delay", 10, 1, 100);
+            .defineInRange("star_terrain_check_delay", 10, 1, 100), "starcatcher.configuration.unit.ticks");
 
 
     //holding poses
@@ -140,10 +141,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.minigame_y_offset")
             .defineInRange("minigame_y_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue MINIGAME_RENDER_SCALE = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue MINIGAME_RENDER_SCALE = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Scale of the fishing minigame")
             .translation("starcatcher.configuration.minigame_scale")
-            .defineInRange("minigame_scale", 1.5, 0.1, 6);
+            .defineInRange("minigame_scale", 1.5, 0.1, 6), "x");
 
     ModConfigSpec.IntValue TOURNAMENT_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -158,10 +159,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.tournament_y_offset")
             .defineInRange("tournament_y_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue TOURNAMENT_SCALE = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue TOURNAMENT_SCALE = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Scale of the tournament overlay")
             .translation("starcatcher.configuration.tournament_scale")
-            .defineInRange("tournament_scale", 1d, -10000, 10000);
+            .defineInRange("tournament_scale", 1d, -10000, 10000), "x");
 
     ModConfigSpec.IntValue RADAR_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -176,10 +177,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.radar_y_offset")
             .defineInRange("radar_y_offset", 80, -10000, 10000);
 
-    ModConfigSpec.DoubleValue RADAR_SCALE = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue RADAR_SCALE = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Scale of the fish radar overlay")
             .translation("starcatcher.configuration.radar_scale")
-            .defineInRange("radar_scale", 1d, -10000, 10000);
+            .defineInRange("radar_scale", 1d, -10000, 10000), "x");
 
     ModConfigSpec.IntValue TRACKER_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -194,10 +195,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.tracker_y_offset")
             .defineInRange("tracker_y_offset", -50, -10000, 10000);
 
-    ModConfigSpec.DoubleValue TRACKER_SCALE = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue TRACKER_SCALE = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Scale of the fish tracker overlay")
             .translation("starcatcher.configuration.tracker_scale")
-            .defineInRange("tracker_scale", 1d, -10000, 10000);
+            .defineInRange("tracker_scale", 1d, -10000, 10000), "x");
 
     ModConfigSpec.IntValue NOTIFICATION_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -212,10 +213,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.notification_y_offset")
             .defineInRange("notification_y_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue NOTIFICATION_SCALE = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue NOTIFICATION_SCALE = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Scale of the caught fish notification")
             .translation("starcatcher.configuration.notification_scale")
-            .defineInRange("notification_scale", 1d, 0.1, 6);
+            .defineInRange("notification_scale", 1d, 0.1, 6), "x");
 
     ModConfigSpec.IntValue ANNOUNCEMENT_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -230,10 +231,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.announcement_y_offset")
             .defineInRange("announcement_y_offset", 0, -10000, 10000);
 
-    ModConfigSpec.DoubleValue ANNOUNCEMENT_SCALE = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue ANNOUNCEMENT_SCALE = ConfigOptIn.unit(BUILDER_CLIENT
             .comment("Scale of the tournament announcement")
             .translation("starcatcher.configuration.announcement_scale")
-            .defineInRange("announcement_scale", 1d, 0.1, 6);
+            .defineInRange("announcement_scale", 1d, 0.1, 6), "x");
 
 
     ModConfigSpec SPEC = BUILDER_CLIENT.pop(2).build();
@@ -277,67 +278,67 @@ public interface SCConfig
             .translation("starcatcher.configuration.hide_treasures")
             .define("hide_treasures", false);
 
-    ModConfigSpec.BooleanValue HIDE_CATCHES = BUILDER_SERVER
+    ModConfigSpec.BooleanValue HIDE_CATCHES = ConfigOptIn.requires(BUILDER_SERVER
             .comment("Hides the catch during minigame")
             .translation("starcatcher.configuration.hide_catches")
-            .define("hide_catches", false);
+            .define("hide_catches", false), ENABLE_MINIGAME);
 
 
     //global minigame difficulty
-    ModConfigSpec.DoubleValue VANISHING_RATE_MULTIPLIER = BUILDER_SERVER
+    ModConfigSpec.DoubleValue VANISHING_RATE_MULTIPLIER = ConfigOptIn.unit(BUILDER_SERVER
             .pop()
             .comment("Global minigame difficulty multipliers")
             .translation("starcatcher.configuration.difficulty")
             .push("difficulty")
             .comment("Adjusts the vanishing rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.vanishing_rate_multiplier")
-            .defineInRange("vanishing_rate_multiplier", 1d, 0d, 10d);
+            .defineInRange("vanishing_rate_multiplier", 1d, 0d, 10d), "x");
 
-    ModConfigSpec.DoubleValue MOVING_SPEED_MULTIPLIER = BUILDER_SERVER
+    ModConfigSpec.DoubleValue MOVING_SPEED_MULTIPLIER = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Adjusts the moving sweet-spots speed, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.moving_speed_multiplier")
-            .defineInRange("moving_speed_multiplier", 1d, 0d, 10d);
+            .defineInRange("moving_speed_multiplier", 1d, 0d, 10d), "x");
 
-    ModConfigSpec.DoubleValue PENALTY_MULTIPLIER = BUILDER_SERVER
+    ModConfigSpec.DoubleValue PENALTY_MULTIPLIER = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Adjusts the penalty for missing rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.penalty_multiplier")
-            .defineInRange("penalty_multiplier", 1d, 0d, 10d);
+            .defineInRange("penalty_multiplier", 1d, 0d, 10d), "x");
 
-    ModConfigSpec.DoubleValue DECAY_RATE_MULTIPLIER = BUILDER_SERVER
+    ModConfigSpec.DoubleValue DECAY_RATE_MULTIPLIER = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Adjusts the fish decay rate, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.decay_multiplier")
-            .defineInRange("decay_multiplier", 1d, 0d, 10d);
+            .defineInRange("decay_multiplier", 1d, 0d, 10d), "x");
 
-    ModConfigSpec.DoubleValue HP_RATE_MULTIPLIER = BUILDER_SERVER
+    ModConfigSpec.DoubleValue HP_RATE_MULTIPLIER = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Adjusts the fish's HP, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.hp_multiplier")
-            .defineInRange("hp_multiplier", 1d, 0d, 10d);
+            .defineInRange("hp_multiplier", 1d, 0d, 10d), "x");
 
-    ModConfigSpec.DoubleValue HANDLE_SPEED_MULTIPLIER = BUILDER_SERVER
+    ModConfigSpec.DoubleValue HANDLE_SPEED_MULTIPLIER = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Adjusts the handle speed, useful if you want to adjust the fishes' difficulty globally.")
             .translation("starcatcher.configuration.handle_speed_multiplier")
-            .defineInRange("handle_speed_multiplier", 1d, 0d, 10d);
+            .defineInRange("handle_speed_multiplier", 1d, 0d, 10d), "x");
 
 
     //bobber timing
-    ModConfigSpec.IntValue BASE_MIN_TICKS_TO_FISH = BUILDER_SERVER
+    ModConfigSpec.IntValue BASE_MIN_TICKS_TO_FISH = ConfigOptIn.unit(BUILDER_SERVER
             .pop()
             .comment("How long the bobber takes to get a bite")
             .translation("starcatcher.configuration.bobber")
             .push("bobber")
             .comment("How many ticks should the bobber bobble for before being allowed to catch a fish (excluding modifiers)")
             .translation("starcatcher.configuration.base_min_ticks")
-            .defineInRange("base_min_ticks", 100, 0, 999999);
+            .defineInRange("base_min_ticks", 100, 0, 999999), "starcatcher.configuration.unit.ticks");
 
-    ModConfigSpec.IntValue BASE_MAX_TICKS_TO_FISH = BUILDER_SERVER
+    ModConfigSpec.IntValue BASE_MAX_TICKS_TO_FISH = ConfigOptIn.unit(BUILDER_SERVER
             .comment("How many ticks at the maximum should the bobber bob for (excluding modifiers)")
             .translation("starcatcher.configuration.base_max_ticks")
-            .defineInRange("base_max_ticks", 500, 0, 999999);
+            .defineInRange("base_max_ticks", 500, 0, 999999), "starcatcher.configuration.unit.ticks");
 
-    ModConfigSpec.DoubleValue BASE_CHANCE_TO_FISH = BUILDER_SERVER
+    ModConfigSpec.DoubleValue BASE_CHANCE_TO_FISH = ConfigOptIn.unit(BUILDER_SERVER
             .comment("The % chance to get a bite every second")
             .translation("starcatcher.configuration.base_chance_per_second")
-            .defineInRange("base_chance_per_second", 9.5d, 0, 100);
+            .defineInRange("base_chance_per_second", 9.5d, 0, 100), "%");
 
 
     //guide
@@ -382,15 +383,15 @@ public interface SCConfig
             .translation("starcatcher.configuration.single_golden_catch")
             .define("single_golden_catch", true);
 
-    ModConfigSpec.DoubleValue FISH_MAX_SCALE = BUILDER_SERVER
+    ModConfigSpec.DoubleValue FISH_MAX_SCALE = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Controls the maximum scale of the fish model based on the size and weight percentile")
             .translation("starcatcher.configuration.fish_percentile_size_max_scale")
-            .defineInRange("fish_percentile_size_max_scale", 1.5d, 0, 10);
+            .defineInRange("fish_percentile_size_max_scale", 1.5d, 0, 10), "x");
 
-    ModConfigSpec.DoubleValue FISH_MIN_SCALE = BUILDER_SERVER
+    ModConfigSpec.DoubleValue FISH_MIN_SCALE = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Controls the minimum scale of the fish model based on the size and weight percentile")
             .translation("starcatcher.configuration.fish_percentile_size_min_scale")
-            .defineInRange("fish_percentile_size_min_scale", 0.5d, 0, 10);
+            .defineInRange("fish_percentile_size_min_scale", 0.5d, 0, 10), "x");
 
 
     //items & blocks
@@ -423,10 +424,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.max_fish_crate_storage")
             .define("max_fish_crate_storage", 1000, o -> o instanceof Integer i && i >= 1 && i <= 1000);
 
-    ModConfigSpec.IntValue AQUARIUM_FISH_MOVEMENT_COOLDOWN = BUILDER_SERVER
+    ModConfigSpec.IntValue AQUARIUM_FISH_MOVEMENT_COOLDOWN = ConfigOptIn.unit(BUILDER_SERVER
             .comment("Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top")
             .translation("starcatcher.configuration.aquarium_fish_movement_cooldown")
-            .defineInRange("aquarium_fish_movement_cooldown", 20, 0, 12000);
+            .defineInRange("aquarium_fish_movement_cooldown", 20, 0, 12000), "starcatcher.configuration.unit.ticks");
 
 
     //natural spawning
@@ -439,10 +440,10 @@ public interface SCConfig
             .translation("starcatcher.configuration.enable_natural_spawning")
             .define("enable_natural_spawning", false);
 
-    ModConfigSpec.EnumValue<Rarity> NATURAL_SPAWNING_MAX_RARITY = BUILDER_SERVER
+    ModConfigSpec.EnumValue<Rarity> NATURAL_SPAWNING_MAX_RARITY = ConfigOptIn.requires(BUILDER_SERVER
             .comment("Highest rarity that can spawn naturally")
             .translation("starcatcher.configuration.natural_spawning_max_rarity")
-            .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON, Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY);
+            .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON, Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY), ENABLE_NATURAL_SPAWNING);
 
     ModConfigSpec.BooleanValue ENABLE_TARGETED_BAIT_THROWING = BUILDER_SERVER
             .comment("Right clicking targeted bait throws it, with a chance to spawn its fish when it lands on water or lava")
