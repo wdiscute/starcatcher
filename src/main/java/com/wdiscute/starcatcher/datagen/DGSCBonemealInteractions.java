@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.datagen;
 import com.wdiscute.starcatcher.data.BonemealInteractionEntry;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.ExtraGoldenChanceModifier;
+import com.wdiscute.starcatcher.modifiers.catchmodifiers.NewGoldenIncreaseModifier;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.utils.EntryOrTag;
@@ -102,7 +103,7 @@ public class DGSCBonemealInteractions
         return new MaybeStack(item, 0,
                 DataComponentPatch.builder()
                         .set(SCDataComponents.CAUGHT_FISH_INFO.get(), CaughtFishInfo.GOLDEN)
-                        .set(SCDataComponents.MODIFIERS.get(), List.of(new ExtraGoldenChanceModifier(0.1f, false, "")))
+                        .set(SCDataComponents.MODIFIERS.get(), List.of(new ExtraGoldenChanceModifier(0.1f, false, ""), new NewGoldenIncreaseModifier(5, "")))
                         .build()
         );
     }

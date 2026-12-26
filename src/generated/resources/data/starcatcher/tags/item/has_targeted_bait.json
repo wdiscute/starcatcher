@@ -4,9 +4,21 @@
       "id": "#starcatcher:starcaught_fishable",
       "required": false
     },
-    "minecraft:cod",
-    "minecraft:salmon",
-    "minecraft:pufferfish",
-    "minecraft:tropical_fish"
+    {
+      "id": "minecraft:cod",
+      "required": false
+    },
+    {
+      "id": "minecraft:pufferfish",
+      "required": false
+    },
+    {
+      "id": "minecraft:salmon",
+      "required": false
+    },
+    {
+      "id": "minecraft:tropical_fish",
+      "required": false
+    }
   ]
 }
