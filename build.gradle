@@ -106,6 +106,10 @@ dependencies {
     compileOnly "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
     runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.76.1.484"
 
+    //jeed
+    compileOnly "maven.modrinth:just-enough-effect-descriptions-jeed:v3C29Jz9"
+    runtimeOnly "maven.modrinth:just-enough-effect-descriptions-jeed:v3C29Jz9"
+
     //ftb teams
     compileOnly "curse.maven:ftb-teams-404468:9434081"
     //runtimeOnly "curse.maven:ftb-teams-404468:9434081"

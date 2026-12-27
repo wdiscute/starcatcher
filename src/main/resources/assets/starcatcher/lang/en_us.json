@@ -455,6 +455,7 @@
   "commands.starcatcher.debug.gave_items" : "Gave %s items",
   "commands.starcatcher.debug.showcase.placed" : "Placed %s fish",
   "commands.starcatcher.debug.showcase.summoned" : "Summoned %s fish",
+  "commands.starcatcher.debug.showcase.armor_stands" : "Summoned %s armor stands",
   "commands.starcatcher.debug.showcase.no_space" : "Not enough space, there's a block at %s",
   "commands.starcatcher.tournament.player_not_found" : "No active tournament has a player named %s",
   "commands.starcatcher.tournament.no_tournament" : "You must be in an active tournament",

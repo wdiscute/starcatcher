@@ -68,6 +68,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -709,6 +712,12 @@ public interface SCCommands
                                         .executes(c -> spawnAllEntities(c.getSource(), BoolArgumentType.getBool(c, "alive")))
                                 )
                         )
+                        .then(Commands.literal("hats")
+                                .executes(c -> spawnArmorStands(c.getSource(), SCTags.HATS, EquipmentSlot.HEAD))
+                        )
+                        .then(Commands.literal("rods")
+                                .executes(c -> spawnArmorStands(c.getSource(), SCTags.RODS, EquipmentSlot.MAINHAND))
+                        )
                 );
     }
 
@@ -1159,6 +1168,31 @@ public interface SCCommands
         }
 
         source.sendSuccess(() -> Component.translatable("commands.starcatcher.debug.showcase.summoned", list.size()), true);
+        return list.size();
+    }
+
+    //every item in the tag on its own armor stand
+    private static int spawnArmorStands(CommandSourceStack source, TagKey<Item> tag, EquipmentSlot slot) throws CommandSyntaxException
+    {
+        List<ItemStack> list = new ArrayList<>();
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tag))
+            list.add(new ItemStack(holder));
+
+        ServerPlayer player = source.getPlayerOrException();
+        int side = (int) Math.ceil(Math.sqrt(list.size()));
+
+        for (int i = 0; i < list.size(); i++)
+        {
+            ArmorStand armorStand = EntityType.ARMOR_STAND.create(player.level());
+            Vec3 pos = player.position().add(new Vec3(i % side * 1f, 0, i / side * 1f));
+            //facing north
+            armorStand.moveTo(pos.x, pos.y, pos.z, 180, 0);
+            armorStand.setShowArms(true);
+            armorStand.setItemSlot(slot, list.get(i));
+            player.level().addFreshEntity(armorStand);
+        }
+
+        source.sendSuccess(() -> Component.translatable("commands.starcatcher.debug.showcase.armor_stands", list.size()), true);
         return list.size();
     }
 

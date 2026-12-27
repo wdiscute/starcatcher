@@ -13,6 +13,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceMetadata;
+import net.minecraft.util.FastColor;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.io.InputStream;
@@ -110,13 +111,26 @@ public class GoldRenderer implements AutoCloseable
 
         public static NativeImage recolorImage(NativeImage image)
         {
+            //brightness range of the visible pixels
+            float darkest = 1;
+            float brightest = 0;
+            for (int y = 0; y < image.getHeight(); y++)
+            {
+                for (int x = 0; x < image.getWidth(); x++)
+                {
+                    int color = image.getPixelRGBA(x, y);
+                    if (FastColor.ABGR32.alpha(color) == 0) continue;
+                    darkest = Math.min(darkest, GoldShader.getBrightness(color));
+                    brightest = Math.max(brightest, GoldShader.getBrightness(color));
+                }
+            }
 
             for (int y = 0; y < image.getHeight(); y++)
             {
                 for (int x = 0; x < image.getWidth(); x++)
                 {
                     int colorOriginalRGBA = image.getPixelRGBA(x, y);
-                    int colorRecoloredRGBA = GoldShader.recolorGold(colorOriginalRGBA);
+                    int colorRecoloredRGBA = GoldShader.recolorGold(colorOriginalRGBA, darkest, brightest);
                     image.setPixelRGBA(x, y, colorRecoloredRGBA);
                 }
             }
