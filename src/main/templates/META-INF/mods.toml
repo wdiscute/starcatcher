@@ -52,6 +52,13 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.starcatcher]]
+modId="wdutils"
+mandatory=true
+versionRange="[4.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.starcatcher]]
 modId="selling_bin"
 mandatory=true
 versionRange="[2.2,)"
