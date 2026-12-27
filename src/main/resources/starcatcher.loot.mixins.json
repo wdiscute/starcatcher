@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.wdiscute.starcatcher.mixin.loot",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CommonHooksMixin",
+    "LootContextMixin",
+    "LootTableIdConditionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
