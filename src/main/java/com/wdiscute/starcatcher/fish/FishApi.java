@@ -405,9 +405,24 @@ public class FishApi
             for (AbstractCatchModifier acm : fbe.modifiers)
                 items.addAll(acm.addToFishedItems(fbe, fp, time, perfectCatch, hits, completedTreasure));
 
+            boolean wonTreasure;
+            if (result == MinigameResult.SKIPPED)
+            {
+                //config chance + modifiers when the minigame was skipped
+                double chance = SCConfig.SKIPPED_MINIGAME_TREASURE_CHANCES.get(fp.rarity()) / 100;
+                for (AbstractCatchModifier modifier : fbe.modifiers)
+                    chance += modifier.skippedMinigameTreasureChance(fbe);
+                for (AbstractMinigameModifier modifier : Modifier.getMinigameModifiers(player))
+                    chance += modifier.skippedMinigameTreasureChance(fbe);
+                wonTreasure = fbe.getRandom().nextFloat() < chance;
+            }
+            else
+            {
+                wonTreasure = completedTreasure || fbe.modifiers.stream().anyMatch(acm -> acm.forceAwardTreasure(fbe, time, completedTreasure, perfectCatch, hits));
+            }
+
             //add treasure
-            boolean awardTreasure = fbe.treasure != null && !fbe.treasure.isEmpty() &&
-                                    (completedTreasure || fbe.modifiers.stream().anyMatch(acm -> acm.forceAwardTreasure(fbe, time, completedTreasure, perfectCatch, hits)));
+            boolean awardTreasure = wonTreasure && fbe.treasure != null && !fbe.treasure.isEmpty();
             if (awardTreasure) items.add(fbe.treasure);
 
             //mora jai boxes get a puzzle based on the rarity of the fish
@@ -448,6 +463,9 @@ public class FishApi
             {
                 //update perfect catch streak
                 int perfectStreak = perfectCatch ? SCDataAttachments.get(player, SCDataAttachments.PERFECT_STREAK) + 1 : 0;
+                //trash keeps the streak
+                if (fp.rarity() == Rarity.TRASH)
+                    perfectStreak = SCDataAttachments.get(player, SCDataAttachments.PERFECT_STREAK);
                 SCDataAttachments.set(player, SCDataAttachments.PERFECT_STREAK, perfectStreak);
 
                 //trigger criterion
@@ -808,6 +826,17 @@ public class FishApi
     public static boolean isFish(FishProperties fp)
     {
         return fp.catchInfo().fishEntryType().equals(CatchInfo.FishEntryType.FISH);
+    }
+
+    /**
+     * @return true if the entry can be golden and is counted by trophies
+     */
+    public static boolean countsForTrophies(Level level, FishProperties fp)
+    {
+        if (fp.catchInfo().alwaysSpawnEntity()) return false;
+        if (!fp.hasGuideEntry()) return false;
+
+        return !getRegistry(level).wrapAsHolder(fp).is(SCTags.EXCLUDED_FROM_TROPHIES_FP);
     }
 
     /**

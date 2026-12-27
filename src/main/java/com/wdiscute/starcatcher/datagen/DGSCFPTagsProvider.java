@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.datagen.fish.FishRegistration;
 import com.wdiscute.starcatcher.fish.CatchInfo;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.KeyTagProvider;
@@ -37,6 +38,9 @@ public class DGSCFPTagsProvider extends KeyTagProvider<FishProperties>
                 if(fp.rarity().equals(Rarity.LEGENDARY)) tag(SCTags.LEGENDARY_ENTRIES_FP).addOptional(rk(rl));
             }
         });
+
+        //skipped by golden and trophies
+        tag(SCTags.EXCLUDED_FROM_TROPHIES_FP).addOptional(rk(Utils.rl("tide", "midas_fish")));
     }
 
     private static ResourceKey<FishProperties> rk(Identifier id)

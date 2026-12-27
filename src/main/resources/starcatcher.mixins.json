@@ -13,6 +13,7 @@
     "GetNameMixin",
     "HumanoidModelMixin",
     "ItemInHandLayerMixin",
+    "JeedTooltipMixin",
     "gold.CuboidItemModelWrapperMixin"
   ]
 }

@@ -4,11 +4,15 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.datagen.fish.DGSCFishProperties;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -69,8 +73,18 @@ public class DGSCDataGenerators
         gen.addProvider(true, new LootTableProvider(output, Collections.emptySet(),
                 List.of(
                         new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
-                        new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
-                ), lookupProvider));
+                        new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST),
+                        new LootTableProvider.SubProviderEntry(DGSCTreasureLootTableProvider::new, LootContextParamSets.FISHING)
+                ), lookupProvider)
+        {
+            //validates everything except the treasure tables
+            @Override
+            protected void validate(WritableRegistry<LootTable> registry, ValidationContextSource context, ProblemReporter.Collector collector)
+            {
+                registry.listElements().filter(o -> !o.key().identifier().getPath().startsWith("gameplay/treasure/")).forEach(o ->
+                        o.value().validate(context.context(o.value().getParamSet()).enterElement(new ProblemReporter.RootElementPathElement(o.key()), o.key())));
+            }
+        });
 
         //recipes
         event.getGenerator().addProvider(true, new DGSCRecipeProvider.Runner(output, lookupProvider));

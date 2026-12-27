@@ -5,6 +5,7 @@ import com.wdiscute.starcatcher.SCColors;
 import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.compat.JeedCompat;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
@@ -190,11 +191,10 @@ public class SCTooltipEvents
     @SubscribeEvent
     public static void effectTooltipEvent(GatherEffectScreenTooltipsEvent event)
     {
-        List<Modifier> modifiers = getEffectModifiers(event.getEffectInstance());
-        if (modifiers.isEmpty()) return;
+        //jeed has its own tooltip
+        if (JeedCompat.isLoaded() && JeedCompat.rendersTooltips()) return;
 
-        event.getTooltip().add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
-        event.getTooltip().addAll(getModifierLines(modifiers, Minecraft.getInstance().hasShiftDown()));
+        event.getTooltip().addAll(getEffectModifierLines(event.getEffectInstance()));
     }
 
     private static List<Modifier> getEffectModifiers(MobEffectInstance effect)
@@ -207,6 +207,18 @@ public class SCTooltipEvents
                 modifiers.addAll(list);
 
         return modifiers;
+    }
+
+    //title and modifiers of an effect, empty if it has none
+    public static List<Component> getEffectModifierLines(MobEffectInstance effect)
+    {
+        List<Component> lines = new ArrayList<>();
+        List<Modifier> modifiers = getEffectModifiers(effect);
+        if (modifiers.isEmpty()) return lines;
+
+        lines.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
+        lines.addAll(getModifierLines(modifiers, Minecraft.getInstance().hasShiftDown()));
+        return lines;
     }
 
     private static List<Component> getModifierLines(List<Modifier> modifiers, boolean shift)

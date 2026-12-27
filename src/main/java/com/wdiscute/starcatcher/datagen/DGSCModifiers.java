@@ -47,7 +47,7 @@ public class DGSCModifiers
     {
         return List.of(
                 new KimbeMarkerModifier(""),
-                new SpawnTreasureModifier(0.02f, "")
+                new BaseSpawnTreasureModifier("")
         );
     }
 
