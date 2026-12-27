@@ -10,8 +10,8 @@
 	"elements": [
 		{
 			"name": "hat",
-			"from": [4, 0, 4],
-			"to": [12, 9, 12],
+			"from": [4, 0.1, 4],
+			"to": [12, 9.1, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 2.25, 5.25]},
 			"faces": {
 				"north": {"uv": [0, 0, 4, 4.5], "texture": "#1"},
@@ -24,8 +24,8 @@
 		},
 		{
 			"name": "brim",
-			"from": [4, 0, 1],
-			"to": [12, 0, 4],
+			"from": [4, 0.1, 1],
+			"to": [12, 0.1, 4],
 			"rotation": {"angle": 0, "axis": "y", "origin": [8, 2.25, 5.25]},
 			"faces": {
 				"north": {"uv": [0, 0, 4, 0], "texture": "#1"},

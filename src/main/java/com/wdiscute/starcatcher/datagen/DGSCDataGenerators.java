@@ -69,7 +69,8 @@ public class DGSCDataGenerators
                         Set.of(),
                         List.of(
                                 new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
-                                new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
+                                new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST),
+                                new LootTableProvider.SubProviderEntry(DGSCTreasureLootTableProvider::new, LootContextParamSets.FISHING)
                         )
                 ));
     }

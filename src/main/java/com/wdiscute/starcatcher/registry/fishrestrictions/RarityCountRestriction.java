@@ -120,7 +120,7 @@ public class RarityCountRestriction extends AbstractFishRestriction
 
         Map<Identifier, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
         var registry = FishApi.getRegistry(level);
-        List<FishProperties> allFishes = FishApi.getFishes(level).stream().filter(FishProperties::hasGuideEntry).filter(o -> !o.catchInfo().alwaysSpawnEntity()).toList();
+        List<FishProperties> allFishes = FishApi.getFishes(level).stream().filter(o -> FishApi.countsForTrophies(level, o)).toList();
         Map<Rarity, Pair<Integer, Integer>> map = new HashMap<>();
 
         //populate default map with all rarities and [0, 0]

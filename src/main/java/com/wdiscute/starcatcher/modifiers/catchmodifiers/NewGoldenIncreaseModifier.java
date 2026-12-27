@@ -48,8 +48,7 @@ public class NewGoldenIncreaseModifier extends AbstractCatchModifier
         for (FishProperties fp : new LinkedHashSet<>(available))
         {
             //can't be golden
-            if (fp.catchInfo().alwaysSpawnEntity()) continue;
-            if (!fp.hasGuideEntry()) continue;
+            if (!FishApi.countsForTrophies(fbe.level(), fp)) continue;
 
             //already caught golden
             FishCaughtCounter fcc = FishApi.getCaughtCounter(fbe.player, fp);

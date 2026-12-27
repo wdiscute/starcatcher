@@ -51,11 +51,8 @@ public record FishCaughtCounter(
 
     public static boolean canCatchGolden(FishProperties fp, Player player)
     {
-        //can't catch golden if it's always entity
-        if(fp.catchInfo().alwaysSpawnEntity()) return false;
-
-        //can't catch golden if it has no guide entry
-        if(!fp.hasGuideEntry()) return false;
+        //can't catch golden if it's always entity, has no guide entry or is excluded by tag
+        if (!FishApi.countsForTrophies(player.level(), fp)) return false;
 
         //golden fish can be caught again if disabled in config
         if (!SCConfig.SINGLE_GOLDEN_CATCH.get()) return true;
