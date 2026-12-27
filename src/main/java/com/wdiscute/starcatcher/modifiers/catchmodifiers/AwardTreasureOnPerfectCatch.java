@@ -46,6 +46,12 @@ public class AwardTreasureOnPerfectCatch extends AbstractCatchModifier
     }
 
     @Override
+    public float skippedMinigameTreasureChance(FishingBobEntity fbe)
+    {
+        return chance / 4;
+    }
+
+    @Override
     public Identifier getIdentifier()
     {
         return Starcatcher.rl("award_treasure_on_perfect_catch");

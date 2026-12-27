@@ -1,0 +1,4 @@
+{
+  "type": "minecraft:fishing",
+  "random_sequence": "starcatcher:gameplay/treasure/trash"
+}

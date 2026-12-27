@@ -49,6 +49,12 @@ public class TreasureOnDistanceModifier extends AbstractCatchModifier
     }
 
     @Override
+    public float skippedMinigameTreasureChance(FishingBobEntity fbe)
+    {
+        return Math.min(fbe.distanceTo(fbe.player) * chancePerBlock, maxChance) / 4;
+    }
+
+    @Override
     public Identifier getIdentifier()
     {
         return Starcatcher.rl("treasure_on_distance");
