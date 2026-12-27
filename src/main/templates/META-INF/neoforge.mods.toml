@@ -42,6 +42,9 @@ Thank you everyone who stopped by my streams as I developed the mod and followed
 [[mixins]]
 config="starcatcher.mixins.json"
 
+[[mixins]]
+config="starcatcher.loot.mixins.json"
+
 # In neoforge.mods.toml:
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
@@ -57,6 +60,13 @@ side="BOTH"
 modId="minecraft"
 type="required"
 versionRange="${minecraft_version_range}"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.starcatcher]]
+modId="wdutils"
+type="required"
+versionRange="[4.3,)"
 ordering="AFTER"
 side="BOTH"
 
