@@ -73,6 +73,13 @@ public class StormChaserModifier extends AbstractCatchModifier
     }
 
     @Override
+    public float skippedMinigameTreasureChance(FishingBobEntity fbe)
+    {
+        if (!fbe.level().isThundering()) return 0;
+        return thunderTreasureChance / 4;
+    }
+
+    @Override
     public Identifier getIdentifier()
     {
         return Starcatcher.rl("storm_chaser");

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.*;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.compat.curios.CuriosCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.modifiers.minigamemodifiers.*;
@@ -79,6 +80,12 @@ public interface Modifier
     default boolean isEnabled()
     {
         return true;
+    }
+
+    //added to the config chance of a treasure when the minigame is skipped, 0 to 1
+    default float skippedMinigameTreasureChance(FishingBobEntity fbe)
+    {
+        return 0;
     }
 
     Codec<Modifier> CODEC = Identifier.CODEC
@@ -238,6 +245,7 @@ public interface Modifier
     {
         //defaults
         Modifier.MODIFIERS.put(Starcatcher.rl("kimbe_marker"), KimbeMarkerModifier.CODEC);
+        Modifier.MODIFIERS.put(Starcatcher.rl("base_spawn_treasure"), BaseSpawnTreasureModifier.CODEC);
         Modifier.MODIFIERS.put(Starcatcher.rl("spawn_treasure"), SpawnTreasureModifier.CODEC);
 
         //minigame modifier

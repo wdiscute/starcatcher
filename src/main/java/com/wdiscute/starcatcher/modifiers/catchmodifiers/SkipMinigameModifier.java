@@ -21,13 +21,6 @@ public class SkipMinigameModifier extends AbstractCatchModifier
         super(translationOverride);
     }
 
-    //10% chance of treasure when skipping
-    @Override
-    public boolean forceAwardTreasure(FishingBobEntity fbe, int time, boolean completedTreasure, boolean perfectCatch, int hits)
-    {
-        return forceSkipMinigame(fbe) && fbe.level().getRandom().nextFloat() < 0.1f;
-    }
-
     @Override
     public boolean forceSkipMinigame(FishingBobEntity fbe)
     {

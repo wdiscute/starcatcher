@@ -44,6 +44,7 @@ import com.wdiscute.utils.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -98,6 +99,11 @@ public class SCClientEvents
         //open the guide on the star being looked at through the spyglass
         if (SCKeymappings.OPEN_STAR_IN_GUIDE.consumeClick() && StarInfoLayer.isShowing())
             FishingGuideScreen.tryOpenOnEntry(StarInfoLayer.fp);
+
+        //gold texture animations
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || level.tickRateManager().runsNormally())
+            GoldRenderer.INSTANCE.tick();
     }
 
     @SubscribeEvent

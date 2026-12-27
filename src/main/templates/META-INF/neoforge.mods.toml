@@ -83,3 +83,11 @@ versionRange="[7.0,)"
 ordering="AFTER"
 side="BOTH"
 referralUrl="https://modrinth.com/mod/fancytabsections"
+
+[[dependencies.starcatcher]]
+modId="jei"
+type="optional"
+versionRange="[32.5.0.17,)"
+ordering="NONE"
+side="CLIENT"
+referralUrl="https://modrinth.com/mod/jei"
