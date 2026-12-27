@@ -71,6 +71,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.starcatcher]]
+modId="wdutils"
+type="required"
+versionRange="[4.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.starcatcher]]
 modId="libtooltips"
 type="required"
 versionRange="[4.0,)"
