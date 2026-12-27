@@ -84,6 +84,13 @@ public record Treasure
         return Starcatcher.rl("gameplay/treasure/" + rarity.getSerializedName());
     }
 
+    public static boolean isRarityLootTable(ResourceLocation rl)
+    {
+        if (rl == null) return false;
+        if (!rl.getNamespace().equals(Starcatcher.MOD_ID)) return false;
+        return rl.getPath().startsWith("gameplay/treasure/");
+    }
+
     public static Treasure rarityTreasure(Rarity rarity)
     {
         return new Treasure(

@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.wdiscute.starcatcher.mixin.loot",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "starcatcher.mixins.refmap.json",
+  "mixins": [
+    "ForgeHooksMixin",
+    "LootContextMixin",
+    "LootTableIdConditionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -97,7 +97,7 @@ dependencies {
     modImplementation("maven.modrinth:libtooltips:4.0-FORGE-1.20.1")
 
     //wdutils
-    jarJar(modImplementation("com.wdiscute:wdUtils:4.2-FORGE-1.20.1"))
+    jarJar(modImplementation("com.wdiscute:wdUtils:4.3-FORGE-1.20.1"))
     //jarJar(modImplementation("com.wdiscute:wdUtils:1.9.2-FORGE-1.20.1"))
 
     //EMI
@@ -263,11 +263,12 @@ obfuscation {
 mixin {
     add sourceSets.main, "starcatcher.mixins.refmap.json"
     config "starcatcher.mixins.json"
+    config "starcatcher.loot.mixins.json"
 }
 
 jar {
     manifest.attributes([
-            "MixinConfigs": "${mod_id}.mixins.json"
+            "MixinConfigs": "${mod_id}.mixins.json,${mod_id}.loot.mixins.json"
     ])
 
     finalizedBy('reobfJar')
