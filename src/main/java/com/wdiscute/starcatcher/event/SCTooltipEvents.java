@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.SCTags;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.EmiCompat;
+import com.wdiscute.starcatcher.compat.JeedCompat;
 import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.messageinabottle.letter.EditableMessage;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
@@ -194,6 +195,9 @@ public class SCTooltipEvents
     {
         if (!(event.getScreen() instanceof EffectRenderingInventoryScreen<?> screen)) return;
 
+        //jeed has its own tooltip
+        if (JeedCompat.isLoaded()) return;
+
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (mc.level == null) return;
@@ -218,8 +222,8 @@ public class SCTooltipEvents
 
         if (hovered == null) return;
 
-        List<Modifier> modifiers = getEffectModifiers(hovered);
-        if (modifiers.isEmpty()) return;
+        List<Component> modifierLines = getEffectModifierLines(hovered);
+        if (modifierLines.isEmpty()) return;
 
         //effect name with level
         MutableComponent name = hovered.getEffect().getDisplayName().copy();
@@ -229,8 +233,7 @@ public class SCTooltipEvents
         List<Component> list = new ArrayList<>();
         list.add(name);
         list.add(MobEffectUtil.formatDuration(hovered, 1.0F));
-        list.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
-        list.addAll(getModifierLines(modifiers, Screen.hasShiftDown()));
+        list.addAll(modifierLines);
 
         event.getGuiGraphics().renderTooltip(mc.font, list, Optional.empty(), mouseX, mouseY);
     }
@@ -275,6 +278,18 @@ public class SCTooltipEvents
                 modifiers.addAll(list);
 
         return modifiers;
+    }
+
+    //title and modifiers of an effect, empty if it has none
+    public static List<Component> getEffectModifierLines(MobEffectInstance effect)
+    {
+        List<Component> lines = new ArrayList<>();
+        List<Modifier> modifiers = getEffectModifiers(effect);
+        if (modifiers.isEmpty()) return lines;
+
+        lines.add(Tooltips.resolveTagsToComponentFromTranslationKey("tooltip.starcatcher.modifiers.active").withStyle(ChatFormatting.GRAY));
+        lines.addAll(getModifierLines(modifiers, Screen.hasShiftDown()));
+        return lines;
     }
 
     private static List<Component> getModifierLines(List<Modifier> modifiers, boolean shift)
