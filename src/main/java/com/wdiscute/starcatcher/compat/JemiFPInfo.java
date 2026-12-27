@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher.compat;
 
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.fish.Treasure;
 import com.wdiscute.starcatcher.fish.WeightedLootTable;
 import com.wdiscute.starcatcher.fish.WeightedStack;
@@ -35,7 +36,10 @@ public record JemiFPInfo(TreasureTooltipRenderer.TreasureTooltip treasureTooltip
         if (isBoxed(fish))
             boxes.add(fish);
 
-        List<WeightedLootTable> lts = treasure.lootTables().stream().filter(o -> o.weight() > 0).toList();
+        //hides the trash loot table
+        List<WeightedLootTable> lts = treasure.lootTables().stream()
+                .filter(o -> o.weight() > 0 && !o.resourceLocation().equals(Treasure.getRarityLootTable(Rarity.TRASH)))
+                .toList();
         List<WeightedStack> stks = treasure.stacks().stream()
                 .filter(o -> o.weight() > 0 && !o.stack().isEmpty())
                 .toList();

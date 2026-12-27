@@ -8,6 +8,11 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootDataId;
+import net.minecraft.world.level.storage.loot.LootDataType;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
@@ -18,6 +23,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 @Mod.EventBusSubscriber(modid = Starcatcher.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -71,8 +77,18 @@ public class DGSCDataGenerators
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Collections.emptySet(),
                 List.of(
                         new LootTableProvider.SubProviderEntry(DGSCBlockLootTableProvider::new, LootContextParamSets.BLOCK),
-                        new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST)
-                )));
+                        new LootTableProvider.SubProviderEntry(DGSCChestLootTableProvider::new, LootContextParamSets.CHEST),
+                        new LootTableProvider.SubProviderEntry(DGSCTreasureLootTableProvider::new, LootContextParamSets.FISHING)
+                ))
+        {
+            //validates everything except the treasure tables
+            @Override
+            protected void validate(Map<ResourceLocation, LootTable> map, ValidationContext context)
+            {
+                map.entrySet().stream().filter(o -> !o.getKey().getPath().startsWith("gameplay/treasure/")).forEach(o ->
+                        o.getValue().validate(context.setParams(o.getValue().getParamSet()).enterElement("{" + o.getKey() + "}", new LootDataId<>(LootDataType.TABLE, o.getKey()))));
+            }
+        });
 
         //recipes
         gen.addProvider(event.includeServer(), new DGSCRecipeProvider(output));

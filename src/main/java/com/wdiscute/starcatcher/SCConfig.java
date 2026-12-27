@@ -273,6 +273,16 @@ public interface SCConfig
             .translation("starcatcher.configuration.enable_minigame")
             .define("enable_minigame", true);
 
+    ConfigRarity MINIGAME_TREASURE_CHANCES = ConfigRarity.define(BUILDER_SERVER
+            .comment("Base chance to spawn a treasure on each hit")
+            .translation("starcatcher.configuration.minigame_treasure_chances"), "minigame_treasure_chances", 2,
+            Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY);
+
+    ConfigRarity SKIPPED_MINIGAME_TREASURE_CHANCES = ConfigRarity.define(BUILDER_SERVER
+            .comment("Base treasure chance when the minigame is skipped")
+            .translation("starcatcher.configuration.skipped_minigame_treasure_chances"), "skipped_minigame_treasure_chances", 5,
+            Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY);
+
     ForgeConfigSpec.BooleanValue HIDE_TREASURES = BUILDER_SERVER
             .comment("Hides the treasure item during minigame")
             .translation("starcatcher.configuration.hide_treasures")

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
@@ -34,6 +35,12 @@ public class SpawnTreasureModifier extends AbstractMinigameModifier
         if (chance > Utils.r.nextFloat() && !instance.treasureActive && instance.treasureProgress == 0)
             instance.addSweetSpot(new ActiveSweetSpot(instance, Difficulty.SweetSpot.TREASURE));
         return super.onHit(instance, ass);
+    }
+
+    @Override
+    public float skippedMinigameTreasureChance(FishingBobEntity fbe)
+    {
+        return chance / 4;
     }
 
     @Override

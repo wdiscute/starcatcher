@@ -55,7 +55,7 @@ public class HallOfFameCode
         int missingGolden = 0;
         for (FishProperties fp : FishApi.getFishes(player.level()))
         {
-            if (fp.hasGuideEntry() && !fp.catchInfo().alwaysSpawnEntity())
+            if (FishApi.countsForTrophies(player.level(), fp))
             {
                 FishCaughtCounter fcc = FishApi.getCaughtCounter(player, fp);
                 if (fcc == null || fcc.goldenCatches() == 0)

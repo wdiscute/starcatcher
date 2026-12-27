@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.fish;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.SCTags;
+import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.AbstractCatchModifier;
 import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import com.wdiscute.starcatcher.registry.SCItems;
@@ -39,12 +40,6 @@ public record Treasure
 {
     public static final Treasure EMPTY = new Treasure(List.of(), List.of(), List.of());
     public static final Treasure VANILLA_FISHING_LOOT_TABLE = Treasure.lootTable(List.of(BuiltInLootTables.FISHING_TREASURE), Items.FISHING_ROD);
-    public static final Treasure BASE_TREASURE =
-            new Treasure(
-                    List.of(new WeightedLootTable(BuiltInLootTables.FISHING_TREASURE, 95)),
-                    List.of(new WeightedStack(new MaybeStack(SCItems.MORA_JAI_BOX.asItem()), 5)),
-                    List.of(Ingredient.of(Items.FISHING_ROD))
-            );
     public static final Treasure EXAMPLE_TREASURE =
             new Treasure(
                     List.of(
@@ -82,6 +77,20 @@ public record Treasure
             Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), Treasure::blacklist,
             Treasure::new
     );
+
+    //loot table of a rarity
+    public static ResourceLocation getRarityLootTable(Rarity rarity)
+    {
+        return Starcatcher.rl("gameplay/treasure/" + rarity.getSerializedName());
+    }
+
+    public static Treasure rarityTreasure(Rarity rarity)
+    {
+        return new Treasure(
+                List.of(new WeightedLootTable(getRarityLootTable(rarity), 95)),
+                List.of(new WeightedStack(new MaybeStack(SCItems.MORA_JAI_BOX.asItem()), 5)),
+                List.of(Ingredient.of(Items.FISHING_ROD)));
+    }
 
     public static Treasure lootTable(List<ResourceLocation> lootTables, Item... blacklist)
     {
