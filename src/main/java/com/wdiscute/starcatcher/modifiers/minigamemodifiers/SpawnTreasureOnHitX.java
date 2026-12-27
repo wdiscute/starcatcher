@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher.Starcatcher;
+import com.wdiscute.starcatcher.bobentity.FishingBobEntity;
 import com.wdiscute.starcatcher.fish.Difficulty;
 import com.wdiscute.starcatcher.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher.minigame.FishingMinigameScreen;
@@ -48,6 +49,12 @@ public class SpawnTreasureOnHitX extends AbstractMinigameModifier
         }
 
         return super.onHit(instance, ass);
+    }
+
+    @Override
+    public float skippedMinigameTreasureChance(FishingBobEntity fbe)
+    {
+        return 0.25f / hitsToSpawn;
     }
 
     @Override

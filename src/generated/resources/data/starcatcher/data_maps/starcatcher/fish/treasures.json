@@ -8,7 +8,7 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "loot_table": "starcatcher:gameplay/treasure/common",
           "weight": 95
         }
       ],
@@ -29,7 +29,7 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "loot_table": "starcatcher:gameplay/treasure/epic",
           "weight": 95
         }
       ],
@@ -50,7 +50,7 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "loot_table": "starcatcher:gameplay/treasure/legendary",
           "weight": 95
         }
       ],
@@ -71,7 +71,7 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "loot_table": "starcatcher:gameplay/treasure/rare",
           "weight": 95
         }
       ],
@@ -84,6 +84,13 @@
         }
       ]
     },
+    "#starcatcher:trash_entries": {
+      "loot_tables": [
+        {
+          "loot_table": "starcatcher:gameplay/treasure/trash"
+        }
+      ]
+    },
     "#starcatcher:uncommon_entries": {
       "blacklist": [
         {
@@ -92,7 +99,7 @@
       ],
       "loot_tables": [
         {
-          "loot_table": "minecraft:gameplay/fishing/treasure",
+          "loot_table": "starcatcher:gameplay/treasure/uncommon",
           "weight": 95
         }
       ],
