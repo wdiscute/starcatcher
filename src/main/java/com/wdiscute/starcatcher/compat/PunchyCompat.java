@@ -146,15 +146,8 @@ public class PunchyCompat
         ps.last().pose().translation(hand);
         ps.last().normal().identity();
 
-        //rotate with the player, level with the world when looking down, tilted with the camera when looking up
-        boolean shaders = IrisCompat.isLoaded() && IrisCompat.isShaderPackInUse();
-        if (shaders)
-            ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, player.getViewXRot(partialTick))));
-        else
-        {
-            ps.mulPose(Axis.YP.rotationDegrees(180 - player.getViewYRot(partialTick)));
-            ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, -player.getViewXRot(partialTick))));
-        }
+        //keep level when looking down
+        ps.mulPose(Axis.XP.rotationDegrees(Math.max(0, player.getViewXRot(partialTick))));
     }
 
     private static void swingItem(PoseStack ps, Player player, float partialTick, float strength)
