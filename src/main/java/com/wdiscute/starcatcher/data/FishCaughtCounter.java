@@ -10,6 +10,7 @@ import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.fish.Rarity;
 import com.wdiscute.starcatcher.registry.SCStats;
+import com.wdiscute.starcatcher.registry.fishrestrictions.MoraJaiCountRestriction;
 import com.wdiscute.utils.ExtraComposites;
 import net.minecraft.Util;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -74,7 +75,7 @@ public record FishCaughtCounter(
     //sum of every guide fish the player caught
     public static int getAnglerScore(Player player)
     {
-        int score = 0;
+        int score = MoraJaiCountRestriction.getBoxesSolved(player);
 
         for (Map.Entry<ResourceLocation, FishCaughtCounter> entry : FishingGuideAttachment.getFishesCaught(player).entrySet())
         {

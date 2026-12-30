@@ -32,7 +32,7 @@ public interface SCStats
     DeferredHolder<ResourceLocation, ResourceLocation> GOLDEN_CATCHES = register("golden_catches");
     DeferredHolder<ResourceLocation, ResourceLocation> BEST_FISHING_FRENZY = register("best_fishing_frenzy");
 
-    DeferredHolder<ResourceLocation, ResourceLocation> MORA_JAI_BOXES_OPENED = register("mora_jai_boxes_opened");
+    DeferredHolder<ResourceLocation, ResourceLocation> MORA_JAI_BOXES_SOLVED = register("mora_jai_boxes_solved");
 
 
 

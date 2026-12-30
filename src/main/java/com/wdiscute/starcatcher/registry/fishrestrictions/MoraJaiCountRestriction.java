@@ -62,14 +62,14 @@ public class MoraJaiCountRestriction extends AbstractFishRestriction
             return -9999;
     }
 
-    private static int getBoxesSolved(Player player)
+    public static int getBoxesSolved(Player player)
     {
         if (player instanceof ServerPlayer sp)
-            return sp.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_OPENED.get()));
+            return sp.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_SOLVED.get()));
 
         //stats synced to client
         if (player.level().isClientSide)
-            return Minecraft.getInstance().player.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_OPENED.get()));
+            return Minecraft.getInstance().player.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_SOLVED.get()));
 
         return 0;
     }

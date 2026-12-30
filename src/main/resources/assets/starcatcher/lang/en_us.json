@@ -182,7 +182,7 @@
   "stat.starcatcher.golden_catches": "Starcatcher - Golden Fishes Found",
   "stat.starcatcher.perfect_catches": "Starcatcher - Perfectly Fished",
   "stat.starcatcher.best_fishing_frenzy": "Starcatcher - Best Fishing Frenzy",
-  "stat.starcatcher.mora_jai_boxes_opened": "Starcatcher - Mora Jai Boxes Opened",
+  "stat.starcatcher.mora_jai_boxes_solved": "Starcatcher - Mora Jai Boxes Opened",
 
   "emi.starcatcher.fp.never_contains" : "Never contains",
   "loot_table.minecraft.gameplay.fishing.treasure" : "Fishing Treasure",
@@ -1387,7 +1387,6 @@
 
 
   "gui.guide.stats.fishes_caught" : "Fishes Caught",
-  "gui.guide.stats.trash_caught" : "Trash Caught",
   "gui.guide.stats.common_caught" : "Common Fishes",
   "gui.guide.stats.uncommon_caught" : "Uncommon Fishes",
   "gui.guide.stats.rare_caught" : "Rare Fishes",
@@ -1396,6 +1395,7 @@
   "gui.guide.stats.golden_fishes_caught" : "Golden Fishes",
   "gui.guide.stats.perfect_fishes_caught" : "Perfect Catches",
   "gui.guide.stats.treasures_caught" : "Treasures Caught",
+  "gui.guide.stats.mora_jai_boxes_solved" : "Boxes Solved",
   "gui.guide.stats.starcaught_fish_missed" : "Fish Missed",
   "gui.guide.stats.best_frenzy" : "Best Frenzy",
   "gui.guide.stats.time_spent" : "Playtime",
@@ -1856,6 +1856,7 @@
   "gui.guide.leaderboard.type.perfect_caught" : "Perfect Caught",
   "gui.guide.leaderboard.type.catch_rate" : "Catch Rate",
   "gui.guide.leaderboard.type.time_fishing" : "Time Fishing",
+  "gui.guide.leaderboard.type.mora_jai_boxes_solved" : "Mora Jai Boxes",
 
   "gui.guide.page.14.left.title" : "Trophies",
   "gui.guide.page.14.left.0" : "",

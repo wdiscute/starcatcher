@@ -219,7 +219,7 @@ public class MoraJaiBlock extends HorizontalDirectionalBlock implements EntityBl
         {
             if (sp.distanceToSqr(pos.getCenter()) <= 32 * 32)
             {
-                sp.awardStat(SCStats.MORA_JAI_BOXES_OPENED.get());
+                sp.awardStat(SCStats.MORA_JAI_BOXES_SOLVED.get());
                 sp.getStats().sendStats(sp);
                 awardAdvancement(sp, "open_mora_jai_box");
                 if (difficulty == MoraJai.Difficulty.HARD)
