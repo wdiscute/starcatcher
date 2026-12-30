@@ -200,6 +200,22 @@ public class DGSCItemsTagsProvider extends ItemTagsProvider
         RODS_REGISTRY.getEntries().forEach(o -> tag(Tags.Items.TOOLS_FISHING_RODS).add(o.get()));
 
 
+        //mora jai rewards
+        tag(SCTags.MORA_JAI_EASY)
+                .addOptional(rl("aquaculture", "neptunium_nugget"))
+                .addOptional(rl("tide", "wooden_crate"))
+                .addOptional(rl("create", "experience_nugget"));
+
+        tag(SCTags.MORA_JAI_MEDIUM)
+                .addOptional(rl("aquaculture", "neptunium_ingot"))
+                .addOptional(rl("tide", "obsidian_crate"))
+                .addOptional(rl("create", "brass_ingot"));
+
+        tag(SCTags.MORA_JAI_HARD)
+                .addOptional(rl("aquaculture", "neptunes_bounty"))
+                .addOptional(rl("tide", "purpur_crate"))
+                .addOptional(rl("create", "precision_mechanism"));
+
         //hats
         HATS.getEntries().forEach(o -> tag(SCTags.HATS).add(((DeferredBlock<?>) o).asItem()));
 

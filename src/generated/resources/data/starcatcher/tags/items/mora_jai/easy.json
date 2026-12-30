@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "aquaculture:neptunium_nugget",
+      "required": false
+    },
+    {
+      "id": "tide:wooden_crate",
+      "required": false
+    },
+    {
+      "id": "create:experience_nugget",
+      "required": false
+    }
+  ]
+}

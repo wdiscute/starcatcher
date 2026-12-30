@@ -6,6 +6,7 @@ import com.wdiscute.starcatcher.data.CaughtFishInfo;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.ExtraGoldenChanceModifier;
 import com.wdiscute.starcatcher.modifiers.catchmodifiers.NewGoldenIncreaseModifier;
 import com.wdiscute.starcatcher.morajai.MoraJai;
+import com.wdiscute.starcatcher.morajai.MoraJaiLoot;
 import com.wdiscute.starcatcher.registry.SCDataComponents;
 import com.wdiscute.starcatcher.registry.SCItems;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.List;
@@ -44,6 +44,7 @@ public class DGSCChestLootTableProvider implements LootTableSubProvider
         //easy mora jai box
         output.accept(MoraJai.Difficulty.EASY.lootTable, LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                        .add(TagEntry.expandTag(SCTags.MORA_JAI_EASY).setWeight(4))
                         .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(12).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))))
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(12).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 8))))
                         .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))))
@@ -57,12 +58,12 @@ public class DGSCChestLootTableProvider implements LootTableSubProvider
                         .add(LootItem.lootTableItem(Items.SPONGE).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))))
                         .add(LootItem.lootTableItem(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(4))
                         .add(LootItem.lootTableItem(Items.ECHO_SHARD).setWeight(4))
-                        .add(LootItem.lootTableItem(Items.BOOK).setWeight(12).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(20, 30)))))
-                .withPool(extras(ConstantValue.exactly(1))));
+                        .add(LootItem.lootTableItem(Items.BOOK).setWeight(12).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(20, 30))))));
 
         //medium mora jai box
         output.accept(MoraJai.Difficulty.MEDIUM.lootTable, LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                        .add(TagEntry.expandTag(SCTags.MORA_JAI_MEDIUM).setWeight(4))
                         .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(12).apply(SetItemCountFunction.setCount(UniformGenerator.between(3, 6))))
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(8).apply(SetItemCountFunction.setCount(UniformGenerator.between(8, 14))))
                         .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(8).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))))
@@ -80,12 +81,12 @@ public class DGSCChestLootTableProvider implements LootTableSubProvider
                         .add(LootItem.lootTableItem(Items.SNIFFER_EGG).setWeight(3))
                         .add(LootItem.lootTableItem(Items.RECOVERY_COMPASS).setWeight(3))
                         .add(LootItem.lootTableItem(Items.BOOK).setWeight(12).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(30, 39))))
-                        .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(4).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(30, 39)))))
-                .withPool(extras(UniformGenerator.between(1, 2))));
+                        .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(4).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(30, 39))))));
 
         //hard mora jai box
         output.accept(MoraJai.Difficulty.HARD.lootTable, LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                        .add(TagEntry.expandTag(SCTags.MORA_JAI_HARD).setWeight(4))
                         .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(6, 10))))
                         .add(LootItem.lootTableItem(SCItems.LEGENDARY_BAIT).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 6))))
                         .add(LootItem.lootTableItem(Items.NETHERITE_SCRAP).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))))
@@ -99,14 +100,15 @@ public class DGSCChestLootTableProvider implements LootTableSubProvider
                         .add(LootItem.lootTableItem(Items.CONDUIT).setWeight(4))
                         .add(LootItem.lootTableItem(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(2))
                         .add(LootItem.lootTableItem(Items.BOOK).setWeight(10).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(40, 50))))
-                        .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(6).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(40, 50)))))
-                .withPool(extras(UniformGenerator.between(2, 3))));
+                        .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(6).apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(40, 50))))));
+
+        output.accept(MoraJaiLoot.EXTRAS, LootTable.lootTable().withPool(extras()));
     }
 
     //smaller prizes for every mora jai box
-    private static LootPool.Builder extras(NumberProvider rolls)
+    private static LootPool.Builder extras()
     {
-        return LootPool.lootPool().setRolls(rolls)
+        return LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(Items.EXPERIENCE_BOTTLE).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 8))))
                 .add(LootItem.lootTableItem(SCItems.ALMIGHTY_WORM).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 8))))
                 .add(LootItem.lootTableItem(Items.GOLD_INGOT).setWeight(8).apply(SetItemCountFunction.setCount(UniformGenerator.between(4, 8))))

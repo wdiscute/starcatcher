@@ -3,6 +3,7 @@ package com.wdiscute.starcatcher.morajai;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.nikdo53.neobackports.utils.FastColorNeo;
 
 public class MoraJaiRenderer implements BlockEntityRenderer<MoraJaiBlockEntity>
 {
@@ -73,7 +75,7 @@ public class MoraJaiRenderer implements BlockEntityRenderer<MoraJaiBlockEntity>
         int hoveredTile = -1;
         int hoveredCorner = -1;
         if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(be.getBlockPos())
-                && Minecraft.getInstance().levelRenderer.shouldShowEntityOutlines())
+            && Minecraft.getInstance().levelRenderer.shouldShowEntityOutlines())
         {
             hoveredTile = MoraJaiBlock.getTile(be.getBlockState(), be.getBlockPos(), hit.getLocation());
             hoveredCorner = MoraJaiBlock.getCorner(be.getBlockState(), be.getBlockPos(), hit.getLocation());
@@ -138,7 +140,123 @@ public class MoraJaiRenderer implements BlockEntityRenderer<MoraJaiBlockEntity>
             }
         }
 
+        //colorblind icons
+        if (SCConfig.MORA_JAI_ICONS.get())
+        {
+            int hoveredIcon = -1;
+            if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(be.getBlockPos()))
+                hoveredIcon = MoraJaiBlock.getTile(be.getBlockState(), be.getBlockPos(), hit.getLocation());
+
+            //150ms fade
+            float fadeStep = (System.currentTimeMillis() - be.iconFadeMS) / 150f;
+            be.iconFadeMS = System.currentTimeMillis();
+
+            VertexConsumer icons = buffer.getBuffer(RenderType.textBackground());
+            for (int i = 0; i < 9; i++)
+            {
+                if (hoveredIcon == i)
+                    be.iconFade[i] = Math.min(be.iconFade[i] + fadeStep, 1);
+                else
+                    be.iconFade[i] = Math.max(be.iconFade[i] - fadeStep, 0);
+
+                MoraJai.Color color = moraJai.tiles().get(i);
+                if (color == MoraJai.Color.GRAY) continue;
+
+                //top of the tile
+                float y = 9.8f - lowered;
+                if (be.lastClick == i)
+                    y = 9.8f - Math.max(press, lowered);
+
+                //10% to 50% when hovered
+                int alpha = (int) Mth.lerp(be.iconFade[i], 26, 128);
+
+                poseStack.pushPose();
+                int row = i / 3;
+                poseStack.translate(i % 3 * 4 - 4, y, row * 4 - 4);
+                poseStack.scale(0.75f, 1, 0.75f);
+                renderIcon(icons, poseStack, color, alpha, packedLight);
+                poseStack.popPose();
+            }
+        }
+
         poseStack.popPose();
+    }
+
+    private void renderIcon(VertexConsumer consumer, PoseStack poseStack, MoraJai.Color color, int alpha, int packedLight)
+    {
+        int tint = FastColorNeo.ARGB32.color(alpha, 0x000000);
+        if (color == MoraJai.Color.BLACK || color == MoraJai.Color.RED)
+            tint = FastColorNeo.ARGB32.color(alpha, 0xffffff);
+
+        //plus
+        if (color == MoraJai.Color.WHITE)
+        {
+            quad(consumer, poseStack, -1.1f, -0.3f, -1.1f, 0.3f, 1.1f, 0.3f, 1.1f, -0.3f, tint, packedLight);
+            quad(consumer, poseStack, -0.3f, -1.1f, -0.3f, -0.3f, 0.3f, -0.3f, 0.3f, -1.1f, tint, packedLight);
+            quad(consumer, poseStack, -0.3f, 0.3f, -0.3f, 1.1f, 0.3f, 1.1f, 0.3f, 0.3f, tint, packedLight);
+        }
+
+        //two bars
+        if (color == MoraJai.Color.RED)
+        {
+            quad(consumer, poseStack, -1, -0.85f, -1, -0.25f, 1, -0.25f, 1, -0.85f, tint, packedLight);
+            quad(consumer, poseStack, -1, 0.25f, -1, 0.85f, 1, 0.85f, 1, 0.25f, tint, packedLight);
+        }
+
+        //three squares in a row
+        if (color == MoraJai.Color.BLACK)
+        {
+            quad(consumer, poseStack, -1.2f, -0.3f, -1.2f, 0.3f, -0.6f, 0.3f, -0.6f, -0.3f, tint, packedLight);
+            quad(consumer, poseStack, -0.3f, -0.3f, -0.3f, 0.3f, 0.3f, 0.3f, 0.3f, -0.3f, tint, packedLight);
+            quad(consumer, poseStack, 0.6f, -0.3f, 0.6f, 0.3f, 1.2f, 0.3f, 1.2f, -0.3f, tint, packedLight);
+        }
+
+        //two dots
+        if (color == MoraJai.Color.GREEN)
+        {
+            renderDot(consumer, poseStack, -0.65f, tint, packedLight);
+            renderDot(consumer, poseStack, 0.65f, tint, packedLight);
+        }
+
+        //square
+        if (color == MoraJai.Color.ORANGE)
+            quad(consumer, poseStack, -0.9f, -0.9f, -0.9f, 0.9f, 0.9f, 0.9f, 0.9f, -0.9f, tint, packedLight);
+
+        //triangle pointing down
+        if (color == MoraJai.Color.PURPLE)
+            quad(consumer, poseStack, -1.15f, -1, 0, 1, 0, 1, 1.15f, -1, tint, packedLight);
+
+        //triangle pointing up
+        if (color == MoraJai.Color.YELLOW)
+            quad(consumer, poseStack, 0, -1, -1.15f, 1, 1.15f, 1, 0, -1, tint, packedLight);
+
+        //diamond
+        if (color == MoraJai.Color.BLUE)
+            quad(consumer, poseStack, 0, -1.2f, -1.2f, 0, 0, 1.2f, 1.2f, 0, tint, packedLight);
+
+        //pentagon
+        if (color == MoraJai.Color.PINK)
+        {
+            quad(consumer, poseStack, 0, -1.1f, -1.15f, -0.25f, -0.7f, 1.1f, 0.7f, 1.1f, tint, packedLight);
+            quad(consumer, poseStack, 0, -1.1f, 0.7f, 1.1f, 1.15f, -0.25f, 1.15f, -0.25f, tint, packedLight);
+        }
+    }
+
+    //octagon
+    private void renderDot(VertexConsumer consumer, PoseStack poseStack, float x, int color, int packedLight)
+    {
+        quad(consumer, poseStack, x - 0.2f, -0.5f, x - 0.5f, -0.2f, x + 0.5f, -0.2f, x + 0.2f, -0.5f, color, packedLight);
+        quad(consumer, poseStack, x - 0.5f, -0.2f, x - 0.5f, 0.2f, x + 0.5f, 0.2f, x + 0.5f, -0.2f, color, packedLight);
+        quad(consumer, poseStack, x - 0.5f, 0.2f, x - 0.2f, 0.5f, x + 0.2f, 0.5f, x + 0.5f, 0.2f, color, packedLight);
+    }
+
+    //flat, corners go counterclockwise from the top left
+    private void quad(VertexConsumer consumer, PoseStack poseStack, float x1, float z1, float x2, float z2, float x3, float z3, float x4, float z4, int color, int packedLight)
+    {
+        consumer.vertex(poseStack.last().pose(), x1, 0, z1).color(color).uv2(packedLight).endVertex();
+        consumer.vertex(poseStack.last().pose(), x2, 0, z2).color(color).uv2(packedLight).endVertex();
+        consumer.vertex(poseStack.last().pose(), x3, 0, z3).color(color).uv2(packedLight).endVertex();
+        consumer.vertex(poseStack.last().pose(), x4, 0, z4).color(color).uv2(packedLight).endVertex();
     }
 
     //white glowing outline

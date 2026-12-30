@@ -68,6 +68,10 @@ public class SCTags
     public static final TagKey<Item> HATS = ItemTags.create(Starcatcher.rl("hats"));
 
 
+    public static final TagKey<Item> MORA_JAI_EASY = ItemTags.create(Starcatcher.rl("mora_jai/easy"));
+    public static final TagKey<Item> MORA_JAI_MEDIUM = ItemTags.create(Starcatcher.rl("mora_jai/medium"));
+    public static final TagKey<Item> MORA_JAI_HARD = ItemTags.create(Starcatcher.rl("mora_jai/hard"));
+
     public static final TagKey<Item> PLACEABLE_IN_TACKLE_BOX = ItemTags.create(Starcatcher.rl("placeable_in_tackle_box"));
     public static final TagKey<Item> WORMS = ItemTags.create(Starcatcher.rl("worms"));
 

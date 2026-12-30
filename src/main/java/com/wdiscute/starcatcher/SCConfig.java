@@ -124,6 +124,17 @@ public interface SCConfig
             .define("remove_notif_on_hover", true);
 
 
+    //accessibility
+    ForgeConfigSpec.BooleanValue MORA_JAI_ICONS = BUILDER_CLIENT
+            .pop()
+            .comment("Accessibility settings")
+            .translation("starcatcher.configuration.accessibility")
+            .push("accessibility")
+            .comment("Shows an icon for each color on the tiles of mora jai boxes")
+            .translation("starcatcher.configuration.mora_jai_icons")
+            .define("mora_jai_icons", true);
+
+
     //ui moving & scale
     ForgeConfigSpec.IntValue MINIGAME_X_OFFSET = BUILDER_CLIENT
             .pop()
@@ -438,6 +449,32 @@ public interface SCConfig
             .comment("Base cooldown in ticks between fish movements in the aquarium, a random 0-99 ticks is added on top")
             .translation("starcatcher.configuration.aquarium_fish_movement_cooldown")
             .defineInRange("aquarium_fish_movement_cooldown", 20, 0, 12000), "starcatcher.configuration.unit.ticks");
+
+
+    //mora jai boxes
+    ConfigMoraJai ANGLERS_MIGHT_DURATION = ConfigMoraJai.define(BUILDER_SERVER
+            .pop()
+            .comment("Rewards for solving Mora Jai boxes")
+            .translation("starcatcher.configuration.mora_jai")
+            .push("mora_jai")
+            .comment("Duration of Angler's Might in seconds, 0 disables the effect")
+            .translation("starcatcher.configuration.anglers_might_duration"), "anglers_might_duration",
+            30, 120, 600, 3600, "starcatcher.configuration.unit.seconds");
+
+    ConfigMoraJai MORA_JAI_LOOT_ROLLS = ConfigMoraJai.define(BUILDER_SERVER
+            .comment("Number of main loot rolls, 0 disables main rewards")
+            .translation("starcatcher.configuration.mora_jai_loot_rolls"), "mora_jai_loot_rolls",
+            1, 1, 1, 10, "");
+
+    ConfigMoraJai MORA_JAI_MIN_EXTRA_ROLLS = ConfigMoraJai.define(BUILDER_SERVER
+            .comment("Minimum number of extra loot rolls")
+            .translation("starcatcher.configuration.mora_jai_min_extra_rolls"), "mora_jai_min_extra_rolls",
+            1, 1, 2, 10, "");
+
+    ConfigMoraJai MORA_JAI_MAX_EXTRA_ROLLS = ConfigMoraJai.define(BUILDER_SERVER
+            .comment("Maximum number of extra loot rolls, at least the minimum")
+            .translation("starcatcher.configuration.mora_jai_max_extra_rolls"), "mora_jai_max_extra_rolls",
+            1, 2, 3, 10, "");
 
 
     //natural spawning

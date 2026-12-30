@@ -146,14 +146,14 @@ dependencies {
     modRuntimeOnly "maven.modrinth:geckolib:l8N3pwg6"
 
     //aquaculture
-    modRuntimeOnly "maven.modrinth:aquaculture:wNiFoROs"
+    //modRuntimeOnly "maven.modrinth:aquaculture:wNiFoROs"
 
     //unusual fish (needs geckolib)
-    modRuntimeOnly "maven.modrinth:unusual-fish:N7oGJCeA"
+    //modRuntimeOnly "maven.modrinth:unusual-fish:N7oGJCeA"
 
     //fish of thieves (needs yacl)
-    modRuntimeOnly "maven.modrinth:fish-of-thieves:Zlzlby0n"
-    modRuntimeOnly "maven.modrinth:yacl:sCWgXDYQ"
+    //modRuntimeOnly "maven.modrinth:fish-of-thieves:Zlzlby0n"
+    //modRuntimeOnly "maven.modrinth:yacl:sCWgXDYQ"
 
     //jeed
     modRuntimeOnly "maven.modrinth:just-enough-effect-descriptions-jeed:6zbEptBe"

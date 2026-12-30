@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "aquaculture:neptunes_bounty",
+      "required": false
+    },
+    {
+      "id": "tide:purpur_crate",
+      "required": false
+    },
+    {
+      "id": "create:precision_mechanism",
+      "required": false
+    }
+  ]
+}

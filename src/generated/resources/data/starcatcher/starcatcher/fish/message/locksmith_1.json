@@ -74,33 +74,16 @@
   "rarity": "common",
   "restrictions": [
     {
-      "type": "starcatcher:elevation_restriction",
-      "max_y": 2147483647,
-      "min_y": 50,
-      "translation_override": "gui.guide.elevation.surface"
-    },
-    {
-      "type": "starcatcher:daytime_restriction",
-      "ranges": [
-        {
-          "max": 12700,
-          "min": 0
-        }
-      ],
-      "translation_override": "gui.guide.day"
-    },
-    {
       "type": "starcatcher:caught_limit",
       "limit": 1
     },
     {
-      "type": "starcatcher:rarity_count",
-      "rarities": [
-        {
-          "count": 50,
-          "count_type": "total"
-        }
-      ]
+      "type": "starcatcher:advancement",
+      "advancement": "starcatcher:obtain_mora_jai_box"
+    },
+    {
+      "type": "starcatcher:percentage_chance",
+      "chance": 0.2
     }
   ],
   "size_and_weight": {
