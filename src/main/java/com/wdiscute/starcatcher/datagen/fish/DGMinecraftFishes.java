@@ -1,10 +1,7 @@
 package com.wdiscute.starcatcher.datagen.fish;
 
 import com.wdiscute.starcatcher.Starcatcher;
-import com.wdiscute.starcatcher.fish.Difficulty;
-import com.wdiscute.starcatcher.fish.FishProperties;
-import com.wdiscute.starcatcher.fish.Rarity;
-import com.wdiscute.starcatcher.fish.Textures;
+import com.wdiscute.starcatcher.fish.*;
 import com.wdiscute.starcatcher.registry.SCItems;
 import com.wdiscute.starcatcher.registry.fishrestrictions.*;
 import com.wdiscute.utils.MaybeStack;

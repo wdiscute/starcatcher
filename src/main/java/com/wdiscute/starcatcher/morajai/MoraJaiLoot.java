@@ -6,18 +6,26 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.ArrayList;
@@ -26,6 +34,8 @@ import java.util.List;
 
 public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
 {
+    public static final ResourceKey<LootTable> EXTRAS = ResourceKey.create(Registries.LOOT_TABLE, Starcatcher.rl("gameplay/mora_jai_box/extras"));
+
     public record Entry(MaybeStack stack, int minCount, int maxCount, float chance, boolean enchanted)
     {
         public static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
@@ -60,33 +70,36 @@ public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
     //reads the loot table of each difficulty
     public static List<MoraJaiLoot> getAll(MinecraftServer server)
     {
-        DynamicOps<JsonElement> ops = server.reloadableRegistries().lookup().createSerializationContext(JsonOps.INSTANCE);
         List<MoraJaiLoot> list = new ArrayList<>();
 
         for (MoraJai.Difficulty difficulty : MoraJai.Difficulty.values())
         {
+            int rolls = SCConfig.MORA_JAI_LOOT_ROLLS.get(difficulty);
+
             //modded loot can throw when encoding
             try
             {
-                LootTable table = server.reloadableRegistries().getLootTable(difficulty.lootTable);
-                LootTable.DIRECT_CODEC.encodeStart(ops, table).resultOrPartial().ifPresent(o ->
-                {
-                    List<Pool> pools = getPools(o.getAsJsonObject(), ops);
-                    if (!pools.isEmpty())
-                        list.add(new MoraJaiLoot(difficulty, pools));
-                });
+                List<Pool> pools = getPools(server, difficulty.lootTable, rolls, rolls);
+                pools.addAll(getPools(server, EXTRAS, difficulty.minExtraRolls(), difficulty.maxExtraRolls()));
+                if (!pools.isEmpty())
+                    list.add(new MoraJaiLoot(difficulty, pools));
             } catch (Exception e)
             {
-                Starcatcher.LOGGER.warn("Couldn't read {} for JEI", difficulty.lootTable.identifier(), e);
+                Starcatcher.LOGGER.warn("Couldn't read {} for JEI", difficulty.lootTable, e);
             }
         }
 
         return list;
     }
 
-    private static List<Pool> getPools(JsonObject table, DynamicOps<JsonElement> ops)
+    private static List<Pool> getPools(MinecraftServer server, ResourceKey<LootTable> id, int min, int max)
     {
         List<Pool> pools = new ArrayList<>();
+        if (max == 0) return pools;
+
+        LootTable loot = server.reloadableRegistries().getLootTable(id);
+        DynamicOps<JsonElement> ops = server.reloadableRegistries().lookup().createSerializationContext(JsonOps.INSTANCE);
+        JsonObject table = LootTable.DIRECT_CODEC.encodeStart(ops, loot).getOrThrow().getAsJsonObject();
         if (!table.has("pools")) return pools;
 
         for (JsonElement element : table.getAsJsonArray("pools"))
@@ -95,7 +108,7 @@ public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
             if (!pool.has("entries")) continue;
 
             Utils.Duo<Integer, Integer> rolls = getRange(pool.get("rolls"));
-            JsonArray array = pool.getAsJsonArray("entries");
+            JsonArray array = expandTags(pool.getAsJsonArray("entries"));
 
             //pool that never rolls
             if (rolls.second() == 0) continue;
@@ -111,7 +124,7 @@ public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
                 if (getWeight(json) == 0) continue;
                 if (!getString(json, "type").equals("minecraft:item")) continue;
 
-                Entry item = getEntry(json, getChance((float) getWeight(json) / total, rolls), ops);
+                Entry item = getEntry(json, getChance((float) getWeight(json) / total, rolls, min, max), ops);
                 if (!item.stack().isEmpty())
                     entries.add(item);
             }
@@ -120,10 +133,61 @@ public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
             entries.sort(Comparator.comparing(Entry::chance).reversed());
 
             if (!entries.isEmpty())
-                pools.add(new Pool(rolls.first(), rolls.second(), entries));
+                pools.add(new Pool(rolls.first() * min, rolls.second() * max, entries));
         }
 
         return pools;
+    }
+
+    //one weighted entry per item in expanded tags
+    private static JsonArray expandTags(JsonArray entries)
+    {
+        JsonArray list = new JsonArray();
+        for (JsonElement element : entries)
+        {
+            JsonObject entry = element.getAsJsonObject();
+            if (getString(entry, "type").equals("minecraft:tag") && entry.has("expand") && entry.get("expand").getAsBoolean())
+            {
+                String tag = getString(entry, "items");
+                if (!tag.startsWith("#")) continue;
+
+                Identifier id = Identifier.parse(tag.substring(1));
+                for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(id)))
+                {
+                    JsonObject item = entry.deepCopy();
+                    item.addProperty("type", "minecraft:item");
+                    item.addProperty("name", BuiltInRegistries.ITEM.getKey(holder.value()).toString());
+                    list.add(item);
+                }
+            }
+            else
+                list.add(entry);
+        }
+        return list;
+    }
+
+    //tide crate loot on first open
+    static MaybeStack reward(ItemStack stack)
+    {
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (id.getNamespace().equals("tide"))
+        {
+            String table = switch (id.getPath())
+            {
+                case "wooden_crate" -> "tide:chests/crates/surface_freshwater";
+                case "obsidian_crate" -> "tide:chests/crates/nether";
+                case "purpur_crate" -> "tide:chests/crates/end";
+                default -> null;
+            };
+
+            if (table != null)
+            {
+                if (!stack.has(DataComponents.CONTAINER_LOOT) && !stack.has(DataComponents.CONTAINER))
+                    stack.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(table)), 0));
+            }
+        }
+
+        return new MaybeStack(stack);
     }
 
     private static Entry getEntry(JsonObject json, float chance, DynamicOps<JsonElement> ops)
@@ -152,7 +216,7 @@ public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
         else if (enchanted && !stack.isEmpty())
             stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 
-        return new Entry(new MaybeStack(stack), count.first(), Math.max(1, count.second()), chance, enchanted);
+        return new Entry(reward(stack), count.first(), Math.max(1, count.second()), chance, enchanted);
     }
 
     //one function or a list of them
@@ -206,12 +270,17 @@ public record MoraJaiLoot(MoraJai.Difficulty difficulty, List<Pool> pools)
     }
 
     //chance of getting it at least once, averaged over the possible rolls
-    private static float getChance(float chancePerRoll, Utils.Duo<Integer, Integer> rolls)
+    private static float getChance(float chancePerRoll, Utils.Duo<Integer, Integer> rolls, int min, int max)
     {
         float chance = 0;
         for (int i = rolls.first(); i <= rolls.second(); i++)
             chance += 1 - (float) Math.pow(1 - chancePerRoll, i);
 
-        return chance / (rolls.second() - rolls.first() + 1);
+        chance /= rolls.second() - rolls.first() + 1;
+
+        double total = 0;
+        for (int i = min; i <= max; i++)
+            total += 1 - Math.pow(1 - chance, i);
+        return (float) (total / (max - min + 1));
     }
 }

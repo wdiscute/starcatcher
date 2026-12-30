@@ -73,7 +73,7 @@ public class CaughtFishRestriction extends AbstractFishRestriction
         return 0;
     }
 
-    private static boolean isCaught(Identifier rl, Player player)
+    public static boolean isCaught(Identifier rl, Player player)
     {
         Map<Identifier, FishCaughtCounter> fishesCaught = FishingGuideAttachment.getFishesCaught(player);
 

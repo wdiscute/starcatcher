@@ -61,4 +61,11 @@ public class KingOfTheFrost extends EntityModel<FishEntityRenderState>
 		PartDefinition seg4_r_arm4 = seg3_r_arm4.addOrReplaceChild("seg4_r_arm4", CubeListBuilder.create().texOffs(16, 37).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 2.0F, 0.0F, 0.104F, -0.0934F, 0.5603F));
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
+
+	@Override
+	public void setupAnim(FishEntityRenderState state)
+	{
+		super.setupAnim(state);
+		root.y -= 4;
+	}
 }

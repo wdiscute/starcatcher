@@ -40,6 +40,7 @@ public class PlaqueBlockRenderer implements BlockEntityRenderer<PlaqueBlockEntit
         rotation.put(SCItems.MOLTEN_DEEPSLATE_CRAB.get(), 90f);
         rotation.put(SCItems.OBSIDIAN_CRAB.get(), 90f);
         rotation.put(SCItems.PURE_STRAIN.get(), 90f);
+        rotation.put(SCItems.KING_OF_THE_FROST.get(), 90f);
 
         offsets.put(SCItems.CERBERAY.get(), new Vec3(0.05, 0, 0));
         offsets.put(SCItems.OBSIDIAN_CRAB.get(), new Vec3(0.15, 0, 0));
@@ -98,6 +99,11 @@ public class PlaqueBlockRenderer implements BlockEntityRenderer<PlaqueBlockEntit
 
             Item item = fish.getItem();
 
+            //turn rotated fish around on south and east plaques
+            if (rotation.containsKey(item))
+                if (state.direction == Direction.SOUTH || state.direction == Direction.EAST)
+                    poseStack.rotate(Axis.YP.rotationDegrees(180));
+
             if (offsets.containsKey(item))
             {
                 Vec3 offset = offsets.getOrDefault(item, Vec3.ZERO);
@@ -111,6 +117,10 @@ public class PlaqueBlockRenderer implements BlockEntityRenderer<PlaqueBlockEntit
             poseStack.rotate(Axis.XN.rotationDegrees(180));
             poseStack.scale(scale, scale, scale);
             poseStack.translate(0, -1, 0);
+
+            //king of the frost arms on the plaque
+            if (item == SCItems.KING_OF_THE_FROST.get())
+                poseStack.translate(0, -0.2, 0);
 
             poseStack.translate(0, (-scale / 10) * (SCConfig.FISH_MAX_SCALE.getAsDouble() / 15), 0);
 

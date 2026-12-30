@@ -12,6 +12,7 @@ public class MoraJaiRenderState extends BlockEntityRenderState
     public float press;
     public float lowered;
     public int lastClick;
+    public float[] iconFade = new float[9];
 
     //raised when correct, sunk when not
     public float[] rises = new float[4];

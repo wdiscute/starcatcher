@@ -81,6 +81,9 @@ public interface SCFishRestrictions
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> ADVANCEMENT =
             registerFishRestriction("advancement", () -> new AdvancementRestriction(Starcatcher.rl("root"), ""));
 
+    DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> MORA_JAI_COUNT =
+            registerFishRestriction("mora_jai_count", () -> new MoraJaiCountRestriction(0, ""));
+
     DeferredHolder<AbstractFishRestriction, AbstractFishRestriction> POSITION_RESTRICTION =
             registerFishRestriction("position_restriction", PositionRestriction::new);
 
