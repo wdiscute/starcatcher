@@ -160,6 +160,8 @@ dependencies {
 
     //oculus, iris' forge port with the same api
     modCompileOnly("maven.modrinth:oculus:1.20.1-1.8.0")
+    modRuntimeOnly("maven.modrinth:embeddium:UTbfe5d1")
+    modRuntimeOnly("maven.modrinth:oculus:1.20.1-1.8.0")
 
 
     //mixin
