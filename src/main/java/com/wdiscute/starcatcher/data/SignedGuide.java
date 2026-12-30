@@ -63,6 +63,7 @@ public record SignedGuide(UUID owner, Map<ResourceLocation, FishCaughtCounter> f
         StatsData statsData = new StatsData(
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get())),
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get())),
+                sp.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_SOLVED.get())),
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get())),
                 sp.getStats().getValue(Stats.CUSTOM.get(SCStats.BEST_FISHING_FRENZY.get()))
         );
