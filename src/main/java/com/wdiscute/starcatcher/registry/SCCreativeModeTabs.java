@@ -6,6 +6,8 @@ import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.compat.CreateCompat;
 import com.wdiscute.starcatcher.fish.FishApi;
 import com.wdiscute.starcatcher.fish.FishProperties;
+import com.wdiscute.starcatcher.morajai.MoraJai;
+import com.wdiscute.starcatcher.morajai.MoraJaiItem;
 import net.mcexpanded.fancytabsections.FancyTabSections;
 import net.mcexpanded.fancytabsections.Section.SectionAnimatedTextured;
 import net.mcexpanded.fancytabsections.Section.SectionColored;
@@ -46,7 +48,10 @@ public interface SCCreativeModeTabs
                         .add(SCBlocks.FISH_CRATE)
                         .add(SCBlocks.OAK_FISH_PLAQUE)
                         .add(SCBlocks.FISH_OF_THE_DAY_CALENDAR)
-                        .add(SCItems.MORA_JAI_BOX)
+                        .add(o -> List.of(
+                                MoraJaiItem.withDifficulty(MoraJai.Difficulty.EASY),
+                                MoraJaiItem.withDifficulty(MoraJai.Difficulty.MEDIUM),
+                                MoraJaiItem.withDifficulty(MoraJai.Difficulty.HARD)))
                         .add(SCItems.FISH_RADAR)
         );
 

@@ -70,39 +70,22 @@
   "rarity": "common",
   "restrictions": [
     {
-      "type": "starcatcher:elevation_restriction",
-      "max_y": 2147483647,
-      "min_y": 50,
-      "translation_override": "gui.guide.elevation.surface"
-    },
-    {
-      "type": "starcatcher:daytime_restriction",
-      "ranges": [
-        {
-          "max": 24000,
-          "min": 12700
-        }
-      ],
-      "translation_override": "gui.guide.night"
-    },
-    {
       "type": "starcatcher:caught_limit",
       "limit": 1
     },
     {
-      "type": "starcatcher:rarity_count",
-      "rarities": [
-        {
-          "count": 85,
-          "count_type": "total"
-        }
-      ]
+      "type": "starcatcher:mora_jai_count",
+      "count": 2
     },
     {
       "type": "starcatcher:caught_fish",
       "fishes": [
         "starcatcher:message/locksmith_1"
       ]
+    },
+    {
+      "type": "starcatcher:percentage_chance",
+      "chance": 0.2
     }
   ],
   "size_and_weight": {

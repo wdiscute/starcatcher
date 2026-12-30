@@ -42,6 +42,8 @@ public class MoraJaiBlockEntity extends BlockEntity
     public long resetMS;
     public MoraJai beforeReset;
     public long openedMS;
+    public float[] iconFade = new float[9];
+    public long iconFadeMS;
 
     public MoraJaiBlockEntity(BlockPos pos, BlockState blockState)
     {
@@ -117,6 +119,10 @@ public class MoraJaiBlockEntity extends BlockEntity
     {
         super.applyImplicitComponents(componentInput);
         moraJai = componentInput.get(SCDataComponents.MORA_JAI);
+        MoraJai.Difficulty difficulty = componentInput.get(SCDataComponents.MORA_JAI_DIFFICULTY);
+        if (!level.isClientSide && moraJai == null && difficulty != null)
+            setMoraJai(MoraJai.random(difficulty.getPuzzles(), level.random));
+
         treasure = componentInput.getOrDefault(SCDataComponents.MORA_JAI_TREASURE, List.of());
     }
 

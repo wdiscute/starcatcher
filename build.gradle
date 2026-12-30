@@ -66,16 +66,15 @@ repositories
                 url = "https://maven.kaupenjoe.net/releases"
             }
 
-            repositories {
-                exclusiveContent {
-                    forRepository {
-                        maven {
-                            url "https://cursemaven.com"
-                        }
+            //ftb
+            exclusiveContent {
+                forRepository {
+                    maven {
+                        url = "https://maven.ftb.dev/releases"
                     }
-                    filter {
-                        includeGroup "curse.maven"
-                    }
+                }
+                filter {
+                    includeGroup "dev.ftb.mods"
                 }
             }
         }
@@ -111,11 +110,11 @@ dependencies {
     runtimeOnly "maven.modrinth:just-enough-effect-descriptions-jeed:v3C29Jz9"
 
     //ftb teams
-    compileOnly "curse.maven:ftb-teams-404468:9434081"
-    //runtimeOnly "curse.maven:ftb-teams-404468:9434081"
+    compileOnly("dev.ftb.mods:ftb-teams-neoforge:2101.1.12") { transitive = false }
+    //runtimeOnly("dev.ftb.mods:ftb-teams-neoforge:2101.1.12") { transitive = false }
 
-    compileOnly "curse.maven:ftb-library-404465:10116940"
-    //runtimeOnly "curse.maven:ftb-library-404465:10116940"
+    compileOnly("dev.ftb.mods:ftb-library-neoforge:2101.1.41") { transitive = false }
+    //runtimeOnly("dev.ftb.mods:ftb-library-neoforge:2101.1.41") { transitive = false }
 
     compileOnly "maven.modrinth:architectury-api:xGfBrBzj"
     //runtimeOnly "maven.modrinth:architectury-api:xGfBrBzj"
@@ -144,13 +143,13 @@ dependencies {
     runtimeOnly "maven.modrinth:geckolib:Grwn5rUB"
 
     //aquaculture
-    runtimeOnly "maven.modrinth:aquaculture:2.7.22"
+    //runtimeOnly "maven.modrinth:aquaculture:2.7.22"
 
     //unusual fish (needs geckolib)
-    runtimeOnly "maven.modrinth:unusual-fish:1.21.1-1.1.13"
+    //runtimeOnly "maven.modrinth:unusual-fish:1.21.1-1.1.13"
 
     //fish of thieves (needs yacl)
-    runtimeOnly "maven.modrinth:fish-of-thieves:SyVZaR4t"
+    //runtimeOnly "maven.modrinth:fish-of-thieves:SyVZaR4t"
     runtimeOnly "maven.modrinth:yacl:7TVdVtxF"
 
     //upgrade aquatic and environmental (need blueprint)
@@ -189,12 +188,12 @@ dependencies {
     //runtimeOnly("maven.modrinth:quality-food:2PuYwet3")
 
     //shaders
-    compileOnly "curse.maven:irisshaders-455508:6661598"
-    runtimeOnly "curse.maven:sodium-394468:6382651"
-    runtimeOnly "curse.maven:irisshaders-455508:6661598"
+    compileOnly "maven.modrinth:iris:t3ruzodq"
+    runtimeOnly "maven.modrinth:sodium:Pb3OXVqC"
+    runtimeOnly "maven.modrinth:iris:t3ruzodq"
 
     //carry on
-    //implementation "curse.maven:carry-on-274259:7393892"
+    //implementation "maven.modrinth:carry-on:cgZi7nC7"
 
     //Reliquified Artifacts (Angler's Hat compat)
     //runtimeOnly "maven.modrinth:reliquified-artifacts:UlTxdDJO"

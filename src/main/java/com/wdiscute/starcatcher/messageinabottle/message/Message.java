@@ -98,6 +98,8 @@ public record Message(
         Message LOCKSMITH_1 = create("locksmith_1", Message.BACKGROUND_OVERWORLD, 16);
         Message LOCKSMITH_2 = create("locksmith_2", Message.BACKGROUND_OVERWORLD, 16);
         Message LOCKSMITH_3 = create("locksmith_3", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_4 = create("locksmith_4", Message.BACKGROUND_OVERWORLD, 16);
+        Message LOCKSMITH_5 = create("locksmith_5", Message.BACKGROUND_OVERWORLD, 16);
         Message SIXTY_SEVEN = create("67", Message.BACKGROUND_OVERWORLD, 16);
 
         //creates a built-in message from a translation key
