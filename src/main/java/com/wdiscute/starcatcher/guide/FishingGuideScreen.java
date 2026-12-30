@@ -169,7 +169,6 @@ public class FishingGuideScreen extends Screen
     private static ItemStack upgradeIcon;
 
     //stats
-    private int trashCaught;
     private int commonCaught;
     private int uncommonCaught;
     private int rareCaught;
@@ -181,6 +180,7 @@ public class FishingGuideScreen extends Screen
 
     private int fishesCaught;
     private int treasuresCaught;
+    private int moraJaiBoxesSolved;
     private int fishMissed;
     private int bestFrenzy;
     private int timeSpent;
@@ -1284,16 +1284,16 @@ public class FishingGuideScreen extends Screen
 
                 //stats
                 renderStat(g, "gui.guide.stats.fishes_caught", fishesCaught, uiY + 63);
-                renderStat(g, "gui.guide.stats.trash_caught", trashCaught, uiY + 73);
-                renderStat(g, "gui.guide.stats.common_caught", commonCaught, uiY + 83);
-                renderStat(g, "gui.guide.stats.uncommon_caught", uncommonCaught, uiY + 93);
-                renderStat(g, "gui.guide.stats.rare_caught", rareCaught, uiY + 103);
-                renderStat(g, "gui.guide.stats.epic_caught", epicCaught, uiY + 113);
-                renderStat(g, "gui.guide.stats.legendary_caught", legendaryCaught, uiY + 123);
-                renderStat(g, "gui.guide.stats.golden_fishes_caught", goldenFishesCaught, uiY + 133);
-                renderStat(g, "gui.guide.stats.perfect_fishes_caught", perfectFishesCaught, uiY + 143);
-                renderStat(g, "gui.guide.stats.starcaught_fish_missed", fishMissed, uiY + 153);
-                renderStat(g, "gui.guide.stats.treasures_caught", treasuresCaught, uiY + 163);
+                renderStat(g, "gui.guide.stats.common_caught", commonCaught, uiY + 73);
+                renderStat(g, "gui.guide.stats.uncommon_caught", uncommonCaught, uiY + 83);
+                renderStat(g, "gui.guide.stats.rare_caught", rareCaught, uiY + 93);
+                renderStat(g, "gui.guide.stats.epic_caught", epicCaught, uiY + 103);
+                renderStat(g, "gui.guide.stats.legendary_caught", legendaryCaught, uiY + 113);
+                renderStat(g, "gui.guide.stats.golden_fishes_caught", goldenFishesCaught, uiY + 123);
+                renderStat(g, "gui.guide.stats.perfect_fishes_caught", perfectFishesCaught, uiY + 133);
+                renderStat(g, "gui.guide.stats.starcaught_fish_missed", fishMissed, uiY + 143);
+                renderStat(g, "gui.guide.stats.treasures_caught", treasuresCaught, uiY + 153);
+                renderStat(g, "gui.guide.stats.mora_jai_boxes_solved", moraJaiBoxesSolved, uiY + 163);
                 renderStat(g, "gui.guide.stats.best_frenzy", bestFrenzy, uiY + 173);
 
                 //time spent
@@ -1309,20 +1309,30 @@ public class FishingGuideScreen extends Screen
                 //leaderboard icon
                 renderItemWithHoverAndEmi(g, leaderboardIcon, uiX + 321, uiY + 39, mouseX, mouseY);
 
-                //leaderboard type as the title, click to show the next one
-                Component typeName = translatable(leaderboardType.getTranslationKey());
-                int typeWidth = font.width(typeName);
-                ScreenUtils.centeredText(g, font, typeName, uiX + 270, uiY + 45, SCColors.GUIDE_TEXT_DARK, false);
-                if (mouseX > uiX + 270 - typeWidth / 2 - 2 && mouseX < uiX + 270 + typeWidth / 2 + 2 && mouseY > uiY + 43 && mouseY < uiY + 55)
+                //leaderboard arrows
+                ARROW_LEFT.render(g, uiX + 211, uiY + 40);
+                ARROW_RIGHT.render(g, uiX + 340, uiY + 40);
+                boolean left = mouseX > uiX + 211 && mouseX < uiX + 227 && mouseY > uiY + 40 && mouseY < uiY + 56;
+                boolean right = mouseX > uiX + 340 && mouseX < uiX + 356 && mouseY > uiY + 40 && mouseY < uiY + 56;
+                if (left)
+                    ARROW_LEFT_HIGHLIGHT.render(g, uiX + 211, uiY + 40);
+                if (right)
+                    ARROW_RIGHT_HIGHLIGHT.render(g, uiX + 340, uiY + 40);
+
+                //leaderboard title
+                int typeWidth = font.width(translatable(leaderboardType.getTranslationKey()));
+                boolean title = mouseX > uiX + 270 - typeWidth / 2 - 2 && mouseX < uiX + 270 + typeWidth / 2 + 2 && mouseY > uiY + 43 && mouseY < uiY + 55;
+                if (left || right || title)
                 {
                     g.requestCursor(CursorTypes.POINTING_HAND);
                     ScreenUtils.Tooltip.add(translatable("gui.guide.leaderboard.change"));
                     if (clicked)
                     {
-                        leaderboardType = leaderboardType.next();
+                        leaderboardType = left ? leaderboardType.previous() : leaderboardType.next();
                         player.playSound(SCSounds.UI_CLICK.get(), 0.3f, 1f);
                     }
                 }
+                ScreenUtils.centeredText(g, font, translatable(leaderboardType.getTranslationKey()), uiX + 270, uiY + 45, SCColors.GUIDE_TEXT_DARK, false);
 
                 LeaderboardSavedData.Board board = leaderboards.getOrDefault(leaderboardType, new LeaderboardSavedData.Board(List.of(), 0, 0));
 
@@ -1470,7 +1480,7 @@ public class FishingGuideScreen extends Screen
     //stat name on the left, value on the right
     private void renderStat(GuiGraphicsExtractor g, String key, int value, int y)
     {
-        ScreenUtils.text(g, font, translatable(key), uiX + 53, y, SCColors.GUIDE_TEXT_SEMI_DARK, false);
+        ScreenUtils.scrollingText(g, font, translatable(key), uiX + 53, uiX + 158, y, SCColors.GUIDE_TEXT_SEMI_DARK, false);
         ScreenUtils.text(g, font, value + "", uiX + 165, y, SCColors.GUIDE_TEXT_SEMI_DARK, false);
     }
 
@@ -2153,7 +2163,6 @@ public class FishingGuideScreen extends Screen
         }
 
         fishesCaught = 0;
-        trashCaught = 0;
         commonCaught = 0;
         uncommonCaught = 0;
         rareCaught = 0;
@@ -2168,7 +2177,6 @@ public class FishingGuideScreen extends Screen
         {
             switch (entry.getFirst())
             {
-                case TRASH -> trashCaught++;
                 case COMMON -> commonCaught++;
                 case UNCOMMON -> uncommonCaught++;
                 case RARE -> rareCaught++;
@@ -2189,6 +2197,7 @@ public class FishingGuideScreen extends Screen
         {
             timeSpent = signedGuide.stats().timeSpent();
             treasuresCaught = signedGuide.stats().treasuresCaught();
+            moraJaiBoxesSolved = signedGuide.stats().moraJaiBoxesSolved();
             fishMissed = signedGuide.stats().fishMissed();
             bestFrenzy = signedGuide.stats().bestFrenzy();
         }
@@ -2196,6 +2205,7 @@ public class FishingGuideScreen extends Screen
         {
             timeSpent = player.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get()));
             treasuresCaught = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_TREASURES.get()));
+            moraJaiBoxesSolved = player.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_SOLVED.get()));
             fishMissed = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get()));
             bestFrenzy = player.getStats().getValue(Stats.CUSTOM.get(SCStats.BEST_FISHING_FRENZY.get()));
         }
