@@ -764,55 +764,86 @@ public class DGTrophies
             );
         }
 
-        //locksmith, yellow, purple and gray tiles
+        //locksmith, black, gray and purple tiles
         {
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/locksmith_1"),
                     PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
-                            .withDaytimeRestriction(DaytimeRestriction.DAY)
                             .withFish(new MaybeStack(SCItems.MESSAGE_IN_A_BOTTLE.getId(), 1,
                                     DataComponentPatch.builder().set(SCDataComponents.MESSAGE.get(), Message.BuiltIn.LOCKSMITH_1).build()))
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 50, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRestriction(new AdvancementRestriction(Starcatcher.rl("obtain_mora_jai_box"), ""))
+                            .withPercentageChance(0.2f)
                             .message()
             );
         }
 
-        //locksmith, black and green tiles
+        //locksmith, orange tiles
         {
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/locksmith_2"),
                     PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
-                            .withDaytimeRestriction(DaytimeRestriction.NIGHT)
                             .withFish(new MaybeStack(SCItems.MESSAGE_IN_A_BOTTLE.getId(), 1,
                                     DataComponentPatch.builder().set(SCDataComponents.MESSAGE.get(), Message.BuiltIn.LOCKSMITH_2).build()))
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 85, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRestriction(new MoraJaiCountRestriction(2, ""))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_1")))
+                            .withPercentageChance(0.2f)
                             .message()
             );
         }
 
-        //locksmith, pink and orange tiles
+        //locksmith, pink and yellow tiles
         {
             FishRegistration.registerRaw(context,
                     FishRegistration.key("message/locksmith_3"),
                     PresetRestrictions.empty(context)
-                            .addRestriction(ElevationRestriction.ABOVE_FIFTY)
-                            .withDaytimeRestriction(DaytimeRestriction.DAY)
                             .withFish(new MaybeStack(SCItems.MESSAGE_IN_A_BOTTLE.getId(), 1,
                                     DataComponentPatch.builder().set(SCDataComponents.MESSAGE.get(), Message.BuiltIn.LOCKSMITH_3).build()))
                             .withMaxLimit(1)
                             .withDifficulty(Difficulty.TRASH)
                             .withHasGuideEntry(false)
-                            .addRarityRestriction(new RarityCountRestriction.RarityCount(Rarity.NONE, 125, RarityCountRestriction.RarityCount.CountType.TOTAL))
+                            .addRestriction(new MoraJaiCountRestriction(6, ""))
                             .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_2")))
+                            .withPercentageChance(0.2f)
+                            .message()
+            );
+        }
+
+        //locksmith, green tiles
+        {
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/locksmith_4"),
+                    PresetRestrictions.empty(context)
+                            .withFish(new MaybeStack(SCItems.MESSAGE_IN_A_BOTTLE.getId(), 1,
+                                    DataComponentPatch.builder().set(SCDataComponents.MESSAGE.get(), Message.BuiltIn.LOCKSMITH_4).build()))
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .addRestriction(new MoraJaiCountRestriction(13, ""))
+                            .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_3")))
+                            .withPercentageChance(0.2f)
+                            .message()
+            );
+        }
+
+        //locksmith, blue tiles
+        {
+            FishRegistration.registerRaw(context,
+                    FishRegistration.key("message/locksmith_5"),
+                    PresetRestrictions.empty(context)
+                            .withFish(new MaybeStack(SCItems.MESSAGE_IN_A_BOTTLE.getId(), 1,
+                                    DataComponentPatch.builder().set(SCDataComponents.MESSAGE.get(), Message.BuiltIn.LOCKSMITH_5).build()))
+                            .withMaxLimit(1)
+                            .withDifficulty(Difficulty.TRASH)
+                            .withHasGuideEntry(false)
+                            .addRestriction(new MoraJaiCountRestriction(20, ""))
+                            .addRestriction(new CaughtFishRestriction(Starcatcher.rl("message/locksmith_4")))
+                            .withPercentageChance(0.2f)
                             .message()
             );
         }

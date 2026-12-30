@@ -57,13 +57,19 @@ public class LeaderboardSavedData extends SavedData
         GOLDEN_CAUGHT,
         PERFECT_CAUGHT,
         CATCH_RATE,
-        TIME_FISHING;
+        TIME_FISHING,
+        MORA_JAI_BOXES_SOLVED;
 
         public static final StreamCodec<FriendlyByteBuf, Type> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Type.class);
 
         public Type next()
         {
             return values()[(ordinal() + 1) % values().length];
+        }
+
+        public Type previous()
+        {
+            return values()[(ordinal() + values().length - 1) % values().length];
         }
 
         public String getTranslationKey()
@@ -73,7 +79,7 @@ public class LeaderboardSavedData extends SavedData
     }
 
     //every score of one player
-    public record Entry(String name, int uniqueCaught, int totalCaught, int anglerScore, int goldenCaught, int perfectCaught, int catches, int misses, int ticksFishing)
+    public record Entry(String name, int uniqueCaught, int totalCaught, int anglerScore, int goldenCaught, int perfectCaught, int catches, int misses, int ticksFishing, int moraJaiBoxesSolved)
     {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
@@ -85,7 +91,8 @@ public class LeaderboardSavedData extends SavedData
                         Codec.INT.optionalFieldOf("perfect_caught", 0).forGetter(Entry::perfectCaught),
                         Codec.INT.optionalFieldOf("catches", 0).forGetter(Entry::catches),
                         Codec.INT.optionalFieldOf("misses", 0).forGetter(Entry::misses),
-                        Codec.INT.optionalFieldOf("ticks_fishing", 0).forGetter(Entry::ticksFishing)
+                        Codec.INT.optionalFieldOf("ticks_fishing", 0).forGetter(Entry::ticksFishing),
+                        Codec.INT.optionalFieldOf("mora_jai_boxes_solved", 0).forGetter(Entry::moraJaiBoxesSolved)
                 ).apply(instance, Entry::new));
 
         public int get(Type type)
@@ -99,6 +106,7 @@ public class LeaderboardSavedData extends SavedData
                 case PERFECT_CAUGHT -> perfectCaught;
                 case CATCH_RATE -> getCatchRate();
                 case TIME_FISHING -> ticksFishing;
+                case MORA_JAI_BOXES_SOLVED -> moraJaiBoxesSolved;
             };
         }
 
@@ -186,8 +194,9 @@ public class LeaderboardSavedData extends SavedData
         int catches = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH.get()));
         int misses = player.getStats().getValue(Stats.CUSTOM.get(SCStats.STARCAUGHT_FISH_MISSED.get()));
         int ticksFishing = player.getStats().getValue(Stats.CUSTOM.get(SCStats.TICKS_SPENT_FISHING.get()));
+        int moraJaiBoxesSolved = player.getStats().getValue(Stats.CUSTOM.get(SCStats.MORA_JAI_BOXES_SOLVED.get()));
 
-        data.scores.put(player.getUUID(), new Entry(player.getGameProfile().name(), unique, total, FishCaughtCounter.getAnglerScore(player), golden, perfect, catches, misses, ticksFishing));
+        data.scores.put(player.getUUID(), new Entry(player.getGameProfile().name(), unique, total, FishCaughtCounter.getAnglerScore(player), golden, perfect, catches, misses, ticksFishing, moraJaiBoxesSolved));
         data.setDirty();
     }
 
