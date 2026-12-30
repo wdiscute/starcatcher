@@ -15,6 +15,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -99,6 +100,10 @@ public interface SCDataComponents
                     .networkSynchronized(MaybeStack.STREAM_CODEC.apply(ByteBufCodecs.list())));
 
     //mora jai
+    DeferredHolder<DataComponentType<?>, DataComponentType<MoraJai.Difficulty>> MORA_JAI_DIFFICULTY = register(
+            "mora_jai_difficulty",
+            builder -> builder.persistent(StringRepresentable.fromEnum(MoraJai.Difficulty::values)));
+
     DeferredHolder<DataComponentType<?>, DataComponentType<MoraJai>> MORA_JAI = register(
             "mora_jai",
             builder -> builder.persistent(MoraJai.CODEC));

@@ -428,7 +428,7 @@ public class FishApi
             //mora jai boxes get a puzzle based on the rarity of the fish
             for (ItemStack stack : items)
                 if (stack.is(SCItems.MORA_JAI_BOX) && !SCDataComponents.has(stack, SCDataComponents.MORA_JAI))
-                    SCDataComponents.set(stack, SCDataComponents.MORA_JAI, MoraJai.randomForRarity(fp.rarity(), fbe.getRandom()));
+                    SCDataComponents.set(stack, SCDataComponents.MORA_JAI, MoraJai.randomForRarity(player, fp.rarity(), fbe.getRandom()));
 
             //fire ItemFishedEvent for mod compat (e.g. PMMO). Throwaway FishingHook only exists to satisfy the event constructor.
             //the entity's fish is included so listeners see it, but it's not spawned as an item

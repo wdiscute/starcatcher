@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "aquaculture:neptunium_ingot",
+      "required": false
+    },
+    {
+      "id": "tide:obsidian_crate",
+      "required": false
+    },
+    {
+      "id": "create:brass_ingot",
+      "required": false
+    }
+  ]
+}

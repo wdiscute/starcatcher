@@ -1,83 +1,227 @@
 {
   "add": [
     {
-      "goal": "green",
+      "goal": "purple",
+      "tiles": [
+        "black yellow yellow",
+        "purple purple pink",
+        "purple gray purple"
+      ]
+    },
+    {
+      "goal": "orange",
       "tiles": [
         "orange orange orange",
-        "orange green orange",
-        "orange orange green"
+        "black orange yellow",
+        "purple gray pink"
       ]
     },
     {
-      "goal": "black",
+      "goal": "orange",
       "tiles": [
-        "orange black orange",
+        "orange orange gray",
+        "gray orange purple",
+        "yellow pink orange"
+      ]
+    },
+    {
+      "goal": "gray",
+      "tiles": [
+        "pink orange gray",
+        "gray gray gray",
+        "orange yellow pink"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "gray yellow orange",
+        "orange orange black",
+        "pink orange pink"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "orange pink orange",
+        "yellow orange gray",
+        "gray orange orange"
+      ]
+    },
+    {
+      "goal": "gray",
+      "tiles": [
+        "gray gray purple",
+        "yellow pink gray",
+        "orange orange gray"
+      ]
+    },
+    {
+      "goal": "gray",
+      "tiles": [
+        "gray purple pink",
+        "gray yellow gray",
+        "pink gray yellow"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "gray orange orange",
+        "purple orange orange",
+        "yellow pink orange"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "orange purple pink",
         "orange orange orange",
-        "orange black orange"
+        "pink yellow orange"
       ]
     },
     {
-      "goal": "green",
+      "goal": "gray",
       "tiles": [
-        "black green black",
-        "green purple green",
-        "black green black"
-      ]
-    },
-    {
-      "goal": "yellow",
-      "tiles": [
-        "pink gray gray",
-        "gray yellow yellow",
-        "gray yellow yellow"
-      ]
-    },
-    {
-      "goal": "yellow",
-      "tiles": [
-        "black yellow gray",
-        "yellow green yellow",
-        "gray yellow black"
-      ]
-    },
-    {
-      "goal": "black",
-      "tiles": [
-        "black black black",
         "gray gray gray",
-        "pink purple orange"
+        "orange yellow pink",
+        "pink gray yellow"
       ]
     },
     {
-      "goal": "black",
+      "goal": "purple",
       "tiles": [
-        "orange gray purple",
-        "orange gray purple",
-        "black black black"
+        "pink purple yellow",
+        "purple purple gray",
+        "purple orange pink"
       ]
     },
     {
-      "goal": "pink",
+      "goal": "gray",
       "tiles": [
-        "pink pink gray",
-        "gray gray gray",
+        "purple pink gray",
+        "yellow orange gray",
+        "gray gray purple"
+      ]
+    },
+    {
+      "goal": "gray",
+      "tiles": [
+        "orange yellow gray",
+        "gray orange gray",
+        "gray pink purple"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "yellow orange purple",
+        "gray pink black",
         "orange orange orange"
       ]
     },
     {
-      "goal": "black",
+      "goal": "orange",
       "tiles": [
-        "black black black",
-        "orange gray orange",
-        "yellow gray yellow"
+        "yellow gray orange",
+        "orange pink yellow",
+        "gray orange orange"
       ]
     },
     {
-      "goal": "black",
+      "goal": "orange",
       "tiles": [
-        "orange gray pink",
-        "black gray black",
-        "green gray orange"
+        "orange purple yellow",
+        "gray pink orange",
+        "gray orange orange"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "gray orange orange",
+        "gray pink yellow",
+        "orange gray orange"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "yellow pink black",
+        "purple black purple",
+        "gray purple purple"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "orange orange orange",
+        "yellow pink yellow",
+        "gray gray orange"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "black green gray",
+        "black purple orange",
+        "purple purple purple"
+      ]
+    },
+    {
+      "goal": "gray",
+      "tiles": [
+        "yellow green gray",
+        "gray yellow gray",
+        "black gray gray"
+      ]
+    },
+    {
+      "goal": "green",
+      "tiles": [
+        "gray orange yellow",
+        "green green green",
+        "black black green"
+      ]
+    },
+    {
+      "goal": "yellow",
+      "tiles": [
+        "yellow purple orange",
+        "green yellow yellow",
+        "yellow gray black"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "black gray green",
+        "purple purple black",
+        "purple orange purple"
+      ]
+    },
+    {
+      "goal": "purple",
+      "tiles": [
+        "purple purple yellow",
+        "green black purple",
+        "purple black yellow"
+      ]
+    },
+    {
+      "goal": "orange",
+      "tiles": [
+        "black orange orange",
+        "purple orange gray",
+        "green orange yellow"
+      ]
+    },
+    {
+      "goal": "gray",
+      "tiles": [
+        "gray green yellow",
+        "gray gray orange",
+        "gray purple black"
       ]
     }
   ]

@@ -1,6 +1,7 @@
 package com.wdiscute.starcatcher.morajai;
 
 import com.mojang.serialization.MapCodec;
+import com.wdiscute.starcatcher.SCConfig;
 import com.wdiscute.starcatcher.Starcatcher;
 import com.wdiscute.starcatcher.messageinabottle.message.Message;
 import com.wdiscute.starcatcher.registry.SCDataAttachments;
@@ -143,9 +144,22 @@ public class MoraJaiBlock extends HorizontalDirectionalBlock implements EntityBl
 
                 //rolls the loot table for boxes with nothing inside
                 if (mjbe.treasure.isEmpty())
-                    mjbe.treasure = rollLoot((ServerLevel) level, pos, player, difficulty.lootTable);
+                {
+                    int rolls = SCConfig.MORA_JAI_LOOT_ROLLS.get(difficulty);
+                    List<MaybeStack> treasure = new ArrayList<>();
+                    for (int i = 0; i < rolls; i++)
+                        treasure.addAll(rollLoot((ServerLevel) level, pos, player, difficulty.lootTable));
 
-                player.addEffect(new MobEffectInstance(SCEffects.ANGLERS_MIGHT, difficulty.mightTicks));
+                    int extras = level.getRandom().nextIntBetweenInclusive(difficulty.minExtraRolls(), difficulty.maxExtraRolls());
+                    for (int i = 0; i < extras; i++)
+                        treasure.addAll(rollLoot((ServerLevel) level, pos, player, MoraJaiLoot.EXTRAS));
+                    mjbe.treasure = treasure;
+                }
+
+                int seconds = SCConfig.ANGLERS_MIGHT_DURATION.get(difficulty);
+                if (seconds > 0)
+                    player.addEffect(new MobEffectInstance(SCEffects.ANGLERS_MIGHT, seconds * 20));
+
                 saveMessages(player, mjbe.treasure);
                 awardOpened((ServerLevel) level, pos, difficulty);
 
@@ -175,7 +189,7 @@ public class MoraJaiBlock extends HorizontalDirectionalBlock implements EntityBl
         {
             List<MaybeStack> items = table.getRandomItems(params).stream()
                     .filter(o -> !o.isEmpty())
-                    .map(MaybeStack::new)
+                    .map(MoraJaiLoot::reward)
                     .toList();
             if (!items.isEmpty()) return items;
         }
@@ -205,7 +219,8 @@ public class MoraJaiBlock extends HorizontalDirectionalBlock implements EntityBl
         {
             if (sp.distanceToSqr(pos.getCenter()) <= 32 * 32)
             {
-                sp.awardStat(SCStats.MORA_JAI_BOXES_OPENED.get());
+                sp.awardStat(SCStats.MORA_JAI_BOXES_SOLVED.get());
+                sp.getStats().sendStats(sp);
                 awardAdvancement(sp, "open_mora_jai_box");
                 if (difficulty == MoraJai.Difficulty.HARD)
                     awardAdvancement(sp, "open_hard_mora_jai_box");
