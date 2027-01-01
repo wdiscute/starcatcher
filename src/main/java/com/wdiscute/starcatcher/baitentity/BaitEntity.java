@@ -112,6 +112,7 @@ public class BaitEntity extends Entity
         FishEntity fishEntity = SCEntities.FISH.get().create(level(), EntitySpawnReason.TRIGGERED);
         fishEntity.setFish(stack);
         fishEntity.naturalSpawn = true;
+        fishEntity.fromBait = true;
         fishEntity.refreshDimensions();
         fishEntity.snapTo(getX() + random.nextFloat() - 0.5f, getY() - 0.5f, getZ() + random.nextFloat() - 0.5f, random.nextFloat() * 360, 0);
 
