@@ -493,6 +493,26 @@ public interface SCConfig
             .translation("starcatcher.configuration.natural_spawning_max_rarity")
             .defineEnum("natural_spawning_max_rarity", Rarity.UNCOMMON, Rarity.TRASH, Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY), ENABLE_NATURAL_SPAWNING);
 
+    ModConfigSpec.BooleanValue NATURAL_SPAWNING_DROP_STARCAUGHT_FISH = ConfigOptIn.requires(BUILDER_SERVER
+            .comment("Naturally spawned fish drop a Starcaught Fish when killed, instead of the actual fish")
+            .translation("starcatcher.configuration.natural_spawning_drop_starcaught_fish")
+            .define("natural_spawning_drop_starcaught_fish", false), ENABLE_NATURAL_SPAWNING);
+
+    ModConfigSpec.BooleanValue NATURAL_SPAWNING_SIZE_AND_WEIGHT = ConfigOptIn.requires(BUILDER_SERVER
+            .comment("Naturally spawned fish have a random size and weight")
+            .translation("starcatcher.configuration.natural_spawning_size_and_weight")
+            .define("natural_spawning_size_and_weight", false), ENABLE_NATURAL_SPAWNING);
+
+    ModConfigSpec.IntValue NATURAL_SPAWNING_MAX_SIZE_AND_WEIGHT = ConfigOptIn.requires(ConfigOptIn.unit(BUILDER_SERVER
+            .comment("Biggest percentile naturally spawned fish can have, 0% is the biggest and heaviest, 50% is average")
+            .translation("starcatcher.configuration.natural_spawning_max_size_and_weight")
+            .defineInRange("natural_spawning_max_size_and_weight", 50, 0, 100), "%"), NATURAL_SPAWNING_SIZE_AND_WEIGHT);
+
+    ModConfigSpec.DoubleValue NATURAL_SPAWNING_GOLDEN_CHANCE = ConfigOptIn.requires(ConfigOptIn.unit(BUILDER_SERVER
+            .comment("The % chance for naturally spawned fish to be golden, golden fish are always the biggest")
+            .translation("starcatcher.configuration.natural_spawning_golden_chance")
+            .defineInRange("natural_spawning_golden_chance", 1d, 0, 100), "%"), ENABLE_NATURAL_SPAWNING);
+
     ModConfigSpec.BooleanValue ENABLE_TARGETED_BAIT_THROWING = BUILDER_SERVER
             .comment("Right clicking targeted bait throws it, with a chance to spawn its fish when it lands on water or lava")
             .translation("starcatcher.configuration.enable_targeted_bait_throwing")

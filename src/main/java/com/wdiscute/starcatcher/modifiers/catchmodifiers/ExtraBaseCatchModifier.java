@@ -52,6 +52,9 @@ public class ExtraBaseCatchModifier extends AbstractCatchModifier
         //return if non-fish aka trophy/secret/extra
         if (!FishApi.isFish(fp)) return List.of();
 
+        //no extras of fished entities
+        if (fp.catchInfo().alwaysSpawnEntity()) return List.of();
+
         if (onlyForPerfectCatch && !perfectCatch) return List.of();
 
         List<ItemStack> list = new ArrayList<>();
