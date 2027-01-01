@@ -128,6 +128,13 @@ public record FishCaughtCounter(
         if (this.averageTicks == 0) averageToSave = ticks;
         if (this.count == 999999) countToSave = 0;
 
+        //skipped minigames have no time
+        if (ticks == 0)
+        {
+            fastestToSave = this.fastestTicks;
+            averageToSave = this.averageTicks;
+        }
+
         float percentileToSave = Math.min(percentile, this.percentile);
 
         return new FishCaughtCounter(
