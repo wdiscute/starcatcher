@@ -47,6 +47,9 @@ public class ExtraCatchOnPerfectStreakModifier extends AbstractCatchModifier
         //return if non-fish aka trophy/secret/extra
         if (!FishApi.isFish(fp)) return List.of();
 
+        //no extras of fished entities
+        if (fp.catchInfo().alwaysSpawnEntity()) return List.of();
+
         if (!perfectCatch) return List.of();
 
         //previous perfect catches plus this one
