@@ -64,6 +64,8 @@ public class FishMessagesModifier extends AbstractCatchModifier
 
             //return custom FP for the message-in-a-bottle
             return Pair.of(FishProperties.empty().withFish(new MaybeStack(is))
+                    .message()
+                    .withHasGuideEntry(false)
                     .withDifficulty(Difficulty.TRASH), Starcatcher.MISSINGNO);
         }
 

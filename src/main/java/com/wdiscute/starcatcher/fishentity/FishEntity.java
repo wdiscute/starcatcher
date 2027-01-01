@@ -11,11 +11,13 @@ import com.wdiscute.starcatcher.registry.fishrestrictions.AbstractFishRestrictio
 import com.wdiscute.starcatcher.fish.FishProperties;
 import com.wdiscute.starcatcher.registry.fishrestrictions.FluidRestriction;
 import com.wdiscute.utils.MaybeStack;
+import com.wdiscute.utils.SyncedSavedDataEntity;
 import com.wdiscute.utils.Utils;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -46,10 +49,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FishEntity extends AbstractFish
+public class FishEntity extends AbstractFish implements SyncedSavedDataEntity
 {
     boolean hasWarned = false;
     public boolean naturalSpawn = false;
+    public boolean fromBait = false;
+    ItemStack fish = ItemStack.EMPTY;
     public float swimTime;
     public float swimTimeO;
 
@@ -162,7 +167,22 @@ public class FishEntity extends AbstractFish
         if (available.isEmpty()) return false;
 
         //picks the fish
-        setFish(available.get(Utils.r.nextInt(available.size())).catchInfo().fish().toStack());
+        FishProperties fp = available.get(Utils.r.nextInt(available.size()));
+        ItemStack stack = fp.catchInfo().fish().toStack();
+
+        //golden, always the biggest
+        boolean golden = FishApi.countsForTrophies(level(), fp) && Utils.r.nextFloat() * 100 < SCConfig.NATURAL_SPAWNING_GOLDEN_CHANCE.get();
+        if (golden)
+            FishApi.storeCaughtFishInfo(stack, fp, 0, true);
+
+        //random size and weight
+        if (!golden && SCConfig.NATURAL_SPAWNING_SIZE_AND_WEIGHT.get())
+        {
+            int biggest = SCConfig.NATURAL_SPAWNING_MAX_SIZE_AND_WEIGHT.get();
+            FishApi.storeCaughtFishInfo(stack, fp, biggest + Utils.r.nextFloat() * (100 - biggest), false);
+        }
+
+        setFish(stack);
         naturalSpawn = true;
         return super.checkSpawnRules(level, spawnReason);
     }
@@ -172,6 +192,8 @@ public class FishEntity extends AbstractFish
     {
         super.addAdditionalSaveData(compound);
         ValueHelper.store("natural_spawn", Codec.BOOL, naturalSpawn, compound, level().registryAccess());
+        ValueHelper.store("from_bait", Codec.BOOL, fromBait, compound, level().registryAccess());
+        ValueHelper.store("fish", MaybeStack.CODEC, new MaybeStack(fish), compound, level().registryAccess());
     }
 
     @Override
@@ -179,6 +201,58 @@ public class FishEntity extends AbstractFish
     {
         super.readAdditionalSaveData(compound);
         naturalSpawn = ValueHelper.read("natural_spawn", Codec.BOOL, compound, level().registryAccess()).orElse(false);
+        fromBait = ValueHelper.read("from_bait", Codec.BOOL, compound, level().registryAccess()).orElse(false);
+        fish = ValueHelper.read("fish", MaybeStack.CODEC, compound, level().registryAccess()).orElse(MaybeStack.EMPTY).toStack();
+
+        //old fish saved in the chest slot
+        if (!getItemBySlot(EquipmentSlot.CHEST).isEmpty())
+        {
+            fish = getItemBySlot(EquipmentSlot.CHEST);
+            setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        }
+
+        refreshDimensions();
+    }
+
+    //only the fish is synced
+    @Override
+    public void writeSyncedSavedData(CompoundTag tag)
+    {
+        ValueHelper.store("fish", MaybeStack.CODEC, new MaybeStack(fish), tag, level().registryAccess());
+    }
+
+    @Override
+    public void readSyncedSavedData(CompoundTag tag)
+    {
+        fish = ValueHelper.read("fish", MaybeStack.CODEC, tag, level().registryAccess()).orElse(MaybeStack.EMPTY).toStack();
+    }
+
+    //hitbox matches the size of the fish
+    @Override
+    public void onSavedDataSynced()
+    {
+        refreshDimensions();
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource damageSource, int looting, boolean recentlyHit)
+    {
+        //drops a starcaught fish
+        if (naturalSpawn && !fromBait && SCConfig.NATURAL_SPAWNING_DROP_STARCAUGHT_FISH.get())
+        {
+            ItemEntity item = spawnAtLocation(SCItems.STARCAUGHT_FISH.toStack());
+
+            //doesn't burn in lava
+            if (item != null && fireImmune())
+                item.setInvulnerable(true);
+            return;
+        }
+
+        super.dropCustomDeathLoot(damageSource, looting, recentlyHit);
+
+        //drops the fish
+        spawnAtLocation(fish);
+        setFish(ItemStack.EMPTY);
     }
 
     @Override
@@ -208,7 +282,7 @@ public class FishEntity extends AbstractFish
     @Override
     public @Nullable ItemStack getPickResult()
     {
-        return getItemBySlot(EquipmentSlot.CHEST).copy();
+        return getFish().copy();
     }
 
     @Override
@@ -252,7 +326,7 @@ public class FishEntity extends AbstractFish
                 swimTime += 1;
         }
 
-        if (isAlive() && getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !level().isClientSide())
+        if (isAlive() && getFish().isEmpty() && !level().isClientSide())
         {
             List<FishProperties> available = new ArrayList<>();
 
@@ -270,7 +344,7 @@ public class FishEntity extends AbstractFish
             {
                 FishProperties fp = available.get(Utils.r.nextInt(available.size()));
                 ItemStack is = fp.catchInfo().fish().toStack();
-                setItemSlot(EquipmentSlot.CHEST, is);
+                setFish(is);
             }
         }
     }
@@ -286,12 +360,21 @@ public class FishEntity extends AbstractFish
 
     public void setFish(ItemStack is)
     {
-        setItemSlot(EquipmentSlot.CHEST, is);
+        fish = is;
+        refreshDimensions();
+        syncSavedData();
     }
 
     public ItemStack getFish()
     {
-        return getPickResult();
+        return fish;
+    }
+
+    @Override
+    protected Component getTypeName()
+    {
+        if (getFish().isEmpty()) return super.getTypeName();
+        return getFish().getHoverName();
     }
 
     @Override
@@ -319,7 +402,7 @@ public class FishEntity extends AbstractFish
     public ItemStack getBucketItemStack()
     {
         ItemStack is = new ItemStack(fireImmune() ? SCItems.STARCAUGHT_LAVA_BUCKET.asItem() : SCItems.STARCAUGHT_BUCKET.asItem());
-        SCDataComponents.set(is, SCDataComponents.BUCKETED_FISH, new MaybeStack(getPickResult().copy()));
+        SCDataComponents.set(is, SCDataComponents.BUCKETED_FISH, new MaybeStack(getFish().copy()));
         return is;
     }
 }
