@@ -61,7 +61,7 @@ public class DGSCDataGenerators
         event.add(DGSCRecipeProvider.create());
 
         //advancements
-        event.add(Registries.ADVANCEMENT, DGSCAdvancementProvider.create());
+        gatherer.add(Registries.ADVANCEMENT, DGSCAdvancementProvider.create());
 
         //loot tables
         event.add(Registries.LOOT_TABLE,
