@@ -20,6 +20,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -252,8 +253,8 @@ public class DGSCAdvancementProvider
                     .parent(catchLivingFish)
                     .display(SCItems.STARCAUGHT_BUCKET.get(), title("bucket_fish"), description("bucket_fish"),
                             AdvancementType.TASK, true, true, false)
-                    .addCriterion("starcaught_bucket", InventoryChangeTrigger.TriggerInstance.hasItems(
-                            SCItems.STARCAUGHT_BUCKET.get(), SCItems.STARCAUGHT_LAVA_BUCKET.get()))
+                    .addCriterion("starcaught_bucket", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items,
+                            SCItems.STARCAUGHT_BUCKET.get(), SCItems.STARCAUGHT_LAVA_BUCKET.get())))
                     .save(output, Starcatcher.rl("bucket_fish").toString());
 
             //catch big fish
@@ -278,6 +279,50 @@ public class DGSCAdvancementProvider
                     .addCriterion("lightning_bass", FishCaughtTrigger.builder().fish(SCItems.LIGHTNING_BASS.getId()).build())
                     .requirements(AdvancementRequirements.Strategy.AND)
                     .save(output, Starcatcher.rl("catch_storm_basses").toString());
+
+
+            //
+            //vanilla fishing, overrides the vanilla files
+            //
+
+            //fishy business, any starcatcher catch except trash
+            AdvancementHolder fishyBusiness = Advancement.Builder.advancement()
+                    .parent(root)
+                    .display(Items.FISHING_ROD, vanillaTitle("fishy_business"), vanillaDescription("fishy_business"),
+                            AdvancementType.TASK, true, true, false)
+                    .addCriterion("cod", fishedItem(items, Items.COD))
+                    .addCriterion("tropical_fish", fishedItem(items, Items.TROPICAL_FISH))
+                    .addCriterion("pufferfish", fishedItem(items, Items.PUFFERFISH))
+                    .addCriterion("salmon", fishedItem(items, Items.SALMON))
+                    .addCriterion("starcatcher_common", FishCaughtTrigger.builder().rarity(Rarity.COMMON).build())
+                    .addCriterion("starcatcher_uncommon", FishCaughtTrigger.builder().rarity(Rarity.UNCOMMON).build())
+                    .addCriterion("starcatcher_rare", FishCaughtTrigger.builder().rarity(Rarity.RARE).build())
+                    .addCriterion("starcatcher_epic", FishCaughtTrigger.builder().rarity(Rarity.EPIC).build())
+                    .addCriterion("starcatcher_legendary", FishCaughtTrigger.builder().rarity(Rarity.LEGENDARY).build())
+                    .requirements(AdvancementRequirements.Strategy.OR)
+                    .save(output, "minecraft:husbandry/fishy_business");
+
+            //tactical fishing, vanilla and starcatcher fish buckets
+            Advancement.Builder.advancement()
+                    .parent(fishyBusiness)
+                    .display(Items.PUFFERFISH_BUCKET, vanillaTitle("tactical_fishing"), vanillaDescription("tactical_fishing"),
+                            AdvancementType.TASK, true, true, false)
+                    .addCriterion("cod_bucket", filledBucket(items, Items.COD_BUCKET))
+                    .addCriterion("tropical_fish_bucket", filledBucket(items, Items.TROPICAL_FISH_BUCKET))
+                    .addCriterion("pufferfish_bucket", filledBucket(items, Items.PUFFERFISH_BUCKET))
+                    .addCriterion("salmon_bucket", filledBucket(items, Items.SALMON_BUCKET))
+                    .addCriterion("starcaught_bucket", filledBucket(items, SCItems.STARCAUGHT_BUCKET.get()))
+                    .addCriterion("starcaught_lava_bucket", filledBucket(items, SCItems.STARCAUGHT_LAVA_BUCKET.get()))
+                    .requirements(AdvancementRequirements.Strategy.OR)
+                    .save(output, "minecraft:husbandry/tactical_fishing");
+
+            //axolotl in a bucket, stays in the husbandry tab
+            Advancement.Builder.advancement()
+                    .parent(Advancement.Builder.advancement().build(Identifier.withDefaultNamespace("husbandry/root")))
+                    .display(Items.AXOLOTL_BUCKET, vanillaTitle("axolotl_in_a_bucket"), vanillaDescription("axolotl_in_a_bucket"),
+                            AdvancementType.TASK, true, true, false)
+                    .addCriterion("axolotl_bucket", filledBucket(items, Items.AXOLOTL_BUCKET))
+                    .save(output, "minecraft:husbandry/axolotl_in_a_bucket");
 
 
             //
@@ -453,6 +498,27 @@ public class DGSCAdvancementProvider
         {
             return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(
                     LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(lookup, blocks))));
+        }
+
+        private static Criterion<FishingRodHookedTrigger.TriggerInstance> fishedItem(HolderGetter<Item> items, Item item)
+        {
+            return FishingRodHookedTrigger.TriggerInstance.fishedItem(
+                    Optional.empty(), Optional.empty(), Optional.of(ItemPredicate.Builder.item().of(items, item).build()));
+        }
+
+        private static Criterion<FilledBucketTrigger.TriggerInstance> filledBucket(HolderGetter<Item> items, Item item)
+        {
+            return FilledBucketTrigger.TriggerInstance.filledBucket(ItemPredicate.Builder.item().of(items, item));
+        }
+
+        private static Component vanillaTitle(String name)
+        {
+            return Component.translatable("advancements.husbandry." + name + ".title");
+        }
+
+        private static Component vanillaDescription(String name)
+        {
+            return Component.translatable("advancements.husbandry." + name + ".description");
         }
 
         private static Component title(String name)
