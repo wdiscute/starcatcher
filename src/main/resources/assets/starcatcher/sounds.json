@@ -36,6 +36,12 @@
       "starcatcher:valley_missed"
     ]
   },
+  "valley_failed": {
+    "subtitle": "sounds.starcatcher.tackle_skin_fail",
+    "sounds": [
+      "starcatcher:valley_failed"
+    ]
+  },
   "valley_minigame_starts": {
     "subtitle": "sounds.starcatcher.minigame_starts",
     "sounds": [
