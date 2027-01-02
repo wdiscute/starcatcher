@@ -5,10 +5,10 @@
       "conditions": {
         "items": [
           {
-            "items": "starcatcher:starcaught_bucket"
-          },
-          {
-            "items": "starcatcher:starcaught_lava_bucket"
+            "items": [
+              "starcatcher:starcaught_bucket",
+              "starcatcher:starcaught_lava_bucket"
+            ]
           }
         ]
       },
