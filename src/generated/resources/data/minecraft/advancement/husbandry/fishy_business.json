@@ -1,0 +1,92 @@
+{
+  "parent": "starcatcher:root",
+  "criteria": {
+    "cod": {
+      "conditions": {
+        "item": {
+          "items": "minecraft:cod"
+        }
+      },
+      "trigger": "minecraft:fishing_rod_hooked"
+    },
+    "pufferfish": {
+      "conditions": {
+        "item": {
+          "items": "minecraft:pufferfish"
+        }
+      },
+      "trigger": "minecraft:fishing_rod_hooked"
+    },
+    "salmon": {
+      "conditions": {
+        "item": {
+          "items": "minecraft:salmon"
+        }
+      },
+      "trigger": "minecraft:fishing_rod_hooked"
+    },
+    "starcatcher_common": {
+      "conditions": {
+        "rarity": "common"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "starcatcher_epic": {
+      "conditions": {
+        "rarity": "epic"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "starcatcher_legendary": {
+      "conditions": {
+        "rarity": "legendary"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "starcatcher_rare": {
+      "conditions": {
+        "rarity": "rare"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "starcatcher_uncommon": {
+      "conditions": {
+        "rarity": "uncommon"
+      },
+      "trigger": "starcatcher:fish_caught"
+    },
+    "tropical_fish": {
+      "conditions": {
+        "item": {
+          "items": "minecraft:tropical_fish"
+        }
+      },
+      "trigger": "minecraft:fishing_rod_hooked"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.husbandry.fishy_business.description"
+    },
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.husbandry.fishy_business.title"
+    }
+  },
+  "requirements": [
+    [
+      "cod",
+      "tropical_fish",
+      "pufferfish",
+      "salmon",
+      "starcatcher_common",
+      "starcatcher_uncommon",
+      "starcatcher_rare",
+      "starcatcher_epic",
+      "starcatcher_legendary"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
